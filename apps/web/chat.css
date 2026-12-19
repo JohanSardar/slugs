@@ -746,6 +746,13 @@
   color: var(--muted);
   font-size: var(--gh-sm);
 }
+.rk-run-calls > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rk-run-calls > li > small {
+  flex: none;
+}
 .rk-run-links {
   display: flex;
   flex-wrap: wrap;
