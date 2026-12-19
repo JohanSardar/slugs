@@ -12,7 +12,7 @@ type Options = Catalog & {
 }
 
 /** Connected models under their provider, with the settings for the current one below. */
-export function ModelMenu({
+function ModelMenu({
   models,
   providers,
   selected,

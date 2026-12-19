@@ -15,7 +15,7 @@ import type {
 // - lake.webp: Unsplash photo-1470770841072-f978cf4d019e
 // - night.webp: Unsplash photo-1519681393784-d120267933ba
 
-export type PresetVariant = {
+type PresetVariant = {
   surface: string
   rail: string
   raised: string
@@ -35,7 +35,7 @@ export type PresetVariant = {
   panelAlpha: number
 }
 
-export type PresetDefinition = {
+type PresetDefinition = {
   id: PresetId
   name: string
   description: string
@@ -44,7 +44,7 @@ export type PresetDefinition = {
 }
 
 // Approved preset tokens from the Slugs appearance study.
-export const PRESETS: Record<PresetId, PresetDefinition> = {
+const PRESETS: Record<PresetId, PresetDefinition> = {
   apricot: {
     id: 'apricot',
     name: 'Apricot',
@@ -182,7 +182,7 @@ export const PRESET_LIST: readonly PresetDefinition[] = [
   PRESETS.alpine,
 ]
 
-export const FONT_STACKS: Record<FontChoice, string> = {
+const FONT_STACKS: Record<FontChoice, string> = {
   system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   sans: '"Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   serif: '"Iowan Old Style", "New York", Georgia, Cambria, "Times New Roman", serif',
@@ -241,14 +241,14 @@ function toRgbTriplet(hex: string): [number, number, number] {
   ]
 }
 
-export function hexToRgba(hex: string, alpha: number): string {
+function hexToRgba(hex: string, alpha: number): string {
   const a = clamp(alpha, 0, 1)
   if (a >= 0.999) return hex
   const [r, g, b] = toRgbTriplet(hex)
   return `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(3))})`
 }
 
-export function compositeOver(fgHex: string, alpha: number, bgHex: string): string {
+function compositeOver(fgHex: string, alpha: number, bgHex: string): string {
   const a = clamp(alpha, 0, 1)
   const [fr, fg, fb] = toRgbTriplet(fgHex)
   const [br, bg, bb] = toRgbTriplet(bgHex)
@@ -262,7 +262,7 @@ function mixHex(aHex: string, bHex: string, ratioB: number): string {
   return compositeOver(bHex, ratioB, aHex)
 }
 
-export function minContrastAcross(fgHex: string, backgrounds: readonly string[]): number {
+function minContrastAcross(fgHex: string, backgrounds: readonly string[]): number {
   let min = Infinity
   for (const bg of backgrounds) {
     const ratio = wcagContrast(fgHex, bg)
@@ -276,7 +276,7 @@ function pickOnColor(bgHex: string, preferredDark = '#111116'): string {
   return wcagContrast(light, bgHex) >= wcagContrast(preferredDark, bgHex) ? light : preferredDark
 }
 
-export function solveReadable(
+function solveReadable(
   seedHex: string,
   backgrounds: readonly string[],
   minRatio: number,
@@ -321,7 +321,7 @@ export function solveReadable(
   return blackMin >= whiteMin ? '#000000' : '#ffffff'
 }
 
-export function solveAccentPair(
+function solveAccentPair(
   seedHex: string,
   backgrounds: readonly string[],
   dark: boolean,

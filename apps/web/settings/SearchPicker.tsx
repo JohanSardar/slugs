@@ -45,7 +45,7 @@ export function PickerButton({
   )
 }
 
-export type PickerOption = { value: string; label: string; detail?: string; icon?: ReactNode }
+type PickerOption = { value: string; label: string; detail?: string; icon?: ReactNode }
 
 /** A dropdown with a search field, for lists too long to scan. */
 export function SearchPicker({

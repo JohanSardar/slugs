@@ -18,7 +18,7 @@ const tabs = {
   settings: 'Settings',
 } as const
 
-export type SlugInspectorProps = {
+type SlugInspectorProps = {
   slug: string
   tab: 'activity' | 'library' | ProfileView
   run?: string

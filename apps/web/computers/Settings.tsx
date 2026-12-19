@@ -12,7 +12,7 @@ export const locations = {
   docker: 'Docker',
   unconfigured: 'Not set up',
 }
-export const modes = { auto: 'Auto', always: 'Always running', manual: 'Manual' }
+const modes = { auto: 'Auto', always: 'Always running', manual: 'Manual' }
 
 function Switch({ checked, change }: { checked: boolean; change(value: boolean): void }) {
   return (

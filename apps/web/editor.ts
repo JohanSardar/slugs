@@ -33,7 +33,6 @@ export type Draft = {
   revision?: number
   selection?: { anchor: number; head: number }
 }
-export type Choice = 'attachment' | 'reference' | 'reply'
 export type ComposerPort = {
   choices: () => Pick<Draft, 'model' | 'effort' | 'computer'>
   add: (part: Token) => void
@@ -373,7 +372,7 @@ export function editor(root: HTMLElement, draft: Draft, actions: Callbacks) {
   })
   return view
 }
-export function clearEditor(view: EditorView) {
+function clearEditor(view: EditorView) {
   const { plugins } = view.state
   view.updateState(EditorState.create({ schema, plugins }))
   for (const slot of pendingFiles.get(view) ?? []) slot.pos = view.state.selection.from

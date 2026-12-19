@@ -209,12 +209,12 @@ type Props = { chat: Chat; message: Message; port: Port; openThread: (id: string
 type Modal =
   'actions' | 'edit' | 'retry' | 'forward' | 'remember' | 'branch' | 'forget' | 'delete' | 'follow'
 /** Reactions and deletion arrive with each message from the Instance. */
-export type Acted = Message & {
+type Acted = Message & {
   reactions?: { by: string; emoji: string }[]
   deleted?: string | null
 }
 export const isDeleted = (m: Message) => !!(m as Acted).deleted
-export const followUps = (routines: Rule[], message: string) =>
+const followUps = (routines: Rule[], message: string) =>
   routines.filter(
     (r) => (r as Rule & { source?: string | null }).source === message && r.enabled && r.next_at,
   )

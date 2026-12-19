@@ -226,7 +226,7 @@ export function DateField({ label, value, onChange, disabled, describedBy }: Val
 }
 
 // “9”, “9:05”, “930”, “9 pm” and “21:30”. Without am or pm, an hour up to 12 means either.
-export function readTime(text: string): string[] {
+function readTime(text: string): string[] {
   const match = /^(\d{1,2})(?::?([0-5]\d))?\s*([ap])?\.?m?\.?$/i.exec(text.trim())
   if (!match) return []
   const hour = Number(match[1])
