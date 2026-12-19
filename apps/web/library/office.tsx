@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
-import { Button } from '@ghoul/ui'
+import { useState } from 'react'
+import { Segmented } from '../ghoul/index.ts'
 import { strFromU8, unzipSync } from 'fflate'
 import type { LibraryFile } from '../../../packages/contracts/index.ts'
-import { describe } from '../client.ts'
-import { fetchBytes } from './content.tsx'
+import { fetchBytes, Grid } from './content.tsx'
 import { extension } from './kinds.ts'
 
 /** Word, Excel and PowerPoint files that the Library can read as text and tables. */
@@ -168,61 +167,12 @@ function parse(name: string, bytes: ArrayBuffer): Parsed {
   return kind === 'document' ? wordDocument(files) : kind === 'sheet' ? sheet(files) : slides(files)
 }
 
-function Grid({ rows }: { rows: string[][] }) {
-  const width = Math.max(0, ...rows.map((r) => r.length))
-  if (!rows.length || !width) return <p className="rk-lib-note">This sheet is empty.</p>
-  return (
-    <div className="rk-lib-table">
-      <table>
-        <tbody>
-          {rows.map((row, r) => (
-            <tr key={r}>
-              {Array.from({ length: width }, (_, i) => (
-                <td key={i}>{row[i] ?? ''}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
+export async function loadOffice(row: LibraryFile) {
+  return parse(row.name, await fetchBytes(row))
 }
 
-export function Office({ row }: { row: LibraryFile }) {
-  const [state, setState] = useState<{ id: string; value?: Parsed; error?: string }>()
-  const [attempt, setAttempt] = useState(0)
-  const [tab, setTab] = useState(0)
-  const id = row.file + ':' + row.version
-  useEffect(() => {
-    let live = true
-    fetchBytes(row)
-      .then((bytes) => parse(row.name, bytes))
-      .then(
-        (value) => live && setState({ id, value }),
-        (cause) => live && setState({ id, error: describe(cause) }),
-      )
-    return () => {
-      live = false
-    }
-  }, [id, attempt])
-  useEffect(() => setTab(0), [id])
-  const current = state?.id === id ? state : undefined
-  if (current?.error)
-    return (
-      <div className="rk-lib-notice">
-        <p className="rk-lib-notice-title">{current.error}</p>
-        <Button size="small" variant="quiet" onClick={() => setAttempt((n) => n + 1)}>
-          Try again
-        </Button>
-      </div>
-    )
-  const parsed = current?.value
-  if (!parsed)
-    return (
-      <p className="rk-lib-note" aria-live="polite">
-        Opening…
-      </p>
-    )
+export function Office({ parsed }: { parsed: Parsed }) {
+  const [tab, setTab] = useState('0')
   if (parsed.kind === 'document') {
     if (!parsed.blocks.some((b) => b.type === 'table' || b.text.trim()))
       return <p className="rk-lib-note">This document is empty.</p>
@@ -248,23 +198,16 @@ export function Office({ row }: { row: LibraryFile }) {
   }
   if (parsed.kind === 'sheet') {
     if (!parsed.sheets.length) return <p className="rk-lib-note">This workbook is empty.</p>
-    const selected = parsed.sheets[Math.min(tab, parsed.sheets.length - 1)]
+    const selected = parsed.sheets[Number(tab)]
     return (
       <div className="rk-lib-office">
         {parsed.sheets.length > 1 && (
-          <div className="rk-lib-modes rk-lib-office-tabs" role="group" aria-label="Sheets">
-            {parsed.sheets.map((s, i) => (
-              <Button
-                key={i}
-                size="small"
-                variant="quiet"
-                aria-pressed={s === selected}
-                onClick={() => setTab(i)}
-              >
-                {s.name}
-              </Button>
-            ))}
-          </div>
+          <Segmented
+            label="Sheets"
+            value={tab}
+            onChange={setTab}
+            options={parsed.sheets.map((sheet, i) => ({ value: String(i), label: sheet.name }))}
+          />
         )}
         <Grid rows={selected.rows} />
       </div>

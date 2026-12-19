@@ -26,9 +26,9 @@ import { RequestError, describe, filePath, post, upload, useApp } from '../clien
 import { AudioPlayer } from '../rich/index.tsx'
 import { KindIcon } from './KindIcon.tsx'
 import { ReplyBar, ReplyField, useFileChat } from './Reply.tsx'
-import { Diff, Markdown, Table, useObjectUrl, useText } from './content.tsx'
+import { Diff, Markdown, Table, fetchBytes, useFile, useText } from './content.tsx'
 import { Page } from './Page.tsx'
-import { isOffice, Office } from './office.tsx'
+import { isOffice, loadOffice, Office } from './office.tsx'
 import {
   displayName,
   exactTime,
@@ -701,7 +701,7 @@ function Loading({
   state,
   render,
 }: {
-  state: { value?: string; error?: string; retry(): void }[]
+  state: { value?: unknown; error?: string; retry(): void }[]
   render(): ReactNode
 }) {
   const failed = state.find((s) => s.error)
@@ -766,8 +766,8 @@ function Preview({
         <AudioPlayer file={row} label={displayName(row)} />
       </div>
     )
-  if (kind === 'pdf') return <Pdf row={row} />
-  if (kind === 'other' && isOffice(row.name)) return <Office row={row} />
+  if (kind === 'pdf' || (kind === 'other' && isOffice(row.name)))
+    return <DocumentPreview key={src} row={row} />
   if (kind === 'other')
     return (
       <Notice title={`${typeLabel(row)} files can’t be previewed here`}>
@@ -805,14 +805,33 @@ function Preview({
   )
 }
 
-function Pdf({ row }: { row: LibraryFile }) {
-  const url = useObjectUrl(row, 'application/pdf')
+async function loadDocument(row: LibraryFile) {
+  return kindOf(row) === 'pdf'
+    ? new Blob([await fetchBytes(row)], { type: 'application/pdf' })
+    : loadOffice(row)
+}
+
+function DocumentPreview({ row }: { row: LibraryFile }) {
+  const file = useFile(row, loadDocument)
+  const doc = file.value
   return (
     <Loading
-      state={[url]}
-      render={() => <iframe className="rk-lib-pdf" src={url.value} title={row.name} />}
+      state={[file]}
+      render={() =>
+        doc instanceof Blob ? <Pdf blob={doc} title={row.name} /> : <Office parsed={doc!} />
+      }
     />
   )
+}
+
+function Pdf({ blob, title }: { blob: Blob; title: string }) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  useEffect(() => {
+    const url = URL.createObjectURL(blob)
+    frame.current!.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [blob])
+  return <iframe ref={frame} className="rk-lib-pdf" title={title} />
 }
 
 function CompareHeading({
