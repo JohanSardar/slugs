@@ -16,7 +16,7 @@ COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/apps/web/dist apps/web/dist
 COPY --from=build /app/packages packages
 COPY package.json ./
-COPY apps/start.ts apps/
+COPY apps/start.ts apps/postgres.ts apps/
 COPY apps/api apps/api
 COPY apps/worker apps/worker
 COPY scripts/pair.ts scripts/
