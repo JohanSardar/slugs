@@ -3,7 +3,7 @@ import { Play } from 'lucide-react'
 import type { LibraryFile, Ref } from '../../../packages/contracts/index.ts'
 import { filePath, useApp } from '../client.ts'
 import { AudioPlayer } from '../rich/index.tsx'
-import { Markdown, useText } from './content.tsx'
+import { MarkdownPage, useText } from './content.tsx'
 import { displayName, isDocument, isHtml, kindOf, typeLabel } from './kinds.ts'
 import { KindIcon } from './KindIcon.tsx'
 import { Page } from './Page.tsx'
@@ -111,7 +111,7 @@ function PageCard({ row, name, onOpen }: { row: LibraryFile; name: string; onOpe
             {isHtml(row) ? (
               <Page source={value} title={name} fill={560} inert />
             ) : (
-              <Markdown text={value} />
+              <MarkdownPage text={value} />
             )}
           </div>
         )}
