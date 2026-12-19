@@ -36,13 +36,13 @@ const disclosures = {
 
 // A setup command or a variable the reader would set by hand on the server.
 const sysadmin = [
-  String.raw`\bRINKIE_[A-Z]`,
+  String.raw`\bSLUGS_[A-Z]`,
   String.raw`\bDOCKER_HOST\b`,
   String.raw`\b(npm|pnpm|yarn)\s+(start|run|install|ci)\b`,
   String.raw`\bdocker\s+(run|compose|context)\b`,
   String.raw`\bcurl\s+(-|https?:)`,
 ].join('|')
-const assignment = String.raw`\b(?!RINKIE_|DOCKER_HOST=)[A-Z][A-Z0-9]*_[A-Z0-9_]+=`
+const assignment = String.raw`\b(?!SLUGS_|DOCKER_HOST=)[A-Z][A-Z0-9]*_[A-Z0-9_]+=`
 const anyText = (pattern: string, literal = '') =>
   `JSXText[value=/${pattern}/], Literal[value=/${pattern}/]${literal}, TemplateElement[value.raw=/${pattern}/]`
 const dumps = [

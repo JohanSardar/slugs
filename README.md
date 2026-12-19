@@ -14,7 +14,7 @@ npm ci
 npm start
 ```
 
-Open <http://127.0.0.1:7465> and paste the pairing code from `~/.rinkie/pairing.txt`. Then add a model in Settings → Models and create your first Slug.
+Open <http://127.0.0.1:7465> and paste the pairing code from `~/.slugs/pairing.txt`. Then add a model in Settings → Models and create your first Slug.
 
 The desktop window is `npm run desktop`.
 

@@ -11,7 +11,7 @@ const run = promisify(execFile)
 const version = '0.2.0'
 const user = 'rinkie-desktop'
 const root = '/opt/rinkie-screen'
-const marker = 'RINKIE_DESKTOP=1'
+const marker = 'SLUGS_DESKTOP=1'
 
 // Existing Computers have no published ports and already contain their owner's files.
 // Install in place on first use. Keep Node private, including on Debian with Node <22.

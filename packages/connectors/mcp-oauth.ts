@@ -45,7 +45,7 @@ export type McpSignIn =
     }
 
 const local = (url: URL) =>
-  process.env.RINKIE_LOCAL_MCP_URLS?.split(',').some((entry) => entry.trim() === url.href) ?? false
+  process.env.SLUGS_LOCAL_MCP_URLS?.split(',').some((entry) => entry.trim() === url.href) ?? false
 
 // Discovery, registration and tokens use the same guarded transport as tool
 // calls: public HTTPS only, no redirects, no proxy. A server on a permitted
@@ -260,13 +260,13 @@ export async function mcpSignIn(
     throw new ConnectorError(
       metadata.client_id_metadata_document_supported && !https
         ? service +
-            ' identifies apps by an HTTPS address. Set RINKIE_ORIGIN to this Instance’s public HTTPS address.'
+            ' identifies apps by an HTTPS address. Set SLUGS_ORIGIN to this Instance’s public HTTPS address.'
         : refused
           ? service +
             ' did not accept Slugs’ sign-in registration.' +
             (https
               ? ' It may only accept apps it has approved.'
-              : ' Some services only register apps on an HTTPS address. Set RINKIE_ORIGIN to one.')
+              : ' Some services only register apps on an HTTPS address. Set SLUGS_ORIGIN to one.')
           : service + ' only accepts apps it registered in advance, so Slugs cannot sign in.',
     )
   signal?.throwIfAborted()

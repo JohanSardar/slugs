@@ -109,11 +109,11 @@ async function locked<T>(operation: () => T, signal?: AbortSignal): Promise<T> {
 export async function openCredentials(home: string, localUrl?: string) {
   const dir = join(home, 'models')
   const { key, deviceId } = await install(dir)
-  const usePi = process.env.RINKIE_USE_PI === '1'
+  const usePi = process.env.SLUGS_USE_PI === '1'
   // A changed endpoint must never receive the prior server's saved API key.
   const localId = localUrl && 'local:' + createHash('sha256').update(localUrl).digest('hex')
   const owner = (id: string) => (id === 'local' && localId ? localId : id)
-  const localKey = process.env.RINKIE_LOCAL_API_KEY
+  const localKey = process.env.SLUGS_LOCAL_API_KEY
   let reading: ReturnType<typeof readPi> | undefined
   async function external() {
     const entries = usePi
@@ -174,7 +174,7 @@ export async function openCredentials(home: string, localUrl?: string) {
       .update(
         JSON.stringify([
           localId,
-          localUrl && process.env.RINKIE_LOCAL_MODEL,
+          localUrl && process.env.SLUGS_LOCAL_MODEL,
           localUrl && localKey,
           stored,
         ]),

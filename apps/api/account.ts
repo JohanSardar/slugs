@@ -295,11 +295,11 @@ const recoveryCount = 10
 
 type Oidc = { issuer: string; client: string; secret?: string }
 const oidcConfig = (): Oidc | undefined =>
-  process.env.RINKIE_OIDC_ISSUER && process.env.RINKIE_OIDC_CLIENT_ID
+  process.env.SLUGS_OIDC_ISSUER && process.env.SLUGS_OIDC_CLIENT_ID
     ? {
-        issuer: process.env.RINKIE_OIDC_ISSUER,
-        client: process.env.RINKIE_OIDC_CLIENT_ID,
-        secret: process.env.RINKIE_OIDC_CLIENT_SECRET || undefined,
+        issuer: process.env.SLUGS_OIDC_ISSUER,
+        client: process.env.SLUGS_OIDC_CLIENT_ID,
+        secret: process.env.SLUGS_OIDC_CLIENT_SECRET || undefined,
       }
     : undefined
 type Discovery = {
@@ -403,7 +403,7 @@ const deviceName = z.string().trim().min(1).max(80)
 // The address this request reached, as the Instance's own address check sees it.
 function instanceOrigin(c: Context) {
   const host = c.req.header('host')
-  const configured = process.env.RINKIE_ORIGIN && new URL(process.env.RINKIE_ORIGIN)
+  const configured = process.env.SLUGS_ORIGIN && new URL(process.env.SLUGS_ORIGIN)
   return configured && configured.host === host ? configured.origin : 'http://' + host
 }
 

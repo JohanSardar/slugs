@@ -7,7 +7,7 @@ import { silentWave } from '../../packages/voice/wav.ts'
 import type { App } from './models.ts'
 
 async function whisper() {
-  const { RINKIE_WHISPER_CLI: cli, RINKIE_WHISPER_MODEL: model } = process.env
+  const { SLUGS_WHISPER_CLI: cli, SLUGS_WHISPER_MODEL: model } = process.env
   if (!cli || !model || !isAbsolute(cli) || !isAbsolute(model)) return
   try {
     await access(cli, constants.X_OK)

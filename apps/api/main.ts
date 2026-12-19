@@ -26,10 +26,10 @@ process.umask(0o077)
 const db = database()
 await migrate(db)
 const app: App = new Hono()
-const port = Number(process.env.RINKIE_PORT || 7465),
-  hostname = process.env.RINKIE_HOST || '127.0.0.1'
+const port = Number(process.env.SLUGS_PORT || 7465),
+  hostname = process.env.SLUGS_HOST || '127.0.0.1'
 const origins = new Set(['http://127.0.0.1:' + port, 'http://localhost:' + port])
-if (process.env.RINKIE_ORIGIN) origins.add(new URL(process.env.RINKIE_ORIGIN).origin)
+if (process.env.SLUGS_ORIGIN) origins.add(new URL(process.env.SLUGS_ORIGIN).origin)
 const bus = feed(db)
 const access = await openModels(home)
 app.onError((error, c) => {

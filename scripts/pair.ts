@@ -5,7 +5,7 @@ process.env.DATABASE_URL ??=
   'postgres://rinkie:' +
   localKey('postgres.key') +
   '@127.0.0.1:' +
-  (process.env.RINKIE_PG_PORT || 54329) +
+  (process.env.SLUGS_PG_PORT || 54329) +
   '/postgres'
 const db = database()
 try {

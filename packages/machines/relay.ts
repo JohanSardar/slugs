@@ -4,7 +4,7 @@
 // private session: that is encrypted between the client and the Instance.
 //
 // Run it behind your own HTTPS proxy:
-//   RINKIE_RELAY_PORT=7466 node packages/machines/relay.ts
+//   SLUGS_RELAY_PORT=7466 node packages/machines/relay.ts
 import { randomBytes, createPublicKey, verify } from 'node:crypto'
 import { createServer, STATUS_CODES, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -115,8 +115,8 @@ if (invoked && import.meta.url === pathToFileURL(resolve(invoked)).href) {
   const server = createServer((_req, res) => res.writeHead(404).end())
   relay(server)
   server.listen(
-    Number(process.env.RINKIE_RELAY_PORT || 7466),
-    process.env.RINKIE_RELAY_HOST || '127.0.0.1',
+    Number(process.env.SLUGS_RELAY_PORT || 7466),
+    process.env.SLUGS_RELAY_HOST || '127.0.0.1',
     () =>
       console.log(
         'Slugs Connect relay listening on port ' + (server.address() as AddressInfo).port,

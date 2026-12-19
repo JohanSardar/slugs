@@ -29,8 +29,8 @@ import { desktopNotices } from './notices.js'
 
 process.umask(0o077)
 app.setName('Slugs')
-// This app was named Slugs before. Move its settings once so recent Instances and alerts stay.
-const formerStorage = join(app.getPath('appData'), 'Slugs')
+// Rinkie is this app's former name. Move its settings once so recent Instances and alerts stay.
+const formerStorage = join(app.getPath('appData'), 'Rinkie')
 if (!existsSync(app.getPath('userData')) && existsSync(formerStorage)) {
   renameSync(formerStorage, app.getPath('userData'))
   const partitions = join(app.getPath('userData'), 'Partitions')
@@ -43,14 +43,24 @@ const root = app.isPackaged
   : fileURLToPath(new URL('../../../', import.meta.url))
 const pairingPage = pathToFileURL(join(root, 'apps/web/dist/desktop.html')).href
 const preload = fileURLToPath(new URL('./preload.cjs', import.meta.url))
-const home = resolve(process.env.RINKIE_HOME || join(homedir(), '.rinkie'))
+const home = resolve(process.env.SLUGS_HOME || join(homedir(), '.slugs'))
 const storage = app.getPath('userData')
 const settings = join(storage, 'instances.json')
-const local = 'http://127.0.0.1:' + Number(process.env.RINKIE_PORT || 7465)
+// The local Instance's folder was ~/.rinkie, its former name. Keep that Instance's alert choices.
+const formerLocal = createHash('sha256')
+  .update('local:' + join(homedir(), '.rinkie'))
+  .digest('hex')
+for (const [former, next] of [
+  [formerLocal + '.alerts', partition('local') + '.alerts'],
+  ['Partitions/slugs-' + formerLocal, 'Partitions/slugs-' + partition('local')],
+])
+  if (!existsSync(join(storage, next)) && existsSync(join(storage, former)))
+    renameSync(join(storage, former), join(storage, next))
+const local = 'http://127.0.0.1:' + Number(process.env.SLUGS_PORT || 7465)
 const mac = process.platform === 'darwin'
 const prefs: Pick<LaunchState, 'last' | 'recent' | 'usePi'> = {
   recent: [],
-  usePi: process.env.RINKIE_USE_PI === '1',
+  usePi: process.env.SLUGS_USE_PI === '1',
 }
 const channels = new Map<string, Session>()
 let supervisor: ChildProcess | undefined
@@ -583,10 +593,10 @@ async function start(usePi: boolean, first: boolean) {
     PATH: [
       ...new Set([...(process.env.PATH?.split(':') ?? []), '/opt/homebrew/bin', '/usr/local/bin']),
     ].join(':'),
-    RINKIE_HOME: home,
-    RINKIE_HOST: '127.0.0.1',
-    RINKIE_USE_PI: usePi ? '1' : '0',
-    RINKIE_DESKTOP_LAUNCH: first ? 'pair' : 'resume',
+    SLUGS_HOME: home,
+    SLUGS_HOST: '127.0.0.1',
+    SLUGS_USE_PI: usePi ? '1' : '0',
+    SLUGS_DESKTOP_LAUNCH: first ? 'pair' : 'resume',
   }
   const child = fork(join(root, 'apps/start.ts'), [], {
     cwd: root,

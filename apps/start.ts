@@ -8,7 +8,7 @@ import { pair, redeem } from '../packages/access/index.ts'
 import { writeFile, rename, readFile } from 'node:fs/promises'
 
 process.umask(0o077)
-const secrets = join(homedir(), '.config', 'rinkie', 'sandboxes.env')
+const secrets = join(homedir(), '.config', 'slugs', 'sandboxes.env')
 if (existsSync(secrets)) process.loadEnvFile(secrets)
 async function startPostgres() {
   if (process.env.DATABASE_URL) return
@@ -20,7 +20,7 @@ async function startPostgres() {
     once(child, 'message'),
     once(child, 'exit').then(() => {
       throw new Error(
-        'Could not start local PostgreSQL. Check RINKIE_PG_PORT and the Instance directory.',
+        'Could not start local PostgreSQL. Check SLUGS_PG_PORT and the Instance directory.',
       )
     }),
   ])
@@ -88,13 +88,13 @@ try {
   await rename(path + '.tmp', path)
   // A launch identifier, never a credential. A restored Machine row cannot
   // make another worker contact a listener from an earlier desktop process.
-  delete process.env.RINKIE_DESKTOP_RUN
-  if (process.platform === 'darwin' && process.connected && process.env.RINKIE_DESKTOP_LAUNCH)
-    process.env.RINKIE_DESKTOP_RUN = id()
+  delete process.env.SLUGS_DESKTOP_RUN
+  if (process.platform === 'darwin' && process.connected && process.env.SLUGS_DESKTOP_LAUNCH)
+    process.env.SLUGS_DESKTOP_RUN = id()
   const server = start('api')
   start('worker')
   await once(server, 'message')
-  if (process.env.RINKIE_DESKTOP_RUN) {
+  if (process.env.SLUGS_DESKTOP_RUN) {
     // Keep native selections off the HTTP API, including for paired clients.
     const folder = (m: unknown): m is { type: 'desktop:folder' } =>
       !!m && typeof m === 'object' && 'type' in m && m.type === 'desktop:folder'
@@ -106,8 +106,8 @@ try {
     })
   }
   console.log('Single-use pairing file: ' + path)
-  if (process.env.RINKIE_DESKTOP_LAUNCH && process.connected) {
-    const device = process.env.RINKIE_DESKTOP_LAUNCH === 'pair' ? await redeem(db, code) : undefined
+  if (process.env.SLUGS_DESKTOP_LAUNCH && process.connected) {
+    const device = process.env.SLUGS_DESKTOP_LAUNCH === 'pair' ? await redeem(db, code) : undefined
     process.send?.({ ready: true, token: device?.token })
   } else process.send?.('ready')
 } catch (error) {

@@ -57,7 +57,7 @@ Point the base URL directly at the API. Redirects are never followed.
 ## Operator configuration
 
 By default the adapter ignores ambient provider keys and cloud profiles.
-`RINKIE_USE_PI=1` enables read-only use of literal keys and unexpired OAuth
+`SLUGS_USE_PI=1` enables read-only use of literal keys and unexpired OAuth
 access tokens from `~/.pi/agent/auth.json`. Commands and environment references
 are skipped. Pi remains responsible for refreshing its credentials. The
 adapter rereads the file on later requests. Slugs sign-ins take precedence.
@@ -66,17 +66,17 @@ For a self-hosted OpenAI-compatible chat endpoint, set both variables on the
 API and worker. This example uses a server on the same machine.
 
 ```sh
-export RINKIE_LOCAL_BASE_URL=http://127.0.0.1:8080/v1
-export RINKIE_LOCAL_MODEL=org/model
+export SLUGS_LOCAL_BASE_URL=http://127.0.0.1:8080/v1
+export SLUGS_LOCAL_MODEL=org/model
 ```
 
 These settings take precedence over the form and preserve the existing
 `local/org/model` identity. Choose **Use Instance settings** to remove a
 saved key override. Disconnect suspends access until an explicit reconnect.
-Set `RINKIE_LOCAL_API_KEY` for an authenticated endpoint or save a key with
+Set `SLUGS_LOCAL_API_KEY` for an authenticated endpoint or save a key with
 `setKey('local', key)`. Saved keys are scoped to the
 configured base URL. Use HTTPS off trusted local transports. Set
-`RINKIE_LOCAL_CONTEXT_WINDOW` to the server's token window when known. Zero
+`SLUGS_LOCAL_CONTEXT_WINDOW` to the server's token window when known. Zero
 denotes unknown. The endpoint controls its output limit.
 
 ## Storage

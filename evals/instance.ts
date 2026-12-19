@@ -79,10 +79,10 @@ function client(base: string, token: string, disposable: boolean, close: () => P
 
 // The model connection the caller chose, and nothing else from the caller's environment.
 const modelSettings = [
-  'RINKIE_LOCAL_BASE_URL',
-  'RINKIE_LOCAL_MODEL',
-  'RINKIE_LOCAL_API_KEY',
-  'RINKIE_LOCAL_CONTEXT_WINDOW',
+  'SLUGS_LOCAL_BASE_URL',
+  'SLUGS_LOCAL_MODEL',
+  'SLUGS_LOCAL_API_KEY',
+  'SLUGS_LOCAL_CONTEXT_WINDOW',
 ]
 
 // Disposable Instances still running, including one that is starting up.
@@ -90,7 +90,7 @@ export const live = new Set<() => Promise<void>>()
 
 /**
  * Start a fresh Instance with its own home, embedded PostgreSQL and ports. HOME points into the
- * same temporary directory, so ~/.config/rinkie/sandboxes.env, Pi credentials and connector or
+ * same temporary directory, so ~/.config/slugs/sandboxes.env, Pi credentials and connector or
  * Computer settings from the caller never reach it.
  */
 export async function disposable(options: {
@@ -113,11 +113,11 @@ export async function disposable(options: {
     HOME: dir,
     TMPDIR: dir,
     LANG: process.env.LANG ?? 'C.UTF-8',
-    RINKIE_HOME: join(dir, 'rinkie'),
-    RINKIE_HOST: '127.0.0.1',
-    RINKIE_PORT: String(port),
-    RINKIE_PG_PORT: String(pgPort),
-    RINKIE_USE_PI: '0',
+    SLUGS_HOME: join(dir, 'slugs'),
+    SLUGS_HOST: '127.0.0.1',
+    SLUGS_PORT: String(port),
+    SLUGS_PG_PORT: String(pgPort),
+    SLUGS_USE_PI: '0',
   }
   if (process.env.TZ) env.TZ = process.env.TZ
   for (const name of modelSettings) if (process.env[name]) env[name] = process.env[name]
@@ -152,7 +152,7 @@ export async function disposable(options: {
     })())
   live.add(close)
   const base = `http://127.0.0.1:${port}`
-  const pairing = join(env.RINKIE_HOME, 'pairing.txt')
+  const pairing = join(env.SLUGS_HOME, 'pairing.txt')
   const deadline = Date.now() + options.startupMs
   try {
     for (;;) {
@@ -176,7 +176,7 @@ export async function disposable(options: {
     const token = /(?:^|;\s*)rinkie=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1]
     if (!res.ok || !token) throw Error(`Pairing failed with HTTP ${res.status}`)
     // The Instance's own database, for checks that drive the scheduler with a chosen clock.
-    const key = (await readFile(join(env.RINKIE_HOME, 'postgres.key'), 'utf8')).trim()
+    const key = (await readFile(join(env.SLUGS_HOME, 'postgres.key'), 'utf8')).trim()
     const database = `postgresql://rinkie:${key}@127.0.0.1:${pgPort}/postgres`
     return { client: client(base, decodeURIComponent(token), true, close), home: dir, database }
   } catch (error) {
