@@ -2,18 +2,8 @@ import { ScenePicker } from './ScenePicker.tsx'
 import { blankScene, type Region } from './scenes.ts'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button, Switch } from '@ghoul/ui'
-import { Select } from '../Select.tsx'
-import {
-  Check,
-  FileCode2,
-  Film,
-  Image as ImageIcon,
-  Monitor,
-  Moon,
-  RotateCcw,
-  Sun,
-  Trash2,
-} from 'lucide-react'
+import { Select, Segmented } from '../ghoul/index.ts'
+import { Check, FileCode2, Film, Image as ImageIcon, RotateCcw, Trash2 } from 'lucide-react'
 import {
   classifyMediaFile,
   clearAllWallpaperBlobs,
@@ -38,11 +28,11 @@ type StatusNote = {
   text: string
 }
 
-const MODE_OPTIONS: ReadonlyArray<{ id: ColorMode; label: string }> = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'system', label: 'System' },
+const MODE_OPTIONS: ReadonlyArray<{ value: ColorMode; label: string }> = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
 ]
 
 export function Appearance({
@@ -374,25 +364,12 @@ export function Appearance({
               </h3>
               <span className="rk-ap-hint">Auto uses the original theme</span>
             </div>
-            <div className="rk-ap-segment" role="group" aria-labelledby={`${idPrefix}-mode`}>
-              {MODE_OPTIONS.map((opt) => {
-                const active = value.mode === opt.id
-                return (
-                  <Button
-                    key={opt.id}
-                    variant="quiet"
-                    size="small"
-                    aria-pressed={active}
-                    onClick={() => onChange({ ...value, mode: opt.id })}
-                  >
-                    {opt.id === 'light' ? <Sun size={14} aria-hidden="true" /> : null}
-                    {opt.id === 'dark' ? <Moon size={14} aria-hidden="true" /> : null}
-                    {opt.id === 'system' ? <Monitor size={14} aria-hidden="true" /> : null}
-                    {opt.label}
-                  </Button>
-                )
-              })}
-            </div>
+            <Segmented
+              label="Color mode"
+              options={MODE_OPTIONS}
+              value={value.mode}
+              onChange={(mode) => onChange({ ...value, mode })}
+            />
           </div>
         </section>
       )}

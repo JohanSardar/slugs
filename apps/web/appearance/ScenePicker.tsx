@@ -2,7 +2,7 @@ import { deleteWallpaperBlob, useMediaUrl } from './media.ts'
 import { useId, useState, type ReactNode } from 'react'
 import { Button, IconButton, Switch } from '@ghoul/ui'
 import { ImagePlus, Minus, Plus, Trash2 } from 'lucide-react'
-import { Select, type SelectOption } from '../Select.tsx'
+import { Select, Segmented, type SelectOption } from '../ghoul/index.ts'
 import { Background } from './Background.tsx'
 import { Surface } from './Surface.tsx'
 import { navigationHeight } from './palette.ts'
@@ -29,17 +29,17 @@ const notes: Record<Region, string> = {
   detail: 'Inspector and Settings',
 }
 
-const DENSITY: ReadonlyArray<{ id: Density; label: string }> = [
-  { id: 'tight', label: 'Tight' },
-  { id: 'compact', label: 'Compact' },
-  { id: 'relaxed', label: 'Relaxed' },
+const DENSITY: ReadonlyArray<{ value: Density; label: string }> = [
+  { value: 'tight', label: 'Tight' },
+  { value: 'compact', label: 'Compact' },
+  { value: 'relaxed', label: 'Relaxed' },
 ]
 
-const FONTS: ReadonlyArray<{ id: FontChoice; label: string }> = [
-  { id: 'system', label: 'System' },
-  { id: 'sans', label: 'Sans' },
-  { id: 'serif', label: 'Serif' },
-  { id: 'mono', label: 'Mono' },
+const FONTS: ReadonlyArray<{ value: FontChoice; label: string }> = [
+  { value: 'system', label: 'System' },
+  { value: 'sans', label: 'Sans' },
+  { value: 'serif', label: 'Serif' },
+  { value: 'mono', label: 'Mono' },
 ]
 
 /**
@@ -154,8 +154,8 @@ export function ScenePicker({
                 label="Trip replies"
                 hint="Stops with photos"
                 options={[
-                  { id: 'original', label: 'Original' },
-                  { id: 'story', label: 'Story' },
+                  { value: 'original', label: 'Original' },
+                  { value: 'story', label: 'Story' },
                 ]}
                 value={value.trip}
                 onChange={(trip) => onChange({ ...value, trip })}
@@ -172,7 +172,7 @@ export function ScenePicker({
               <Segment
                 label="Finish"
                 hint="Cards and message bubbles"
-                options={treatments.map((t) => ({ id: t, label: t }))}
+                options={treatments.map((t) => ({ value: t, label: t }))}
                 value={scene.treatment}
                 onChange={(treatment) => patch({ treatment })}
               />
@@ -479,32 +479,17 @@ function Segment<T extends string>({
 }: {
   label: string
   hint: string
-  options: ReadonlyArray<{ id: T; label: string }>
+  options: ReadonlyArray<{ value: T; label: string }>
   value: T
   onChange: (value: T) => void
 }) {
-  const id = useId()
   return (
     <div className="rk-ap-row">
       <div className="rk-ap-label-col">
-        <span id={id} className="rk-ap-label">
-          {label}
-        </span>
+        <span className="rk-ap-label">{label}</span>
         <span className="rk-ap-hint">{hint}</span>
       </div>
-      <div className="rk-ap-segment" role="group" aria-labelledby={id}>
-        {options.map((opt) => (
-          <Button
-            key={opt.id}
-            variant="quiet"
-            size="small"
-            aria-pressed={value === opt.id}
-            onClick={() => onChange(opt.id)}
-          >
-            {opt.label}
-          </Button>
-        ))}
-      </div>
+      <Segmented label={label} options={options} value={value} onChange={onChange} />
     </div>
   )
 }

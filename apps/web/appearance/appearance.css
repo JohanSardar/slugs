@@ -27,11 +27,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 20px;
   color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--size);
-  line-height: 1.45;
   min-width: 0;
   container-type: inline-size;
 }
@@ -208,8 +205,8 @@
   min-width: 0;
 }
 
-.rk-ap-segment,
 .rk-ap-actions {
+  margin-inline-start: -6px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -436,27 +433,13 @@
   padding-top: 2px;
 }
 
-/* Keep choice positions stable as the selection moves, including wrapped rows. */
-.rk-ap-segment,
-.rk-ap-actions {
-  margin-inline-start: -6px;
-}
 .rk-ap .gh-button[data-variant='quiet'] {
   font-weight: 450;
 }
-.rk-ap :is(.rk-ap-segment, .rk-ap-actions) > .gh-button {
+.rk-ap .rk-ap-actions > .gh-button {
   --pad: 6px;
   gap: 5px;
 }
-.rk-ap :is(.rk-ap-segment, .rk-ap-actions) > .gh-button[aria-pressed='true'] {
-  background: var(--selected);
-  color: var(--ink);
-  font-weight: 550;
-}
-.rk-ap :is(.rk-ap-segment, .rk-ap-actions) > .gh-button[aria-pressed='false'] {
-  color: var(--muted);
-}
-
 .rk-app:is([data-material], [data-imported], [data-selection])
   .rk-rail
   :is(.rk-focus, .rk-row)[data-active] {
@@ -466,7 +449,7 @@
 .rk-app:is([data-material], [data-imported], [data-selection])
   .rk-rail
   :is(.rk-focus, .rk-row)[data-active]
-  :is(.rk-row-meta, .rk-row-head, .gh-button) {
+  :is(.rk-row-head, .gh-button) {
   color: var(--row-label);
 }
 .rk-app:is([data-material], [data-imported], [data-selection])
@@ -904,8 +887,13 @@
   display: block;
 }
 
-.rk-studio-panel .rk-ap-row {
+.rk-ap .rk-segmented {
   flex-wrap: wrap;
+  align-self: center;
+}
+.rk-ap .rk-segmented > button {
+  flex: 1 0 auto;
+  padding-inline: var(--gh-s);
 }
 
 .rk-studio-color {
