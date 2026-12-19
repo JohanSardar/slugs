@@ -123,8 +123,11 @@ export class ConnectorError extends Error {
   }
 }
 
+// The service refused the credential, so the account needs signing in again.
+export class SignInRejected extends ConnectorError {}
+
 export function authenticationError(service: string, token?: string) {
-  return new ConnectorError(
+  return new SignInRejected(
     token
       ? service + ' did not accept authentication. Check the credential or reconnect.'
       : service + ' requires sign-in. Reconnect this account.',
