@@ -14,6 +14,7 @@ export type Client = {
   disposable: boolean
   get<T>(path: string): Promise<T>
   send<T>(method: string, path: string, body: unknown): Promise<{ status: number; body: T }>
+  upload<T>(path: string, bytes: Uint8Array, type: string): Promise<{ status: number; body: T }>
   close(): Promise<void>
 }
 
@@ -57,6 +58,21 @@ function client(base: string, token: string, disposable: boolean, close: () => P
     },
     async send<T>(method: string, path: string, body: unknown) {
       return (await call(method, path, body)) as { status: number; body: T }
+    },
+    async upload<T>(path: string, bytes: Uint8Array, type: string) {
+      const res = await fetch(base + path, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': type },
+        body: Buffer.from(bytes),
+      })
+      const text = await res.text()
+      let parsed: unknown = text
+      try {
+        parsed = JSON.parse(text)
+      } catch {
+        // Keep a non-JSON body as text for the trace.
+      }
+      return { status: res.status, body: parsed as T }
     },
   } satisfies Client
 }
