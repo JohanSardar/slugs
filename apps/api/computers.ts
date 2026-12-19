@@ -130,9 +130,8 @@ export function computerRoutes(app: App, db: DB) {
     await lifecycle(db, c.req.param('id'), action, c.get('device'), controlRevision)
     return c.json({ ok: true })
   })
-  // All the desktops a viewer selected share one connection, even on HTTP/1.
   app.get('/api/screens', (c) => {
-    const ids = new Set(z.array(z.string().min(1)).nonempty().parse(c.req.queries('id')))
+    const id = z.string().min(1).parse(c.req.query('id'))
     const device = c.get('device')
     const video = c.req.query('video') === 'h264'
     c.header('X-Accel-Buffering', 'no')
@@ -140,37 +139,31 @@ export function computerRoutes(app: App, db: DB) {
       const controller = new AbortController()
       stream.onAbort(() => controller.abort())
       const signal = AbortSignal.any([controller.signal, c.req.raw.signal])
-      await Promise.all(
-        [...ids].map(async (id) => {
-          try {
-            const { read, watch } = await openPreview(db, id, device, signal)
-            if (video) {
-              await watch(async (packet) => {
-                const frame = Buffer.from(
-                  packet.buffer,
-                  packet.byteOffset,
-                  packet.byteLength,
-                ).toString('base64')
-                await stream.writeSSE({ data: JSON.stringify({ id, frame }) })
-              })
-              return
-            }
-            let previous: string | undefined
-            while (!signal.aborted) {
-              const base64 = await read()
-              if (signal.aborted) return
-              // A stationary desktop needs only a heartbeat, not another copy of the same pixels.
-              if (base64 === previous) await stream.write(': unchanged\n\n')
-              else await stream.writeSSE({ data: JSON.stringify({ id, base64 }) })
-              previous = base64
-            }
-          } catch (cause) {
-            if (signal.aborted) return
-            const error = cause instanceof Problem ? cause.message : 'The live preview stopped.'
-            await stream.writeSSE({ data: JSON.stringify({ id, error }) })
-          }
-        }),
-      )
+      try {
+        const { read, watch } = await openPreview(db, id, device, signal)
+        if (video) {
+          await watch(async (packet) => {
+            const frame = Buffer.from(packet.buffer, packet.byteOffset, packet.byteLength).toString(
+              'base64',
+            )
+            await stream.writeSSE({ data: JSON.stringify({ frame }) })
+          })
+          return
+        }
+        let previous: string | undefined
+        while (!signal.aborted) {
+          const base64 = await read()
+          if (signal.aborted) return
+          // A stationary desktop needs only a heartbeat, not another copy of the same pixels.
+          if (base64 === previous) await stream.write(': unchanged\n\n')
+          else await stream.writeSSE({ data: JSON.stringify({ base64 }) })
+          previous = base64
+        }
+      } catch (cause) {
+        if (signal.aborted) return
+        const error = cause instanceof Problem ? cause.message : 'The live preview stopped.'
+        await stream.writeSSE({ data: JSON.stringify({ error }) })
+      }
     })
     response.headers.set('Cache-Control', 'no-store')
     return response

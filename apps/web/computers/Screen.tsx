@@ -1,21 +1,17 @@
 import { computerName } from './name.ts'
-import { ActionMenu, Button, Dialog, IconButton } from '@ghoul/ui'
+import { ActionMenu, Button, IconButton } from '@ghoul/ui'
 import {
   ArrowUp,
   CircleAlert,
-  Crosshair,
   Keyboard,
   SlidersHorizontal,
   LoaderCircle,
   Maximize2,
   Minimize2,
-  MonitorPlay,
   Paperclip,
   Pause,
   Play,
   RefreshCw,
-  Scan,
-  X,
 } from 'lucide-react'
 import {
   type KeyboardEvent,
@@ -24,7 +20,6 @@ import {
   useEffectEvent,
   type ReactNode,
   useEffect,
-  useId,
   useRef,
   useState,
 } from 'react'
@@ -32,12 +27,11 @@ import type { Operation } from '../../../packages/computers/service.ts'
 import { api, RequestError, useApp } from '../client.ts'
 import { endpoint, explain, type Computer, fileFromBase64, operate, type Attach } from './io.ts'
 import { useRecording } from './Recording.tsx'
-import { decodeFrame, paint, usePreviews, type Size, type Image } from './preview.ts'
+import { decodeFrame, paint, usePreview, type Size, type Image } from './preview.ts'
 
 type Input = Extract<Operation, { op: 'click' | 'type' | 'press' | 'scroll' }>
 type Point = { x: number; y: number }
-type Selection = Point & { width: number; height: number }
-type Capture = 'preview' | 'mark' | 'attach'
+type Capture = 'preview' | 'attach'
 
 // Some browsers lack full screen; hide the command instead of failing.
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled
@@ -65,51 +59,6 @@ function wheelSteps() {
     remainder -= whole
     return whole
   }
-}
-
-function selection(from: Point, to: Point): Selection {
-  return {
-    x: Math.min(from.x, to.x),
-    y: Math.min(from.y, to.y),
-    width: Math.abs(from.x - to.x) + 1,
-    height: Math.abs(from.y - to.y) + 1,
-  }
-}
-
-function caption({ x, y, width, height }: Selection) {
-  return width === 1 && height === 1
-    ? `Point (${x}, ${y})`
-    : `Region (${x}, ${y}) · ${width} × ${height}`
-}
-
-async function markedImage(frame: HTMLCanvasElement, mark: Selection) {
-  const canvas = document.createElement('canvas')
-  const { x, y, width, height } = mark
-  const point = width === 1 && height === 1
-  canvas.width = point ? frame.width : width
-  canvas.height = point ? frame.height : height
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Could not prepare the image.')
-  if (point) {
-    ctx.drawImage(frame, 0, 0)
-    ctx.beginPath()
-    ctx.arc(x + 0.5, y + 0.5, 12, 0, 2 * Math.PI)
-    ctx.strokeStyle = 'white'
-    ctx.lineWidth = 6
-    ctx.stroke()
-    ctx.strokeStyle = '#d93025'
-    ctx.lineWidth = 3
-    ctx.stroke()
-  } else {
-    ctx.drawImage(frame, x, y, width, height, 0, 0, width, height)
-  }
-  return new Promise<File>((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob)
-        resolve(new File([blob], point ? 'pointer.png' : 'region.png', { type: 'image/png' }))
-      else reject(new Error('Could not save the image.'))
-    })
-  })
 }
 
 const keys: Record<string, string> = {
@@ -229,16 +178,11 @@ export function Screen({
     : reconnect
       ? 'Reconnect live preview'
       : 'Watch live'
-  const [alongside, setAlongside] = useState<Record<string, boolean>>({})
-  const [precise, setPrecise] = useState(false)
-  const [marking, setMarking] = useState(false)
-  const [mark, setMark] = useState<Selection>()
   const [text, setText] = useState('')
   const [pending, setPending] = useState<Capture | 'send'>()
   const [error, setError] = useState('')
   const start = useRef<Point>(undefined)
   const screen = useRef<HTMLCanvasElement>(null)
-  const sideScreens = useRef(new Map<string, HTMLCanvasElement>())
   const root = useRef<HTMLDivElement>(null)
   const [full, setFull] = useState(false)
   // Full screen keeps the control status and Take control or Release with the screen.
@@ -253,35 +197,14 @@ export function Screen({
   }, [])
   const loading = useRef<AbortController>(undefined)
   const paintedFrame = useRef(0)
-  const enabled =
-    mine &&
-    !marking &&
-    !busy &&
-    !!frame &&
-    !unavailable &&
-    pending !== 'attach' &&
-    pending !== 'mark'
+  const enabled = mine && !busy && !!frame && !unavailable && pending !== 'attach'
 
-  const others = state.computers.filter((c) => c.id !== id && c.state === 'running')
-  const watching = others.filter((c) => c.id in alongside)
-  const available = others.filter((c) => !(c.id in alongside))
-  function remove(other: string) {
-    setAlongside((current) => {
-      const next = { ...current }
-      delete next[other]
-      return next
-    })
-  }
-  function display(key: string, image: Image) {
-    const canvas = key === id ? screen.current : sideScreens.current.get(key)
+  function display(image: Image) {
+    const canvas = screen.current
     if (!canvas) return
     const size = paint(canvas, image)
-    if (key === id) {
-      paintedFrame.current++
-      if (!frame || frame.width !== size.width || frame.height !== size.height) setFrame(size)
-    } else if (!alongside[key]) {
-      setAlongside((current) => (key in current ? { ...current, [key]: true } : current))
-    }
+    paintedFrame.current++
+    if (!frame || frame.width !== size.width || frame.height !== size.height) setFrame(size)
   }
   const work =
     toolsOpen &&
@@ -289,26 +212,20 @@ export function Screen({
     state.runs.find(
       (run) => run.computer === id && (run.state === 'running' || run.state === 'paused'),
     )
-  const streaming = live && !marking && !precise
+  const streaming = live
   const recording = useRecording(computer, streaming, screenName)
-  const painted = usePreviews(
-    streaming ? [id, ...watching.map((c) => c.id)] : [],
-    (key, image) => {
+  const painted = usePreview(
+    streaming ? id : undefined,
+    (image) => {
       if (streaming) {
-        if (key === id && unavailable) setUnavailable(false)
-        display(key, image)
+        if (unavailable) setUnavailable(false)
+        display(image)
       }
     },
-    (key, problem) => {
-      if (key && key !== id) {
-        remove(key)
-        const name = others.find((c) => c.id === key)?.name
-        toast(name ? name + ' · ' + problem : problem)
-      } else {
-        if (document.activeElement === recording.toggle.current) recording.watch.current?.focus()
-        setPreview('disconnected')
-        setError(problem)
-      }
+    (problem) => {
+      if (document.activeElement === recording.toggle.current) recording.watch.current?.focus()
+      setPreview('disconnected')
+      setError(problem)
       void refresh().catch((failure) => toast(explain(failure)))
     },
     recording.frame,
@@ -355,10 +272,8 @@ export function Screen({
       if (signal.aborted) return
       // A live view may have already received a newer frame while we
       // captured a PNG. A separate screenshot needn't interrupt recording.
-      if (before === paintedFrame.current || intent === 'mark') display(id, image)
+      if (before === paintedFrame.current) display(image)
       setUnavailable(false)
-      setMarking(intent === 'mark')
-      setMark(undefined)
       if (intent === 'attach') await attach(fileFromBase64('screen.png', base64, 'image/png'))
     } catch (cause) {
       if (signal.aborted) return
@@ -381,7 +296,6 @@ export function Screen({
 
   useEffect(() => {
     start.current = undefined
-    if (!marking) setPrecise(false)
     setPending((old) => (old === 'send' ? undefined : old))
   }, [id, mine, controlRevision])
 
@@ -434,21 +348,6 @@ export function Screen({
     return () => canvas.removeEventListener('wheel', onWheel)
   }, [enabled])
 
-  async function attachMark() {
-    if (!screen.current || !mark) return
-    setError('')
-    setPending('attach')
-    try {
-      await attach(await markedImage(screen.current, mark), caption(mark))
-      setMarking(false)
-      setMark(undefined)
-    } catch (cause) {
-      setError(explain(cause))
-    } finally {
-      setPending(undefined)
-    }
-  }
-
   const watch = (
     <Button
       ref={recording.watch}
@@ -485,19 +384,6 @@ export function Screen({
     </>
   )
 
-  const coordinates = (
-    <IconButton
-      size="small"
-      variant="quiet"
-      label="Set coordinates"
-      title="Set coordinates"
-      disabled={!!pending || busy || !frame}
-      onClick={() => setPrecise(true)}
-    >
-      <Crosshair size={16} />
-    </IconButton>
-  )
-
   return (
     <div className="rk-computer-screen" ref={root}>
       {!frame && live && !error && (
@@ -518,15 +404,12 @@ export function Screen({
         <div>
           <div
             className="rk-frame-space"
-            style={
-              frame && !watching.length ? { aspectRatio: frame.width / frame.height } : undefined
-            }
+            style={frame ? { aspectRatio: frame.width / frame.height } : undefined}
           >
-            {!!watching.length && <div className="rk-computer-caption">{screenName}</div>}
             <div
               className="rk-computer-frame"
               style={
-                frame && !watching.length
+                frame
                   ? { width: `min(100cqw, ${(100 * frame.width) / frame.height}cqh)` }
                   : undefined
               }
@@ -535,23 +418,17 @@ export function Screen({
                 ref={screen}
                 role="img"
                 aria-label={screenName + ' screen'}
-                tabIndex={enabled || marking ? 0 : undefined}
-                data-mode={marking ? 'mark' : enabled ? 'input' : 'view'}
+                tabIndex={enabled ? 0 : undefined}
+                data-mode={enabled ? 'input' : 'view'}
                 onPointerDown={(e) => {
-                  if (!e.isPrimary || (marking ? e.button !== 0 : !enabled || e.button > 2)) return
+                  if (!e.isPrimary || !enabled || e.button > 2) return
                   e.currentTarget.focus({ preventScroll: true })
                   e.currentTarget.setPointerCapture(e.pointerId)
                   start.current = position(e.currentTarget, e)
-                  if (marking) setMark(selection(start.current, start.current))
-                }}
-                onPointerMove={(e) => {
-                  if (marking && start.current && e.isPrimary)
-                    setMark(selection(start.current, position(e.currentTarget, e)))
                 }}
                 onPointerUp={(e) => {
                   if (!e.isPrimary || !start.current) return
-                  if (marking) setMark(selection(start.current, position(e.currentTarget, e)))
-                  else if (enabled)
+                  if (enabled)
                     send({
                       op: 'click',
                       ...position(e.currentTarget, e),
@@ -577,24 +454,12 @@ export function Screen({
                   send(input)
                 }}
               />
-              {mark && frame && (
-                <span
-                  className="rk-computer-mark"
-                  data-point={mark.width === 1 && mark.height === 1}
-                  style={{
-                    left: (100 * mark.x) / frame.width + '%',
-                    top: (100 * mark.y) / frame.height + '%',
-                    width: (100 * mark.width) / frame.width + '%',
-                    height: (100 * mark.height) / frame.height + '%',
-                  }}
-                />
-              )}
             </div>
           </div>
           <p
             className="rk-computer-note"
             role="status"
-            hidden={(!pending || pending === 'send') && !marking && !toolsOpen}
+            hidden={(!pending || pending === 'send') && !toolsOpen}
           >
             {pending
               ? pending === 'attach'
@@ -604,15 +469,11 @@ export function Screen({
                   : frame
                     ? 'Capturing…'
                     : 'Starting…'
-              : marking
-                ? mark
-                  ? caption(mark)
-                  : 'Click a point or drag to select a region.'
-                : frame
-                  ? `${frame.width} × ${frame.height} · ${streaming ? (painted.has(id) ? 'Live' : 'Connecting…') : 'Snapshot'}`
-                  : ''}
+              : frame
+                ? `${frame.width} × ${frame.height} · ${streaming ? (painted ? 'Live' : 'Connecting…') : 'Snapshot'}`
+                : ''}
           </p>
-          {frame && mine && !marking && toolsOpen && (
+          {frame && mine && toolsOpen && (
             <form
               className="rk-computer-tools"
               onSubmit={(e) => {
@@ -643,7 +504,6 @@ export function Screen({
                 </IconButton>
               </div>
               <div className="rk-computer-tools">
-                {coordinates}
                 <ActionMenu
                   label="Send key"
                   trigger={
@@ -662,39 +522,6 @@ export function Screen({
             </form>
           )}
         </div>
-        {watching.map((c) => {
-          const label = computerName(c, state)
-          return (
-            <div key={c.id}>
-              <div className="rk-computer-caption">
-                <span>{label}</span>
-                <small>
-                  {streaming ? (painted.has(c.id) ? 'View only' : 'Connecting…') : 'Paused'}
-                </small>
-                <IconButton
-                  variant="quiet"
-                  size="small"
-                  label={'Stop watching ' + label}
-                  title={'Stop watching ' + label}
-                  onClick={() => remove(c.id)}
-                >
-                  <X size={14} />
-                </IconButton>
-              </div>
-              <div className="rk-computer-frame">
-                <canvas
-                  role="img"
-                  aria-label={label + ' screen'}
-                  hidden={!alongside[c.id]}
-                  ref={(canvas) => {
-                    if (canvas) sideScreens.current.set(c.id, canvas)
-                    else sideScreens.current.delete(c.id)
-                  }}
-                />
-              </div>
-            </div>
-          )
-        })}
       </div>
       {work && (
         <p className="rk-computer-note">
@@ -702,81 +529,30 @@ export function Screen({
           {work.title}
         </p>
       )}
-      {frame && (toolsOpen || marking) && (
+      {frame && toolsOpen && (
         <div className="rk-computer-tools rk-screen-tools">
-          {marking ? (
-            <>
-              {coordinates}
-              <Button
-                size="small"
-                variant="quiet"
-                disabled={!!pending}
-                onClick={() => {
-                  setMarking(false)
-                  setMark(undefined)
-                }}
-              >
-                Cancel
-              </Button>
-              <Button size="small" disabled={!!pending || !mark} onClick={attachMark}>
-                Attach
-              </Button>
-            </>
-          ) : (
-            <>
-              {!!available.length && !unavailable && (
-                <ActionMenu
-                  label="Watch screens together"
-                  size="small"
-                  trigger={
-                    <MonitorPlay size={16}>
-                      <title>Watch screens together</title>
-                    </MonitorPlay>
-                  }
-                  items={available.map((c) => ({
-                    label: 'Watch with ' + computerName(c, state),
-                    onSelect: () => {
-                      setError('')
-                      setAlongside((current) => ({ ...current, [c.id]: false }))
-                      setPreview('live')
-                    },
-                  }))}
-                />
-              )}
-              <IconButton
-                size="small"
-                variant="quiet"
-                disabled={!!pending}
-                label="Refresh screen"
-                title="Refresh screen"
-                onClick={() => capture()}
-              >
-                <RefreshCw size={15} />
-              </IconButton>
-              <IconButton
-                size="small"
-                variant="quiet"
-                disabled={!!pending || unavailable}
-                label="Mark a point or region"
-                title="Mark a point or region"
-                onClick={() => (live && frame ? setMarking(true) : capture('mark'))}
-              >
-                <Scan size={16} />
-              </IconButton>
-              <IconButton
-                size="small"
-                variant="quiet"
-                disabled={!!pending || unavailable}
-                label="Attach fresh screenshot"
-                title={'Attach fresh screenshot to ' + active.title}
-                onClick={() => capture('attach')}
-              >
-                <Paperclip size={15} />
-              </IconButton>
-              {recording.controls}
-              {live && watch}
-            </>
-          )}
+          <IconButton
+            size="small"
+            variant="quiet"
+            disabled={!!pending}
+            label="Refresh screen"
+            title="Refresh screen"
+            onClick={() => capture()}
+          >
+            <RefreshCw size={15} />
+          </IconButton>
+          <IconButton
+            size="small"
+            variant="quiet"
+            disabled={!!pending || unavailable}
+            label="Attach fresh screenshot"
+            title={'Attach fresh screenshot to ' + active.title}
+            onClick={() => capture('attach')}
+          >
+            <Paperclip size={15} />
+          </IconButton>
+          {recording.controls}
+          {live && watch}
         </div>
       )}
       <div className="rk-screen-footer">
@@ -786,15 +562,15 @@ export function Screen({
               ? 'Disconnected'
               : !streaming
                 ? 'Paused'
-                : painted.has(id)
+                : painted
                   ? 'Watching'
                   : 'Connecting…'
             : undefined,
         )}
         <div className="rk-computer-tools">
           {!toolsOpen && recording.active && recording.controls}
-          {!live && !marking && watch}
-          {frame && !marking && (
+          {!live && watch}
+          {frame && (
             <IconButton
               label="Screen tools"
               title="Screen tools"
@@ -810,113 +586,6 @@ export function Screen({
           {actions}
         </div>
       </div>
-      {precise && frame && (marking || mine) && (
-        <Coordinates
-          frame={frame}
-          marking={marking}
-          mark={mark}
-          close={() => setPrecise(false)}
-          apply={(target) => {
-            if (marking) setMark(target)
-            else if (enabled) send({ op: 'click', x: target.x, y: target.y })
-            setPrecise(false)
-          }}
-        />
-      )}
     </div>
-  )
-}
-
-type CoordinateProps = {
-  frame: Size
-  marking: boolean
-  mark?: Selection
-  close(): void
-  apply(target: Selection): void
-}
-
-function Coordinates({ frame, marking, mark, close, apply }: CoordinateProps) {
-  const form = useId()
-  const [x, setX] = useState(mark?.x ?? 0)
-  const [y, setY] = useState(mark?.y ?? 0)
-  const width = frame.width
-  const height = frame.height
-  return (
-    <Dialog open title={marking ? 'Mark coordinates' : 'Click at coordinates'} onClose={close}>
-      <p className="rk-computer-note">
-        {width} × {height} pixels. The top left is (0, 0). {marking && 'Use 1 × 1 for a point.'}
-      </p>
-      <form
-        id={form}
-        className="rk-computer-coordinates"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const data = new FormData(e.currentTarget)
-          apply({
-            x,
-            y,
-            width: Number(data.get('width') ?? 1),
-            height: Number(data.get('height') ?? 1),
-          })
-        }}
-      >
-        <label>
-          X
-          <input
-            type="number"
-            min={0}
-            max={width - 1}
-            defaultValue={x}
-            onChange={(e) => setX(Number(e.target.value))}
-            required
-          />
-        </label>
-        <label>
-          Y
-          <input
-            type="number"
-            min={0}
-            max={height - 1}
-            defaultValue={y}
-            onChange={(e) => setY(Number(e.target.value))}
-            required
-          />
-        </label>
-        {marking && (
-          <>
-            <label>
-              Width
-              <input
-                name="width"
-                type="number"
-                min={1}
-                max={width - x}
-                defaultValue={mark?.width ?? 1}
-                required
-              />
-            </label>
-            <label>
-              Height
-              <input
-                name="height"
-                type="number"
-                min={1}
-                max={height - y}
-                defaultValue={mark?.height ?? 1}
-                required
-              />
-            </label>
-          </>
-        )}
-      </form>
-      <footer>
-        <Button variant="quiet" onClick={close}>
-          Cancel
-        </Button>
-        <Button type="submit" form={form}>
-          {marking ? 'Apply' : 'Click'}
-        </Button>
-      </footer>
-    </Dialog>
   )
 }
