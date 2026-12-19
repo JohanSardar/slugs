@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import MarkdownIt from 'markdown-it'
 import type { Ref } from '../../../packages/contracts/index.ts'
 import { describe, filePath } from '../client.ts'
@@ -62,73 +62,22 @@ md.renderer.rules.link_open = (tokens, index, options, env, self) => {
     : self.renderToken(tokens, index, options)
 }
 
-const host = (href: string) => {
-  try {
-    return new URL(href).hostname.replace(/^www\./, '')
-  } catch {
-    return ''
-  }
-}
-
-/**
- * A list whose every item opens with a web link and adds at most a short note is a list
- * of sources. It reads better as rows than as numbered underlined text.
- */
-function sources(html: string) {
+/** Wide tables scroll on their own, so the page never does. */
+function scrollTables(html: string) {
   const page = document.createElement('template')
   page.innerHTML = html
-  // Wide tables scroll on their own, so the page never does.
   for (const table of page.content.querySelectorAll('table')) {
     const box = document.createElement('div')
     box.className = 'rk-lib-scroll'
     table.replaceWith(box)
     box.append(table)
   }
-  for (const list of page.content.querySelectorAll('ul, ol')) {
-    const items = [...list.children]
-    const links = items.map((item) => {
-      const inner = item.children.length === 1 && item.firstElementChild?.localName === 'p'
-      const body = inner ? item.firstElementChild! : item
-      const first = [...body.childNodes].find((node) => node.textContent?.trim())
-      return first instanceof HTMLAnchorElement &&
-        body.querySelectorAll('a').length === 1 &&
-        !body.querySelector('ul, ol') &&
-        /^https?:/.test(first.href)
-        ? { link: first, note: body.textContent!.trim().slice(first.textContent!.trim().length) }
-        : null
-    })
-    if (items.length < 2 || !links.every((item) => item && item.note.length <= 160)) continue
-    list.className = 'rk-lib-sources'
-    items.forEach((item, i) => {
-      const { link, note } = links[i]!
-      const site = host(link.href)
-      const title = link.textContent!.trim()
-      const name = document.createElement('span')
-      name.textContent = title
-      const detail = document.createElement('small')
-      detail.textContent = [title.includes(site) ? '' : site, note.replace(/^[\s:.,;–—-]+/, '')]
-        .filter(Boolean)
-        .join(' · ')
-      link.replaceChildren(name, ...(detail.textContent ? [detail] : []))
-      item.replaceChildren(link)
-    })
-  }
   return page.innerHTML
 }
 
-export function Markdown({ text, pickable }: { text: string; pickable?: boolean }) {
-  const html = useMemo(() => sources(md.render(text)), [text])
-  const page = useRef<HTMLDivElement>(null)
-  // While commenting, each part of the page can be reached and chosen from the keyboard.
-  useEffect(() => {
-    if (!pickable) return
-    const parts = [...page.current!.querySelectorAll<HTMLElement>(':scope > *, li, tr')]
-    for (const part of parts) part.tabIndex = 0
-    return () => {
-      for (const part of parts) part.removeAttribute('tabindex')
-    }
-  }, [pickable, html])
-  return <div ref={page} className="rk-lib-md" dangerouslySetInnerHTML={{ __html: html }} />
+export function Markdown({ text }: { text: string }) {
+  const html = useMemo(() => scrollTables(md.render(text)), [text])
+  return <div className="rk-lib-md" dangerouslySetInnerHTML={{ __html: html }} />
 }
 
 function parseTable(text: string, separator: string) {

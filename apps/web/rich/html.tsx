@@ -44,8 +44,6 @@ const defaults = `
 :where(:focus-visible){outline:2px solid var(--gh-focus-ink);outline-offset:-2px}
 :where(table){border-collapse:collapse}:where(th,td){padding:6px 12px 6px 0;text-align:start;border-bottom:1px solid var(--gh-line)}
 :where(hr){border:0;border-top:1px solid var(--gh-line)}
-[data-slugs-picking],[data-slugs-picking] *{cursor:crosshair!important}
-[data-slugs-pick]{background-color:color-mix(in srgb,var(--gh-accent) 14%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--gh-accent) 14%,transparent)!important;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 `
 
@@ -82,8 +80,6 @@ export function InlineHtml({
   title,
   fill = 520,
   inert,
-  picking = false,
-  onPick,
   onEscape,
 }: {
   html: string
@@ -91,8 +87,6 @@ export function InlineHtml({
   fill?: number
   /** A picture of the page rather than a working one. */
   inert?: boolean
-  picking?: boolean
-  onPick?(pick: Extract<FrameMessage, { slugs: 'pick' }>): void
   onEscape?(): void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
@@ -102,8 +96,8 @@ export function InlineHtml({
   const [attempt, setAttempt] = useState(0)
   const [link, setLink] = useState('')
   const alive = useRef(false)
-  const on = useRef({ html, onPick, onEscape })
-  on.current = { html, onPick, onEscape }
+  const on = useRef({ html, onEscape })
+  on.current = { html, onEscape }
 
   useLayoutEffect(() => {
     const host = frame.current!
@@ -144,7 +138,6 @@ export function InlineHtml({
         if (navigator.userActivation.isActive && /^https?:\/\//i.test(message.href))
           setLink(message.href)
       } else if (message.slugs === 'scroll') reveal(host, Number(message.top))
-      else if (message.slugs === 'pick') on.current.onPick?.(message)
       else if (message.slugs === 'escape') on.current.onEscape?.()
     }
     window.addEventListener('message', receive)
@@ -165,9 +158,6 @@ export function InlineHtml({
     shown.current = html
     setAttempt((n) => n + 1)
   }, [html])
-  useEffect(() => {
-    frame.current?.contentWindow?.postMessage({ pick: picking }, '*')
-  }, [picking])
 
   const height = inert || size.fills ? fill : size.height
   return (
