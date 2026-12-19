@@ -2,7 +2,8 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package*.json ./
 COPY vendor/*.tgz vendor/
-RUN npm ci --ignore-scripts --no-audit --no-fund
+RUN npm ci --ignore-scripts --no-audit --no-fund && \
+    npm rebuild $(ls -d node_modules/@embedded-postgres/*) --no-audit --no-fund
 COPY apps/web apps/web
 COPY packages packages
 RUN ./node_modules/.bin/vite build apps/web && \
