@@ -297,17 +297,12 @@ export function makeTools(
       'Exact account id from context or find in accounts, not its name.',
     )
     add(
-      'describe',
-      'Load the input schema and access for one connected tool.',
-      z.object({ account, tool: text }),
-      async (tx, v) => ({ value: (await inspect(tx, j, v.account, v.tool)).cap }),
-    )
-    add(
       'use',
-      'Run the named tool on the selected account using its schema. Slugs asks the owner before changes.',
-      z.object({ account, tool: text, args: z.record(z.string(), z.unknown()) }),
+      'Run a tool on a connected account. Omit args to get its input schema and access instead. Slugs asks the owner before changes.',
+      z.object({ account, tool: text, args: z.record(z.string(), z.unknown()).optional() }),
       async (tx, v, call) => {
         const { a, cap } = await inspect(tx, j, v.account, v.tool)
+        if (!v.args) return { value: cap }
         const action = {
           account: a.id,
           label: a.name,

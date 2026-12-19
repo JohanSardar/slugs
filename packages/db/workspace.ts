@@ -252,6 +252,7 @@ export function snapshot(db: DB, device: string) {
              )) order by e.started)
              from effects e left join decisions d using(run,revision,call)
              where e.run=r.id and e.revision=r.revision and e.tool in ('find','read_file','use','computer')
+               and not (e.tool='use' and not e.args ? 'args')
            ) end lookups
            from runs r order by seq`,
       ),

@@ -36,7 +36,6 @@ const activeSteps: Record<string, string> = {
   find: 'Looking things up…',
   read_file: 'Reading a file…',
   save_file: 'Saving a file…',
-  describe: 'Checking a connected tool…',
   delegate: 'Handing off some work…',
   memory: 'Updating memory…',
   schedule: 'Saving a routine…',
@@ -107,6 +106,9 @@ export function describeAction(
         ? `Inspect tool · ${connectionAction(connection, args.tool)}`
         : 'Inspect connected tool'
     case 'use': {
+      // Without args, use returns the tool's schema. Runs before the merge recorded that as describe.
+      if (!args?.args && typeof args?.tool === 'string')
+        return `Inspect tool · ${connectionAction(connection, args.tool)}`
       const name = op ?? (typeof args?.tool === 'string' ? args.tool : undefined)
       return (
         [targetName, name && connectionAction(connection, name)].filter(Boolean).join(' · ') ||
