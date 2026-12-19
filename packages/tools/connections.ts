@@ -21,19 +21,20 @@ export type LinkedAccount = {
   oauth_client?: string | null
 }
 
+export type ConnectorAction = {
+  target?: 'connector'
+  account: string
+  version: number
+  label: string
+  tool: string
+  // The tool in plain words, for the owner's approval.
+  title: string
+  args: Record<string, unknown>
+}
 export type Action =
   | import('./remote.ts').RemoteAction
   | import('./mac.ts').MacAction
-  | {
-      target?: 'connector'
-      account: string
-      version: number
-      label: string
-      tool: string
-      // The tool in plain words, for the owner's approval.
-      title: string
-      args: Record<string, unknown>
-    }
+  | ConnectorAction
 export function connectorFailure(error: unknown): never {
   if (error instanceof ConnectorError)
     throw new Problem(error.message, error.status, error.unconfirmed)

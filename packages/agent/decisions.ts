@@ -2,17 +2,10 @@ import type { ChatSetup } from '../contracts/index.ts'
 import { setupAnswer } from './setup.ts'
 import { id, Problem, type Tx } from '../db/index.ts'
 import { type Job, notify, transition } from './work.ts'
-import type { Action } from '../tools/connections.ts'
+import type { Action, ConnectorAction } from '../tools/connections.ts'
 
-export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
-  // A connected app's tool, or a write to a Machine folder.
-  const question =
-    'title' in action
-      ? 'Allow “' + action.title + '” in ' + action.label + '?'
-      : action.tool === 'export'
-        ? 'Copy a Library file to ' + action.label + '?'
-        : 'Write a file to ' + action.label + '?'
-  return ask(tx, j, call, question, action)
+export function requestApproval(tx: Tx, j: Job, call: string, action: ConnectorAction) {
+  return ask(tx, j, call, 'Allow “' + action.title + '” in ' + action.label + '?', action)
 }
 
 export async function ask(
