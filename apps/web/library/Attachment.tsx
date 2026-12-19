@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Play } from 'lucide-react'
 import type { LibraryFile, Ref } from '../../../packages/contracts/index.ts'
 import { filePath, useApp } from '../client.ts'
@@ -13,6 +13,7 @@ import './library.css'
 export function Attachment({ value }: { value: Ref & { at?: number } }) {
   const app = useApp()
   const [broken, setBroken] = useState(false)
+  const [loaded, setLoaded] = useState<{ src: string; ratio?: number }>()
   const row = app.state.files.find((f) => f.file === value.file && f.version === value.version)
   const open = () => app.open('library', value.file + ':' + value.version)
   const kind = row ? kindOf(row) : 'other'
@@ -22,17 +23,42 @@ export function Attachment({ value }: { value: Ref & { at?: number } }) {
   if (row && !broken && (kind === 'image' || kind === 'video')) {
     const media = { src: filePath(value), onError: () => setBroken(true) }
     return (
-      <button type="button" className="rk-att-media" onClick={open} title="Open in Library">
-        {kind === 'image' ? (
-          <img {...media} alt={name} loading="lazy" />
-        ) : (
-          <>
-            <video {...media} preload="metadata" muted playsInline aria-hidden />
-            <span className="rk-att-caption">
-              <Play size={14} aria-hidden />
-              <span className="rk-att-name">{name}</span>
-            </span>
-          </>
+      <button
+        type="button"
+        className="rk-att-media"
+        style={{ '--ratio': loaded?.ratio } as CSSProperties}
+        onClick={open}
+        title="Open in Library"
+      >
+        <span className="rk-att-frame" data-loading={loaded?.src !== media.src || undefined}>
+          {kind === 'image' ? (
+            <img
+              {...media}
+              alt={name}
+              loading="lazy"
+              onLoad={({ currentTarget: image }) => {
+                setLoaded({
+                  src: media.src,
+                  ratio: image.naturalHeight ? image.naturalWidth / image.naturalHeight : undefined,
+                })
+              }}
+            />
+          ) : (
+            <video
+              {...media}
+              preload="metadata"
+              muted
+              playsInline
+              aria-hidden
+              onLoadedMetadata={() => setLoaded({ src: media.src })}
+            />
+          )}
+        </span>
+        {kind === 'video' && (
+          <span className="rk-att-caption">
+            <Play size={14} aria-hidden />
+            <span className="rk-att-name">{name}</span>
+          </span>
         )}
       </button>
     )
