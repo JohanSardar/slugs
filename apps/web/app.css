@@ -919,21 +919,6 @@
 .rk-inspector-body:has(.rk-pr) {
   overflow: hidden;
 }
-.rk-settings h3 {
-  font-size: var(--gh-sm);
-  font-weight: 560;
-  color: var(--muted);
-  margin: 4px 8px 6px;
-}
-.rk-settings p,
-.rk-settings a {
-  margin: 6px 8px;
-  font-size: calc(var(--size) - 1px);
-}
-.rk-settings .rk-row {
-  min-height: 36px;
-  color: var(--ink);
-}
 .rk-saved {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
