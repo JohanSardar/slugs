@@ -3,6 +3,7 @@ import { diagnosticRoutes } from './diagnostics.ts'
 import { computerRoutes } from './computers.ts'
 import { capabilityRoutes } from './capabilities.ts'
 import { closeRelays } from '../../packages/computers/relay.ts'
+import { prepareImage } from '../../packages/computers/docker.ts'
 import { Hono, type Context } from 'hono'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
@@ -135,6 +136,7 @@ const server = serve({ fetch: app.fetch, port, hostname }, () => {
   process.send?.('ready')
 })
 acceptLinks(db, server as import('node:http').Server, known)
+void prepareImage()
 let closing = false
 async function stop() {
   if (closing) return
