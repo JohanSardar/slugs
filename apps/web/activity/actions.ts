@@ -86,8 +86,7 @@ export function describeAction(
       return area ? `Search ${area}` : 'Search'
     }
     case 'delegate': {
-      const verb = typeof args?.peer === 'string' && args.peer ? 'Hand off to peer' : 'Start helper'
-      return typeof args?.title === 'string' ? `${verb} · ${args.title}` : verb
+      return typeof args?.title === 'string' ? `Start helper · ${args.title}` : 'Start helper'
     }
     case 'ask':
       return 'Ask for input'

@@ -7,11 +7,11 @@ import type { ask } from './decisions.ts'
 import type { registry } from './effects.ts'
 import type { Job } from './work.ts'
 
-type Profile = Pick<Rink, 'id' | 'name' | 'mark' | 'revision' | 'mode' | 'contacts' | 'mind'>
+type Profile = Pick<Rink, 'id' | 'name' | 'mark' | 'revision' | 'mode' | 'mind'>
 
 const text = z.string().trim().min(1)
 const change = z.strictObject({
-  target: text.describe('new, self or a listed peer ID'),
+  target: z.enum(['new', 'self']),
   name: text.optional().describe('For creation or a requested rename only'),
   files: z
     .array(
@@ -32,21 +32,18 @@ const change = z.strictObject({
     .describe('For self edits, request a preview when asked or uncertain in Auto.'),
 })
 
-// Serialize with manual edits and contact revocations. A contact allows a blind
-// proposal only. Do not let the model probe a file's contents or existence.
-async function profiles(tx: Tx, j: Job, id = j.rink) {
+// Serialize with manual edits. A new Rink is created from the author's chat only.
+async function profiles(tx: Tx, j: Job) {
   if (j.kind !== 'chat' || j.parent || !j.origin) return
   const rows = await tx.all<Profile>(
-    `select r.id,r.name,r.mark,r.revision,r.mode,r.contacts,r.mind
+    `select r.id,r.name,r.mark,r.revision,r.mode,r.mind
        from rinks r join chats c on c.id=$2 and c.members=array[$1::text]
        join messages m on m.chat=c.id and m.id=$3 and m.role='user'
-       where c.kind in ('main','chat') and not c.temporary and r.id=any($4)
-       order by r.id for update of r for share of c`,
-    [j.rink, j.chat, j.origin, [j.rink, id]],
+       where c.kind in ('main','chat') and not c.temporary and r.id=$1
+       for update of r for share of c`,
+    [j.rink, j.chat, j.origin],
   )
-  const author = rows.find((r) => r.id === j.rink)
-  const target = rows.find((r) => r.id === id)
-  if (author && target && (id === j.rink || author.contacts.includes(id))) return { author, target }
+  return rows[0]
 }
 
 const stale = 'The profile or its access changed. Nothing was saved.'
@@ -69,17 +66,20 @@ async function save(tx: Tx, j: Job, proposal: RinkProposal, current: Profile) {
   )
   return {
     saved: create
-      ? 'Created with a main chat and no account or contact grants. The owner can open it from the sidebar.'
+      ? 'Created with a main chat and no account grants. The owner can open it from the sidebar.'
       : 'Changes already applied to the Rink.',
   }
 }
 
 export async function approveRink(tx: Tx, j: Job, proposal: RinkProposal) {
   const { subject } = proposal
-  const live = await profiles(tx, j, subject.kind === 'edit' ? subject.id : undefined)
-  if (!live || (subject.kind === 'edit' && live.target.revision !== subject.revision))
+  const live = await profiles(tx, j)
+  if (
+    !live ||
+    (subject.kind === 'edit' && (live.id !== subject.id || live.revision !== subject.revision))
+  )
     return { error: stale }
-  return save(tx, j, proposal, live.target)
+  return save(tx, j, proposal, live)
 }
 
 export function registerTeach(
@@ -99,16 +99,12 @@ export function registerTeach(
     return
   add(
     'configure_rink',
-    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. The owner reviews creation and peer edits. Self edits follow your mode. Permissions are outside this tool.',
+    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. The owner reviews creation. Self edits follow your mode. Permissions are outside this tool.',
     change,
     async (tx, v, call) => {
-      const peer = v.target !== 'new' && v.target !== 'self' ? v.target : undefined
-      if (peer && !rink.contacts.includes(peer))
-        throw new Problem('Use new, self or a listed peer ID.')
       if (v.target === 'new' && !v.name) throw new Problem('Provide a name for the new Rink.')
-      const live = await profiles(tx, j, peer)
-      if (!live || live.author.revision !== rink.revision) throw new Problem(stale, 409)
-      const { target } = live
+      const target = await profiles(tx, j)
+      if (!target || target.revision !== rink.revision) throw new Problem(stale, 409)
       const subject: RinkProposal['subject'] =
         v.target === 'new'
           ? {
@@ -148,7 +144,7 @@ export function registerTeach(
       }
       if (subject.kind === 'edit' && !proposal.rename && !files.length)
         throw new Problem('Supply a new name or changed files. This tool cannot grant access.')
-      if (v.target !== 'self' || live.author.mode === 'ask' || v.review) {
+      if (v.target !== 'self' || target.mode === 'ask' || v.review) {
         const question =
           subject.kind === 'new' ? 'Create ' + subject.name + '?' : 'Apply these changes?'
         return request(tx, j, call, question, proposal)

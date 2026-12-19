@@ -2,7 +2,6 @@ import type { Chat, Message, Part, Run, Submission, RunAction } from '../contrac
 import { ReviewRequired } from '../access/handoff.ts'
 import { canLinkQuote } from '../contracts/quotes.ts'
 import { requireComputer } from '../db/workspace.ts'
-import { checkReturn, requireExchange } from './peers.ts'
 import { joinedReady, type JoinedWork } from './joins.ts'
 import { id, digest, Problem, type DB, type Tx } from '../db/index.ts'
 
@@ -27,7 +26,6 @@ export type Job = Run & {
     routineTrigger?: string
     routine?: string
     followup?: boolean
-    peerReturn?: string
     joinedQuestion?: string
     delegatedBy?: string
     joinRevision?: number
@@ -304,15 +302,7 @@ export async function lockRun(tx: Tx, j: Job) {
   return live
 }
 export async function guard(tx: Tx, j: Job) {
-  const live = await lockRun(tx, j)
-  await checkAccess(tx, live, j.joined)
-  return live
-}
-export async function checkAccess(tx: Tx, j: Job, joined = j.joined) {
-  await checkReturn(tx, j)
-  for (const child of joined ?? [])
-    if (child.kind === 'peer' && child.requestedByRevision === j.revision)
-      await requireExchange(tx, j, child)
+  return lockRun(tx, j)
 }
 // A delayed send still belongs to this Run and its current mode. Keep the
 // shared mode lock only until the request is handed to the socket.
@@ -489,17 +479,14 @@ export async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) 
 export async function returnToRink(tx: Tx, j: Job, message: string, tag: string) {
   const parent = await tx.one<Job>('select * from runs where id=$1', [j.parent])
   if (parent.state === 'stopped') return
-  const owner = parent.rink
-  const remote = j.chat !== parent.chat
-  if (remote && tag !== 'result') await requireExchange(tx, parent, j)
   return enqueue(
     tx,
     {
       kind: 'chat',
       chat: parent.chat,
-      rink: owner,
+      rink: parent.rink,
       title: j.title,
-      input: remote ? '' : message,
+      input: message,
       // A follow-up in the requesting chat keeps that turn's model and effort.
       ...(parent.kind === 'chat' ? { model: parent.model, effort: parent.effort } : {}),
       payload: {
@@ -510,7 +497,6 @@ export async function returnToRink(tx: Tx, j: Job, message: string, tag: string)
           j.payload.joinRevision && tag.startsWith('question/')
             ? tag.slice('question/'.length)
             : undefined,
-        peerReturn: remote ? tag.replace('question/', '') : undefined,
       },
       delivery: [j.id, j.revision, tag].join('/'),
     },
@@ -519,14 +505,8 @@ export async function returnToRink(tx: Tx, j: Job, message: string, tag: string)
 }
 export async function complete(tx: Tx, j: Job, answer: string, parts: Part[]) {
   await guard(tx, j)
-  if (j.kind === 'helper' || j.kind === 'peer') {
+  if (j.kind === 'helper') {
     await transition(tx, j, 'done', { result: answer })
-    if (
-      j.kind === 'peer' &&
-      (!j.payload.joinRevision ||
-        j.chat !== (await tx.one('select chat from runs where id=$1', [j.parent])).chat)
-    )
-      await publish(tx, j, answer, parts)
     if (!j.payload.joinRevision)
       await returnToRink(tx, j, JSON.stringify({ report: answer }), 'result')
   } else {

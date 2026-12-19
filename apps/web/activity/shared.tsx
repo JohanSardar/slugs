@@ -17,7 +17,6 @@ import {
   Clock3,
   FileText,
   MessageSquare,
-  MessagesSquare,
   type LucideIcon,
 } from 'lucide-react'
 import type { InstanceState, Ref, Run } from '../../../packages/contracts/index.ts'
@@ -88,7 +87,6 @@ function clock(date: Date) {
 export const kindLabels: Record<Run['kind'], string> = {
   chat: 'Conversation',
   helper: 'Helper',
-  peer: 'Peer',
   routine: 'Routine',
 }
 
@@ -96,7 +94,6 @@ export const workIcons: Record<Run['kind'], LucideIcon> = {
   chat: MessageSquare,
   helper: Bot,
   routine: Clock3,
-  peer: MessagesSquare,
 }
 
 export function chatLabel(chatId: string, rinkId: string | undefined, state: InstanceState) {

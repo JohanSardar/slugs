@@ -8,7 +8,7 @@ import {
 } from '@earendil-works/pi-ai'
 import { calculateContextTokens, estimateMessageTokens, estimateTextTokens } from './estimate.ts'
 import { digest, Problem, type DB } from '../db/index.ts'
-import { checkAccess, type Job } from './work.ts'
+import type { Job } from './work.ts'
 
 // Pi can also flag successful replies above a catalog window. Never discard a
 // completed answer, or turn a provider's access or capacity error into a retry.
@@ -164,7 +164,6 @@ export async function extend(
       await db.tx(async (tx) => {
         // Only closed messages enter this cache. Restore checks their IDs and
         // digest, even if the current instruction changed during the request.
-        await checkAccess(tx, job)
         await tx.all(
           `insert into checkpoints(lane,through,summary,source_ids,digest) values($1,$2,$3,$4,$5)
            on conflict(lane,through) do update

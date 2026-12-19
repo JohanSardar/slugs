@@ -1,5 +1,4 @@
 import { CronDate } from 'cron-parser'
-import { contacts, peerInput } from './peers.ts'
 import { joinedWork } from './joins.ts'
 import { relaySource } from './decisions.ts'
 import { readable } from './memory.ts'
@@ -193,7 +192,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
     accounts,
     work,
     pendingQuestions,
-    peers,
     screens,
     changes,
     machines,
@@ -216,9 +214,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       ? db.all(
           `with source as (${relaySource})
            select d.id,d.kind,h.title,d.question,
-              case when h.payload ? 'followup' then p.id else h.id end work,
-              case when d.kind='internal' then h.chat else p.chat end source_chat,
-              case when d.kind='internal' then h.rink else p.rink end source_rink
+              case when h.payload ? 'followup' then p.id else h.id end work
            from decisions d join runs h on d.run=h.id left join runs p on p.id=h.parent
            left join runs relay on relay.delivery=concat(h.id,'/',d.revision,'/question/',d.id)
            where d.resolved is null and h.revision=d.revision and h.state in ('running','waiting') and
@@ -232,7 +228,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
           [j.id, j.chat, j.rink, !!j.payload.followup],
         )
       : [],
-    contacts(db, j),
     db.all<{
       id: string
       name: string
@@ -269,17 +264,14 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
         )
       : [],
   ])
-  const allowedPeers = new Set(peers.map((p) => p.id))
-  j.joined = await joinedWork(db, j, allowedPeers)
-  const questions = pendingQuestions
-    .filter((q) => !q.source_chat || q.source_chat === j.chat || allowedPeers.has(q.source_rink))
-    .map(({ id, kind, work: job, title, question }) => ({
-      id,
-      kind,
-      work: work.find((w) => w.id === job)?.id,
-      title,
-      question,
-    }))
+  j.joined = await joinedWork(db, j)
+  const questions = pendingQuestions.map(({ id, kind, work: job, title, question }) => ({
+    id,
+    kind,
+    work: work.find((w) => w.id === job)?.id,
+    title,
+    question,
+  }))
   const zone =
     j.payload.scheduleZone ??
     j.payload.ownerZone ??
@@ -294,7 +286,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
     now: new CronDate(new Date(), zone).toJSON(),
     zone,
     conversation,
-    peers,
     ...(directResponders.length ? { directResponders } : {}),
     work,
     questions,
@@ -334,16 +325,15 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
           ),
           handovers: await db.all(
             `select r.id,r.title,r.kind,r.state,case when r.state='done' then r.result end result from runs r
-          where r.parent=(select parent from runs where id=$1) and r.id<>$1 and r.kind in ('helper','peer')
-            and not r.payload ? 'joinRevision'
-            and (r.chat=$2 or r.rink=any($3)) order by r.seq`,
-            [j.payload.source, j.chat, [...allowedPeers]],
+          where r.parent=(select parent from runs where id=$1) and r.id<>$1 and r.kind='helper'
+            and not r.payload ? 'joinRevision' and r.chat=$2 order by r.seq`,
+            [j.payload.source, j.chat],
           ),
         }
       : {}),
   }
   const attachments: Media = []
-  let body = j.payload.peerReturn ? await db.tx((tx) => peerInput(tx, j)) : j.input
+  let body = j.input
   if (j.origin) {
     const m = await db.one<Message>('select * from messages where id=$1', [j.origin])
     if (m.reply) {

@@ -1,12 +1,14 @@
 import type { ChatSetup } from '../contracts/index.ts'
 import { setupAnswer } from './setup.ts'
-import { requireExchange, checkReturn, relayInstruction } from './peers.ts'
 import { id, Problem, type Tx } from '../db/index.ts'
 import { type Job, notify, transition, returnToRink } from './work.ts'
 import { approveRink } from './teach.ts'
 import { receipt, reply } from './effects.ts'
 import type { RinkProposal } from '../contracts/teach.ts'
 import type { Action } from '../tools/connections.ts'
+
+export const relayInstruction =
+  'Handle only this question. Use respond for a known answer. To keep it pending for the owner, use ask in Needs you. A response ends the wait.'
 
 export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
   if ('google' in action && action.google) {
@@ -34,7 +36,7 @@ export async function ask(
   action?: Action | RinkProposal | ChatSetup,
 ) {
   const key = id()
-  const up = !action && ['helper', 'peer'].includes(j.kind)
+  const up = !action && j.kind === 'helper'
   const kind = action && action.target !== 'setup' ? 'approval' : up ? 'internal' : 'answer'
   await tx.all(
     'insert into decisions(id,run,revision,call,kind,question,action) values ($1,$2,$3,$4,$5,$6,$7)',
@@ -106,7 +108,6 @@ export async function answerDecision(
           )
         : null
     if (!source) throw new Problem('Only a new owner message in this conversation can answer.', 403)
-    await checkReturn(tx, j)
     // Commit the relay and both participants before the original job can resume.
     // A second responder also shares the question's write fence.
     await tx.all(
@@ -122,9 +123,7 @@ export async function answerDecision(
     const parent = await tx.one<Job>('select * from runs where id=$1', [j.parent])
     if (parent.chat !== by.chat || parent.rink !== by.rink)
       throw new Problem('Only the requesting Rink may answer.', 403)
-    await requireExchange(tx, parent, j)
   } else if (d.kind === 'internal') throw new Problem('This question goes through the Rink.', 403)
-  else if (d.kind === 'answer') await checkReturn(tx, j)
   if (setupId) {
     if (by || d.kind !== 'answer' || d.action?.target !== 'setup')
       throw new Problem('This question isn’t waiting for setup.', 409)

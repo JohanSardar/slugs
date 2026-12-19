@@ -46,7 +46,6 @@ const pages = {
   memory: 'Memory',
   models: 'More models',
   sharing: 'Memory sharing',
-  contacts: 'Contacts',
   capabilities: 'What it can do now',
   usage: 'Usage',
   context: 'Current context',
@@ -65,7 +64,6 @@ function setup(rink: Rink) {
     fallbacks: rink.fallbacks,
     auto_models: rink.auto_models,
     shares: rink.shares,
-    contacts: rink.contacts,
   }
 }
 const sameSetup = (a: Rink, b: Rink) => JSON.stringify(setup(a)) === JSON.stringify(setup(b))
@@ -132,7 +130,6 @@ export function SettingsView({ rink, page: name }: { rink: Rink; page?: string }
         {!page && <Home rink={rink} draft={draft} edit={edit} />}
         {page === 'models' && <MoreModels draft={draft} edit={edit} />}
         {page === 'sharing' && <Sharing rink={rink} draft={draft} edit={edit} />}
-        {page === 'contacts' && <Contacts rink={rink} draft={draft} edit={edit} />}
         {page === 'capabilities' && <CapabilitiesView rink={rink} />}
         {page === 'usage' && (
           <div className="rk-rink-settings">
@@ -327,15 +324,6 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
                 description="Who can read all its memories"
                 value={some(draft.shares.length)}
                 onOpen={open('sharing', 'settings/sharing')}
-              />
-            )}
-            {peers > 0 && (
-              <LinkRow
-                id="contacts"
-                title={pages.contacts}
-                description="Rinks it can send work to"
-                value={some(draft.contacts.length)}
-                onOpen={open('contacts', 'settings/contacts')}
               />
             )}
             <LinkRow
@@ -667,24 +655,6 @@ function Sharing({ rink, draft, edit }: Editing & { rink: Rink }) {
           .
         </p>
       )}
-    </div>
-  )
-}
-
-function Contacts({ rink, draft, edit }: Editing & { rink: Rink }) {
-  return (
-    <div className="rk-rink-settings">
-      <p className="rk-pr-hint">
-        {rink.name} and its Helpers can send requests to these Rinks from private chats. Each one
-        receives the brief in its main chat and can return a result. Files and memory keep their own
-        permissions.
-      </p>
-      <Peers
-        rink={rink}
-        chosen={draft.contacts}
-        label={(name) => `Allow ${rink.name} to contact ${name}`}
-        onChange={(contacts) => edit({ contacts })}
-      />
     </div>
   )
 }

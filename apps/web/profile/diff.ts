@@ -106,14 +106,6 @@ export function compareSnapshots(
     })
   }
 
-  if (!sameList(current.contacts ?? [], target.contacts ?? [])) {
-    fields.push({
-      field: 'Peer contacts',
-      before: formatShares(current.contacts ?? []),
-      after: formatShares(target.contacts ?? []),
-    })
-  }
-
   const files: SnapshotMindDiff[] = []
   for (const file of changedFiles(current, target)) {
     const before = current.mind[file] ?? ''
@@ -166,7 +158,6 @@ export function summarizeDelta(prev: RinkSnapshot | undefined, next: RinkSnapsho
   ) {
     changed.push('models')
   }
-  if (!sameList(prev.contacts ?? [], next.contacts ?? [])) changed.push('peer contacts')
   if (!sameList(prev.shares, next.shares)) changed.push('sharing')
 
   const byChange: Record<FileChange, string[]> = { changed: [], added: [], removed: [] }

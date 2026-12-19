@@ -19,7 +19,6 @@ const settings = z.object({
   mode: z.enum(['ask', 'auto', 'full']),
   mind: z.record(text, z.string()),
   shares: z.array(text),
-  contacts: z.array(text),
 })
 export const profile = settings.partial().strict()
 export const newChat = z.object({
@@ -120,7 +119,6 @@ export async function saveProfile(
     fallbacks: [],
     auto_models: [],
     shares: [],
-    contacts: [],
     ...before,
     ...input,
   })
@@ -130,18 +128,11 @@ export async function saveProfile(
       new Set(v.shares).size
   )
     throw new Problem('Unknown Rink for shared memory')
-  if (
-    v.contacts.length &&
-    (v.contacts.includes(rink) ||
-      (await tx.all('select id from rinks where id=any($1)', [v.contacts])).length !==
-        new Set(v.contacts).size)
-  )
-    throw new Problem('Choose an existing peer Rink')
   const row = await tx.one<Rink>(
     before
       ? `update rinks set name=$2,mark=$3,model=$4,effort=$5,helper_model=$6,
-  fallbacks=$7,mode=$8,mind=$9,shares=$10,contacts=$11,group_description=$12,auto_models=$13,revision=revision+1 where id=$1 returning *`
-      : `insert into rinks(id,name,mark,model,effort,helper_model,fallbacks,mode,mind,shares,contacts,group_description,auto_models) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
+  fallbacks=$7,mode=$8,mind=$9,shares=$10,group_description=$11,auto_models=$12,revision=revision+1 where id=$1 returning *`
+      : `insert into rinks(id,name,mark,model,effort,helper_model,fallbacks,mode,mind,shares,group_description,auto_models) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning *`,
     [
       rink,
       v.name,
@@ -153,7 +144,6 @@ export async function saveProfile(
       v.mode,
       v.mind,
       v.shares,
-      v.contacts,
       v.group_description,
       v.auto_models,
     ],

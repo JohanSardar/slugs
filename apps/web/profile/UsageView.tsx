@@ -98,8 +98,8 @@ export function UsageView({ rink }: { rink: Rink }) {
   return (
     <>
       <p className="rk-pr-hint">
-        Each model call this Rink made, including its Helpers, Reviews, Routines and work for peer
-        Rinks. Read from this Instance’s saved records.
+        Each model call this Rink made, including its Helpers and Routines. Read from this
+        Instance’s saved records.
       </p>
       {error && (
         <ProfileNotice message={error}>

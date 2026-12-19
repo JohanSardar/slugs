@@ -22,7 +22,6 @@ export type Rink = {
   auto_models: string[]
   mind: Mind
   shares: string[]
-  contacts: string[]
   revision: number
 }
 export type Chat = {
@@ -95,7 +94,7 @@ export type Run = {
   parent: string | null
   root: string
   origin: string | null
-  kind: 'chat' | 'helper' | 'routine' | 'peer'
+  kind: 'chat' | 'helper' | 'routine'
   routine?: string | null
   occurrence?: string | null
   quiet?: boolean
