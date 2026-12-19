@@ -449,15 +449,14 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
         await db.tx(async (tx) => {
           await guard(tx, j)
           await tx.all(
-            `insert into contexts(run,generation,revision,system_prompt,dynamic_context,history,tools,pi,model,checkpoint)
-        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict(run,generation,model) do update
-        set checkpoint=excluded.checkpoint,dynamic_context=excluded.dynamic_context`,
+            `insert into contexts(run,generation,revision,system_prompt,history,tools,pi,model,checkpoint)
+        values($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict(run,generation,model) do update
+        set checkpoint=excluded.checkpoint`,
             [
               j.id,
               j.generation,
               j.revision,
               system,
-              listed,
               prior.map((m) => m.id),
               JSON.stringify(definitions),
               PI_AI_VERSION,

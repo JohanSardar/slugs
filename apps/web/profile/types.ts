@@ -1,5 +1,5 @@
 import { slugName } from '../../../packages/contracts/identity.ts'
-import type { InstanceState, Mind, Slug } from '../../../packages/contracts/index.ts'
+import type { Mind, Slug } from '../../../packages/contracts/index.ts'
 
 export type SlugSnapshot = {
   name: string
@@ -28,7 +28,6 @@ export type RunDetail = {
     generation: number
     created: string
     system_prompt: string
-    dynamic_context: Record<string, unknown>
     history: string[]
     tools: { name?: string; description?: string }[]
     pi: string
@@ -58,11 +57,6 @@ export { markNames } from '../../../packages/contracts/identity.ts'
 export function slugNameById(id: string | null | undefined, slugs: Slug[]) {
   const slug = slugs.find((item) => item.id === id)
   return slug && slugName(slug, slugs)
-}
-
-export function machineGrant(machine: InstanceState['machines'][number], slug: string) {
-  const status = machine.folder?.active === false ? ', sharing stopped' : ''
-  return `${machine.name} (${machine.grants[slug]}${status})`
 }
 
 /** Zones are checked when a routine is saved. */
