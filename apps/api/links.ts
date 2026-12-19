@@ -5,9 +5,7 @@ import { WebSocket, WebSocketServer } from 'ws'
 import { z } from 'zod'
 import { seal, unseal } from '../../packages/access/index.ts'
 import { digest, id, localKey, Problem, secret, type DB } from '../../packages/db/index.ts'
-import type { LinkCancel, LinkRequest, LinkResponse } from '../../packages/machines/link.ts'
-import { controlAction } from '../../packages/machines/control.ts'
-import { MachineBridgeError, machineControl } from '../../packages/machines/client.ts'
+import type { LinkRequest, LinkResponse } from '../../packages/machines/link.ts'
 import { identity, listen } from '../../packages/machines/connect.ts'
 import { advertise } from '../../packages/machines/bonjour.ts'
 import type { App } from './models.ts'
@@ -83,9 +81,7 @@ export async function revokeLinks(db: DB, device: string) {
 async function forward(entry: Live, req: IncomingMessage): Promise<Reply> {
   const chunks: Buffer[] = []
   for await (const chunk of req) chunks.push(chunk as Buffer)
-  // Mac control is the only POST. The Mac checks its own switches and asks the owner.
-  const post = req.method === 'POST' && req.url === '/v1/control'
-  if (req.method !== 'GET' && req.method !== 'PUT' && !post) return error(405, 'Method not allowed')
+  if (req.method !== 'GET' && req.method !== 'PUT') return error(405, 'Method not allowed')
   if (entry.ws.readyState !== WebSocket.OPEN)
     return error(409, 'the Mac went offline before this request reached it')
   const request: LinkRequest = {
@@ -97,12 +93,6 @@ async function forward(entry: Live, req: IncomingMessage): Promise<Reply> {
     body: req.method === 'GET' ? undefined : Buffer.concat(chunks).toString('base64'),
   }
   const reply = new Promise<Reply>((resolve) => entry.pending.set(request.id, resolve))
-  // A control request can wait on the owner. If the asker leaves, withdraw it.
-  if (post)
-    req.socket.once('close', () => {
-      if (entry.pending.has(request.id) && entry.ws.readyState === WebSocket.OPEN)
-        entry.ws.send(JSON.stringify({ type: 'cancel', id: request.id } satisfies LinkCancel))
-    })
   entry.ws.send(JSON.stringify(request), (failure) => {
     const settle = failure && entry.pending.get(request.id)
     if (!settle) return
@@ -224,7 +214,6 @@ function reachability() {
 const stopReach: (() => unknown)[] = []
 
 export async function remoteFolders(app: App, db: DB) {
-  controlRoute(app, db)
   app.get('/api/connect', (c) => {
     const { relay, allow } = reachability()
     if (!relay || !allow) return c.json({ enabled: false })
@@ -290,38 +279,6 @@ export async function remoteFolders(app: App, db: DB) {
     })
     if (replaced) closeLink(key, 4001)
     return c.json({ id: key, secret: credential })
-  })
-}
-
-// A paired device asks the Mac behind a folder link to act. The Mac answers only
-// for capabilities its owner turned on there, and only after they allow it there.
-function controlRoute(app: App, db: DB) {
-  app.post('/api/machines/:id/control', async (c) => {
-    const key = c.req.param('id')
-    const { action } = z.strictObject({ action: controlAction }).parse(await c.req.json())
-    const row = await db.first<{ url: string; encrypted: string; name: string; device: string }>(
-      `select m.url,m.encrypted,d.name as device from machines m, devices d
-       where m.id=$1 and m.link_secret is not null and d.id=$2`,
-      [key, c.get('device')],
-    )
-    if (!row)
-      throw new Problem('Only a Mac sharing a folder from the Slugs app can be controlled.', 404)
-    if (!row.url) throw new Problem('The Mac is offline. Nothing was sent.', 409)
-    try {
-      const result = await machineControl(
-        { url: row.url, token: unseal(row.encrypted, key) },
-        action,
-        { from: 'Your device “' + row.device + '”', signal: c.req.raw.signal },
-      )
-      return c.json(result)
-    } catch (failure) {
-      if (failure instanceof MachineBridgeError)
-        throw new Problem(
-          'The Mac answered: ' + failure.message + '.',
-          failure.status === 403 ? 403 : 409,
-        )
-      throw failure
-    }
   })
 }
 

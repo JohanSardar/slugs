@@ -5,7 +5,6 @@ import { registerFind } from './find.ts'
 import { registerTeach } from './teach.ts'
 import { registerMemory } from './memory.ts'
 import { remote, remoteAction } from '../tools/remote.ts'
-import { macArgs, prepareMac } from '../tools/mac.ts'
 import { z } from 'zod'
 import { type DB, Problem } from '../db/index.ts'
 import type { Chat, ModelOption, Slug, Rule } from '../contracts/index.ts'
@@ -32,7 +31,6 @@ export function makeTools(
     accounts: unknown[]
     machines: unknown[]
     screens: { id: string }[]
-    capabilities?: { mac: unknown[] }
   },
   modelOptions: () => Promise<ModelOption[]>,
   memoryRoom: () => number,
@@ -322,13 +320,6 @@ export function makeTools(
       'Use an authorized Computer or linked Machine. Import to the Library or export an exact version. Machine paths are relative to the shared folder. List "." for its root.',
       remote,
       async (tx, v) => ({ action: await remoteAction(tx, j, v) }),
-    )
-  if (available.capabilities?.mac.length)
-    add(
-      'mac',
-      'Ask a linked Mac in mac[] for a screenshot (whole screen or region), what the owner points at, the clipboard, to open an app or to run a shell command in its shared folder. The owner approves each request on the Mac.',
-      macArgs,
-      async (tx, v) => ({ action: await prepareMac(tx, j, v) }),
     )
   return tools
 }

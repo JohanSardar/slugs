@@ -3,7 +3,6 @@ import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { BlockList, isIP } from 'node:net'
 import { handoff, type Handoff } from '../access/handoff.ts'
-import type { ControlAction, ControlResult } from './control.ts'
 import type { DirEntry } from './path.ts'
 
 const TOKEN_PATTERN = /^[\x21-\x7e]+$/
@@ -93,12 +92,11 @@ function parseErrorMessage(body: Uint8Array, status: number, secretToken: string
 
 async function sendBridgeRequest(
   machine: Machine,
-  method: 'GET' | 'PUT' | 'POST',
+  method: 'GET' | 'PUT',
   endpoint: string,
   path: string | undefined,
   body?: Uint8Array,
   signal?: AbortSignal,
-  contentType = 'application/octet-stream',
 ): Promise<{ status: number; body: Uint8Array }> {
   if (signal?.aborted) {
     throw abortError(signal)
@@ -121,7 +119,7 @@ async function sendBridgeRequest(
   let payload: Buffer | undefined
   if (body !== undefined) {
     payload = Buffer.from(body.buffer, body.byteOffset, body.byteLength)
-    headers['content-type'] = contentType
+    headers['content-type'] = 'application/octet-stream'
     headers['content-length'] = String(payload.byteLength)
   }
 
@@ -296,37 +294,5 @@ export async function machineWrite(
     throw new MachineBridgeError(parseErrorMessage(response.body, response.status, machine.token), {
       status: response.status,
     })
-  }
-}
-
-/**
- * Ask the Mac that shared this Machine to act. The owner must have turned the
- * capability on for this Machine on the Mac and must allow this request there.
- * `from` names the asker in the question the owner sees.
- */
-export async function machineControl(
-  machine: Machine,
-  action: ControlAction,
-  options: { from?: string; signal?: AbortSignal } = {},
-): Promise<ControlResult> {
-  const body = new TextEncoder().encode(JSON.stringify({ action, from: options.from }))
-  const response = await sendBridgeRequest(
-    machine,
-    'POST',
-    '/v1/control',
-    undefined,
-    body,
-    options.signal,
-    'application/json',
-  )
-  if (response.status !== 200) {
-    throw new MachineBridgeError(parseErrorMessage(response.body, response.status, machine.token), {
-      status: response.status,
-    })
-  }
-  try {
-    return JSON.parse(Buffer.from(response.body).toString('utf8')) as ControlResult
-  } catch {
-    throw new MachineBridgeError('Machine bridge returned invalid JSON')
   }
 }

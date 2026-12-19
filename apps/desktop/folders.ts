@@ -1,5 +1,4 @@
 import {
-  app,
   dialog,
   ipcMain,
   type BrowserWindow,
@@ -11,8 +10,6 @@ import { randomUUID } from 'node:crypto'
 import type { InstanceState } from '../../packages/contracts/index.ts'
 import { slugName } from '../../packages/contracts/identity.ts'
 import type { FolderResult } from '../web/desktop.ts'
-import type { Capability } from '../../packages/machines/control.ts'
-import type { ApprovalAsk } from '../../packages/machines/link.ts'
 
 type Resume = { id: string; version: number }
 /** The local supervised Instance has an instance process. A remote one has only its origin. */
@@ -25,81 +22,6 @@ const unreachable = {
 const unreadable = { error: 'Couldn’t open this folder. Check Mac permissions and try again.' }
 // One process per folder shared with a remote Instance, until Slugs quits.
 const links = new Map<string, ChildProcess>()
-// Mac control for each link. Every capability starts off and ends with the link.
-type Control = { origin: string; name: string; enabled: Set<Capability> }
-const controls = new Map<string, Control>()
-let changed = () => {}
-/** The desktop menu rebuilds when links or their switches change. */
-export function onLinksChanged(callback: () => void) {
-  changed = callback
-}
-export function controlLinks() {
-  return [...controls].map(([id, c]) => ({
-    id,
-    label: c.name + ' — ' + new URL(c.origin).host,
-    enabled: [...c.enabled],
-  }))
-}
-export function setControl(id: string, capability: Capability, on: boolean) {
-  const entry = controls.get(id)
-  const child = links.get(id)
-  if (!entry || !child?.connected) return
-  if (on) entry.enabled.add(capability)
-  else entry.enabled.delete(capability)
-  child.send({ type: 'control', enabled: [...entry.enabled] })
-  changed()
-}
-
-// One question at a time. Deny is the default, so a stray Return refuses.
-let asking = Promise.resolve()
-function ask(
-  child: ChildProcess,
-  host: string,
-  request: ApprovalAsk,
-  cancels: Map<number, AbortController>,
-) {
-  const stop = new AbortController()
-  cancels.set(request.id, stop)
-  asking = asking.then(async () => {
-    let allowed = false
-    try {
-      if (!stop.signal.aborted) {
-        app.dock?.bounce('critical')
-        app.focus({ steal: true })
-        const { response } = await dialog.showMessageBox({
-          type: 'warning',
-          message: request.message,
-          detail: 'From the Instance at ' + host + '.\n\n' + request.detail,
-          buttons: ['Deny', 'Allow once'],
-          defaultId: 0,
-          cancelId: 0,
-          signal: stop.signal,
-        })
-        allowed = response === 1 && !stop.signal.aborted
-      }
-    } catch {
-      allowed = false
-    }
-    cancels.delete(request.id)
-    if (child.connected) child.send({ type: 'approval', id: request.id, allowed })
-  })
-}
-function watchControl(id: string, child: ChildProcess, origin: string, name: string) {
-  const host = new URL(origin).host
-  const cancels = new Map<number, AbortController>()
-  controls.set(id, { origin, name, enabled: new Set() })
-  child.on('message', (m: ApprovalAsk | { type: 'approval-cancel'; id: number }) => {
-    if (m?.type === 'approve' && Number.isSafeInteger(m.id)) ask(child, host, m, cancels)
-    else if (m?.type === 'approval-cancel') cancels.get(m.id)?.abort()
-  })
-  child.once('exit', () => {
-    for (const stop of cancels.values()) stop.abort()
-    if (links.get(id) === child || !links.has(id)) controls.delete(id)
-    changed()
-  })
-  changed()
-}
-
 function share(instance: ChildProcess, device: string, folder: string, resume?: Resume) {
   const request = randomUUID()
   return new Promise<FolderResult>((resolve) => {
@@ -181,7 +103,6 @@ async function link(
     child.once('exit', () => {
       if (links.get(id!) === child) links.delete(id!)
     })
-    watchControl(id, child, origin, name)
     child.send({ type: 'connect', origin, id, secret: body.secret }, () => {})
     return { id }
   } finally {

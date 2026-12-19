@@ -1,6 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
 import { remoteCall } from '../tools/remote.ts'
-import { macCall } from '../tools/mac.ts'
 import { type AgentTool, type AgentToolResult } from '@earendil-works/pi-agent-core'
 import { z } from 'zod'
 import { guard, type Job } from './work.ts'
@@ -91,7 +90,6 @@ export async function perform(
     if (typeof action === 'function') result = reply({ value: await action(signal) })
     else if (action.target === 'computer' || action.target === 'machine')
       result = reply(await remoteCall(db, j, action, signal))
-    else if (action.target === 'capability') result = reply(await macCall(db, j, action, signal))
     else {
       const value = await dispatch(db, j, action, signal)
       result = reply({
