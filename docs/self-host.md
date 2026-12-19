@@ -114,53 +114,9 @@ Keep the private settings file separately from the archive. If your Instance use
 
 For an externally managed [vault key](../packages/access/README.md), supply the original `RINKIE_VAULT_KEY` at restore and startup. On Compose, select [compose.vault.yaml](../compose.vault.yaml) with `COMPOSE_FILE=compose.yaml:compose.vault.yaml` or append `:compose.vault.yaml` to your existing list. The base stack leaves this override unset.
 
-Shell exports override your private file. In the commands below, replace `compose.yaml` in each `COMPOSE_FILE` value with your usual selection. For example, with E2B and an external vault use `compose.yaml:compose.e2b.yaml:compose.vault.yaml:compose.backup.yaml` during backup or restore. Leave off only `:compose.backup.yaml` when starting the recovered Instance.
-
-### Encrypted live backup
-
-Use the [backup guide](backup.md) to generate an independent recovery key and choose a schedule and retention policy. The optional [Compose overlay](../compose.backup.yaml) mounts a directory with `config.json` and its recovery key read-only at `/run/rinkie-backup`. The separate archive directory is writable at `/archives`. On a Linux Docker host, give both directories to the container user (UID 1000), set the directories to mode `0700` and set the two settings files to `0600`. Keep a second copy of the key in a different secure location.
-
-In the configuration, use `"directory": "/archives"` and a relative `keyFile` such as `"recovery.key"`, or configure S3 as described in the guide. Include your chosen `schedule` to run automatic backups. Nothing is deleted unless you specify retention. Keep the original Compose project name, set both paths to existing private directories on the Docker host and use the overlay for subsequent starts.
-
-```sh
-export RINKIE_BACKUP_SETTINGS=/srv/rinkie/private
-export RINKIE_BACKUP_ARCHIVES=/mnt/encrypted/rinkie
-export COMPOSE_FILE=compose.yaml:compose.backup.yaml
-docker compose up --build --wait
-docker compose logs rinkie
-config=/run/rinkie-backup/config.json
-docker compose exec -T rinkie node scripts/backup.ts create before-update.rkb --live --config "$config"
-docker compose exec -T rinkie node scripts/backup.ts verify before-update.rkb --config "$config"
-```
-
-For a manual-only deployment use the overlay only on the one-off `docker compose run --rm -T --no-deps rinkie node scripts/backup.ts` commands while the original service runs with the base file. The CLI runs against the same database and home. Inspect logs after enabling a schedule. A backup configuration error leaves the API and worker available.
-
-### Recover an encrypted archive
-
-Rehearse on an isolated host with a new project name, an empty PostgreSQL database and a fresh volume. Keep the original offline during cutover. Restoring the Instance restores device access, pending work and schedules as of the backup. Isolate external connectivity until you are ready for those actions to resume. Use a matching release and supply any externally managed vault key separately.
-
-Keep the backup paths, `config` and the private environment file from above. The one-off container below points the restore command at the new project's database and creates a fresh subdirectory inside the new volume. It refuses a populated database or existing destination. Keep the new project name and `RINKIE_CONTAINER_HOME` in your private environment configuration if you adopt the recovered Instance.
-
-```sh
-export COMPOSE_PROJECT_NAME=rinkie-recovery
-export RINKIE_CONTAINER_HOME=/home/node/.rinkie/restored
-export COMPOSE_FILE=compose.yaml:compose.backup.yaml
-docker compose build rinkie
-docker compose up --wait db
-docker compose run --rm -T --no-deps rinkie sh -ec '
-  export RINKIE_RESTORE_DATABASE_URL="$DATABASE_URL"
-  unset DATABASE_URL
-  node scripts/backup.ts restore before-update.rkb "$RINKIE_HOME" --external --config /run/rinkie-backup/config.json
-'
-export COMPOSE_FILE=compose.yaml
-docker compose up --wait
-```
-
-Check `accountIssues`, a known file version, a saved conversation and connected models. Revoke any device that should no longer have access. Enable a new backup series for this Instance when ready.
-
 ### Offline database and volume copy
 
-For a separate administrator-managed backup, capture both PostgreSQL and the entire Instance volume. Use a new directory on encrypted storage. These commands produce **unencrypted** files. Store the private configuration separately, protect backups with independent encryption and keep the matching source revision. External services, linked Machines and remote Computer disks require separate backups.
+For an administrator-managed backup, capture both PostgreSQL and the entire Instance volume. Use a new directory on encrypted storage. These commands produce **unencrypted** files. Store the private configuration separately, protect backups with independent encryption and keep the matching source revision. External services, linked Machines and remote Computer disks require separate backups.
 
 ```sh
 umask 077
@@ -185,7 +141,5 @@ docker compose up --wait
 Check a saved conversation, download a known file and verify model connections. Reauthenticate expired grants and review device access, including revocations made after the backup. Keep using the recovered project name if you switch to it.
 
 ## Maintaining the installation
-
-For a Git checkout, see [self-hosted updates](updates.md) for checking a channel, applying an update with a verified backup, and recovering when a migration prevents code rollback. Preserve the guided install’s Compose overlays when enabling backups. For example, an HTTPS server with local archives uses `COMPOSE_FILE=compose.yaml:compose.server.yaml:compose.https.yaml:compose.backup.yaml` together with the two backup directories described above. A manual-only backup configuration needs no schedule.
 
 See [extensions](extensions.md) to preview, install and remove skills and Rink templates on a running server.

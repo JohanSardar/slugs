@@ -16,7 +16,6 @@ import {
   Building2,
   ChartNoAxesCombined,
   ChevronRight,
-  DatabaseBackup,
   History,
   MessageSquare,
   Palette,
@@ -45,7 +44,6 @@ import './settings.css'
 const Diagnostics = lazy(async () => ({
   default: (await import('../diagnostics/index.tsx')).Diagnostics,
 }))
-const Backups = lazy(async () => ({ default: (await import('../backups/index.tsx')).Backups }))
 
 type Section = {
   view: View
@@ -63,7 +61,6 @@ const sections: Section[] = [
   { view: 'models', label: 'Providers & Models', icon: Boxes },
   { view: 'devices', label: 'Devices & Account', icon: ShieldCheck, member: true },
   { view: 'workspaces', label: 'Workspaces', icon: Building2, member: true, advanced: true },
-  { view: 'backups', label: 'Backups', icon: DatabaseBackup, advanced: true },
   { view: 'diagnostics', label: 'Diagnostics', icon: ChartNoAxesCombined, advanced: true },
 ]
 
@@ -203,7 +200,6 @@ export function SettingsPage({
                 {section.view === 'models' && <Providers />}
                 {section.view === 'devices' && <Devices />}
                 {section.view === 'workspaces' && <Workspaces />}
-                {section.view === 'backups' && <Backups />}
                 {section.view === 'diagnostics' && <Diagnostics />}
               </Suspense>
             </div>

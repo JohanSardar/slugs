@@ -145,6 +145,6 @@ export function desktopFolders(app: App, db: DB) {
 export async function closeFolders(db: DB) {
   closing = true
   await Promise.all([...live].map(([key, bridge]) => closeFolder(key, bridge)))
-  // Even after a crash or a backup restore, a different launch never uses an old address.
+  // Even after a crash, a different launch never uses an old address.
   if (launch) await db.all(stop, [launch])
 }

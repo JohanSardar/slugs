@@ -49,14 +49,10 @@ export function seal(value: string, context: string): string {
 }
 
 export function unseal(value: string, context: string): string {
-  return unsealWithKey(value, context, vaultKey())
-}
-
-export function unsealWithKey(value: string, context: string, key: Buffer): string {
   const bytes = Buffer.from(value, 'base64url')
   if (bytes.length < 28 || bytes.toString('base64url') !== value)
     throw new Error('Invalid sealed value')
-  const decipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12), {
+  const decipher = createDecipheriv('aes-256-gcm', vaultKey(), bytes.subarray(0, 12), {
     authTagLength: 16,
   })
   decipher.setAAD(Buffer.from(context))

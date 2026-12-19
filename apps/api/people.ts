@@ -19,7 +19,7 @@ export type Role = 'owner' | 'member'
 /** What one person may reach. Workspaces decide which Rinks; Rinks decide which conversations. */
 export type Scope = {
   person: string
-  /** The Instance owner also manages Computers, Machines, accounts and backups. */
+  /** The Instance owner also manages Computers, Machines and accounts. */
   instanceOwner: boolean
   roles: Map<string, Role>
   personal: string
@@ -220,7 +220,7 @@ async function peopleState(db: Query, s: Scope): Promise<PeopleState> {
 }
 
 // Routes a member may call. Each one checks the Workspace itself. Everything
-// else (Computers, Machines, accounts, models, backups, diagnostics, pairing)
+// else (Computers, Machines, accounts, models, diagnostics, pairing)
 // belongs to the Instance owner.
 const memberRoutes: [string, RegExp][] = [
   ['GET', /^\/api\/(state|events|models|voice)$/],

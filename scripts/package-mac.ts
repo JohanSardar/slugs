@@ -150,7 +150,6 @@ function instance() {
   for (const file of [
     'apps/start.ts',
     'apps/postgres.ts',
-    'scripts/backup.ts',
     ...globSync([
       'apps/api/*.ts',
       'apps/worker/*.ts',

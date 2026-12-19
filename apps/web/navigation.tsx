@@ -15,7 +15,6 @@ import {
   Clock3,
   Command,
   ChartNoAxesCombined,
-  DatabaseBackup,
   PenLine,
   MessagesSquare,
   FileText,
@@ -65,7 +64,6 @@ export const views: Record<View, [string, LucideIcon]> = {
   connections: ['Connections', Link2],
   settings: ['Settings', Settings2],
   diagnostics: ['Diagnostics', ChartNoAxesCombined],
-  backups: ['Backups', DatabaseBackup],
   appearance: ['Appearance', Palette],
   devices: ['Devices', ShieldCheck],
   workspaces: ['Workspaces', Building2],
@@ -87,7 +85,6 @@ export const settingsViews: View[] = [
   'models',
   'devices',
   'connections',
-  'backups',
   'diagnostics',
 ]
 /** Views a Workspace member can use. The rest manage the Instance itself. */

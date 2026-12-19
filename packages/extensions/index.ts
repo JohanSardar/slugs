@@ -390,7 +390,7 @@ async function plan(tx: Tx, mode: Mode, rink: string, id: string, pkg?: Package)
     'select name,mind from rinks where id=$1 for update',
     [rink],
   )
-  if (!row) fail('Unknown Rink. List Rinks with node scripts/backup.ts list-rinks.')
+  if (!row) fail('Unknown Rink. List Rinks with node packages/extensions/cli.ts list-rinks.')
   const prior = await tx.first<Installed>('select * from extensions where rink=$1 and id=$2', [
     rink,
     id,
