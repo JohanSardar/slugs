@@ -207,14 +207,6 @@ export async function routineContext(db: DB, { rink, chat, payload }: RoutineRun
      from runs r where ${completed} order by r.updated desc,r.seq desc limit 1`,
     scope,
   )
-  // A check can leave the last note intact. Its receipt already belongs to the run and revision.
-  const savedNote = await db.first(
-    `select r.payload->>'occurrence' occurrence,r.updated "completedAt",e.args->>'note' note
-     from runs r join effects e on e.run=r.id and e.revision=r.revision
-     where ${completed} and e.tool='save_routine_note' and e.state='done'
-     order by r.updated desc,r.seq desc,e.finished desc,e.call desc limit 1`,
-    scope,
-  )
   // Supply the offset at each instant. A watch can cross a clock change.
   const local = (at?: string) => (at && scheduleZone ? new CronDate(at, scheduleZone).toJSON() : at)
   return {
@@ -228,7 +220,6 @@ export async function routineContext(db: DB, { rink, chat, payload }: RoutineRun
     ends_at: local(payload.ends_at),
     eventData,
     previousCheck,
-    savedNote,
   }
 }
 

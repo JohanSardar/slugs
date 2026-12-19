@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
-import { lstat, mkdir, realpath } from 'node:fs/promises'
-import { dirname, join, isAbsolute, normalize } from 'node:path'
+import { mkdir, realpath } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import type { AddTool } from '../agent/effects.ts'
 import { home, Problem } from '../db/index.ts'
@@ -133,109 +133,15 @@ async function run(
   }
 }
 
-async function relative(dir: string, path: string) {
-  if (isAbsolute(path) || path.includes('\0') || path.split('/').includes('..'))
-    throw new Problem('Use a relative path inside the workspace.')
-  let current = dir
-  for (const name of path.split('/')) {
-    current = join(current, name)
-    const stat = await lstat(current).catch((e: NodeJS.ErrnoException) => {
-      if (e.code !== 'ENOENT') throw new Problem('Cannot access workspace path.')
-    })
-    if (stat && !stat.isDirectory() && !stat.isFile())
-      throw new Problem('Expected a regular workspace file or directory.')
-  }
-  return path === '.' ? '.' : './' + normalize(path)
-}
-
-const editScript = `
-const fs = require('node:fs')
-const path = process.argv[1]
-const {oldText,newText} = JSON.parse(fs.readFileSync(0,'utf8'))
-const source = fs.readFileSync(path,'utf8')
-const at = source.indexOf(oldText)
-if (at < 0 || at !== source.lastIndexOf(oldText)) {
-  console.error('Expected one exact match.')
-  process.exit(1)
-}
-fs.writeFileSync(path, source.slice(0,at) + newText + source.slice(at + oldText.length))
-`
-
 export function registerWorkspace(add: AddTool, rink: string, chat?: string) {
-  const path = z.string().min(1)
   const work = () => directory(rink, chat)
   add(
     'bash',
-    'Run Bash in the persistent local workspace, without network access. Use python3 or node for scripts.',
+    'Run Bash in your persistent local workspace, without network access. Read, write and search its files here, and use python3 or node for scripts.',
     z.object({ command: z.string().min(1), ...limits }),
     async (_, v) => ({
       local: async (signal) =>
         run(await work(), ['/bin/bash', '--noprofile', '--norc', '-c', v.command], v, signal),
-    }),
-  )
-  async function fileOp(
-    v: Limits & { path: string },
-    signal: AbortSignal | undefined,
-    command: (path: string) => string[],
-    input?: string,
-  ) {
-    const dir = await work()
-    const result = await run(dir, command(await relative(dir, v.path)), v, signal, input)
-    if (result.exitCode !== 0)
-      throw new Problem(result.output.trim() || 'Workspace operation failed.')
-    return { path: v.path, output: result.output, truncated: result.truncated }
-  }
-  add('read', 'Read a workspace text file.', z.object({ path, ...limits }), async (_, v) => ({
-    local: (signal) => fileOp(v, signal, (p) => ['/bin/cat', p]),
-  }))
-  add(
-    'write',
-    'Create or overwrite a workspace text file, including parent folders.',
-    z.object({ path, content: z.string(), ...limits }),
-    async (_, v) => ({
-      local: (signal) =>
-        fileOp(
-          v,
-          signal,
-          (p) => ['/bin/bash', '-c', 'mkdir -p "$(dirname "$1")" && cat > "$1"', 'write', p],
-          v.content,
-        ),
-    }),
-  )
-  add(
-    'edit',
-    'Replace one exact occurrence in a workspace text file.',
-    z.object({ path, oldText: z.string().min(1), newText: z.string(), ...limits }),
-    async (_, v) => ({
-      local: (signal) =>
-        fileOp(
-          v,
-          signal,
-          (p) => ['/bin/bash', '-c', 'exec node -e "$1" "$2"', 'edit', editScript, p],
-          JSON.stringify(v),
-        ),
-    }),
-  )
-  add(
-    'grep',
-    'Find matching lines by extended regular expression in workspace files.',
-    z.object({ path: path.optional(), pattern: z.string().min(1), ...limits }),
-    async (_, v) => ({
-      local: (signal) =>
-        fileOp({ ...v, path: v.path ?? '.' }, signal, (p) => [
-          '/usr/bin/find',
-          p,
-          '-type',
-          'f',
-          '-exec',
-          '/bin/bash',
-          '-c',
-          'pattern=$1; shift; /usr/bin/grep -nHEI -e "$pattern" "$@" || test "$?" = 1',
-          'grep',
-          v.pattern,
-          '{}',
-          '+',
-        ]),
     }),
   )
 }

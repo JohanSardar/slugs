@@ -77,10 +77,10 @@ async function remove(tx: Tx, j: Job, rows: { id: string }[]) {
 
 export function registerMemory(add: ReturnType<typeof registry>['add'], j: Job) {
   add(
-    'remember',
-    'Save a durable fact or preference to your private memory. If it corrects or narrows saved memories, pass their IDs in replaces; your memories are listed in the workspace or by find (where memory). Do not save again what the owner asked you to forget.',
+    'memory',
+    'Save a durable fact or preference to your private memory, correct saved ones, or forget them. Your memories are listed in the workspace or by find (where memory). To correct, pass the old IDs in replaces and the corrected fact in body. To forget, pass only replaces; this removes only the memory, never the conversation it came from. If a forgotten fact is also written in USER.md or MEMORY.md, tell the owner it stays there until they edit it. Do not save again what the owner asked you to forget.',
     z.object({
-      body: z.string().min(1),
+      body: z.string().min(1).optional(),
       source: z
         .string()
         .min(1)
@@ -88,14 +88,19 @@ export function registerMemory(add: ReturnType<typeof registry>['add'], j: Job) 
         .describe(
           'Usually omit: the message you are answering is cited automatically. To cite another message, pass its exact ID from find.',
         ),
-      replaces: z
-        .array(z.string().min(1))
+      replaces: memoryIds
         .optional()
         .describe(
-          'Exact IDs of your own memories this one supersedes. They are removed in the same step. Keep any facts from them that still hold in body.',
+          'Exact IDs of your own memories to remove. With body, keep any facts from them that still hold in body.',
         ),
     }),
     async (tx, v) => {
+      if (!v.body) {
+        if (!v.replaces) throw new Problem('Pass body to save, or replaces to forget.')
+        const forgotten = await own(tx, j, v.replaces)
+        await remove(tx, j, forgotten)
+        return { value: { forgot: forgotten.map(({ id, body }) => ({ id, body })) } }
+      }
       const source = v.source ?? j.origin ?? null
       if (source) {
         const found = await tx.first(
@@ -128,16 +133,6 @@ export function registerMemory(add: ReturnType<typeof registry>['add'], j: Job) 
           replaced: replaced.map(({ id, body }) => ({ id, body })),
         },
       }
-    },
-  )
-  add(
-    'forget',
-    'Remove memories you saved, by exact ID from the workspace or find (where memory). This removes only the memory, never the conversation it came from. If the fact is also written in USER.md or MEMORY.md, tell the owner it stays there until they edit it.',
-    z.object({ memories: memoryIds }),
-    async (tx, v) => {
-      const forgotten = await own(tx, j, v.memories)
-      await remove(tx, j, forgotten)
-      return { value: { forgot: forgotten.map(({ id, body }) => ({ id, body })) } }
     },
   )
 }
