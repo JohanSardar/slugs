@@ -15,6 +15,10 @@ import { SearchField } from '../SearchField.tsx'
 
 type Category = keyof typeof categories | ''
 
+// A client Rinkie ships accepts only loopback callbacks.
+const connectable = (entry: CatalogEntry) =>
+  !entry.client || ['localhost', '127.0.0.1'].includes(location.hostname)
+
 export function catalogEntry(url: string | null) {
   return url ? catalog.find((entry) => entry.url === url) : undefined
 }
@@ -69,7 +73,9 @@ export function Catalog({
   const grid = useRef<HTMLDivElement>(null)
   const items = useMemo(() => {
     const matches = catalogSearch(query)
-    return catalog.filter((entry) => (!category || entry.category === category) && matches(entry))
+    return catalog.filter(
+      (entry) => connectable(entry) && (!category || entry.category === category) && matches(entry),
+    )
   }, [query, category])
   const primary = ['', 'productivity', 'communication', 'developer', 'finance'] as const
   const more = Object.entries(categories).filter(([id]) => !primary.some((key) => key === id))

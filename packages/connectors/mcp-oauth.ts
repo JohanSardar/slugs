@@ -15,6 +15,7 @@ import type {
   OAuthTokens,
 } from '@modelcontextprotocol/sdk/shared/auth.js'
 import { send, ConnectorError } from './http.ts'
+import type { ShippedClient } from './catalog-types.ts'
 
 export type Tokens = { access: string; refresh?: string; expires?: Date }
 // The service refused the grant, as opposed to being unreachable.
@@ -134,7 +135,8 @@ function callbacks(redirect: string, answers: (host: string) => boolean) {
   })
 }
 
-// Prefer dynamic registration, then a Client ID Metadata Document: the Instance's own on HTTPS, the shared one on loopback.
+// Prefer a client Rinkie ships for this server, then dynamic registration, then a
+// Client ID Metadata Document: the Instance's own on HTTPS, the shared one on loopback.
 export async function mcpSignIn(
   serverUrl: string,
   redirect: string,
@@ -143,6 +145,7 @@ export async function mcpSignIn(
     state: string
     // Whether this Instance receives requests for a host.
     answers: (host: string) => boolean
+    shipped?: ShippedClient
     signal?: AbortSignal
   },
 ): Promise<McpSignIn> {
@@ -193,7 +196,16 @@ export async function mcpSignIn(
   const loopback = /^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(origin)
   const offered = loopback ? callbacks(redirect, options.answers) : [redirect]
   let refused = false
-  if (metadata.registration_endpoint)
+  const { shipped } = options
+  if (shipped) {
+    if (!loopback || !offered.length)
+      throw new ConnectorError(
+        service + ' signs in only to Rinkie opened on this computer at localhost.',
+      )
+    client = { client_id: shipped.id, client_secret: shipped.secret }
+    redirect = offered[0]
+  }
+  if (!client && metadata.registration_endpoint)
     for (const callback of offered) {
       client = await registerClient(issuer, {
         metadata,
@@ -257,6 +269,8 @@ export async function mcpSignIn(
   // The SDK appends its prompt even when the service's address already has one.
   const prompt = authorizationUrl.searchParams.getAll('prompt').at(-1)
   if (prompt) authorizationUrl.searchParams.set('prompt', prompt)
+  for (const [key, value] of Object.entries(shipped?.authorize ?? {}))
+    authorizationUrl.searchParams.set(key, value)
   return {
     url: authorizationUrl.href,
     verifier: codeVerifier,

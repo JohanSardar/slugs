@@ -81,6 +81,7 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
       service: name,
       state,
       answers: (host) => !!addressOf(host),
+      shipped: catalog.find((e) => e.url === url)?.client,
       signal,
     }).catch(connectorFailure)
     if (signIn.open) {

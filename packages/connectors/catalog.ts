@@ -1,6 +1,14 @@
 // Generated from the Grok Bot plugin marketplace, the MCP Registry, vendor plugin
 // manifests and a live protocol probe.
-import type { CatalogEntry } from './catalog-types.ts'
+import type { CatalogEntry, ShippedClient } from './catalog-types.ts'
+
+// Rinkie's Google Desktop app client. Google documents a Desktop client's secret
+// as not confidential. Offline access returns a refresh token.
+const google: ShippedClient = {
+  id: '759014128353-cntv1oneoane7fpg8d21o1vjjrr5t8sj.apps.googleusercontent.com',
+  secret: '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',
+  authorize: { access_type: 'offline', prompt: 'consent' },
+}
 
 export const catalog: CatalogEntry[] = [
   {
@@ -1182,6 +1190,15 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
+    id: 'gmail',
+    name: 'Gmail',
+    category: 'communication',
+    description: 'Search and read email threads, and draft, send and label messages.',
+    url: 'https://gmailmcp.googleapis.com/mcp/v1',
+    auth: 'oauth',
+    client: google,
+  },
+  {
     id: 'gojiberry-ai',
     name: 'Gojiberry AI',
     category: 'sales',
@@ -1196,6 +1213,24 @@ export const catalog: CatalogEntry[] = [
     description: 'Maintained golf course data for AI agents. 34,000+ courses, updated daily.',
     url: 'https://mcp.golfintelligence.com/mcp',
     auth: 'oauth',
+  },
+  {
+    id: 'google-calendar',
+    name: 'Google Calendar',
+    category: 'productivity',
+    description: 'See calendars, events and free time, and create or change events.',
+    url: 'https://calendarmcp.googleapis.com/mcp/v1',
+    auth: 'oauth',
+    client: google,
+  },
+  {
+    id: 'google-drive',
+    name: 'Google Drive',
+    category: 'productivity',
+    description: 'Search, read, create and share files in Google Drive.',
+    url: 'https://drivemcp.googleapis.com/mcp/v1',
+    auth: 'oauth',
+    client: google,
   },
   {
     id: 'grafana-cloud',
