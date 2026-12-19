@@ -17,48 +17,25 @@ import { rinkName } from '../profile/types.ts'
 import { Disclosure } from '../ghoul/index.ts'
 import { Problem, Remove, useRequest } from './common.tsx'
 import { FolderAction, FolderDetails } from './folder.tsx'
-import {
-  Catalog,
-  catalogEntry,
-  matches,
-  native,
-  needsSetup,
-  status,
-  type Availability,
-} from './catalog.tsx'
+import { Catalog, catalogEntry, matches, status } from './catalog.tsx'
 import { ChoiceMenu } from './choice.tsx'
 import { AppMark } from './mark.tsx'
 import { ReadResult } from './ReadResult.tsx'
 
-const sources = {
-  github: 'GitHub',
-  google: 'Google',
-  microsoft: 'Microsoft',
-  slack: 'Slack',
-  webdav: 'WebDAV',
-  mcp: 'Custom server',
-  machine: 'Machine',
-}
 type Machine = InstanceState['machines'][number]
 type Account = Connection | Machine
-type Custom = { kind: 'mcp' | 'webdav' | 'machine'; name?: string; url?: string }
-type Provider = 'google' | 'microsoft'
-type Page =
-  | { entry: CatalogEntry }
-  | { account: string; missing?: string[] }
-  | { custom: Custom }
-  | { provider: Provider }
+type Custom = { kind: 'mcp' | 'machine'; name?: string; url?: string }
+type Page = { entry: CatalogEntry } | { account: string } | { custom: Custom }
 type Props = { initialApp?: string; setupFor?: string; onConnected?: (account: Account) => void }
-type Added = (id: string, requested?: string[]) => Promise<void>
-type SignInRequest = { id: string; url: string; scopes: string[] }
+type Added = (id: string) => Promise<void>
+type SignInRequest = { id: string; url: string }
 
 function initialPage(id: string | undefined, accounts: Account[]): Page | undefined {
   if (!id) return
   if (accounts.some((a) => a.id === id)) return { account: id }
-  if (id === 'google' || id === 'microsoft') return { provider: id }
   const entry = catalog.find((e) => e.id === id)
   if (entry) return { entry }
-  if (id === 'mcp' || id === 'webdav' || id === 'machine') return { custom: { kind: id } }
+  if (id === 'mcp' || id === 'machine') return { custom: { kind: id } }
 }
 
 export function Connections(props: Props) {
@@ -71,9 +48,6 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
   const [page, setPage] = useState(() => initialPage(initialApp, accounts))
   // Keep a visited gallery mounted to preserve search, category, focus and scroll.
   const [visited, setVisited] = useState(!page)
-  const [available, setAvailable] = useState<Availability>()
-  const [failure, setFailure] = useState('')
-  const [reload, setReload] = useState(0)
   const { run, busy, error } = useRequest()
   const root = useRef<HTMLDivElement>(null)
   const last = useRef<{ trigger: Element | null; scroll: number }>(undefined)
@@ -98,37 +72,16 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
       last.current = undefined
     } else if (initialApp) root.current?.querySelector('input')?.focus()
   }, [page, initialApp])
-  useEffect(() => {
-    const controller = new AbortController()
-    api<Availability>('connections/oauth', 'GET', undefined, controller.signal).then(
-      (result) => {
-        setAvailable(result)
-        setFailure('')
-      },
-      (cause) => {
-        if (!controller.signal.aborted) setFailure(describe(cause))
-      },
-    )
-    return () => controller.abort()
-  }, [reload])
   function retry() {
-    setFailure('')
-    setReload((n) => n + 1)
     void run(refresh)
   }
-  async function added(id: string, requested: string[] = []) {
+  async function added(id: string) {
     const snapshot = await refresh()
     if (!snapshot) throw Error('Refresh Connections to check whether the account was saved.')
     const account =
       snapshot.connections.find((a) => a.id === id) ?? snapshot.machines.find((a) => a.id === id)
     if (!account) throw Error('The connection is no longer available.')
-    const missing = native
-      .filter(
-        (app) =>
-          requested.includes(app.id) && !('kind' in account && account.services?.includes(app.id)),
-      )
-      .map((app) => app.name)
-    setPage({ account: id, missing })
+    setPage({ account: id })
     if (!onConnected || !root.current?.isConnected) return
     // Contextual setup can return to the gallery. Only resume the original
     // request when the saved account actually provides that app.
@@ -141,7 +94,6 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
       (!('kind' in account) || !matches(account, expected.entry))
     )
       return
-    if (expected && 'provider' in expected && kind !== expected.provider) return
     if (expected && 'account' in expected && account.id !== expected.account) return
     if (expected && 'custom' in expected && kind !== expected.custom.kind) return
     onConnected(account)
@@ -152,15 +104,15 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
   const groups = [
     {
       title: 'Connected accounts',
-      items: state.connections.filter((a) => a.kind !== 'webdav' && status(a) === 'Connected'),
+      items: state.connections.filter((a) => status(a) === 'Connected'),
     },
     {
       title: 'Needs attention',
-      items: state.connections.filter((a) => a.kind !== 'webdav' && status(a) !== 'Connected'),
+      items: state.connections.filter((a) => status(a) !== 'Connected'),
     },
     {
       title: 'Machines and folders',
-      items: [...state.machines, ...state.connections.filter((a) => a.kind === 'webdav')],
+      items: state.machines,
     },
   ]
   return (
@@ -234,19 +186,11 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
                   </section>
                 ),
             )}
-            <Catalog available={available} accounts={state.connections} open={show} />
+            <Catalog accounts={state.connections} open={show} />
           </div>
         </div>
       )}
       {error}
-      {failure && (
-        <div className="oa-line">
-          <Problem>Couldn’t check sign-in availability. {failure}</Problem>
-          <Button variant="quiet" onClick={retry}>
-            Retry
-          </Button>
-        </div>
-      )}
       {page && (
         <div className="oa-stack oa-form">
           {!onConnected && (
@@ -257,14 +201,7 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
               </Button>
             </div>
           )}
-          {'account' in page && account && !!page.missing?.length && (
-            <Problem>
-              Access wasn’t granted for {page.missing.join(', ')}. Reconnect to try again.
-            </Problem>
-          )}
-          {'provider' in page ? (
-            <Setup provider={page.provider} available={available} retry={retry} added={added} />
-          ) : 'custom' in page && onConnected ? (
+          {'custom' in page && onConnected ? (
             page.custom.kind === 'machine' && window.rinkieDesktop?.shareFolder ? (
               <>
                 <div className="oa-actions">
@@ -280,19 +217,13 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
           ) : 'custom' in page ? (
             <CustomSetup initial={page.custom} added={added} />
           ) : entry ? (
-            <AppDetail entry={entry} available={available} added={added} retry={retry} />
+            <AppDetail entry={entry} added={added} />
           ) : !account ? (
             <p role="status">This connection was removed.</p>
-          ) : 'kind' in account && account.kind !== 'webdav' ? (
-            <AccountDetail
-              key={account.id}
-              account={account}
-              available={available}
-              added={added}
-              retry={retry}
-            />
+          ) : 'kind' in account ? (
+            <AccountDetail key={account.id} account={account} added={added} />
           ) : (
-            <Storage account={account} added={added} setupFor={setupFor} />
+            <Storage account={account} setupFor={setupFor} />
           )}
         </div>
       )}
@@ -309,11 +240,8 @@ function summary(account: Account) {
         : account.folder.online === false
           ? 'Mac offline'
           : 'Sharing until quit'
-  const services = native.filter((e) => matches(account, e)).map((e) => e.name)
-  const detail = services.join(', ') || catalogEntry(account.url)?.name || sources[account.kind]
-  const title = [account.providerLabel, detail]
-    .filter((label) => label && label !== account.name)
-    .join(' · ')
+  const detail = catalogEntry(account.url)?.name ?? 'Custom server'
+  const title = detail === account.name ? '' : detail
   return status(account) === 'Connected'
     ? title
     : [title, status(account)].filter(Boolean).join(' · ')
@@ -321,17 +249,11 @@ function summary(account: Account) {
 
 function AccountMark({ account, app }: { account: Account; app?: CatalogEntry }) {
   if (!('kind' in account)) return account.folder ? <Folder size={22} /> : <Monitor size={22} />
-  if (
-    !app &&
-    (account.kind === 'google' || account.kind === 'microsoft') &&
-    (account.services?.length ?? 0) > 1
-  )
-    return <AppMark id={account.kind} />
-  const entry = app ?? catalogEntry(account.url) ?? native.find((e) => matches(account, e))
+  const entry = app ?? catalogEntry(account.url)
   return <AppMark id={entry?.id ?? account.kind} category={entry?.category} />
 }
 
-type DetailProps = { available?: Availability; added: Added; retry: () => void }
+type DetailProps = { added: Added }
 
 function AppDetail({ entry, ...props }: { entry: CatalogEntry } & DetailProps) {
   const { state } = useApp()
@@ -343,11 +265,7 @@ function AppDetail({ entry, ...props }: { entry: CatalogEntry } & DetailProps) {
         <AppMark {...entry} />
         <strong>{entry.name}</strong>
       </div>
-      {(!entry.service ||
-        linked.length > 0 ||
-        native.filter((e) => e.service === entry.service).length === 1) && (
-        <p>{entry.description}</p>
-      )}
+      <p>{entry.description}</p>
       {linked.map((account) => (
         <AccountDetail key={account.id} account={account} app={entry} {...props} />
       ))}
@@ -383,71 +301,65 @@ function AccountDetail({
           <strong>{account.name}</strong>
           {subtitle && <small>{subtitle}</small>}
         </span>
-        {status(account) === 'Connected' && (
-          <small role="status">
-            {account.services && account.services.length > 1
-              ? account.services.length + ' ' + sources[account.kind] + ' apps connected'
-              : 'Connected'}
-          </small>
-        )}
+        {status(account) === 'Connected' && <small role="status">Connected</small>}
       </div>
-      {account.error && (
-        <div>
-          <Problem>Rinkie couldn’t use this connection. Reconnect to try again.</Problem>
-          <Disclosure summary="Error details">
-            <p>{account.error}</p>
-          </Disclosure>
-        </div>
-      )}
-      {!account.error && status(account) === 'Check access' && (
-        <p>Reconnect to check which apps this account can use.</p>
+      {account.kind === 'retired' ? (
+        <Problem>{account.error}</Problem>
+      ) : (
+        account.error && (
+          <div>
+            <Problem>Rinkie couldn’t use this connection. Reconnect to try again.</Problem>
+            <Disclosure summary="Error details">
+              <p>{account.error}</p>
+            </Disclosure>
+          </div>
+        )
       )}
       {target ? (
         <Setup
           account={target}
           cancel={() => setTarget(undefined)}
           {...props}
-          added={async (id, requested) => {
-            await props.added(id, requested)
+          added={async (id) => {
+            await props.added(id)
             setTarget(undefined)
           }}
         />
       ) : (
         <>
           <div className="oa-line oa-account-actions">
-            <Button
-              size="small"
-              variant={account.error ? 'solid' : 'quiet'}
-              onClick={() => setTarget(account)}
-            >
-              Reconnect
-            </Button>
+            {account.kind === 'mcp' && (
+              <Button
+                size="small"
+                variant={account.error ? 'solid' : 'quiet'}
+                onClick={() => setTarget(account)}
+              >
+                Reconnect
+              </Button>
+            )}
             <Remove
               label="Disconnect"
-              warning={
-                'Disconnect ' +
-                account.name +
-                ' for all Rinks?' +
-                (account.services && account.services.length > 1 && subtitle
-                  ? ' This disconnects ' + subtitle + '.'
-                  : '')
-              }
+              warning={'Disconnect ' + account.name + ' for all Rinks?'}
               remove={async () => {
                 await api(path, 'DELETE')
                 await refresh()
               }}
             />
           </div>
-          <PersonalAccess account={account} path={path} />
-          <AskFirst account={account} path={path} />
-          <Disclosure
-            summary="Actions"
-            trailing={String(account.capabilities.length)}
-            open={details}
-            onOpenChange={setDetails}
-          >
-            {details && <Actions account={account} path={path} />}
-          </Disclosure>
+          {account.kind === 'mcp' && (
+            <>
+              <PersonalAccess account={account} path={path} />
+              <AskFirst account={account} path={path} />
+              <Disclosure
+                summary="Actions"
+                trailing={String(account.capabilities.length)}
+                open={details}
+                onOpenChange={setDetails}
+              >
+                {details && <Actions account={account} path={path} />}
+              </Disclosure>
+            </>
+          )}
         </>
       )}
     </section>
@@ -520,7 +432,6 @@ function CustomSetup({ initial, added }: { initial: Custom; added: Added }) {
           value={kind}
           options={[
             ['mcp', 'Custom server'],
-            ['webdav', 'WebDAV folder'],
             ['machine', 'Machine'],
           ]}
           onChange={(v) => setKind(v as Custom['kind'])}
@@ -532,39 +443,21 @@ function CustomSetup({ initial, added }: { initial: Custom; added: Added }) {
 }
 
 function Setup({
-  provider,
   entry,
   account,
-  available,
   added,
   custom,
-  retry,
   cancel,
 }: {
-  provider?: Provider
   entry?: CatalogEntry
   account?: Connection
-  available?: Availability
   added: Added
   custom?: Custom
   cancel?: () => void
-  retry?: () => void
 }) {
-  const { state } = useApp()
-  const kind = provider ?? account?.kind ?? custom?.kind ?? entry?.service ?? 'mcp'
-  const listed = entry ?? (account?.kind === 'mcp' ? catalogEntry(account.url) : undefined)
-  const related = native.filter((e) => e.service === kind)
-  const [selected, select] = useState(
-    account?.services?.length
-      ? account.services
-      : entry?.service
-        ? [entry.id]
-        : related.length === 1
-          ? [related[0].id]
-          : [],
-  )
+  const machine = custom?.kind === 'machine'
+  const listed = entry ?? catalogEntry(account?.url ?? null)
   const [signIn, setSignIn] = useState<SignInRequest>()
-  const [review, setReview] = useState<{ password?: string }>()
   const { busy, error, run } = useRequest()
   const controller = useRef<AbortController>(undefined)
   const active = useRef<string>(undefined)
@@ -580,38 +473,8 @@ function Setup({
       leave()
     }
   }, [])
-  const machine = kind === 'machine'
-  const webdav = kind === 'webdav'
-  const publicApp = listed?.auth === 'none'
-  const [draft, setDraft] = useState({ name: custom?.name, url: custom?.url, consent: false })
-  const service = related.length
-    ? sources[kind]
-    : (listed?.name ?? account?.name ?? draft.name ?? sources[kind])
-  async function renew(target: Connection, password?: string, confirmSameAccount = false) {
-    const request = new AbortController()
-    controller.current = request
-    const result = await post<{ id: string } | { confirm: true }>(
-      'connections/' + encodeURIComponent(target.id) + '/reconnect',
-      { version: target.version, token: password, confirmSameAccount },
-      request.signal,
-    )
-    if (request.signal.aborted) return
-    if ('confirm' in result) setReview({ password })
-    else await added(result.id)
-  }
-  if (review && account)
-    return (
-      <>
-        <ConfirmAccount
-          account={account}
-          anonymous={account.kind === 'mcp'}
-          busy={busy}
-          confirm={() => run(() => renew(account, review.password, true))}
-          cancel={() => setReview(undefined)}
-        />
-        {error}
-      </>
-    )
+  const [draft, setDraft] = useState({ name: custom?.name, url: custom?.url })
+  const service = listed?.name ?? account?.name ?? draft.name ?? 'the server'
   if (signIn)
     return (
       <SignIn
@@ -620,7 +483,7 @@ function Setup({
         reconnecting={account}
         added={async (id) => {
           active.current = undefined
-          await added(id, selected)
+          await added(id)
         }}
         close={(cancelled) => {
           active.current = undefined
@@ -629,49 +492,6 @@ function Setup({
         }}
       />
     )
-  if (
-    account &&
-    !busy &&
-    state.connections.find((a) => a.id === account.id)?.version !== account.version
-  )
-    return (
-      <>
-        <Problem>This account changed. Review the latest permissions before reconnecting.</Problem>
-        {cancel && (
-          <Button variant="quiet" onClick={cancel}>
-            Review account
-          </Button>
-        )}
-      </>
-    )
-  if (related.length && !available) return <p role="status">Checking sign-in…</p>
-  if (
-    (listed && needsSetup(listed, available)) ||
-    (related.length && !related.some((e) => !needsSetup(e, available)))
-  )
-    return (
-      <div className="oa-stack">
-        <p>
-          Sign-in for {listed?.name ?? service} needs to be set up by the person who manages Rinkie.
-        </p>
-        <div>
-          <Button size="small" variant="quiet" onClick={retry}>
-            Check again
-          </Button>
-          {cancel && (
-            <Button variant="quiet" onClick={cancel}>
-              Cancel
-            </Button>
-          )}
-        </div>
-      </div>
-    )
-  const unavailable = selected.some((id) => !available?.services.includes(id))
-  const label = account
-    ? 'Reconnect'
-    : selected.length > 1
-      ? 'Connect ' + selected.length + ' apps'
-      : 'Connect'
   return (
     <form
       className="oa-stack"
@@ -681,43 +501,29 @@ function Setup({
         void run(async () => {
           const name = String(data.get('name') ?? service).trim() || service
           const url = data.get('url')
-          const token = String(data.get('password') ?? '')
           const request = new AbortController()
           controller.current = request
-          if (machine || webdav) {
-            if (account) return renew(account, token)
+          if (machine) {
             const result = await post<{ id: string }>(
-              machine ? 'machines' : 'connections',
-              { name, url, token, ...(webdav ? { kind, username: data.get('username') } : {}) },
+              'machines',
+              { name, url, token: String(data.get('password') ?? '') },
               request.signal,
             )
             if (!request.signal.aborted) await added(result.id)
             return
           }
-          setDraft({
-            name,
-            url: typeof url === 'string' ? url : undefined,
-            consent: data.has('consent'),
-          })
+          setDraft({ name, url: typeof url === 'string' ? url : undefined })
           const target = account
             ? { account: account.id, version: account.version }
-            : entry && !entry.service
+            : entry
               ? { catalog: entry.id, name }
-              : kind === 'mcp'
-                ? { kind, name, url }
-                : { kind, name }
-          const result = await post<SignInRequest | { connected: string } | { open: true }>(
+              : { name, url }
+          const result = await post<SignInRequest | { connected: string }>(
             'connections/oauth',
-            {
-              ...target,
-              ...(related.length ? { services: selected } : {}),
-              ...(kind === 'google' && data.has('consent') ? { consent: true } : {}),
-            },
+            target,
             request.signal,
           )
-          if ('open' in result) {
-            if (!request.signal.aborted && account) setReview({})
-          } else if ('connected' in result) {
+          if ('connected' in result) {
             if (!request.signal.aborted) await added(result.connected)
           } else if (request.signal.aborted) abandon(result.id)
           else {
@@ -728,7 +534,6 @@ function Setup({
       }}
     >
       <fieldset className="oa-stack" disabled={busy}>
-        {webdav && account && <strong>Reconnect {account.name}</strong>}
         {custom && (
           <>
             <TextField
@@ -740,105 +545,49 @@ function Setup({
             />
             <TextField
               type="url"
-              label={webdav ? 'WebDAV folder URL' : machine ? 'Machine URL' : 'Server URL'}
+              label={machine ? 'Machine URL' : 'Server URL'}
               name="url"
               defaultValue={draft.url}
               required
               placeholder="https://"
               autoComplete="off"
             />
-            {webdav && (
-              <TextField label="Username" name="username" autoComplete="username" required />
-            )}
           </>
         )}
-        {(machine || webdav) && (
+        {machine && (
           <TextField
             type="password"
-            label={machine ? 'Pairing token' : 'App password'}
+            label="Pairing token"
             name="password"
             required
             autoComplete="new-password"
           />
         )}
-        {related.length > 1 && (
-          <div>
-            <strong>{sources[kind]} apps</strong>
-            {related.map((app) => {
-              const chosen = selected.includes(app.id)
-              const disabled = needsSetup(app, available)
-              return (
-                <label className="oa-line oa-option" key={app.id}>
-                  <AppMark {...app} />
-                  <span className="oa-grow">
-                    {app.name}
-                    <small>{disabled ? 'Setup required' : app.description}</small>
-                  </span>
-                  <input
-                    type="checkbox"
-                    aria-label={app.name}
-                    checked={chosen}
-                    disabled={entry?.id === app.id || (disabled && !chosen)}
-                    onChange={() =>
-                      select(
-                        chosen ? selected.filter((id) => id !== app.id) : [...selected, app.id],
-                      )
-                    }
-                  />
-                </label>
-              )
-            })}
-          </div>
-        )}
-        {unavailable && (
-          <p>Some selected apps need setup. Check with the person who manages Rinkie.</p>
-        )}
-        {account && kind === 'mcp' && !listed && (
-          <Disclosure summary="Sign-in options">
-            <Button variant="quiet" size="small" onClick={() => run(() => renew(account))}>
-              Reconnect without sign-in
-            </Button>
-          </Disclosure>
-        )}
-        {((related.length > 0 && (!account || kind === 'google')) ||
-          (entry?.auth && entry.auth !== 'none')) && (
+        {entry && !account && entry.auth !== 'none' && (
           <Disclosure summary="Sign-in options">
             <div className="oa-stack oa-indent">
-              {!account && (
-                <TextField
-                  label="Account name in Rinkie"
-                  name="name"
-                  defaultValue={draft.name ?? service}
-                />
-              )}
-              {kind === 'google' && (
-                <label className="oa-line">
-                  <input type="checkbox" name="consent" defaultChecked={draft.consent} />
-                  Ask Google to renew access
-                </label>
-              )}
+              <TextField
+                label="Account name in Rinkie"
+                name="name"
+                defaultValue={draft.name ?? service}
+              />
             </div>
           </Disclosure>
         )}
-        {!machine && !webdav && (
+        {!machine && (
           <p>
-            {publicApp
+            {listed?.auth === 'none'
               ? account
                 ? 'No sign-in needed.'
                 : 'No sign-in needed. Your personal Rinks get read-only access.'
               : account
-                ? kind === 'mcp' && !listed
-                  ? 'If the server requests sign-in, choose the same account to keep its permissions.'
-                  : 'Sign in to the same account to keep its permissions.'
+                ? 'Sign in to the same account to keep its permissions.'
                 : 'Your personal Rinks get read-only access.'}
           </p>
         )}
         <div className="oa-line">
-          <Button
-            type="submit"
-            disabled={busy || unavailable || (related.length > 0 && !selected.length)}
-          >
-            {busy ? 'Connecting…' : label}
+          <Button type="submit" disabled={busy}>
+            {busy ? 'Connecting…' : account ? 'Reconnect' : 'Connect'}
           </Button>
           {cancel && (
             <Button variant="quiet" onClick={cancel}>
@@ -851,42 +600,6 @@ function Setup({
     </form>
   )
 }
-function ConfirmAccount({
-  account,
-  anonymous = false,
-  busy,
-  confirm,
-  cancel,
-}: {
-  account: Connection
-  anonymous?: boolean
-  busy: boolean
-  confirm: () => void
-  cancel: () => void
-}) {
-  return (
-    <div className="oa-stack">
-      <strong>{account.name}</strong>
-      {account.url && <small>{account.url}</small>}
-      <p role="status">
-        {anonymous
-          ? 'This app works without signing in. Keep the existing permissions for this connection?'
-          : (account.kind === 'mcp'
-              ? 'This server didn’t identify the account.'
-              : 'Rinkie could not verify the account identity.') +
-            ' Confirm only if this is the same account. Otherwise, add a separate connection.'}
-      </p>
-      <div className="oa-line">
-        <Button disabled={busy} onClick={confirm}>
-          {busy ? 'Reconnecting…' : 'Confirm and keep access'}
-        </Button>
-        <Button autoFocus variant="quiet" disabled={busy} onClick={cancel}>
-          Cancel
-        </Button>
-      </div>
-    </div>
-  )
-}
 
 function abandon(id: string) {
   void fetch('/api/connections/oauth/' + encodeURIComponent(id), {
@@ -895,36 +608,9 @@ function abandon(id: string) {
   }).catch(() => {})
 }
 
-const purposes = new Map([
-  ['User.Read', 'Read your Microsoft profile to identify the account'],
-  ['Files.Read', 'Read your files'],
-  ['Files.ReadWrite', 'Read and change your files'],
-  ['Files.Read.All', 'Read all files you can access'],
-  ['Files.ReadWrite.All', 'Read and change all files you can access'],
-  ['Sites.Read.All', 'Read items in all site collections you can access'],
-  ['Sites.ReadWrite.All', 'Read and change items in all site collections you can access'],
-  ['offline_access', 'Keep access when you are signed out'],
-  ['https://www.googleapis.com/auth/gmail.readonly', 'Read and search Gmail'],
-  ['https://www.googleapis.com/auth/gmail.send', 'Send email'],
-  ['https://www.googleapis.com/auth/calendar.events.readonly', 'Read calendar events'],
-  ['https://www.googleapis.com/auth/calendar.events', 'Read and change calendar events'],
-  ['https://www.googleapis.com/auth/drive.metadata.readonly', 'Read Drive file metadata'],
-  ['https://www.googleapis.com/auth/drive.readonly', 'Read and download Drive files'],
-  [
-    'https://www.googleapis.com/auth/drive.file',
-    'Read and change Drive files shared with this app',
-  ],
-  ['channels:read', 'List public channels'],
-  ['channels:history', 'Read public channel history'],
-  ['chat:write', 'Post messages'],
-  ['public_repo', 'Read and write public repositories'],
-  ['repo', 'Full access to public and private repositories'],
-])
-
 function SignIn({
   id,
   url,
-  scopes,
   service,
   reconnecting,
   added,
@@ -932,7 +618,6 @@ function SignIn({
 }: {
   id: string
   url: string
-  scopes: string[]
   service: string
   reconnecting?: Connection
   added: (id: string) => Promise<void>
@@ -941,8 +626,6 @@ function SignIn({
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  const [review, setReview] = useState(false)
-  const [confirming, setConfirming] = useState(false)
   const cancel = useRef(false)
   const finish = useRef(added)
   useEffect(() => {
@@ -955,7 +638,7 @@ function SignIn({
     const controller = new AbortController()
     let timer: number
     async function check() {
-      let result: { id?: string; confirm?: boolean }
+      let result: { id?: string }
       try {
         result = await post<typeof result>(path, {}, controller.signal)
       } catch (cause) {
@@ -971,7 +654,6 @@ function SignIn({
       if (controller.signal.aborted || cancel.current) return
       setOffline(false)
       if (result.id) await finish.current(result.id).catch((cause) => setError(describe(cause)))
-      else if (result.confirm) setReview(true)
       else timer = window.setTimeout(check, 1000)
     }
     void check()
@@ -995,24 +677,6 @@ function SignIn({
       }
     }
   }
-  if (review && reconnecting && !error)
-    return (
-      <ConfirmAccount
-        account={reconnecting}
-        busy={confirming || cancelling}
-        cancel={cancelSignIn}
-        confirm={async () => {
-          setConfirming(true)
-          try {
-            const result = await post<{ id: string }>(path + '/confirm', {})
-            await added(result.id)
-          } catch (cause) {
-            setError(describe(cause))
-            setConfirming(false)
-          }
-        }}
-      />
-    )
   return (
     <div className="oa-stack">
       {reconnecting ? (
@@ -1024,13 +688,6 @@ function SignIn({
         <Problem>{error}</Problem>
       ) : (
         <>
-          {scopes.length > 0 && (
-            <Disclosure summary="Requested permissions">
-              {scopes.map((scope) => (
-                <p key={scope}>{purposes.get(scope) ?? scope}</p>
-              ))}
-            </Disclosure>
-          )}
           <p role="status">
             {offline
               ? 'Waiting for Rinkie to reconnect…'
@@ -1061,10 +718,8 @@ function SignIn({
   )
 }
 
-function readLabel(account: Account) {
-  return !('capabilities' in account) || account.capabilities.some((a) => a.readOnly)
-    ? 'Read only'
-    : 'Read only (no actions)'
+function readLabel(account: Connection) {
+  return account.capabilities.some((a) => a.readOnly) ? 'Read only' : 'Read only (no actions)'
 }
 
 function AskFirst({ account, path }: { account: Connection; path: string }) {
@@ -1112,7 +767,7 @@ function Actions({ account, path }: { account: Connection; path: string }) {
   const [message, setMessage] = useState('')
   return (
     <div className="oa-stack oa-indent">
-      {account.kind !== 'webdav' && account.url && <small>{account.url}</small>}
+      {account.url && <small>{account.url}</small>}
       <div>
         <Button
           size="small"
@@ -1149,28 +804,16 @@ function Actions({ account, path }: { account: Connection; path: string }) {
     </div>
   )
 }
-function Storage({
-  account,
-  added,
-  setupFor,
-}: {
-  account: Account
-  added: Added
-  setupFor?: string
-}) {
-  const [target, setTarget] = useState<Connection>()
+function Storage({ account, setupFor }: { account: Machine; setupFor?: string }) {
   const { state, refresh } = useApp()
-  const machine = 'folder' in account && account.folder ? account : undefined
-  const path = ('kind' in account ? 'connections/' : 'machines/') + encodeURIComponent(account.id)
-  const { run, error, message, busy } = useRequest()
-
+  const machine = account.folder ? account : undefined
+  const path = 'machines/' + encodeURIComponent(account.id)
+  const { run, error, busy } = useRequest()
   const [edited, setEdited] = useState('')
-  const problem = !('error' in account && message === account.error) && error
   async function grant(id: string, value: string) {
     const grants = { ...account.grants }
     if (value === 'read' || value === 'write') grants[id] = value
     else delete grants[id]
-
     try {
       await api(path, 'PATCH', { version: account.version, grants })
     } catch (cause) {
@@ -1179,35 +822,14 @@ function Storage({
     }
     await refresh()
   }
-  if (target)
-    return (
-      <div className="oa-stack oa-detail">
-        <Setup
-          account={target}
-          cancel={() => setTarget(undefined)}
-          added={async (id) => {
-            await added(id)
-            setTarget(undefined)
-          }}
-        />
-      </div>
-    )
   return (
     <div className="oa-stack oa-detail">
       {!setupFor && <strong>{account.name}</strong>}
-      {'kind' in account && account.error && <Problem>{account.error}</Problem>}
       {account.url && <small>{account.url}</small>}
       {machine?.folder && <FolderDetails folder={machine.folder} />}
-      <div className="oa-line">
-        <strong className="oa-grow">
-          {machine?.folder && !machine.folder.active ? 'Saved Rink access' : 'Rink access'}
-        </strong>
-        {'kind' in account && (
-          <Button size="small" variant="quiet" disabled={busy} onClick={() => setTarget(account)}>
-            Reconnect
-          </Button>
-        )}
-      </div>
+      <strong>
+        {machine?.folder && !machine.folder.active ? 'Saved Rink access' : 'Rink access'}
+      </strong>
       {machine && (
         <p>
           Read only lets a Rink list, read and copy files here and in subfolders. Its model can see
@@ -1227,7 +849,7 @@ function Storage({
                 value={account.grants[rink.id] ?? ''}
                 options={[
                   ['', 'No access'],
-                  ['read', readLabel(account)],
+                  ['read', 'Read only'],
                   ['write', 'Read and write'],
                 ]}
                 onChange={(value) => {
@@ -1236,16 +858,10 @@ function Storage({
                 }}
               />
             </div>
-            {edited === rink.id && problem}
+            {edited === rink.id && error}
           </Fragment>
         ))}
-      {!state.rinks.some((rink) => rink.id === edited) && problem}
-      {!setupFor && 'kind' in account && (
-        <>
-          <AskFirst account={account} path={path} />
-          <Actions account={account} path={path} />
-        </>
-      )}
+      {!state.rinks.some((rink) => rink.id === edited) && error}
       <div className={machine ? 'oa-line' : undefined}>
         {machine && <FolderAction machine={machine} />}
         {!setupFor && (

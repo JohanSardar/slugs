@@ -5,10 +5,9 @@ import { remoteCall } from '../tools/remote.ts'
 import { macCall } from '../tools/mac.ts'
 import { type AgentTool, type AgentToolResult } from '@earendil-works/pi-agent-core'
 import { z } from 'zod'
-import { guard, Stale, type Job } from './work.ts'
+import { guard, type Job } from './work.ts'
 import { NotSent, Problem, type DB, type Query, type Tx } from '../db/index.ts'
 import { dispatch, type Action } from '../tools/connections.ts'
-import type { FileRef } from '../library/index.ts'
 import type { Part } from '../contracts/index.ts'
 
 export type Output = {
@@ -98,29 +97,10 @@ export async function perform(
       result = reply(await remoteCall(db, j, action, signal, approved))
     else if (action.target === 'capability') result = reply(await macCall(db, j, action, signal))
     else {
-      const { value, commit } = await dispatch(db, j, action, signal, approved)
-      const outcome = (saved?: FileRef) =>
-        reply({
-          value: {
-            account: action.label,
-            tool: action.tool,
-            externalData: saved ?? value,
-            ...(saved && value !== undefined && { source: value }),
-          },
-          ...(saved && {
-            readGrant: String(action.version),
-            part: { type: 'file', ...saved } as const,
-          }),
-        })
-      if (commit)
-        return await db.tx(async (tx) => {
-          await guard(tx, j)
-          if (!(await sending(tx))) throw new Stale()
-          const saved = await commit(tx)
-          signal?.throwIfAborted()
-          return receipt(tx, j, call, outcome(saved))
-        })
-      result = outcome()
+      const value = await dispatch(db, j, action, signal, approved)
+      result = reply({
+        value: { account: action.label, tool: action.tool, externalData: value },
+      })
     }
   } catch (error) {
     if (typeof action !== 'function' && !approved && error instanceof ReviewRequired)

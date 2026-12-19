@@ -1,19 +1,11 @@
 import type { ChatSetup, Connection } from './index.ts'
 
-// A grouped account may have different permissions for each app.
-export function offersSetupAction(
-  account: Pick<Connection, 'kind' | 'capabilities'>,
-  setup: ChatSetup,
-) {
-  return account.capabilities.some((action) => {
-    if (setup.kind === 'app' && account.kind !== 'mcp' && !action.services?.includes(setup.id))
-      return false
-    return setup.write ? !action.readOnly : action.readOnly
-  })
+export function offersSetupAction(account: Pick<Connection, 'capabilities'>, setup: ChatSetup) {
+  return account.capabilities.some((action) => (setup.write ? !action.readOnly : action.readOnly))
 }
 
 export function hasSetupAccess(
-  account: Pick<Connection, 'kind' | 'grants' | 'capabilities' | 'error'>,
+  account: Pick<Connection, 'grants' | 'capabilities' | 'error'>,
   rink: string,
   setup: ChatSetup,
 ) {
@@ -24,4 +16,16 @@ export function hasSetupAccess(
     (!setup.write || grant === 'write') &&
     offersSetupAction(account, setup)
   )
+}
+
+/** The server's title for a tool, else its name as words without the app's prefix. */
+export function actionName(action: { name: string; title?: string }, app = '') {
+  if (action.title) return action.title
+  const words = action.name
+    .replace(/[-_.]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .trim()
+  const prefix = app.replace(/[-_.]+/g, ' ').toLowerCase() + ' '
+  const rest = words.toLowerCase().startsWith(prefix) ? words.slice(prefix.length) : words
+  return rest.charAt(0).toUpperCase() + rest.slice(1)
 }

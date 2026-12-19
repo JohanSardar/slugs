@@ -3,47 +3,45 @@ import {
   StreamableHTTPClientTransport,
   StreamableHTTPError,
 } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { ListToolsResultSchema, type ClientCapabilities } from '@modelcontextprotocol/sdk/types.js'
-import { authorizedActions } from './services.ts'
-import { toolUi } from './mcp-apps.ts'
+import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 import { send, ConnectorError, authenticationError } from './http.ts'
-import { catalog, execute, nativeRequest } from './native.ts'
-import { googleTarget, type GoogleTarget } from './google-files.ts'
-import { isDeepStrictEqual } from 'node:util'
-import { discoverWebdav, invokeWebdav } from './webdav.ts'
 import { ReviewRequired } from '../access/handoff.ts'
 
+// A remote MCP server over Streamable HTTP, with the access token from its sign-in.
 export type Connection = {
-  kind: 'mcp' | 'google' | 'github' | 'slack' | 'webdav' | 'microsoft'
-  url?: string
+  url: string
   token?: string
-  services?: string[]
-  scopes?: string[]
-  capabilities?: Capability[]
   handoff?: (send: () => void, action?: boolean) => Promise<void>
 }
-export type Incoming = { name: string; bytes: Uint8Array; mime: string }
-export type Transfers = {
-  load(ref: { file: string; version: number }): Promise<Incoming>
-  receive(file: Incoming): void
-}
 export type Capability = {
-  services?: string[]
   name: string
+  /** The server's human-readable name for the tool, when it gives one. */
+  title?: string
   description: string
   inputSchema: Record<string, unknown>
+  /** The server's annotations.readOnlyHint. */
   readOnly: boolean
-  /** The ui:// view an MCP App tool renders its result in. */
-  app?: string
 }
 
-export async function withMcp<T>(
+// MCP Apps (io.modelcontextprotocol/ui): a tool whose visibility leaves out the
+// model is only for the server's own app view, which Rinkie does not show.
+const uiMeta = z
+  .looseObject({
+    ui: z.looseObject({ visibility: z.unknown().optional() }).optional().catch(undefined),
+  })
+  .catch({})
+function forModel(meta: unknown) {
+  const visibility = uiMeta.parse(meta ?? {}).ui?.visibility
+  return !Array.isArray(visibility) || visibility.includes('model')
+}
+
+async function withMcp<T>(
   connection: Connection,
   signal: AbortSignal | undefined,
   run: (client: Client) => Promise<T>,
-  capabilities?: ClientCapabilities,
 ) {
-  const url = new URL(connection.url ?? '')
+  const url = new URL(connection.url)
   const local = process.env.RINKIE_LOCAL_MCP_URLS?.split(',').some(
     (entry) => entry.trim() === url.href,
   )
@@ -71,7 +69,7 @@ export async function withMcp<T>(
       }
     },
   })
-  const client = new Client({ name: 'rinkie', version: '0.1.0' }, { capabilities })
+  const client = new Client({ name: 'rinkie', version: '0.1.0' })
   try {
     await client.connect(transport, { signal })
     return await run(client)
@@ -83,7 +81,7 @@ export async function withMcp<T>(
 
 // Never forward raw transport errors, provider bodies on failure, or a
 // credential reflected in a successful result (including schema keys).
-export async function guarded<T>(
+async function guarded<T>(
   connection: Connection,
   signal: AbortSignal | undefined,
   run: () => Promise<T>,
@@ -112,13 +110,6 @@ export async function discover(
   signal?: AbortSignal,
 ): Promise<Capability[]> {
   return guarded(connection, signal, async () => {
-    if (connection.kind === 'webdav') return discoverWebdav(connection, signal)
-    if (connection.kind !== 'mcp') {
-      const actions = catalog(connection.kind)
-      return connection.services && connection.scopes
-        ? authorizedActions(connection.kind, actions, connection.services, connection.scopes)
-        : actions
-    }
     return withMcp(connection, signal, async (client) => {
       if (!client.getServerCapabilities()?.tools) return []
       const tools: Capability[] = []
@@ -132,18 +123,17 @@ export async function discover(
           ListToolsResultSchema,
           { signal },
         )
-        for (const { name, description, inputSchema, _meta, annotations } of page.tools) {
+        for (const { name, title, description, inputSchema, _meta, annotations } of page.tools) {
           if (seen.has(name)) throw Error('Duplicate tool')
           seen.add(name)
-          // MCP Apps: a tool only its app may call never reaches the model.
-          const ui = toolUi(_meta)
-          if (!ui.visibility.includes('model')) continue
+          if (!forModel(_meta)) continue
+          const label = title ?? annotations?.title
           tools.push({
             name,
+            ...(label && { title: label }),
             description: description ?? '',
             inputSchema,
             readOnly: annotations?.readOnlyHint === true,
-            ...(ui.resourceUri && { app: ui.resourceUri }),
           })
         }
         cursor = page.nextCursor
@@ -157,67 +147,13 @@ export async function discover(
   })
 }
 
-// Keep the same credential boundary around the facts shown in review and
-// the result returned by the tool. Only Google reads its own metadata.
-export function reviewGoogle(
-  connection: Connection,
-  name: string,
-  args: Record<string, unknown>,
-  signal?: AbortSignal,
-) {
-  return guarded(connection, signal, () =>
-    googleTarget(name, args, nativeRequest(connection, name, signal)),
-  )
-}
-
 export async function invoke(
   connection: Connection,
   name: string,
   args: Record<string, unknown>,
   signal?: AbortSignal,
-  files?: Transfers,
-  reviewed?: GoogleTarget,
 ): Promise<unknown> {
   return guarded(connection, signal, async () => {
-    if (connection.kind === 'webdav') return invokeWebdav(connection, name, args, signal, files)
-    if (connection.kind !== 'mcp') {
-      if (
-        connection.capabilities &&
-        !connection.capabilities.some((action) => action.name === name)
-      )
-        throw new ConnectorError('This action is outside the connected apps.', 403)
-      const token = connection.token
-      // File bytes bypass the JSON receipt. Apply the same credential boundary
-      // before handing a native download to the Library.
-      const transfers: Transfers | undefined =
-        files && token
-          ? {
-              load: (ref) => files.load(ref),
-              receive(file: Incoming) {
-                const { bytes, name, mime } = file
-                if (
-                  name.includes(token) ||
-                  mime.includes(token) ||
-                  Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).includes(token)
-                )
-                  throw new ConnectorError(
-                    'The provider returned the connection credential. No file was saved.',
-                  )
-                files.receive(file)
-              },
-            }
-          : files
-      const target =
-        connection.kind === 'google'
-          ? await reviewGoogle(connection, name, args, signal)
-          : undefined
-      if (reviewed && !isDeepStrictEqual(reviewed, target))
-        throw new ConnectorError(
-          'The Google destination changed. Review it again before sending.',
-          409,
-        )
-      return execute(connection, name, args, signal, transfers, target)
-    }
     return withMcp(connection, signal, async (client) => {
       const result = await client.callTool({ name, arguments: args }, undefined, { signal })
       if (result.isError)

@@ -15,7 +15,10 @@ import type {
   OAuthTokens,
 } from '@modelcontextprotocol/sdk/shared/auth.js'
 import { send, ConnectorError } from './http.ts'
-import { OAuthRejected, type Tokens } from './oauth.ts'
+
+export type Tokens = { access: string; refresh?: string; expires?: Date }
+// The service refused the grant, as opposed to being unreachable.
+export class OAuthRejected extends Error {}
 
 // Everything needed to renew a sign-in without discovery. Sealed with the account.
 export type McpClient = {

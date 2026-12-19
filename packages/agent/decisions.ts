@@ -11,20 +11,15 @@ export const relayInstruction =
   'Handle only this question. Use respond for a known answer. To keep it pending for the owner, use ask in Needs you. A response ends the wait.'
 
 export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
-  if ('google' in action && action.google) {
-    const question =
-      'folder' in action.google
-        ? 'Create a new Google Drive file with ' + action.label + '?'
-        : 'Send a Gmail reply with ' + action.label + '?'
-    return ask(tx, j, call, question, action)
-  }
-  const remote = action.target === 'machine' || action.target === 'computer'
+  const op = 'op' in action.args ? action.args.op : undefined
   const question =
-    remote && action.args.op === 'write_text'
-      ? 'Write a file to ' + action.label + '?'
-      : remote && action.args.op === 'export'
-        ? 'Copy a Library file to ' + action.label + '?'
-        : 'Allow ' + action.tool + ' on ' + action.label + '?'
+    'title' in action
+      ? 'Allow “' + action.title + '” in ' + action.label + '?'
+      : op === 'write_text'
+        ? 'Write a file to ' + action.label + '?'
+        : op === 'export'
+          ? 'Copy a Library file to ' + action.label + '?'
+          : 'Allow ' + action.tool + ' on ' + action.label + '?'
   return ask(tx, j, call, question, action)
 }
 

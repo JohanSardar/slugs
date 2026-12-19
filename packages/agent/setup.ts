@@ -27,14 +27,8 @@ export async function setupRequest(
   }
   if (key === 'machine')
     return { target: 'setup', kind: 'machine', id: key, label: 'a folder', write }
-  if (key === 'mcp' || key === 'webdav')
-    return {
-      target: 'setup',
-      kind: 'custom',
-      id: key,
-      label: key === 'webdav' ? 'a WebDAV folder' : 'a custom server',
-      write,
-    }
+  if (key === 'mcp')
+    return { target: 'setup', kind: 'custom', id: key, label: 'a custom server', write }
   const account = (await allowed(tx, j)).find((a) => a.id === name)
   if (account)
     return { target: 'setup', kind: 'account', id: account.id, label: account.name, write }
@@ -73,14 +67,8 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
   if (!account || account.error || !account.capabilities.length)
     throw new Problem('This Rink can’t use the account yet. Check its connection and access.', 409)
   const matches =
-    setup.kind === 'custom'
-      ? account.kind === setup.id
-      : setup.kind === 'account'
-        ? account.id === setup.id
-        : app?.service
-          ? account.kind === app.service &&
-            account.capabilities.some((c) => c.services?.includes(app.id))
-          : app && account.kind === 'mcp' && account.url === app.url
+    setup.kind === 'custom' ||
+    (setup.kind === 'account' ? account.id === setup.id : account.url === app?.url)
   if (!matches) throw new Problem('Choose a connected account for ' + setup.label + '.', 409)
   if (setup.write && account.grants[j.rink] !== 'write')
     throw new Problem('Read and write access is still required for this request.', 409)

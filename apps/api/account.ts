@@ -14,14 +14,9 @@ import { pair, redeem, seal, unseal } from '../../packages/access/index.ts'
 import {
   connectorFailure,
   credential,
-  linkAccount,
-  prepareRenewal,
-  reconnectTarget,
-  saveRenewal,
   type LinkedAccount,
 } from '../../packages/tools/connections.ts'
 import { discover, invoke } from '../../packages/connectors/index.ts'
-import { webdavToken, webdavUser } from '../../packages/connectors/webdav.ts'
 import { ConnectorError } from '../../packages/connectors/http.ts'
 import { machineList } from '../../packages/machines/index.ts'
 import { closeFolder } from './folders.ts'
@@ -30,53 +25,6 @@ const text = z.string().trim().min(1)
 const grants = z.record(text, z.enum(['read', 'write']))
 export function accountRoutes(app: App, db: DB) {
   localSignIn(app, db)
-  app.post('/api/connections', async (c) => {
-    const option = z
-      .union([
-        z.object({
-          name: text,
-          kind: z.enum(['github', 'mcp', 'google', 'slack']),
-          token: text.optional(),
-          url: z.url().optional(),
-        }),
-        z.strictObject({
-          name: text,
-          kind: z.literal('microsoft'),
-          token: text,
-          url: z.never().optional(),
-        }),
-        z.strictObject({
-          name: text,
-          kind: z.literal('webdav'),
-          username: z.string(),
-          token: z.string(),
-          url: z.url(),
-        }),
-      ])
-      .parse(await c.req.json())
-    if (option.kind === 'mcp' && !option.url) throw new Problem('Add the MCP server address.')
-    if (option.url) {
-      const u = new URL(option.url)
-      if (u.username || u.password || u.search || u.hash)
-        throw new Problem(
-          option.kind === 'webdav'
-            ? 'Enter the WebDAV folder URL without credentials, a query or a fragment.'
-            : 'Use the token field for credentials.',
-        )
-      if (option.kind === 'webdav') {
-        if (!u.pathname.endsWith('/')) u.pathname += '/'
-        option.url = u.href
-      }
-    }
-    try {
-      if (option.kind === 'webdav') option.token = webdavToken(option.username, option.token)
-      return c.json({ id: await linkAccount(db, option, c.req.raw.signal, c.get('device')) })
-    } catch (error) {
-      if (error instanceof ConnectorError) connectorFailure(error)
-      if (error instanceof Problem || c.req.raw.signal.aborted) throw error
-      throw new Problem('Could not connect. Check the address and credential.')
-    }
-  })
   app.patch('/api/connections/:id/approval', async (c) => {
     const account = c.req.param('id')
     const { askFirst, approvalRevision } = z
@@ -93,47 +41,13 @@ export function accountRoutes(app: App, db: DB) {
     })
     return c.json({ ok: true })
   })
-  app.post('/api/connections/:id/reconnect', async (c) => {
-    const input = z
-      .strictObject({
-        version: z.int(),
-        token: z.string().optional(),
-        confirmSameAccount: z.boolean().optional(),
-      })
-      .safeParse(await c.req.json())
-    if (!input.success)
-      throw new Problem(
-        'Reconnect with the current version and credential. Use Add connection for a different service, name or address.',
-      )
-    const { version, token, confirmSameAccount } = input.data
-    const target = await reconnectTarget(db, c.req.param('id'), version)
-    const signal = c.req.raw.signal
-    let value = token?.trim()
-    if (target.kind === 'webdav') {
-      if (!target.encrypted || !token) throw new Problem('Enter the WebDAV app password.')
-      try {
-        value = webdavToken(webdavUser(unseal(target.encrypted, target.id)), token)
-      } catch (error) {
-        if (error instanceof ConnectorError) connectorFailure(error)
-        throw new Problem('Could not open the saved WebDAV username. Check the Instance vault key.')
-      }
-    }
-    const renewal = await prepareRenewal(target, { token: value }, signal)
-    if (renewal.confirm && !confirmSameAccount) return c.json({ confirm: true })
-    return c.json({ id: await saveRenewal(db, renewal, c.get('device'), signal) })
-  })
   app.post('/api/connections/:id/refresh', async (c) => {
     const a = await db.one<LinkedAccount>('select * from connections where id=$1', [
       c.req.param('id'),
     ])
+    if (a.kind !== 'mcp' || !a.url) return c.json({ ok: true })
     const token = await credential(db, a, c.req.raw.signal)
-    // Native actions reflect the services approved at sign-in. Rediscovery
-    // would replace them with the provider's entire static catalog.
-    if (a.kind !== 'mcp' && a.kind !== 'webdav') return c.json({ ok: true })
-    const caps = await discover(
-      { kind: a.kind, url: a.url ?? undefined, token },
-      c.req.raw.signal,
-    ).catch(async (error) => {
+    const caps = await discover({ url: a.url, token }, c.req.raw.signal).catch(async (error) => {
       if (error instanceof ConnectorError) {
         await db.tx(async (tx) => {
           c.req.raw.signal.throwIfAborted()
@@ -148,8 +62,7 @@ export function accountRoutes(app: App, db: DB) {
     })
     await db.tx(async (tx) => {
       await tx.one(
-        `update connections set capabilities=$2,version=version+1,
-         error=case when kind in ('mcp','webdav') then null else error end
+        `update connections set capabilities=$2,version=version+1,error=null
          where id=$1 and version=$3 returning id`,
         [a.id, JSON.stringify(caps), a.version],
       )
@@ -164,16 +77,13 @@ export function accountRoutes(app: App, db: DB) {
     const { tool, args } = z
       .object({ tool: text, args: z.record(text, z.unknown()) })
       .parse(await c.req.json())
-    if (!a.capabilities.find((cap) => cap.name === tool && cap.readOnly))
+    if (!a.url || !a.capabilities.find((cap) => cap.name === tool && cap.readOnly))
       throw new Problem('Choose a read-only action.')
     const token = await credential(db, a, c.req.raw.signal)
     return c.json({
-      result: await invoke(
-        { kind: a.kind, url: a.url ?? undefined, token, capabilities: a.capabilities },
-        tool,
-        args,
-        c.req.raw.signal,
-      ).catch(connectorFailure),
+      result: await invoke({ url: a.url, token }, tool, args, c.req.raw.signal).catch(
+        connectorFailure,
+      ),
     })
   })
   app.post('/api/machines', async (c) => {
@@ -217,7 +127,7 @@ export function accountRoutes(app: App, db: DB) {
           const updated = await tx.first(
             `update connections set personal_access=$2, revoked_personal='{}',
                grants=grants - array(select id from owner_personal_rinks),version=version+1
-             where id=$1 and version=$3 and kind<>'webdav' returning id`,
+             where id=$1 and version=$3 and kind='mcp' returning id`,
             [account, personalAccess, version],
           )
           if (!updated) throw stale()

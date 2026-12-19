@@ -2,7 +2,7 @@ import { rinkName } from '../profile/types.ts'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button, IconButton } from '@ghoul/ui'
 import { Activity, ArrowUpRight, Mail, MailOpen } from 'lucide-react'
-import type { ChatSetup, Decision, Notice, Ref, Run } from '../../../packages/contracts/index.ts'
+import type { ChatSetup, Decision, Notice, Run } from '../../../packages/contracts/index.ts'
 import { useApp } from '../client.ts'
 import { ChatSetupAction } from '../accounts/ChatSetup.tsx'
 import { Mark } from '../Mark.tsx'
@@ -24,65 +24,56 @@ import {
   useSubmit,
 } from './shared.tsx'
 
-const microsoftLabels: Record<string, string> = {
-  name: 'New file',
-  drive: 'Drive ID',
-  folder: 'Folder ID',
-  folderUrl: 'Folder URL',
-  source: 'Library source',
+// Field names and values in plain words. The approval shows what will be sent, never code.
+function words(key: string) {
+  const text = key
+    .replace(/[-_.]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .trim()
+    .toLowerCase()
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function Value({ value }: { value: unknown }) {
+  if (value === null || value === undefined || value === '') return <>None</>
+  if (typeof value === 'boolean') return <>{value ? 'Yes' : 'No'}</>
+  if (typeof value !== 'object') return <>{String(value)}</>
+  if (Array.isArray(value))
+    return value.every((item) => item === null || typeof item !== 'object') ? (
+      <>{value.join(', ')}</>
+    ) : (
+      <ul>
+        {value.map((item, index) => (
+          <li key={index}>
+            <Value value={item} />
+          </li>
+        ))}
+      </ul>
+    )
+  return (
+    <dl className="act-args">
+      {Object.entries(value).map(([name, item]) => (
+        <div key={name}>
+          <dt>{words(name)}</dt>
+          <dd dir="auto">
+            <Value value={item} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
 }
 
 function Action({ action }: { action: NonNullable<Decision['action']> }) {
   const { state } = useApp()
-  const input = action.args as Record<string, unknown> | undefined
-  const google = action.google as
-    | {
-        folder?: { id: string; name: string; driveId?: string }
-        reply?: { messageId: string; threadId: string; subject: string | null }
-      }
-    | undefined
-  const folder = google?.folder
-  const reply = google?.reply
-  const upload = action.upload as (Ref & { name: string; bytes: number; mime: string }) | undefined
+  const args = action.args as Record<string, unknown> | undefined
   const remote = action.target === 'machine' || action.target === 'computer'
-  const args = folder
-    ? {
-        'New file': input?.name,
-        'Drive folder': folder.name,
-        'Folder ID': folder.id,
-        ...(folder.driveId && { 'Shared drive ID': folder.driveId }),
-        source: input?.source,
-      }
-    : reply
-      ? {
-          To: input?.to,
-          Subject: reply.subject || '(No subject)',
-          'Reply to message': reply.messageId,
-          'Gmail thread': reply.threadId,
-          Body: input?.body,
-          ...(input?.attachments !== undefined && { attachments: input.attachments }),
-        }
-      : input
+  const toolName = typeof action.tool === 'string' ? action.tool : ''
   const source = args?.source as Record<string, unknown> | undefined
-  const dav =
-    action.tool === 'webdav_upload' &&
-    state.connections.find((c) => c.id === action.account && c.kind === 'webdav')
-  const graph =
-    action.tool === 'graph_upload' &&
-    state.connections.find((c) => c.id === action.account && c.kind === 'microsoft')
-  const file = (folder || dav || graph || (remote && args?.op === 'export')) &&
+  const file = remote &&
+    args?.op === 'export' &&
     typeof source?.file === 'string' &&
     typeof source.version === 'number' && { file: source.file, version: source.version }
-  const attachments = action.attachments as
-    (Ref & { name: string; bytes: number; mime: string; libraryMime?: string })[] | undefined
-  const targetLabel = typeof action.label === 'string' ? action.label : ''
-  const toolName = folder
-    ? 'New Google Drive file'
-    : reply
-      ? 'Reply in Gmail'
-      : typeof action.tool === 'string'
-        ? action.tool
-        : ''
   const summary =
     toolName && remote
       ? describeAction(
@@ -92,78 +83,28 @@ function Action({ action }: { action: NonNullable<Decision['action']> }) {
           toolName,
           typeof action.account === 'string' ? action.account : undefined,
         )
-      : [targetLabel, toolName && toolName.replaceAll('_', ' ')].filter(Boolean).join(' · ')
+      : undefined
   return (
     <>
-      {summary && (
-        <p className="act-action-target">
-          {graph ? 'Create a new file. Existing files will stay unchanged.' : summary}
-        </p>
-      )}
-      {folder && (
-        <p className="act-note">
-          The new copy inherits folder access. Your organization’s sharing settings may also apply.
-        </p>
-      )}
-      {dav && (
-        <p className="act-note">
-          {args?.etag ? 'Replace a file in ' : 'Create a file in '}
-          {dav.url}
-        </p>
-      )}
+      {summary && <p className="act-action-target">{summary}</p>}
       {args && Object.keys(args).length > 0 && (
         <dl className="act-args">
           {Object.entries(args)
             .filter(([name, value]) => !(remote && name === 'op' && value === toolName))
             .map(([name, value]) => (
               <div key={name}>
-                <dt>
-                  {graph
-                    ? microsoftLabels[name]
-                    : folder && name === 'source'
-                      ? 'Library source'
-                      : dav && name === 'etag'
-                        ? 'ETag'
-                        : name.replaceAll('_', ' ')}
-                </dt>
+                <dt>{words(name)}</dt>
                 <dd dir="auto">
                   {file && name === 'source' ? (
-                    <>
-                      <FileVersion value={file} name={upload?.name} context="action" />
-                      {upload && (
-                        <p className="act-note">
-                          {upload.bytes.toLocaleString()} {upload.bytes === 1 ? 'byte' : 'bytes'} ·{' '}
-                          {upload.mime}
-                        </p>
-                      )}
-                    </>
-                  ) : name === 'attachments' && attachments ? (
-                    attachments.map((item, index) => (
-                      <div key={index}>
-                        <FileVersion value={item} name={item.name} context="action" />
-                        <p className="act-note">
-                          {item.bytes.toLocaleString()} {item.bytes === 1 ? 'byte' : 'bytes'} ·{' '}
-                          {item.libraryMime
-                            ? `${item.libraryMime} → ${item.mime} in email`
-                            : item.mime}
-                        </p>
-                      </div>
-                    ))
-                  ) : typeof value === 'string' ? (
-                    value
-                  ) : value && typeof value === 'object' ? (
-                    <pre>{JSON.stringify(value, null, 2)}</pre>
+                    <FileVersion value={file} context="action" />
                   ) : (
-                    String(value)
+                    <Value value={value} />
                   )}
                 </dd>
               </div>
             ))}
         </dl>
       )}
-      <Fold name="Exact action">
-        <pre>{JSON.stringify(action, null, 2)}</pre>
-      </Fold>
     </>
   )
 }

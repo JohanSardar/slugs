@@ -218,17 +218,16 @@ export type Computer = {
   updated: string
 }
 export type Connection = {
-  providerLabel?: string | null
   id: string
-  kind: 'mcp' | 'google' | 'github' | 'slack' | 'webdav' | 'microsoft'
+  // retired: a native or WebDAV connection from before apps connected only over MCP.
+  kind: 'mcp' | 'retired'
   name: string
   url: string | null
   grants: Record<string, 'read' | 'write'>
   personalAccess?: 'read' | 'write' | null
-  services?: string[] | null
   askFirst: boolean
   approvalRevision: number
-  capabilities: { name: string; description: string; readOnly: boolean; services?: string[] }[]
+  capabilities: { name: string; title?: string; description: string; readOnly: boolean }[]
   error: string | null
   version: number
 }

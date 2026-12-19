@@ -1,5 +1,4 @@
 import type { App } from './models.ts'
-import { permissionsPolicy } from '../../packages/connectors/mcp-apps.ts'
 
 /**
  * Two fixed pages that run HTML a Rink wrote. The workspace frames the relay, the relay
@@ -47,7 +46,7 @@ export function frameRoute(app: App) {
       c.body(body, 200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Security-Policy': policy,
-        'Permissions-Policy': permissionsPolicy(),
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), clipboard-write=()',
         'Cross-Origin-Resource-Policy': 'same-origin',
         'Referrer-Policy': 'no-referrer',
         'X-DNS-Prefetch-Control': 'off',

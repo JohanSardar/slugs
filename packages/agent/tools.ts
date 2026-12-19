@@ -12,8 +12,10 @@ import { type DB, Problem } from '../db/index.ts'
 import type { Chat, ModelOption, Rink, Rule } from '../contracts/index.ts'
 import { readFileVersion, saveFile } from '../library/index.ts'
 import { saveRule } from '../routines/index.ts'
-import { inspect, prepareGoogle } from '../tools/connections.ts'
+import { inspect } from '../tools/connections.ts'
 import { cardRefs } from '../contracts/cards.ts'
+import { actionName } from '../contracts/connections.ts'
+import { catalog } from '../connectors/catalog.ts'
 import { card, ref } from '../tools/cards.ts'
 import { registry, reserveWrite } from './effects.ts'
 import { enqueue, redirect, returnedResult, type Job } from './work.ts'
@@ -31,7 +33,6 @@ export function makeTools(
     accounts: unknown[]
     machines: unknown[]
     screens: { id: string }[]
-    receipts?: { receipt?: number; importReceipt?: number }[]
     questions?: { id: string; kind: string }[]
     capabilities?: { mac: unknown[] }
   },
@@ -178,7 +179,7 @@ export function makeTools(
             setup: text
               .optional()
               .describe(
-                'Show setup and resume on success. Use an app name or catalog ID, a listed account or Machine ID, "mcp" for a custom server, "webdav", "machine" for a folder or "computer" for a desktop. The owner enters connection details privately.',
+                'Show setup and resume on success. Use an app name or catalog ID, a listed account or Machine ID, "mcp" for a custom server, "machine" for a folder or "computer" for a desktop. The owner enters connection details privately.',
               ),
             write: z
               .boolean()
@@ -453,31 +454,21 @@ export function makeTools(
         args: z.record(z.string(), z.unknown()),
         review: z.boolean().optional(),
       }),
-      async (tx, v, call, prepared: Awaited<ReturnType<typeof prepareGoogle>>) => {
-        const { a, cap, attachments, upload } = await inspect(
-          tx,
-          j,
-          v.account,
-          v.tool,
-          v.args,
-          prepared,
-        )
+      async (tx, v, call) => {
+        const { a, cap } = await inspect(tx, j, v.account, v.tool)
         const action = {
           account: a.id,
           label: a.name,
           version: a.grant_version,
           tool: v.tool,
+          title: actionName(cap, catalog.find((e) => e.url === a.url)?.id ?? a.name),
           args: v.args,
-          attachments,
-          upload,
-          google: prepared && 'google' in prepared ? prepared.google : undefined,
         }
         if (!cap.readOnly) await reserveWrite(tx, j, call, a.grant_version)
         if (!cap.readOnly && (a.mode === 'ask' || a.ask_first || v.review))
           return requestApproval(tx, j, call, action)
         return { action }
       },
-      (_, v, signal) => prepareGoogle(db, j, v, signal),
     )
   }
   if (available.screens.length || available.machines.length)
