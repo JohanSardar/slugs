@@ -1,5 +1,0 @@
-services:
-  db:
-    restart: unless-stopped
-  rinkie:
-    restart: unless-stopped
