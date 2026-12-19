@@ -230,11 +230,7 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
           {pending ? 'Close' : 'Cancel'}
         </Button>
         {!needsDocker && (
-          <Button
-            type="submit"
-            form={form}
-            disabled={pending || invalidIdle || !name.trim() || (!edit && !location)}
-          >
+          <Button type="submit" form={form} disabled={pending || invalidIdle || !name.trim()}>
             {pending ? (edit ? 'Saving…' : 'Starting…') : edit ? 'Save changes' : 'Start computer'}
           </Button>
         )}
