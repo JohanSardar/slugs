@@ -50,10 +50,7 @@ export function makeTools(
     async (tx, f) => {
       const file = await readFileVersion(tx, f, scope, true).catch((error) => {
         if (error instanceof Problem && error.status === 404)
-          throw new Problem(
-            'This exact Library version is unavailable. If you used a name, use find in library to check the file ID and version. A copy is a separate file.',
-            404,
-          )
+          throw new Problem('No Library file with this ID and version.', 404)
         throw error
       })
       if (file.mime.startsWith('image/'))
@@ -128,7 +125,7 @@ export function makeTools(
         },
         j,
       )
-      return { value: { run: child.id, submitted: true, returns: 'automatically' } }
+      return { value: { run: child.id } }
     },
   )
   if (!local && j.kind === 'chat' && !j.parent)
