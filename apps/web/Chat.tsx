@@ -513,7 +513,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
       }
       const initial = opening.current
       opening.current = false
-      // A split pane may mount hidden. Restore only once it can be measured,
+      // Chat may mount behind a panel. Restore only once it can be measured,
       // after the composer has reserved its space and explicit jumps have won.
       const saved = initial && positions.get(positionKey)
       if (saved === 'latest') return bottom()
@@ -545,21 +545,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
         setAway(!atBottom(log))
         return
       }
-      if (!initial || log.scrollHeight <= log.clientHeight) return bottom()
-      const question =
-        parallel && Array.from(contentNode.querySelectorAll<HTMLElement>('.rk-message.user')).at(-1)
-      if (question) {
-        // Start a long exchange at the question, once. Resizing a pane or its
-        // composer must not undo an explicit jump to the latest reply.
-        const padding = parseFloat(getComputedStyle(contentNode).paddingTop)
-        const top =
-          question.getBoundingClientRect().top -
-          log.getBoundingClientRect().top +
-          log.scrollTop -
-          padding
-        log.scrollTop = Math.max(0, Math.min(top, log.scrollHeight - log.clientHeight))
-        remember(log)
-      } else bottom()
+      bottom()
     }
     // A finished reply can replace the live text without changing the
     // journal's size. Reacquire its line or pin the new bottom on that commit.
@@ -569,7 +555,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
     observer.observe(log)
     if (anchor.current) observer.observe(anchor.current)
     return () => observer.disconnect()
-  }, [parallel, link, positionKey, messages.length])
+  }, [link, positionKey, messages.length])
   useLayoutEffect(() => {
     // Removing the narrow pane's jump control changes the space left for
     // the log. Re-pin it before the browser delivers that layout's scroll.
