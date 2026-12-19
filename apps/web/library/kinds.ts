@@ -23,7 +23,11 @@ export function typeLabel(file: Pick<LibraryFile, 'name' | 'mime'>) {
   return sub && sub !== 'octet-stream' ? sub.toUpperCase() : 'File'
 }
 
-const isPage = (file: Pick<LibraryFile, 'name' | 'mime'>) =>
+/** Word, Excel and PowerPoint files that the Library can read as text and tables. */
+export const officeKinds = { docx: 'document', xlsx: 'sheet', pptx: 'slides' } as const
+export const isOffice = (name: string) => Object.hasOwn(officeKinds, extension(name))
+
+export const isHtml = (file: Pick<LibraryFile, 'name' | 'mime'>) =>
   ['html', 'htm'].includes(extension(file.name)) || file.mime.split(';')[0] === 'text/html'
 
 /**
@@ -32,7 +36,7 @@ const isPage = (file: Pick<LibraryFile, 'name' | 'mime'>) =>
  */
 export function displayName(file: Pick<LibraryFile, 'name' | 'mime'>) {
   const kind = kindOf(file)
-  if ((kind === 'code' && !isPage(file)) || (kind === 'other' && !isOffice(file.name)))
+  if ((kind === 'code' && !isHtml(file)) || (kind === 'other' && !isOffice(file.name)))
     return file.name
   const base = file.name.replace(/\.(?=\w*[a-z])\w{1,8}$/i, '')
   // A name that already has spaces was written to be read. Cameras and recorders name media.
@@ -44,9 +48,7 @@ export function displayName(file: Pick<LibraryFile, 'name' | 'mime'>) {
 
 /** A document that opens as a page: HTML or Markdown. */
 export const isDocument = (file: Pick<LibraryFile, 'name' | 'mime'>) =>
-  kindOf(file) === 'markdown' || isPage(file)
-export const isHtml = isPage
-const isOffice = (name: string) => /^(docx|xlsx|pptx)$/.test(extension(name))
+  kindOf(file) === 'markdown' || isHtml(file)
 
 export function size(bytes: number) {
   if (bytes < 1000) return bytes + ' B'

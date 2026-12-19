@@ -34,7 +34,7 @@ import {
 } from 'lucide-react'
 import type { Chat } from '../../../packages/contracts/index.ts'
 import { api, describe, filePath, RequestError, upload, useApp } from '../client.ts'
-import { FileView, More, download, sourceMessage } from './FileView.tsx'
+import { FileView, More, Notice, download, sourceMessage } from './FileView.tsx'
 import {
   displayName,
   entries,
@@ -370,15 +370,14 @@ function LibraryPanel({ id, slug, onSelect, scope }: LibraryProps & { scope: str
           />
         ) : (
           <div className="rk-lib-view">
-            <div className="rk-lib-notice">
-              <p className="rk-lib-notice-title">This file isn’t in your Library</p>
+            <Notice title="This file isn’t in your Library">
               <p className="rk-lib-note">
                 It may have been deleted, moved out of reach or not synced yet.
               </p>
               <Button size="small" variant="quiet" onClick={() => setTarget(null)}>
                 Show all files
               </Button>
-            </div>
+            </Notice>
           </div>
         ))}
       <Browser
