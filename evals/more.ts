@@ -48,6 +48,7 @@ async function say(
   body: string,
   chat: string,
   extra: { parts?: Message['parts']; targets?: string[] } = {},
+  expected = extra.targets?.length ?? 1,
 ) {
   const id = randomUUID()
   const sent = Date.now()
@@ -64,7 +65,11 @@ async function say(
     const mine = s.messages.find((m) => m.id === id)
     replies = mine ? s.messages.filter((m) => m.chat === chat && m.role === 'assistant' && BigInt(m.seq) > BigInt(mine.seq)) : []
     const chatTurns = s.runs.filter((r) => r.chat === chat && r.kind === 'chat' && r.origin === id)
-    if (chatTurns.length && chatTurns.every((r) => !active.has(r.state)) && (replies.length || chatTurns.some((r) => r.state === 'failed')))
+    if (
+      chatTurns.length >= expected &&
+      chatTurns.every((r) => !active.has(r.state)) &&
+      (replies.length >= expected || chatTurns.some((r) => r.state === 'failed'))
+    )
       break
     await delay(500)
     s = await state()
