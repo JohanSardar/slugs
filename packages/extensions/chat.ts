@@ -3,7 +3,6 @@ import { z } from 'zod'
 import type { Output, registry } from '../agent/effects.ts'
 import type { Job } from '../agent/work.ts'
 import { catalog } from '../connectors/catalog.ts'
-import { setupEntries } from '../connectors/setup.ts'
 import type { Chat } from '../contracts/index.ts'
 import { id, Problem, type Tx } from '../db/index.ts'
 import {
@@ -145,22 +144,9 @@ export function registerPlugins(add: Add, j: Job, chat: Chat, request: RequestAp
             version: p.version,
             source: p.source,
           })),
-          apps: [
-            ...catalog
-              .filter((a) => match(a.name, a.description, a.category))
-              .map((a) => ({ name: a.name, description: a.description, connect: 'Connections' })),
-            ...setupEntries
-              .filter((a) => match(a.name, a.description, a.category))
-              .map((a) => ({
-                name: a.name,
-                description: a.description,
-                connect:
-                  a.connect.kind === 'account-url'
-                    ? `Custom MCP server in Connections with the account address. ${a.connect.where}`
-                    : `Unavailable: ${a.connect.reason}`,
-                requirements: [...a.requirements, ...a.unsupported],
-              })),
-          ],
+          apps: catalog
+            .filter((a) => match(a.name, a.description, a.category))
+            .map((a) => ({ name: a.name, description: a.description, connect: 'Connections' })),
           ...(!saved.length && {
             note: 'No marketplace is saved. The owner adds one in Connections → Plugins. A pinned github:OWNER/REPO@COMMIT source can still be inspected.',
           }),

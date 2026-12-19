@@ -23,9 +23,9 @@ export const categories = {
 
 // A listed app connects either through a native Rinkie service or the vendor's
 // remote MCP server. `auth` records what the server offered when the list was
-// checked: oauth signs in with dynamic or metadata-document registration,
-// registered needs an OAuth app from the Instance operator, and none answered
-// without a credential. The Instance discovers sign-in again on every connect.
+// checked: oauth signs in with dynamic or metadata-document registration and
+// none answered without a credential. The Instance discovers sign-in again on
+// every connect.
 export type CatalogEntry = {
   id: string
   name: string
@@ -33,7 +33,7 @@ export type CatalogEntry = {
   description: string
 } & (
   | { service: 'google' | 'microsoft' | 'slack' | 'github'; url?: never; auth?: never }
-  | { url: string; auth: 'oauth' | 'registered' | 'none'; service?: never }
+  | { url: string; auth: 'oauth' | 'none'; service?: never }
 )
 
 // Keep the gallery and a Rink's catalog search in agreement.

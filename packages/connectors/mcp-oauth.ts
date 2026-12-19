@@ -104,15 +104,6 @@ async function discover(server: URL, service: string, signal?: AbortSignal) {
   }
 }
 
-export function operatorClient(catalog?: string): OAuthClientInformationMixed | undefined {
-  if (!catalog) return
-  const prefix = 'RINKIE_MCP_' + catalog.toUpperCase().replace(/[^A-Z0-9]+/g, '_') + '_'
-  const id = process.env[prefix + 'CLIENT_ID']?.trim()
-  if (!id) return
-  const secret = process.env[prefix + 'CLIENT_SECRET']?.trim()
-  return { client_id: id, ...(secret ? { client_secret: secret } : {}) }
-}
-
 export function clientMetadataUrl(origin: string) {
   return new URL('/oauth/client.json', origin).href
 }
@@ -140,17 +131,13 @@ function callbacks(redirect: string, answers: (host: string) => boolean) {
   })
 }
 
-// Prefer an operator's registered client, then dynamic registration, then a
-// Client ID Metadata Document: the Instance's own on HTTPS, the shared one on loopback.
+// Prefer dynamic registration, then a Client ID Metadata Document: the Instance's own on HTTPS, the shared one on loopback.
 export async function mcpSignIn(
   serverUrl: string,
   redirect: string,
   options: {
     service: string
     state: string
-    catalog?: string
-    // Registration is known to be limited to clients the vendor approved.
-    approvedOnly?: boolean
     // Whether this Instance receives requests for a host.
     answers: (host: string) => boolean
     signal?: AbortSignal
@@ -192,7 +179,7 @@ export async function mcpSignIn(
   const scopes = info.resourceMetadata?.scopes_supported ?? []
   const scope = scopes.join(' ') || undefined
   const origin = new URL(redirect).origin
-  let client = operatorClient(options.catalog)
+  let client: OAuthClientInformationMixed | undefined
   // A public client with PKCE, unless the server only issues confidential clients.
   // Then use the secret method it lists first: some list a second one they reject.
   const methods = metadata.token_endpoint_auth_methods_supported
@@ -203,7 +190,7 @@ export async function mcpSignIn(
   const loopback = /^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(origin)
   const offered = loopback ? callbacks(redirect, options.answers) : [redirect]
   let refused = false
-  if (!client && metadata.registration_endpoint && !options.approvedOnly)
+  if (metadata.registration_endpoint)
     for (const callback of offered) {
       client = await registerClient(issuer, {
         metadata,
@@ -250,8 +237,7 @@ export async function mcpSignIn(
             (https
               ? ' It may only accept apps it has approved.'
               : ' Some services only register apps on an HTTPS address. Set RINKIE_ORIGIN to one.')
-          : service +
-            ' requires an app registered by the operator of this Instance. See Connections in the Rinkie docs.',
+          : service + ' only accepts apps it registered in advance, so Rinkie cannot sign in.',
     )
   signal?.throwIfAborted()
   const resource = info.resourceMetadata?.resource ?? resourceUrlFromServerUrl(server).href
