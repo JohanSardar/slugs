@@ -21,10 +21,20 @@ export const categories = {
   lifestyle: 'Travel and lifestyle',
 } as const
 
+// An installed-app OAuth client Rinkie ships for a server without registration.
+// Its secret is one the provider documents as not confidential. It accepts only
+// loopback callbacks, so it signs in from an Instance opened on this computer.
+export type ShippedClient = {
+  id: string
+  secret?: string
+  // Extra authorization request parameters the provider needs, such as for a refresh token.
+  authorize?: Record<string, string>
+}
+
 // A listed app is the vendor's remote MCP server. `auth` records what the server
 // offered when the list was checked: oauth signs in with dynamic or
-// metadata-document registration and none answered without a credential. The
-// Instance discovers sign-in again on every connect.
+// metadata-document registration, or with `client`, and none answered without a
+// credential. The Instance discovers sign-in again on every connect.
 export type CatalogEntry = {
   id: string
   name: string
@@ -32,6 +42,7 @@ export type CatalogEntry = {
   description: string
   url: string
   auth: 'oauth' | 'none'
+  client?: ShippedClient
 }
 
 // Keep the gallery and a Rink's catalog search in agreement.
