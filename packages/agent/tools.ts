@@ -196,7 +196,7 @@ export function makeTools(
     )
     add(
       'present',
-      'Show a comparison, chart, choice, story, estimate, places, interactive HTML widget, audio memo, draft or booking card. For a finished answer call this alone with lead and card. Keep ordinary answers in prose.',
+      'Show a comparison, chart, choice, story, estimate, places, interactive HTML widget, audio memo or booking card. For a finished answer call this alone with lead and card. Keep ordinary answers in prose.',
       z.object({
         lead: z
           .string()
@@ -215,7 +215,7 @@ export function makeTools(
     )
     if (!local) {
       registerMemory(add, j)
-      registerTeach(add, j, rink, chat, ask)
+      registerTeach(add, j, rink, chat)
       add(
         'schedule',
         'Save an authorized cron, one-time or event schedule in its IANA zone (defaults to saved zone or current zone). Use one recurring or event schedule with the requested dates. Omit unchanged dates and overrides. Use null to clear. If asked only to watch, schedule without checking now. Respect alert conditions in the setup reply too.',

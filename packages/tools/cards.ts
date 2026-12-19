@@ -119,18 +119,6 @@ export const card = z
       .describe('A recording or voice memo with a player.'),
     z
       .object({
-        type: z.literal('draft'),
-        title: title.describe('The subject, or what the message is about.'),
-        to: z.array(title).min(1),
-        cc: z.array(title).optional(),
-        body: z.string().min(1).describe('The message as plain text.'),
-        attachments: z.array(ref).optional().describe('Library files to send with it.'),
-      })
-      .describe(
-        'An email or message to review. The reader can edit it. Send or Discard arrives as their reply. Showing it sends nothing.',
-      ),
-    z
-      .object({
         type: z.literal('booking'),
         title: title.describe('Such as "Chicago → Newark".'),
         subtitle: z.string().optional().describe('Such as "Fri, Dec 18 · 1 adult · Economy".'),

@@ -2,9 +2,6 @@ import type { ChatSetup } from '../contracts/index.ts'
 import { setupAnswer } from './setup.ts'
 import { id, Problem, type Tx } from '../db/index.ts'
 import { type Job, notify, transition } from './work.ts'
-import { approveRink } from './teach.ts'
-import { receipt, reply } from './effects.ts'
-import type { RinkProposal } from '../contracts/teach.ts'
 import type { Action } from '../tools/connections.ts'
 
 export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
@@ -23,7 +20,7 @@ export async function ask(
   j: Job,
   call: string,
   question: string,
-  action?: Action | RinkProposal | ChatSetup,
+  action?: Action | ChatSetup,
 ) {
   const key = id()
   const kind = action && action.target !== 'setup' ? 'approval' : 'answer'
@@ -72,12 +69,6 @@ export async function answerDecision(
          || jsonb_build_object('edited',true) where id=$1`,
       [key, edits],
     )
-  }
-  // Commit local profile edits and their receipts with the owner's answer.
-  // Recovery can relay this outcome without dispatching the action a second time.
-  if (d.kind === 'approval' && answer === 'approve' && d.action?.target === 'rink') {
-    const value = await approveRink(tx, j, d.action)
-    await receipt(tx, j, d.call, { ...reply({ value }), isError: 'error' in value })
   }
   await tx.all(
     `update decisions set resolved=clock_timestamp(),answer=$2,

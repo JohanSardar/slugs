@@ -61,15 +61,6 @@ export type Card =
   | { type: 'html'; title: string; html: string }
   | { type: 'audio'; title: string; audio: Ref; transcript?: string }
   | {
-      type: 'draft'
-      /** The subject, or what the message is about. */
-      title: string
-      to: string[]
-      cc?: string[]
-      body: string
-      attachments?: Ref[]
-    }
-  | {
       type: 'booking'
       title: string
       subtitle?: string
@@ -92,8 +83,6 @@ export function cardRefs(card: Card): Ref[] {
       return card.items.map((i) => i.image).filter((r) => r !== undefined)
     case 'audio':
       return [card.audio]
-    case 'draft':
-      return card.attachments ?? []
     default:
       return []
   }
@@ -111,8 +100,6 @@ export function mapCardRefs(card: Card, map: (ref: Ref) => Ref): Card {
       return { ...card, items: card.items.map(at) }
     case 'audio':
       return { ...card, audio: map(card.audio) }
-    case 'draft':
-      return { ...card, ...(card.attachments && { attachments: card.attachments.map(map) }) }
     default:
       return card
   }
