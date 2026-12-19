@@ -1,6 +1,4 @@
-import { execFile } from 'node:child_process'
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
-import { promisify } from 'node:util'
 import { type DB, digest, id, localKey, Problem, secret } from '../db/index.ts'
 
 export async function pair(db: DB, name: string): Promise<string> {
@@ -58,28 +56,4 @@ export function unseal(value: string, context: string): string {
   decipher.setAAD(Buffer.from(context))
   decipher.setAuthTag(bytes.subarray(12, 28))
   return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString('utf8')
-}
-
-// Only seal references supplied by the owner. The service account defines which vaults are readable.
-export async function resolveSecret(text: string, context: string): Promise<string> {
-  const value = unseal(text, context)
-  if (!value.startsWith('op://')) return value
-  const token = process.env.OP_SERVICE_ACCOUNT_TOKEN
-  if (!token?.trim())
-    throw new Problem('Configure a 1Password service account to read this reference')
-  try {
-    const read = promisify(execFile)('op', ['read', '--no-newline', value], {
-      env: {
-        PATH: process.env.PATH,
-        OP_SERVICE_ACCOUNT_TOKEN: token,
-        OP_BIOMETRIC_UNLOCK_ENABLED: 'false',
-      },
-      maxBuffer: Infinity,
-    })
-    read.child.stdin?.end()
-    return (await read).stdout
-  } catch {
-    // CLI failures can include the full command, reference and secret output.
-    throw new Problem('Could not read the 1Password reference')
-  }
 }
