@@ -87,7 +87,6 @@ export type View =
   | 'appearance'
   | 'models'
   | 'devices'
-  | 'workspaces'
   | 'mind'
   | 'setup'
   | 'routines'
@@ -116,6 +115,6 @@ export type Workspace = Catalog & {
 export const WorkspaceContext = createContext<Workspace | null>(null)
 export function useApp() {
   const app = useContext(WorkspaceContext)
-  if (!app) throw new Error('Open a workspace first.')
+  if (!app) throw new Error('Open Rinkie first.')
   return app
 }

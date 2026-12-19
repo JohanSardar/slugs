@@ -660,14 +660,6 @@
 [data-compact] .rk-jobs {
   margin: 0;
 }
-[data-compact] .rk-workspace-trigger > span {
-  display: none;
-}
-[data-compact] .rk-workspace-switch {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-}
 .rk-shell {
   --window-clearance: 0px;
 }

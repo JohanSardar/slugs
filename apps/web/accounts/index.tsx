@@ -6,7 +6,6 @@ import { api, post, useApp } from '../client.ts'
 import { SettingGroup } from '../settings/Rows.tsx'
 import { Code, Remove, useRequest } from './common.tsx'
 import './accounts.css'
-import { usePlace } from '../workspaces/place.tsx'
 export { Connections } from './connections.tsx'
 export { Models } from './models.tsx'
 
@@ -39,7 +38,6 @@ export function Devices() {
   const [pair, setPair] = useState<{ name: string; code: string }>()
   const [adding, add] = useState(false)
   const request = useRequest()
-  const { instanceOwner } = usePlace()
   return (
     <>
       <SettingGroup
@@ -87,11 +85,7 @@ export function Devices() {
                 event.preventDefault()
                 const name = String(new FormData(event.currentTarget).get('name')).trim()
                 void request.run(async () => {
-                  // A member's new device joins as the same person.
-                  const { code } = await post<{ code: string }>(
-                    instanceOwner ? 'devices' : 'people/me/devices',
-                    { name },
-                  )
+                  const { code } = await post<{ code: string }>('devices', { name })
                   setPair({ code, name })
                   add(false)
                 })

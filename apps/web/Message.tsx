@@ -49,7 +49,6 @@ import { readAloud, stopReading, useReadingAloud } from './voice/readAloud.ts'
 import { kindOf } from './library/kinds.ts'
 import { Attachment, isImage, Photos } from './library/index.tsx'
 import { DateTimeField, Disclosure, Select } from './ghoul/index.ts'
-import { useAuthor } from './workspaces/place.tsx'
 
 /** Only explicit @ references to unambiguous members become links. Code and URLs stay literal. */
 export function Answer({ body }: { body: string }) {
@@ -288,7 +287,6 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
     opened ??
     !!worked?.lookups?.some((l) => ['error', 'not_sent', 'unknown', 'declined'].includes(l.state))
   const user = m.role === 'user'
-  const author = useAuthor(m)
   const group = chat.kind === 'group' || chat.members.length > 1
   const target = state.messages.find((row) => row.id === m.reply)
   const thread = state.chats.filter((c) => c.kind === 'thread' && !c.branch && c.origin === m.id)
@@ -700,7 +698,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
               </span>
             </button>
           ) : user ? (
-            author !== 'You' && <strong>{author}</strong>
+            m.author_name && <strong>{m.author_name}</strong>
           ) : copiedReply ? (
             <strong>{displayName}</strong>
           ) : m.role === 'event' ? (

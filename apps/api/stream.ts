@@ -5,7 +5,6 @@ import { streamColumns } from '../../packages/db/workspace.ts'
 import { authenticate } from '../../packages/access/index.ts'
 import { EventEmitter } from 'node:events'
 import { relayNotification } from '../../packages/computers/relay.ts'
-import { scopeFor } from './people.ts'
 
 export function feed(db: DB) {
   const hub = new EventEmitter()
@@ -39,23 +38,17 @@ export function feed(db: DB) {
           pumping = true
           try {
             while (!stream.aborted && (dirty || pending.size)) {
-              // Take a batch before checking access. Notifications received during
-              // a scope lookup must go through a fresh authorization check.
               const readEvents = dirty
               dirty = false
               const ids = new Set(pending)
               pending.clear()
-              // Each person hears only about conversations in their Workspaces.
               const device = await authenticate(db, token)
               if (initial) await stream.writeSSE({ event: 'session', data: device })
-              const chats = [...(await scopeFor(db, device)).chats]
               if (readEvents) {
                 const changes = await db.all(
-                  `select seq,kind,chat,run,data,created,v from events e where seq>$1
-                     and (chat=any($2) or (chat is null and (run is null
-                       or exists(select from runs r where r.id=e.run and r.chat=any($2)))))
+                  `select seq,kind,chat,run,data,created,v from events where seq>$1
                    order by seq limit 256`,
-                  [cursor, chats],
+                  [cursor],
                 )
                 for (const row of changes) {
                   // These events change only the stream columns. Replay the
@@ -75,8 +68,8 @@ export function feed(db: DB) {
               if (initial || ids.size) {
                 const partial = await db.all(
                   `select id,revision,partial,${streamColumns}
-                   from runs r where ($1::text[] is null or id=any($1)) and state='running' and chat=any($2)`,
-                  [initial ? null : [...ids], chats],
+                   from runs r where ($1::text[] is null or id=any($1)) and state='running'`,
+                  [initial ? null : [...ids]],
                 )
                 initial = false
                 if (partial.length)

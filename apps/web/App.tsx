@@ -34,15 +34,6 @@ import { Mark } from './Mark.tsx'
 import { CreateRink, Pair, Welcome } from './Setup.tsx'
 import { chatLink } from './Message.tsx'
 import { FloatingScreen } from './computers/Floating.tsx'
-import {
-  currentWorkspace,
-  inWorkspace,
-  PlaceContext,
-  useSavedWorkspace,
-  type PeopleState,
-  type Place,
-} from './workspaces/place.tsx'
-import { EmptyWorkspace } from './workspaces/index.tsx'
 import { settingsSections } from './settings/index.tsx'
 import { glide } from './motion.ts'
 import { profileDetail } from './profile/navigation.ts'
@@ -721,30 +712,40 @@ function Room({ instance, state, appearance }: Props) {
   )
 }
 
+function withChatTitles(state: InstanceState) {
+  const { chats, rinks, messages, files } = state
+  // Don't copy message text into configuration, search indexes or alerts.
+  // Deleting a message also removes its preview from the navigation.
+  const untitled = new Set(chats.filter((c) => c.automatic_title).map((c) => c.id))
+  const labels = new Map<string, string>()
+  for (const m of messages) {
+    if (!untitled.size) break
+    if (m.role !== 'user' || !untitled.has(m.chat)) continue
+    const part = m.parts.find((p) => p.type === 'file')
+    const label =
+      m.body.trim() ||
+      (part && files.find((f) => f.file === part.file && f.version === part.version)?.name)
+    if (label) {
+      labels.set(m.chat, label)
+      untitled.delete(m.chat)
+    }
+  }
+  return {
+    ...state,
+    chats: chats.map((c) => {
+      const owner = c.kind === 'main' && rinks.find((r) => r.id === c.members[0])
+      const title = owner && c.title === owner.name ? rinkName(owner, rinks) : labels.get(c.id)
+      return title && title !== c.title ? { ...c, title } : c
+    }),
+  }
+}
+
 export function App() {
   const appearance = useAppearance()
   const instance = useInstance()
   const { state: all, status, refresh, refreshModels, pair, models, providers } = instance
   const [id, created] = useState('')
-  // Each window shows one Workspace. The server decides which ones this person can open.
-  const [saved, choose] = useSavedWorkspace(all?.device)
-  const place = useMemo<Place | undefined>(() => {
-    if (!all) return
-    const people = all as PeopleState
-    const current = currentWorkspace(people, saved)
-    return {
-      all: people,
-      current,
-      workspaces: people.workspaces ?? [current],
-      person: people.person ?? 'owner',
-      instanceOwner: (people.person ?? 'owner') === 'owner',
-      choose,
-    }
-  }, [all, saved, choose])
-  const state = useMemo(
-    () => (all && place ? inWorkspace(all as PeopleState, place.current.id) : undefined),
-    [all, place],
-  )
+  const state = useMemo(() => all && withChatTitles(all), [all])
   return (
     <div
       className="rk-app"
@@ -772,67 +773,44 @@ export function App() {
       style={appearance.style}
     >
       <SceneContext.Provider value={appearance.media}>
-        <PlaceContext.Provider value={place ?? null}>
-          {appearance.background}
-          {!state ? (
-            status === 'pair' ? (
-              <Pair pair={pair} />
-            ) : (
-              <Welcome>
-                <Mark working={status === 'loading'} size={40} />
-                {status === 'offline' ? (
-                  <>
-                    <h1>Couldn’t reach Rinkie</h1>
-                    <p>{instance.error}</p>
-                    <Button onClick={() => void refresh()}>Retry</Button>
-                  </>
-                ) : (
-                  <p role="status">Opening your workspace…</p>
-                )}
-              </Welcome>
-            )
-          ) : !state.rinks.length && place && !place.current.personal ? (
-            <EmptyWorkspace
-              refresh={refresh}
-              create={
-                <CreateRink
-                  models={models}
-                  providers={providers}
-                  previous={[]}
-                  refreshModels={refreshModels}
-                  after={async (key) => {
-                    created(key)
-                    await refresh()
-                  }}
-                />
-              }
-            />
-          ) : !state.rinks.length ? (
-            <Welcome>
-              <CreateRink
-                models={models}
-                providers={providers}
-                previous={[]}
-                refreshModels={refreshModels}
-                after={async (key) => {
-                  created(key)
-                  await refresh()
-                }}
-              />
-            </Welcome>
+        {appearance.background}
+        {!state ? (
+          status === 'pair' ? (
+            <Pair pair={pair} />
           ) : (
-            <AnswerDrafts key={state.device + id} decisions={state.decisions}>
-              <RecordingSession key={state.device}>
-                <Room
-                  key={place?.current.id}
-                  state={state}
-                  appearance={appearance}
-                  instance={instance}
-                />
-              </RecordingSession>
-            </AnswerDrafts>
-          )}
-        </PlaceContext.Provider>
+            <Welcome>
+              <Mark working={status === 'loading'} size={40} />
+              {status === 'offline' ? (
+                <>
+                  <h1>Couldn’t reach Rinkie</h1>
+                  <p>{instance.error}</p>
+                  <Button onClick={() => void refresh()}>Retry</Button>
+                </>
+              ) : (
+                <p role="status">Opening Rinkie…</p>
+              )}
+            </Welcome>
+          )
+        ) : !state.rinks.length ? (
+          <Welcome>
+            <CreateRink
+              models={models}
+              providers={providers}
+              previous={[]}
+              refreshModels={refreshModels}
+              after={async (key) => {
+                created(key)
+                await refresh()
+              }}
+            />
+          </Welcome>
+        ) : (
+          <AnswerDrafts key={state.device + id} decisions={state.decisions}>
+            <RecordingSession key={state.device}>
+              <Room state={state} appearance={appearance} instance={instance} />
+            </RecordingSession>
+          </AnswerDrafts>
+        )}
       </SceneContext.Provider>
     </div>
   )

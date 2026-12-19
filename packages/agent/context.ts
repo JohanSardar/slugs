@@ -305,7 +305,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       ? { selectedComputer: screens[0]?.id ?? 'Unavailable to this Rink' }
       : {}),
     skills: Object.keys(r.mind).filter((k) => k.startsWith('skills/')),
-    // Saved and shared memories carry a conversation forward. Groups, threads,
+    // Saved memories carry a conversation forward. Groups, threads,
     // isolated and temporary chats keep to their own history.
     ...(j.kind === 'chat' && !chat.temporary && (chat.kind === 'main' || chat.kind === 'chat')
       ? { memories: await readable(db, r.id) }

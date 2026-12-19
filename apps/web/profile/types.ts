@@ -12,7 +12,6 @@ export type RinkSnapshot = {
   auto_models?: string[]
   mode: Mode
   mind: Mind
-  shares: string[]
 }
 
 export type ConfigHistoryEntry = {
@@ -82,7 +81,6 @@ export function rinkToSnapshot(rink: Rink): RinkSnapshot {
     auto_models: [...rink.auto_models],
     mode: rink.mode,
     mind: { ...rink.mind },
-    shares: [...rink.shares],
   }
 }
 

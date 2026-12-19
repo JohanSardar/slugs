@@ -9,16 +9,6 @@ import type { Chat, Memory, Message } from '../../packages/contracts/index.ts'
 import { carry, copyOf } from '../../packages/db/branch.ts'
 import { ref } from '../../packages/tools/cards.ts'
 import { fire, saveRule, signalEvent } from '../../packages/routines/index.ts'
-import {
-  requireChat,
-  requireMessage,
-  requireRink,
-  requireRun,
-  requireWorkspace,
-  sameWorkspace,
-  scope,
-  visibleState,
-} from './people.ts'
 
 const text = z.string().min(1)
 const hint = {
@@ -108,34 +98,15 @@ async function carryActions(tx: Tx, to: Chat) {
 }
 
 export function workspaceRoutes(app: App, db: DB) {
-  app.get('/api/state', async (c) =>
-    c.json(await visibleState(db, await snapshot(db, c.get('device')), await scope(c, db))),
-  )
+  app.get('/api/state', async (c) => c.json(await snapshot(db, c.get('device'))))
   app.post('/api/rinks', async (c) => {
-    const { workspace, ...input } = profile
-      .extend({ model: text, workspace: text.optional() })
-      .parse(await c.req.json())
-    const s = await scope(c, db)
-    const place = workspace ?? s.personal
-    requireWorkspace(s, place, 'owner')
-    if (input.shares?.length)
-      throw new Problem('Create the Rink first, then choose who it shares with.')
-    return c.json(
-      await db.tx(async (tx) => {
-        const saved = await saveProfile(tx, c.get('device'), input)
-        await tx.all('update rinks set workspace=$2 where id=$1', [saved.rink.id, place])
-        return { ...saved, rink: { ...saved.rink, workspace: place } }
-      }),
-    )
+    const input = profile.extend({ model: text }).parse(await c.req.json())
+    return c.json(await db.tx((tx) => saveProfile(tx, c.get('device'), input)))
   })
   app.patch('/api/rinks/:id', async (c) => {
     const { revision, ...input } = profile
       .extend({ revision: z.number() })
       .parse(await c.req.json())
-    const s = await scope(c, db)
-    requireRink(s, c.req.param('id'), 'owner')
-    // Shared memory never crosses a Workspace boundary.
-    if (input.shares?.length) sameWorkspace(s, [c.req.param('id'), ...input.shares])
     return c.json(
       await db.tx(async (tx) => {
         const r = await tx.one('select revision from rinks where id=$1 for update', [
@@ -151,7 +122,6 @@ export function workspaceRoutes(app: App, db: DB) {
     )
   })
   app.get('/api/rinks/:id/history', async (c) => {
-    requireRink(await scope(c, db), c.req.param('id'))
     return c.json(
       await db.all('select * from config_history where rink=$1 order by revision desc', [
         c.req.param('id'),
@@ -160,9 +130,6 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.post('/api/chats', async (c) => {
     const input = newChat.parse(await c.req.json())
-    const s = await scope(c, db)
-    sameWorkspace(s, input.members)
-    if (input.origin) await requireMessage(db, s, input.origin)
     return c.json(
       await db.tx(async (tx) => {
         const chat = await createChat(tx, input)
@@ -173,7 +140,6 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.patch('/api/chats/:id', async (c) => {
     const { title } = z.object({ title: text }).parse(await c.req.json())
-    requireChat(await scope(c, db), c.req.param('id'))
     await db.tx(async (tx) => {
       const key = c.req.param('id')
       await tx.one('update chats set title=$2,automatic_title=false where id=$1 returning id', [
@@ -186,21 +152,9 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.post('/api/messages', async (c) => {
     const s = message.parse(await c.req.json())
-    const who = await scope(c, db)
-    requireChat(who, s.chat)
-    if (s.reply) await requireMessage(db, who, s.reply)
-    for (const p of s.parts ?? []) if (p.type === 'quote') await requireMessage(db, who, p.message)
     return c.json(
       {
-        runs: await db.tx(async (tx) => {
-          const runs = await admit(tx, s)
-          // The person who wrote it, so people sharing a Workspace can tell requests apart.
-          await tx.all(
-            "update messages set author=$2 where id=$1 and role='user' and author is null",
-            [s.id, who.person],
-          )
-          return runs
-        }),
+        runs: await db.tx((tx) => admit(tx, s)),
       },
       202,
     )
@@ -209,8 +163,6 @@ export function workspaceRoutes(app: App, db: DB) {
     const input = z
       .object({ body: z.string().optional(), target: text.optional(), zone })
       .parse(await c.req.json())
-    const who = await scope(c, db)
-    await requireMessage(db, who, c.req.param('id'))
     return c.json(
       await db.tx(async (tx) => {
         const original = await tx.one<Message>(
@@ -278,10 +230,6 @@ export function workspaceRoutes(app: App, db: DB) {
           parts,
           targets,
         })
-        await tx.all(
-          "update messages set author=$2 where chat=$1 and role='user' and author is null",
-          [chat.id, who.person],
-        )
         return { chat: chat.id }
       }),
     )
@@ -295,7 +243,6 @@ export function workspaceRoutes(app: App, db: DB) {
       })
       .strict()
       .parse(await c.req.json())
-    await requireMessage(db, await scope(c, db), c.req.param('id'))
     await db.tx(async (tx) => {
       const key = c.req.param('id')
       const row = await tx.one<Acted>(
@@ -319,13 +266,6 @@ export function workspaceRoutes(app: App, db: DB) {
     return c.json({ ok: true })
   })
   app.delete('/api/messages/:id', async (c) => {
-    const who = await scope(c, db)
-    const m = await requireMessage(db, who, c.req.param('id'))
-    // In a shared Workspace, people delete their own requests. Owners can delete anything.
-    if (m.author !== who.person) {
-      const chat = await db.one<Chat>('select members from chats where id=$1', [m.chat])
-      requireWorkspace(who, requireRink(who, chat.members[0]), 'owner')
-    }
     await db.tx(async (tx) => {
       const key = c.req.param('id')
       // Clear the content and keep a tombstone. Replies, threads, runs and
@@ -348,9 +288,6 @@ export function workspaceRoutes(app: App, db: DB) {
         rink: text.optional(),
       })
       .parse(await c.req.json())
-    const who = await scope(c, db)
-    await requireMessage(db, who, c.req.param('id'))
-    if (input.rink) requireRink(who, input.rink)
     return c.json(
       await db.tx(async (tx) => {
         const m = await tx.one<Acted>('select * from messages where id=$1', [c.req.param('id')])
@@ -396,9 +333,6 @@ export function workspaceRoutes(app: App, db: DB) {
       .extend({ revision: z.int().positive() })
       .strict()
       .parse(await c.req.json())
-    const who = await scope(c, db)
-    await requireRun(db, who, c.req.param('id'))
-    requireChat(who, change.chat)
     await db.tx((tx) =>
       redirect(tx, c.req.param('id'), 'steer', { revision, instruction: body, message: change }),
     )
@@ -412,12 +346,10 @@ export function workspaceRoutes(app: App, db: DB) {
         revision: z.int().positive().optional(),
       })
       .parse(await c.req.json())
-    await requireRun(db, await scope(c, db), c.req.param('id'))
     await db.tx((tx) => redirect(tx, c.req.param('id'), action, { instruction, revision }))
     return c.json({ ok: true })
   })
   app.get('/api/runs/:id', async (c) => {
-    await requireRun(db, await scope(c, db), c.req.param('id'))
     const key = [c.req.param('id')]
     return c.json({
       run: await db.one(
@@ -444,13 +376,6 @@ export function workspaceRoutes(app: App, db: DB) {
     const input = z
       .union([z.object({ answer: text }), z.strictObject({ setupId: text })])
       .parse(await c.req.json())
-    const d = await db.first<{ run: string }>('select run from decisions where id=$1', [
-      c.req.param('id'),
-    ])
-    const who = await scope(c, db)
-    await requireRun(db, who, d?.run ?? '')
-    if ('setupId' in input && !who.instanceOwner)
-      throw new Problem('Only the owner can complete setup.', 403)
     await db.tx((tx) =>
       'setupId' in input
         ? answerDecision(tx, c.req.param('id'), undefined, undefined, input.setupId)
@@ -462,20 +387,12 @@ export function workspaceRoutes(app: App, db: DB) {
     const v = z
       .object({ rink: text, source: text.optional(), body: text, replaces: text.optional() })
       .parse(await c.req.json())
-    const who = await scope(c, db)
-    requireRink(who, v.rink)
-    if (v.source) await requireMessage(db, who, v.source)
     const key = id()
     await db.tx(async (tx) => {
       let source = v.source
-      let sharing: Pick<Memory, 'readers' | 'reader_revisions'> = {
-        readers: [],
-        reader_revisions: {},
-      }
       if (v.replaces) {
-        // An edit keeps the memory's source and the owner's sharing choice.
-        const old = await tx.first<Pick<Memory, 'source' | 'readers' | 'reader_revisions'>>(
-          'delete from memories where id=$1 and rink=$2 returning source,readers,reader_revisions',
+        const old = await tx.first<Pick<Memory, 'source'>>(
+          'delete from memories where id=$1 and rink=$2 returning source',
           [v.replaces, v.rink],
         )
         if (!old)
@@ -484,60 +401,23 @@ export function workspaceRoutes(app: App, db: DB) {
             409,
           )
         source = old.source ?? undefined
-        sharing = old
         tx.emit('memory.removed', {}, { memory: v.replaces })
       } else if (source)
         await tx.one(
           `select m.id from messages m join chats c on c.id=m.chat where m.id=$1 and $2=any(c.members) and not c.temporary`,
           [source, v.rink],
         )
-      await tx.all(
-        'insert into memories(id,rink,source,body,readers,reader_revisions) values($1,$2,$3,$4,$5,$6)',
-        [key, v.rink, source, v.body, sharing.readers, sharing.reader_revisions],
-      )
+      await tx.all('insert into memories(id,rink,source,body) values($1,$2,$3,$4)', [
+        key,
+        v.rink,
+        source,
+        v.body,
+      ])
       tx.emit('memory.saved', {}, { rink: v.rink, memory: key })
     })
     return c.json({ id: key })
   })
-  app.post('/api/memories/:id/sharing', async (c) => {
-    const memory = c.req.param('id')
-    const { rink, recipient, shared, revision } = z
-      .strictObject({ rink: text, recipient: text, shared: z.boolean(), revision: text.nullable() })
-      .parse(await c.req.json())
-    if (recipient === rink) throw new Problem('Choose another Rink.')
-    sameWorkspace(await scope(c, db), [rink, recipient])
-    await db.tx(async (tx) => {
-      // Change one recipient under the same row lock as Edit and Forget.
-      const entry = await tx.first<{ readers: string[]; revision: string | null }>(
-        `select readers, reader_revisions->>$3::text as revision
-           from memories where id=$1 and rink=$2 for update`,
-        [memory, rink, recipient],
-      )
-      if (!entry) throw new Problem('This memory changed or was forgotten. Check the list.', 409)
-      // A retry that already has the desired result changes nothing.
-      if (entry.readers.includes(recipient) === shared) return
-      if (entry.revision !== revision)
-        throw new Problem('Sharing changed for this Rink. Review its current access.', 409)
-      if (shared) await tx.one('select id from rinks where id=$1', [recipient])
-      const readers = shared
-        ? [...entry.readers, recipient]
-        : entry.readers.filter((id) => id !== recipient)
-      await tx.all(
-        `update memories set readers=$2,
-           reader_revisions=reader_revisions || jsonb_build_object($3::text,$4::text)
-         where id=$1`,
-        [memory, readers, recipient, id()],
-      )
-      tx.emit('memory.sharing', {}, { rink, memory, recipient, shared })
-    })
-    return c.json({ ok: true })
-  })
   app.delete('/api/memories/:id', async (c) => {
-    const who = await scope(c, db)
-    const memory = await db.first<{ rink: string }>('select rink from memories where id=$1', [
-      c.req.param('id'),
-    ])
-    if (memory) requireRink(who, memory.rink)
     await db.tx(async (tx) => {
       await tx.all('delete from memories where id=$1', [c.req.param('id')])
       tx.emit('memory.removed', {}, { memory: c.req.param('id') })
@@ -546,25 +426,12 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.post('/api/routines', async (c) => {
     const input = rule.parse(await c.req.json())
-    const who = await scope(c, db)
-    requireRink(who, input.rink)
-    requireChat(who, input.chat)
-    if (input.id) {
-      const saved = await db.first<{ chat: string }>('select chat from routines where id=$1', [
-        input.id,
-      ])
-      if (saved) requireChat(who, saved.chat)
-    }
     return c.json(await db.tx((tx) => saveRule(tx, input)))
   })
   app.post('/api/routines/:id/fire', async (c) => {
     const { request, version } = z
       .object({ request: text, version: z.int().optional() })
       .parse(await c.req.json())
-    const routine = await db.first<{ chat: string }>('select chat from routines where id=$1', [
-      c.req.param('id'),
-    ])
-    requireChat(await scope(c, db), routine?.chat ?? '')
     const run = await db.tx((tx) =>
       fire(tx, c.req.param('id'), 'manual:' + request, undefined, undefined, version),
     )
@@ -579,13 +446,8 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.post('/api/notices/read', async (c) => {
     const v = z.object({ ids: z.array(text), seen: z.boolean() }).parse(await c.req.json())
-    const chats = [...(await scope(c, db)).chats]
     await db.tx(async (tx) => {
-      await tx.all('update notices set seen=$1 where id=any($2) and chat=any($3)', [
-        v.seen,
-        v.ids,
-        chats,
-      ])
+      await tx.all('update notices set seen=$1 where id=any($2)', [v.seen, v.ids])
       tx.emit('notices.read')
     })
     return c.json({ ok: true })

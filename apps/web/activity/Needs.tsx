@@ -5,7 +5,6 @@ import { Activity, ArrowUpRight, Mail, MailOpen } from 'lucide-react'
 import type { ChatSetup, Decision, Notice, Ref, Run } from '../../../packages/contracts/index.ts'
 import { useApp } from '../client.ts'
 import { ChatSetupAction } from '../accounts/ChatSetup.tsx'
-import { usePlace } from '../workspaces/place.tsx'
 import { Mark } from '../Mark.tsx'
 import { Markdown } from '../rich/markdown.tsx'
 import { SearchField } from '../SearchField.tsx'
@@ -183,7 +182,6 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
   const label = useId()
   const approval = d.kind === 'approval'
   const [manual, setManual] = useState(false)
-  const { instanceOwner } = usePlace()
   const answer =
     d.answer === 'superseded' &&
     (approval || run?.revision !== d.revision || run.state === 'stopped')
@@ -266,7 +264,7 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
             Decline
           </Button>
         </div>
-      ) : run && !manual && instanceOwner && d.action?.target === 'setup' ? (
+      ) : run && !manual && d.action?.target === 'setup' ? (
         <ChatSetupAction
           decision={d}
           run={run}
