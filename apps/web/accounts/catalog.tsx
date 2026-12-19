@@ -10,34 +10,29 @@ import {
   type CatalogEntry,
 } from '../../../packages/connectors/catalog-types.ts'
 import type { Connection } from '../../../packages/contracts/index.ts'
+import { actionName } from '../../../packages/contracts/connections.ts'
 import { SearchField } from '../SearchField.tsx'
 
-export type Availability = { providers: string[]; services: string[] }
 type Category = keyof typeof categories | ''
-export const native = catalog.filter((entry) => entry.service)
-const apps = [...native, ...catalog.filter((entry) => !entry.service)]
 
 export function catalogEntry(url: string | null) {
   return url ? catalog.find((entry) => entry.url === url) : undefined
 }
 
 export function matches(account: Connection, entry: CatalogEntry) {
-  return entry.service
-    ? account.kind === entry.service && !!account.services?.includes(entry.id)
-    : account.kind === 'mcp' && account.url === entry.url
+  return account.kind === 'mcp' && account.url === entry.url
+}
+
+/** A connected tool in plain words, from the server's title when it gives one. */
+export function connectionAction(account: Connection | undefined, tool: string) {
+  const action = account?.capabilities.find((c) => c.name === tool) ?? { name: tool }
+  return actionName(action, catalogEntry(account?.url ?? null)?.id ?? account?.name)
 }
 
 export function status(account: Connection) {
   if (account.error) return 'Needs attention'
   if (!account.capabilities.length) return 'No actions'
-  if (account.kind !== 'mcp' && account.kind !== 'webdav' && !account.services?.length)
-    return 'Check access'
   return 'Connected'
-}
-
-export function needsSetup(entry: CatalogEntry, available?: Availability) {
-  if (!available || !entry.service) return false
-  return !available.providers.includes(entry.service) || !available.services.includes(entry.id)
 }
 
 const Card = memo(function Card({
@@ -62,11 +57,9 @@ const Card = memo(function Card({
 })
 
 export function Catalog({
-  available,
   accounts,
   open,
 }: {
-  available?: Availability
   accounts: Connection[]
   open: (entry: CatalogEntry) => void
 }) {
@@ -76,7 +69,7 @@ export function Catalog({
   const grid = useRef<HTMLDivElement>(null)
   const items = useMemo(() => {
     const matches = catalogSearch(query)
-    return apps.filter((entry) => (!category || entry.category === category) && matches(entry))
+    return catalog.filter((entry) => (!category || entry.category === category) && matches(entry))
   }, [query, category])
   const primary = ['', 'productivity', 'communication', 'developer', 'finance'] as const
   const more = Object.entries(categories).filter(([id]) => !primary.some((key) => key === id))
@@ -142,13 +135,7 @@ export function Catalog({
         {items.map((entry) => {
           const linked = accounts.filter((account) => matches(account, entry))
           const ready = linked.find((account) => status(account) === 'Connected')
-          const label = ready
-            ? 'Connected'
-            : linked.length
-              ? status(linked[0])
-              : needsSetup(entry, available)
-                ? 'Setup required'
-                : undefined
+          const label = ready ? 'Connected' : linked.length ? status(linked[0]) : undefined
           return <Card key={entry.id} entry={entry} label={label} open={open} />
         })}
       </div>

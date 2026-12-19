@@ -217,16 +217,6 @@ async function machines(tx: Tx, device: string) {
   })
 }
 
-function connectionLabel(id: string, value?: string | null) {
-  if (!value) return
-  try {
-    return unseal(value, id + ':label')
-  } catch {
-    // The local account name still works when restoring without the encryption key.
-    return undefined
-  }
-}
-
 export function snapshot(db: DB, device: string) {
   return db.tx(async (tx) => {
     await tx.all('set transaction isolation level repeatable read read only')
@@ -286,17 +276,16 @@ export function snapshot(db: DB, device: string) {
       routines: await rows<'routines'>('select * from routines order by created'),
       files: await listFiles(tx),
       notices: await rows<'notices'>('select * from notices order by created desc'),
-      connections: (
-        await rows<'connections'>(
-          `select id,kind,name,url,services,provider_label "providerLabel",personal_access "personalAccess",capabilities,error,version,
+      // A retired native or WebDAV row shows only so the owner can disconnect it.
+      connections: await rows<'connections'>(
+        `select id,case when kind='mcp' then 'mcp' else 'retired' end kind,name,url,personal_access "personalAccess",
+          case when kind='mcp' then capabilities else '[]' end capabilities,
+          case when kind='mcp' then error else 'Rinkie no longer connects this way. Disconnect it and connect the app again.' end error,
+          version,
           coalesce((select jsonb_object_agg(r.id,c.personal_access) from owner_personal_rinks r
             where inherits_connection(c,r.id)),'{}') || grants as grants,
           ask_first "askFirst",approval_revision "approvalRevision" from connections c order by name`,
-        )
-      ).map((row) => ({
-        ...row,
-        providerLabel: connectionLabel(row.id, row.providerLabel),
-      })),
+      ),
       computers: await rows<'computers'>(
         `select c.id,c.name,c.location,c.owner,c.members,c.mode,c.state,c.control,c.control_revision "controlRevision",c.updated,c.settings_version "settingsVersion",c.idle_seconds "idleSeconds"
          from computers c order by c.name`,

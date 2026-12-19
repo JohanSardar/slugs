@@ -799,9 +799,6 @@
 .rk-lookups > button:is(:focus-visible, :hover) {
   color: var(--link);
 }
-[data-ghoul='dark'] .rk-mono-service {
-  filter: invert(1);
-}
 .rk-live .rk-lookups {
   margin-block: 0;
 }

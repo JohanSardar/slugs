@@ -38,7 +38,7 @@ Open that address anywhere on your tailnet. Keep Funnel off, because Funnel puts
 
 ## Settings
 
-Add a model in Settings → Models. Everything else is optional. Put `NAME=value` lines in a private `.env` file next to `compose.yaml` and run `docker compose up -d`. It is passed to the container as-is and is git-ignored. Examples: `RINKIE_LOCAL_BASE_URL` and `RINKIE_LOCAL_MODEL` for your own model server, `E2B_API_KEY` or `DAYTONA_API_KEY` for the Instance's computer, `RINKIE_GOOGLE_CLIENT_ID` and `RINKIE_GOOGLE_CLIENT_SECRET` for app sign-in. See [model authentication](../packages/models/README.md) and [Connect apps](connectors.md). Treat the server's Docker access as access to all of it.
+Add a model in Settings → Models. Everything else is optional. Put `NAME=value` lines in a private `.env` file next to `compose.yaml` and run `docker compose up -d`. It is passed to the container as-is and is git-ignored. Examples: `RINKIE_LOCAL_BASE_URL` and `RINKIE_LOCAL_MODEL` for your own model server, `E2B_API_KEY` or `DAYTONA_API_KEY` for the Instance's computer. See [model authentication](../packages/models/README.md). Treat the server's Docker access as access to all of it.
 
 ## Operate
 

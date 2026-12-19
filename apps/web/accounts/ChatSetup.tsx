@@ -52,7 +52,7 @@ export function ChatSetupAction({
       : accounts.length
         ? 'Reconnect '
         : 'Connect '
-  const folder = machine || setup.id === 'webdav' || accounts.some((a) => a.kind === 'webdav')
+  const folder = machine
   const needsPermission = (active && !canContinue) || (connected.length && !ready.length)
   const permission = setup.write ? 'read and write' : 'read'
   const label = computer ? 'Set up computer' : action + setup.label
@@ -144,7 +144,7 @@ export function ChatSetupAction({
             )}
             {ready.map((a) => (
               <Button key={a.id} disabled={pending} onClick={() => void resume(a.id)}>
-                {choose ? 'Continue' : 'Continue with ' + (a.providerLabel || a.name)}
+                {choose ? 'Continue' : 'Continue with ' + a.name}
               </Button>
             ))}
           </div>

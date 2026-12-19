@@ -1,5 +1,6 @@
 import { computerName } from '../computers/name.ts'
 import type { InstanceState, Run } from '../../../packages/contracts/index.ts'
+import { connectionAction } from '../accounts/catalog.tsx'
 
 const computerOps: Record<string, string> = {
   exec: 'Run command',
@@ -69,9 +70,10 @@ export function describeAction(
         ? args.id
         : undefined)
   const computer = targetId && state.computers.find((c) => c.id === targetId)
+  const connection = state.connections.find((c) => c.id === targetId)
   const targetName =
     targetId &&
-    (state.connections.find((c) => c.id === targetId)?.name ??
+    (connection?.name ??
       (computer ? computerName(computer, state) : undefined) ??
       state.machines.find((c) => c.id === targetId)?.name)
   switch (tool) {
@@ -114,16 +116,16 @@ export function describeAction(
       return 'Finish without posting'
     case 'describe':
       return typeof args?.tool === 'string'
-        ? `Inspect tool · ${args.tool.replaceAll('_', ' ')}`
+        ? `Inspect tool · ${connectionAction(connection, args.tool)}`
         : 'Inspect connected tool'
     case 'review':
       return 'Record review'
     case 'use': {
-      const toolName = (op ?? (typeof args?.tool === 'string' ? args.tool : undefined))?.replaceAll(
-        '_',
-        ' ',
+      const name = op ?? (typeof args?.tool === 'string' ? args.tool : undefined)
+      return (
+        [targetName, name && connectionAction(connection, name)].filter(Boolean).join(' · ') ||
+        'Use connected account'
       )
-      return [targetName, toolName].filter(Boolean).join(' · ') || 'Use connected account'
     }
     case 'computer': {
       const req = args?.request as { op?: string; path?: string } | undefined
