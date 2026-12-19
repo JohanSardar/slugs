@@ -64,7 +64,18 @@ function Value({ value }: { value: unknown }) {
   )
 }
 
-function Action({ action }: { action: NonNullable<Decision['action']> }) {
+type Edits = Record<string, string>
+
+function Action({
+  action,
+  edits,
+  edit,
+}: {
+  action: NonNullable<Decision['action']>
+  /** The owner's changes to text fields of an open connected-app action. */
+  edits?: Edits
+  edit?: (name: string, value: string) => void
+}) {
   const { state } = useApp()
   const args = action.args as Record<string, unknown> | undefined
   const remote = action.target === 'machine' || action.target === 'computer'
@@ -97,6 +108,14 @@ function Action({ action }: { action: NonNullable<Decision['action']> }) {
                 <dd dir="auto">
                   {file && name === 'source' ? (
                     <FileVersion value={file} context="action" />
+                  ) : edit && typeof value === 'string' ? (
+                    <textarea
+                      className="rk-text act-edit"
+                      aria-label={words(name)}
+                      rows={1}
+                      value={edits?.[name] ?? value}
+                      onChange={(event) => edit(name, event.target.value)}
+                    />
                   ) : (
                     <Value value={value} />
                   )}
@@ -123,6 +142,10 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
   const label = useId()
   const approval = d.kind === 'approval'
   const [manual, setManual] = useState(false)
+  const [edits, setEdits] = useState<Edits>({})
+  // The owner can rewrite text before a connected app receives it, like a draft.
+  const editable =
+    approval && !d.resolved && !!d.action && (!d.action.target || d.action.target === 'connector')
   const answer =
     d.answer === 'superseded' &&
     (approval || run?.revision !== d.revision || run.state === 'stopped')
@@ -135,7 +158,11 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
           : 'Declined'
         : d.answer
   async function respond(value: string) {
-    const ok = await send('decisions/' + encodeURIComponent(d.id), { answer: value })
+    const changed = value === 'approve' && Object.keys(edits).length > 0
+    const ok = await send(
+      'decisions/' + encodeURIComponent(d.id),
+      changed ? { answer: value, args: edits } : { answer: value },
+    )
     if (ok)
       toast(
         approval ? (value === 'approve' ? 'Approval recorded' : 'Declined') : 'Answer sent',
@@ -170,7 +197,15 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
           )}
           {approval &&
             (d.action ? (
-              <Action action={d.action} />
+              <Action
+                action={d.action}
+                edits={edits}
+                edit={
+                  editable
+                    ? (name, value) => setEdits((prior) => ({ ...prior, [name]: value }))
+                    : undefined
+                }
+              />
             ) : (
               <p role="alert">Action details unavailable.</p>
             ))}

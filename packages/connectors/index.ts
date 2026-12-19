@@ -22,6 +22,8 @@ export type Capability = {
   inputSchema: Record<string, unknown>
   /** The server's annotations.readOnlyHint. */
   readOnly: boolean
+  /** The server's annotations.destructiveHint. Absent on tools saved before Rinkie read it. */
+  destructive?: boolean
 }
 
 // MCP Apps (io.modelcontextprotocol/ui): a tool whose visibility leaves out the
@@ -134,6 +136,7 @@ export async function discover(
             description: description ?? '',
             inputSchema,
             readOnly: annotations?.readOnlyHint === true,
+            destructive: annotations?.destructiveHint === true,
           })
         }
         cursor = page.nextCursor

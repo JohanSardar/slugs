@@ -48,42 +48,31 @@ export function CapabilitiesView({ rink }: { rink: Rink }) {
       {granted.length === 0 && (
         <p className="rk-pr-hint">No connected accounts are shared with {rink.name}.</p>
       )}
-      {granted.map((c) => {
-        const write = c.grants[rink.id] === 'write'
-        const tools = c.capabilities.filter((t) => write || t.readOnly)
-        const blocked = c.capabilities.length - tools.length
-        return (
-          <Disclosure
-            key={c.id}
-            className="rk-pr-capability"
-            summary={c.name}
-            trailing={[
-              c.error ? 'Needs attention' : write ? 'Can read and act' : 'Can read',
-              write && c.askFirst && 'asks first',
-              tools.length + (tools.length === 1 ? ' tool' : ' tools'),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          >
-            {c.error && <p className="rk-pr-hint">{c.error}</p>}
-            {tools.length > 0 && (
-              <ul>
-                {tools.map((t) => (
-                  <li key={t.name} title={t.description}>
-                    {t.name}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {blocked > 0 && (
-              <p className="rk-pr-hint">
-                {blocked} more {blocked === 1 ? 'tool changes' : 'tools change'} data and need write
-                access.
-              </p>
-            )}
-          </Disclosure>
-        )
-      })}
+      {granted.map((c) => (
+        <Disclosure
+          key={c.id}
+          className="rk-pr-capability"
+          summary={c.name}
+          trailing={[
+            c.error && 'Needs attention',
+            c.askFirst ? 'Asks before changes' : 'Asks before destructive changes',
+            c.capabilities.length + (c.capabilities.length === 1 ? ' tool' : ' tools'),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        >
+          {c.error && <p className="rk-pr-hint">{c.error}</p>}
+          {c.capabilities.length > 0 && (
+            <ul>
+              {c.capabilities.map((t) => (
+                <li key={t.name} title={t.description}>
+                  {t.title ?? t.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Disclosure>
+      ))}
       {others > 0 && (
         <p className="rk-pr-hint">
           {others} other {others === 1 ? 'account isn’t' : 'accounts aren’t'} shared with{' '}

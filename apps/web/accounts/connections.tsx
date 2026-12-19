@@ -580,10 +580,10 @@ function Setup({
             {listed?.auth === 'none'
               ? account
                 ? 'No sign-in needed.'
-                : 'No sign-in needed. Your personal Rinks get read-only access.'
+                : 'No sign-in needed. Your personal Rinks ask before changing anything.'
               : account
                 ? 'Sign in to the same account to keep its permissions.'
-                : 'Your personal Rinks get read-only access.'}
+                : 'Your personal Rinks ask before changing anything.'}
           </p>
         )}
         <div className="oa-line">
@@ -730,8 +730,8 @@ function AskFirst({ account, path }: { account: Connection; path: string }) {
   const hint = 'approval-' + account.id
   const help =
     unverified === account
-      ? 'Refresh to check whether Ask first was saved.'
-      : 'Require approval for writes in Auto or Full.'
+      ? 'Refresh to check whether this was saved.'
+      : 'Rinks always ask before anything the app marks as destructive.'
   async function change(askFirst: boolean) {
     try {
       await api(path + '/approval', 'PATCH', {
@@ -748,7 +748,7 @@ function AskFirst({ account, path }: { account: Connection; path: string }) {
   return (
     <div className="oa-approval">
       <Switch
-        label="Ask first"
+        label="Ask before changes"
         checked={account.askFirst}
         aria-describedby={hint}
         aria-busy={busy}
@@ -900,7 +900,7 @@ function Action({
     <Disclosure
       className="oa-action"
       summary={title}
-      trailing={action.readOnly ? 'Read only' : 'Requires write access'}
+      trailing={action.readOnly ? 'Read only' : 'Makes changes'}
     >
       <div className="oa-stack oa-action-body">
         <Disclosure summary="Technical details">

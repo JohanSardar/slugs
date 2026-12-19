@@ -760,6 +760,15 @@
     pre {
       margin-block: 2px 0;
     }
+    .act-edit {
+      display: block;
+      inline-size: 100%;
+      min-block-size: var(--row);
+      field-sizing: content;
+      resize: none;
+      font: inherit;
+      padding: 4px 6px;
+    }
   }
   .act-args > div {
     display: grid;

@@ -155,7 +155,8 @@ export async function resume(db: DB, j: Job, current: Message, signal: AbortSign
     const decisions = await tx.all(
       `select d.id,d.question,d.answer,d.kind,e.tool,e.receipt,e.state,
         case when d.action->>'target'='setup' then d.action->>'selected' end selected,
-        d.action->>'kind' as setup_kind
+        d.action->>'kind' as setup_kind,
+        case when d.action ? 'edited' then d.action->'args' end edited
        from decisions d join effects e using (run,revision,call)
     where d.run=$1 and d.resolved is not null and e.state in ('answered','done','sending','error')
       and (d.revision=$3 or (d.revision<$3 and d.kind='approval' and d.answer='approve' and (${receiptAvailable})))
@@ -181,6 +182,7 @@ export async function resume(db: DB, j: Job, current: Message, signal: AbortSign
               ? { approval: 'approved', outcome: 'Unknown. Verify before repeating.' }
               : {
                   approval: 'approved',
+                  ...(d.edited && { ownerEditedArgs: d.edited }),
                   tool: d.tool,
                   outcome:
                     d.receipt?.isError && d.receipt.details?.value?.sent === false
