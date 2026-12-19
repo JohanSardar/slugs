@@ -8,25 +8,25 @@ const headers = {
 }
 const html = (status: number, body: string) =>
   new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>Rinkie</title><main style="font:16px/1.5 system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem">${body}</main>`,
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>Slugs</title><main style="font:16px/1.5 system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem">${body}</main>`,
     { status, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } },
   )
 const escape = (text: string) =>
   text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
-// The provider sends the browser here after sign-in. Hand the result to the Rinkie
-// that started it: straight to one on this computer, or to an HTTPS address once the
+// The provider sends the browser here after sign-in. Hand the result to the Slugs
+// Instance that started it: straight to one on this computer, or to an HTTPS address once the
 // person confirms it, so a stranger's link cannot deliver their code elsewhere.
 export function GET(request: Request) {
   const query = new URL(request.url).searchParams
   const target = relayReturn(query.get('state'))
-  if (!target) return html(400, '<p>This sign-in did not start in Rinkie.</p>')
+  if (!target) return html(400, '<p>This sign-in did not start in Slugs.</p>')
   const next = new URL('/oauth/callback', target.origin)
   next.search = query.toString()
   if (target.loopback)
     return new Response(null, { status: 302, headers: { ...headers, location: next.href } })
   return html(
     200,
-    `<p>Finish signing in to Rinkie at <strong>${escape(new URL(target.origin).host)}</strong>?</p><p>Continue only if that is your own Rinkie. It will receive access to your account.</p><p><a href="${escape(next.href)}">Continue</a></p>`,
+    `<p>Finish signing in to Slugs at <strong>${escape(new URL(target.origin).host)}</strong>?</p><p>Continue only if that is your own Slugs. It will receive access to your account.</p><p><a href="${escape(next.href)}">Continue</a></p>`,
   )
 }
