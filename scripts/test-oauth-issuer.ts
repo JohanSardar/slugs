@@ -42,7 +42,7 @@ const server = createServer((req, res) => {
 })
 await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
 const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`
-process.env.RINKIE_LOCAL_MCP_URLS = origin + '/mcp'
+process.env.SLUGS_LOCAL_MCP_URLS = origin + '/mcp'
 
 const app: App = new Hono()
 app.use(async (c, next) => {
