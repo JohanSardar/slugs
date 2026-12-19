@@ -50,6 +50,7 @@ import type { Output } from './effects.ts'
 import { routing } from './routing.ts'
 import { distinctCalls } from './calls.ts'
 import { choice, selection, type Candidate } from './selection.ts'
+import { hostedSearch } from '../models/search.ts'
 
 export type ProviderAccess = Awaited<ReturnType<typeof openModels>>
 const body = (m: AssistantMessage) =>
@@ -703,7 +704,13 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
           },
           event,
           signal,
-          (...args) => access.models.streamSimple(...args),
+          // Chat hands research to Helpers so it stays free; background runs search with the model.
+          (model, context, options) =>
+            access.models.streamSimple(
+              model,
+              context,
+              j.kind === 'chat' ? options : hostedSearch(model, options),
+            ),
         )
         if (waiting || signal.aborted) return
         if (!result) throw new Problem('Provider returned no answer.')
