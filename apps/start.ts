@@ -55,29 +55,6 @@ async function finish(code: number) {
   }
   process.exit(code)
 }
-function startBackups(config: string) {
-  const failed = () =>
-    console.error(
-      'Automatic backups stopped. Check the backup configuration and restart the Instance.',
-    )
-  try {
-    const scheduler = fork(
-      new URL('../scripts/backup.ts', import.meta.url),
-      ['automatic', '--config', config],
-      {
-        stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
-      },
-    )
-    workers.add(scheduler)
-    const stopped = (code: number | null | Error) => {
-      if (workers.delete(scheduler) && !closing && code !== 0) failed()
-    }
-    scheduler.once('error', stopped)
-    scheduler.once('exit', stopped)
-  } catch {
-    failed()
-  }
-}
 function start(role: 'api' | 'worker') {
   const child = fork(new URL('./' + role + '/main.ts', import.meta.url), [], {
     stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
@@ -128,7 +105,6 @@ try {
       if (folder(message) && process.connected) process.send?.(message)
     })
   }
-  if (!closing && process.env.RINKIE_BACKUP_CONFIG) startBackups(process.env.RINKIE_BACKUP_CONFIG)
   console.log('Single-use pairing file: ' + path)
   if (process.env.RINKIE_DESKTOP_LAUNCH && process.connected) {
     const device = process.env.RINKIE_DESKTOP_LAUNCH === 'pair' ? await redeem(db, code) : undefined

@@ -47,7 +47,7 @@ The owner requested all capabilities from the [Grok comparison](grok-bot.md). Th
 
 - Sharing an existing Rink keeps its private history, memories, files and signed-in accounts private. Choose which conversations and knowledge to share. Library files stay private. Use a separate Computer for shared accounts.
 - Ask requests approval before consequential actions. Auto is the default and uses judgment about when to ask. Full access acts independently within granted permissions. Allow overrides per Rink, Machine, Connector or Workspace, including through natural-language instructions. A mode alone cannot grant access to an account.
-- Forget removes retained memory. Delete removes the original conversation, file or record. Temporary chats do not contribute to persistent memory. People can inspect the sources of remembered facts. This does not define temporary chat storage, backup retention or authority to delete shared originals.
+- Forget removes retained memory. Delete removes the original conversation, file or record. Temporary chats do not contribute to persistent memory. People can inspect the sources of remembered facts. This does not define temporary chat storage or authority to delete shared originals.
 
 ## Models, context and delegation
 
@@ -62,15 +62,13 @@ The owner requested all capabilities from the [Grok comparison](grok-bot.md). Th
 
 ## Installation, ownership and distribution
 
-**Rules this adds** — The owner confirmed the following seven choices. These describe product scope across releases.
+**Rules this adds** — The owner confirmed the following five choices. These describe product scope across releases.
 
 1. Start with self-hosting. Support a desktop installer with guided local setup, one-command installation, Docker Compose and eventually managed Rinkie Cloud.
 2. The desktop app can run a local Instance, connect to existing Instances, switch between them and eventually create a cloud Instance.
 3. Support whole-Instance migration and individual Rink export and import. Preserve personalities, chats, memory, skills, Routines, files, Library, Workspaces, Computer configurations, settings and permissions where applicable. Migrate supported credentials securely and identify accounts requiring reauthentication.
-4. Support manual backups and configurable automatic encrypted backups to local or external destinations, including S3-compatible storage. Include retention controls, verification, tested recovery and restoration of a Rink or an entire Instance.
-5. Offer Stable, Beta and Development channels with manual and automatic updates under self-hoster control. Include database migrations, pre-update backups and rollback where technically possible.
-6. Self-hosting requires no central account or telemetry. Support local authentication, optional external sign-in, optional crash reporting and diagnostics, and fully local operation with local models. Collect no conversation content for Rinkie without explicit consent. Show what data goes to external providers.
-7. Define a common extension format early for Rink and Computer templates, skills, connectors, harnesses, model providers, widgets, tools, themes and automation triggers. Extensions declare requested permissions and support independent installation, updates and removal. Support GitHub distribution and defer a marketplace.
+4. Self-hosting requires no central account or telemetry. Support local authentication, optional external sign-in, optional crash reporting and diagnostics, and fully local operation with local models. Collect no conversation content for Rinkie without explicit consent. Show what data goes to external providers.
+5. Define a common extension format early for Rink and Computer templates, skills, connectors, harnesses, model providers, widgets, tools, themes and automation triggers. Extensions declare requested permissions and support independent installation, updates and removal. Support GitHub distribution and defer a marketplace.
 
 ## Navigation and interaction
 
@@ -155,7 +153,7 @@ The owner requested all capabilities from the [Grok comparison](grok-bot.md). Th
 - Skills offers a simple Name and Instructions dialog for creating and editing a reusable procedure. Show Save, Cancel and Remove where applicable. Preserve associated reference files when renaming.
 - Settings covers identity, behavior, voice, editable instructions, memory sources, model choice and access. Keep less common configuration under Advanced. Offer a plain editor and Markdown. Support inspecting authorized assembled instructions, loaded memories, available tools, selected files, usage and context compaction for the current turn and recorded historical responses.
 - Keep subscriptions, Helper defaults, fallback, harnesses, costs, events, tools, Computers, delegation and communication available through their settings. Manage app accounts and MCP servers centrally in Connections. Show what each capability can do under current permissions, account availability and Machine state. Enforce permission boundaries independently of instructions.
-- Record configuration changes with author, time, source conversation, differences and restoration. Allow temporary test conversations before applying changes. Support selective templates, duplication, backup, migration and export without inadvertently transferring credentials or private memories.
+- Record configuration changes with author, time, source conversation, differences and restoration. Allow temporary test conversations before applying changes. Support selective templates, duplication, migration and export without inadvertently transferring credentials or private memories.
 - Inspect observable execution events, files, sources, model selection, failures, retries and usage. Private model reasoning is outside the execution log. Keep advanced configuration reachable from everyday controls. Rinks can explain or change their configuration within granted authority.
 
 ## Visual identity

@@ -17,6 +17,5 @@
 !packages/**/*.ts
 !packages/db/migrations/*.sql
 !scripts/pair.ts
-!scripts/backup.ts
 **/node_modules
 **/dist

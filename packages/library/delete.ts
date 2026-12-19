@@ -1,8 +1,6 @@
 import { type DB, Problem } from '../db/index.ts'
 import { type FileRef, unlinkObject } from './index.ts'
 
-// Only explicitly deleted versions enter this queue. A concurrent backup
-// can finish reading its snapshot. Writers take ROW EXCLUSIVE before store.
 async function finishDelete(db: DB, file: string) {
   await db.tx(async (tx) => {
     await tx.all('lock table file_deletions in access exclusive mode')
@@ -27,8 +25,6 @@ export async function finishDeletions(db: DB) {
 /** Paired owner only. The name and last version are the ones reviewed together. */
 export async function deleteFile(db: DB, { file, version, name }: FileRef & { name: string }) {
   await db.tx(async (tx) => {
-    // Take the queue's INSERT lock before the file lock. Otherwise a backup
-    // can leave cleanup waiting for a multi-file branch that needs this file.
     await tx.all('lock table file_deletions in row exclusive mode')
     const row = await tx.first<{ chat: string; name: string; private: boolean }>(
       `select f.chat,f.name,c.kind<>'group' and c.members=array[f.rink] as private

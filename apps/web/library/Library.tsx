@@ -953,7 +953,7 @@ function DeleteDialog({
             </p>
           )}
           <p className="rk-lib-copy">
-            Copies, downloads and earlier backups stay intact. Chats, Activity and saved memories
+            Copies and downloads stay intact. Chats, Activity and saved memories
             may still contain the contents.
           </p>
           {error && (

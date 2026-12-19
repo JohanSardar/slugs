@@ -117,15 +117,6 @@ if (process.isMainFrame) {
   }
   if (launch)
     Object.assign(child, {
-      updates: {
-        check: (channel: string) => ipcRenderer.invoke('desktop:updates', 'check', channel),
-        verify: (channel: string, sha256: string) =>
-          ipcRenderer.invoke('desktop:updates', 'verify', channel, sha256),
-        schedule: (channel: string, intervalMs: number) =>
-          ipcRenderer.invoke('desktop:updates', 'schedule', channel, intervalMs),
-        status: () => ipcRenderer.invoke('desktop:updates', 'status'),
-        stop: () => ipcRenderer.invoke('desktop:updates', 'stop'),
-      },
       // Instances that Bonjour finds on this network: a name and an HTTPS address.
       // Opening one still requires pairing. The start window can offer them.
       nearby: {

@@ -84,7 +84,6 @@ export type View =
   | 'connections'
   | 'settings'
   | 'diagnostics'
-  | 'backups'
   | 'appearance'
   | 'models'
   | 'devices'

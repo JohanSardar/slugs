@@ -1,6 +1,5 @@
 import { voiceRoutes } from './voice.ts'
 import { diagnosticRoutes } from './diagnostics.ts'
-import { backupRoutes } from './backups.ts'
 import { computerRoutes } from './computers.ts'
 import { capabilityHooks, capabilityRoutes } from './capabilities.ts'
 import { closeRelays } from '../../packages/computers/relay.ts'
@@ -124,7 +123,6 @@ app.delete('/api/devices/:id', async (c) => {
 app.get('/api/events', (c) => bus.open(c, c.get('token')))
 voiceRoutes(app)
 diagnosticRoutes(app, db)
-backupRoutes(app)
 workspaceRoutes(app, db)
 extensionRoutes(app, db)
 rinkieAccountRoutes(app, db, addressOf)

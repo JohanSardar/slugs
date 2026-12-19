@@ -19,7 +19,7 @@ COPY package.json ./
 COPY apps/start.ts apps/
 COPY apps/api apps/api
 COPY apps/worker apps/worker
-COPY scripts/pair.ts scripts/backup.ts scripts/
+COPY scripts/pair.ts scripts/
 RUN chmod -R a+rX apps packages scripts package.json
 USER node
 CMD ["node", "apps/start.ts"]

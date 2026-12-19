@@ -60,7 +60,7 @@ Open an installed plugin to see its files, open a file in the Rink's Mind, conne
 
 ## Install, update and remove from the command line
 
-Run commands where the Instance runs. Find the Rink ID with `node scripts/backup.ts list-rinks`. Add `--preview` to any install, update or remove command to see the changes without making them.
+Run commands where the Instance runs. Find the Rink ID with `node packages/extensions/cli.ts list-rinks`. Add `--preview` to any install, update or remove command to see the changes without making them.
 
 ```sh
 node packages/extensions/cli.ts install release-notes.zip --rink RINK_ID --preview
@@ -73,7 +73,7 @@ node packages/extensions/cli.ts list
 On Docker Compose, send a local archive on standard input:
 
 ```sh
-docker compose exec -T rinkie node scripts/backup.ts list-rinks
+docker compose exec -T rinkie node packages/extensions/cli.ts list-rinks
 docker compose exec -T rinkie node packages/extensions/cli.ts install - --rink RINK_ID < release-notes.zip
 ```
 
@@ -97,7 +97,7 @@ Each change saves a new Rink revision with the actor `extension:<id>`, like any 
 | update  | Adds new files, replaces changed files and removes files that the new version no longer lists | Refuses if a file it would change or remove was edited after installation. Nothing changes.                 |
 | remove  | Removes the files it installed                                                                | Keeps files edited after installation and lists them.                                                       |
 
-To take an update over local edits, copy the edits elsewhere, remove the extension and install the new version. Rinkie records each installation in PostgreSQL in the same transaction as the Rink revision. Whole-Instance backups include these records. Run the CLI against the running Instance so it can read the registry.
+To take an update over local edits, copy the edits elsewhere, remove the extension and install the new version. Rinkie records each installation in PostgreSQL in the same transaction as the Rink revision. Run the CLI against the running Instance so it can read the registry.
 
 ## What is not supported yet
 

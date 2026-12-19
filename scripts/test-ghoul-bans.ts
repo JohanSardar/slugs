@@ -86,15 +86,15 @@ const bad: Bad[] = [
     1,
   ],
   [
-    'backups/index.tsx: RINKIE_BACKUP_CONFIG',
+    'settings/index.tsx: RINKIE_HOME',
     tsx,
-    view('sets <code>RINKIE_BACKUP_CONFIG</code> to that file'),
+    view('sets <code>RINKIE_HOME</code> to that file'),
     syntax,
     /environment variables/,
     1,
   ],
   [
-    'backups/index.tsx: npm start',
+    'settings/index.tsx: npm start',
     tsx,
     view('and <code>npm start</code> read it'),
     syntax,
@@ -416,7 +416,7 @@ const good: Good[] = [
   [
     'setup code outside the web app',
     'scripts/example.ts',
-    "console.log('RINKIE_BACKUP_CONFIG=/path npm start')",
+    "console.log('RINKIE_HOME=/path npm start')",
   ],
 
   [
