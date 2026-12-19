@@ -7,9 +7,9 @@
 
 ## Current implementation scope
 
-See [accounts and owner-operated servers](ownership.md) for the official web and desktop onboarding, access, migration and deployment requirements. Preserve the approved Apricot default, VS Code theme roles and independent manual image settings. Match the requested T3 Code dictation interactions with empty and populated drafts. Verify live viewing, takeover and return of control.
+Preserve the approved Apricot default, VS Code theme roles and independent manual image settings. Match the requested T3 Code dictation interactions with empty and populated drafts. Verify live viewing, takeover and return of control.
 
-The owner requested broad coverage of popular connections, including revenue, finance, analytics and commerce. The [catalog](connectors.md) now has 408 listings across 19 categories. Distinguish discovery, authorization, successful tool use and revocation. Keep a setup requirement visible when provider credentials are missing. An app signs in once for the owner’s personal Rinks. Offer related Google and Microsoft services together and honor the owner’s choices and the permissions returned by the provider. Keep writes explicit and preserve existing revocations.
+The owner requested broad coverage of popular connections, including revenue, finance, analytics and commerce. Distinguish discovery, authorization, successful tool use and revocation. Keep a setup requirement visible when provider credentials are missing. An app signs in once for the owner’s personal Rinks. Offer related Google and Microsoft services together and honor the owner’s choices and the permissions returned by the provider. Keep writes explicit and preserve existing revocations.
 
 Evaluate real agents with a separate frontier model acting as the user across short requests, long delegated work and recurring workflows. Include corrections, interruptions, commercial decisions and downstream use of results. Verify artifacts and actual actions separately from qualitative review. Following [Sutton’s Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html), prefer general tools and verifiable feedback over task-specific heuristics. **Never test or tune Rinkie with weak/small/budget models (such as Qwen, local small llama.cpp models, or flash/budget models)**, and never add prompt or tool-result crutches to help weak models pass tests. Keep authorization, transactional receipts and scheduling precise. Let the model and owner judge intent and quality.
 
@@ -29,7 +29,7 @@ The owner confirmed three interaction rules for parallel work.
 - Keep the composer available while work runs. Prioritize direct messages over background updates. The Rink uses context to interpret a new message. A direct reply targets the referenced work.
 - Coordinate parallel work using actual provider capacity, available Computers and configured spending controls. Do not impose an arbitrary product-wide concurrency cap.
 
-The owner requested all capabilities from the [Grok comparison](grok-bot.md). That comparison sets scope, including later work, without importing vendor defaults. The sequence below is recommended. Hyperthymesia integration is deferred.
+The sequence below is recommended. Hyperthymesia integration is deferred.
 
 ## Organization and extensibility
 
@@ -179,8 +179,6 @@ Then link a Mac over a tailnet. From the phone, request a file still on the Mac 
 
 ### Devices and results
 
-See the [seven confirmed Computer choices](computers.md#confirmed-choices) for sharing, temporary environments, sleep modes, management, templates and portability.
-
 - Web, Electron desktop and native mobile access. Sign-in, device pairing and revocation, local Instance option, remote HTTPS, optional Rinkie Connect, Tailscale, personal and team tailnets, private browsing and routing through a linked desktop.
 - Mac Point and Chat, mobile share sheet, chat uploads and downloads, bidirectional transfers, authorized folders and local services. Connect phone capabilities such as calendar, contacts, location, reminders, photos, alarms and timers where the OS permits.
 - Each Rink gets a private primary Computer by default and can use shared or additional authorized Computers. Support persistent working files and browser state, screens for parallel work, live viewing and takeover, storage inspection and management. Host on the Instance, a linked Machine or a sandbox provider. Offer separate Machine tools for local apps, shell, files, screenshots and desktop control.
@@ -193,4 +191,4 @@ See the [seven confirmed Computer choices](computers.md#confirmed-choices) for s
 - Messaging channels including Slack, Telegram, WhatsApp, iMessage and Discord, individual Rink email addresses, shared-channel identity and replies back to the originating thread.
 - Generate images and video, and build private Pages and dashboards.
 
-See the [earlier review](review.md) for unresolved tradeoffs. Customer hosting infrastructure remains deferred.
+Customer hosting infrastructure remains deferred.

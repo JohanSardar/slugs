@@ -124,7 +124,7 @@ A Rink has four tabs called Activity, Library, Skills and Settings. Remember the
 
 The skill editor starts with Name and Instructions in that keyboard order. Make Create, Edit, Save, Cancel and Remove discoverable without hover. Escape keeps the draft available in the current window. Cancel discards it. Keep reference files with their skill on rename.
 
-Connect an app once for personal Rinks through [Connections](connectors.md) or from the request in chat. Show the provider identity when supplied, the selected apps and any setup or reconnect state. The server checks the exact account and permissions before continuing work. Folder access stays an explicit choice.
+Connect an app once for personal Rinks through Connections or from the request in chat. Show the provider identity when supplied, the selected apps and any setup or reconnect state. The server checks the exact account and permissions before continuing work. Folder access stays an explicit choice.
 
 Routines use one form: title, prompt, model, conversation, time zone and a schedule of At a time, Once, Every interval or On webhook. A cron expression is under Advanced. Editing a routine never rewrites a schedule the form can't show.
 

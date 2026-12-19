@@ -1,5 +1,5 @@
 // Generated from the Grok Bot plugin marketplace, the MCP Registry, vendor plugin
-// manifests and a live protocol probe. See docs/connectors.md#catalog.
+// manifests and a live protocol probe.
 import type { CatalogEntry } from './catalog-types.ts'
 
 export const catalog: CatalogEntry[] = [
