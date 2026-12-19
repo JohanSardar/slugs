@@ -133,7 +133,7 @@ button.rk-lib-open {
 .rk-lib-open > svg.rk-lib-icon {
   margin-inline: 2px;
 }
-/* The menu sits over the date and appears on hover or focus. */
+/* Keep the date in place when the menu appears. */
 .rk-lib-actions {
   position: absolute;
   inset-block: 0;
@@ -145,10 +145,6 @@ button.rk-lib-open {
 .rk-lib-row:is(:hover, :focus-within) .rk-lib-actions,
 .rk-lib-actions:has([aria-expanded='true']) {
   opacity: 1;
-}
-.rk-lib-row:has(.rk-lib-actions):is(:hover, :focus-within) .rk-lib-detail,
-.rk-lib-row:has([aria-expanded='true']) .rk-lib-detail {
-  visibility: hidden;
 }
 /* In a narrow panel, details go under the name so the name keeps its width. */
 @container rk-lib (max-width: 460px) {
@@ -176,12 +172,6 @@ button.rk-lib-open {
     grid-column: 3;
     grid-row: 1;
   }
-  .rk-lib-row:has(.rk-lib-actions) .rk-lib-open {
-    padding-inline-end: 36px;
-  }
-  .rk-lib-row:has(.rk-lib-actions) .rk-lib-detail {
-    visibility: visible;
-  }
 }
 @media (any-pointer: coarse) {
   [data-gallery] .rk-lib-actions {
@@ -191,12 +181,6 @@ button.rk-lib-open {
 @media (hover: none) {
   .rk-lib-actions {
     opacity: 1;
-  }
-  .rk-lib-row:has(.rk-lib-actions) .rk-lib-open {
-    padding-inline-end: 40px;
-  }
-  .rk-lib-row:has(.rk-lib-actions) .rk-lib-detail {
-    visibility: visible;
   }
 }
 .rk-lib-spin {
@@ -619,7 +603,7 @@ button.rk-att-row:hover {
   display: grid;
   min-width: 0;
 }
-.rk-lib-row:has(.rk-lib-actions) .rk-lib-open:has(.rk-lib-result) {
+.rk-lib-row:has(.rk-lib-actions) .rk-lib-open {
   padding-inline-end: 36px;
 }
 .rk-lib-conflict {
