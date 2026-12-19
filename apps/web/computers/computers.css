@@ -14,11 +14,7 @@
 }
 
 .rk-computer-retry,
-.rk-computer-tools,
-.rk-computer-file,
-.rk-computer-file > span,
-.rk-computer-shell form,
-.rk-computer-result > div {
+.rk-computer-tools {
   display: flex;
   align-items: center;
   gap: var(--gh-xs);
@@ -123,9 +119,7 @@
 .rk-computer-list > button > span + span,
 .rk-computer-note,
 .rk-computer-status > span,
-.rk-computer-result span,
-.rk-computer-tools > button[data-variant='quiet'],
-.rk-computer-file svg {
+.rk-computer-tools > button[data-variant='quiet'] {
   color: var(--muted);
 }
 
@@ -345,8 +339,7 @@
 
 .rk-computer-form input[type='number'],
 .rk-computer-coordinates input,
-.rk-computer-tools input:not([type='file']),
-.rk-computer-shell form {
+.rk-computer-tools input:not([type='file']) {
   box-sizing: border-box;
   min-width: 0;
   min-height: var(--row);
@@ -371,27 +364,14 @@
 .rk-computer-form input[type='number']::placeholder {
   color: var(--muted);
 }
-
-.rk-computer-shell form:has(textarea:focus-visible) {
-  box-shadow: var(--gh-focus-field);
-}
 .rk-computer-frame:has(:focus-visible) {
   box-shadow: 0 0 0 1px var(--gh-focus-ink);
 }
 
-.rk-computer-note,
-.rk-computer-error {
+.rk-computer-note {
   margin: 0;
   font-size: var(--gh-sm);
   font-weight: 400;
-}
-
-.rk-computer-files,
-.rk-computer-shell {
-  min-height: 0;
-  overflow: auto;
-  padding-bottom: 40px;
-  mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
 }
 
 .rk-computer-problem {
@@ -415,88 +395,6 @@ p + .rk-computer-problem {
   flex: none;
   margin-block-start: calc(0.75em - 7px);
   color: var(--muted);
-}
-
-.rk-computer-files[data-drag='true'] {
-  box-shadow: var(--gh-focus-fill);
-  border-radius: var(--gh-radius);
-}
-
-.rk-computer-files > form,
-.rk-computer-files > p {
-  margin-bottom: var(--gh-s);
-}
-
-.rk-computer-files form input:not([type='file']),
-.rk-computer-file > span,
-.rk-computer-file > button:not([data-icon]),
-.rk-computer-shell textarea,
-.rk-computer-result pre {
-  font: var(--gh-sm)/1.55 var(--computer-code);
-}
-
-.rk-computer-file > span,
-.rk-computer-file > button:not([data-icon]) {
-  flex: 1;
-  text-align: start;
-  justify-content: start;
-  gap: var(--gh-s);
-  padding: var(--gh-xs) var(--gh-s);
-  min-height: var(--row);
-  box-sizing: border-box;
-  white-space: pre-wrap;
-}
-
-.rk-computer-file svg,
-.rk-computer-result span {
-  flex: none;
-}
-
-.rk-computer-shell form {
-  align-items: end;
-  padding: var(--gh-xs);
-}
-
-.rk-computer-shell textarea {
-  min-width: 0;
-  flex: 1;
-  color: inherit;
-  background: none;
-  padding: 6px var(--gh-s);
-  resize: vertical;
-  field-sizing: content;
-  border: 0;
-  outline: none;
-  box-shadow: none;
-}
-
-.rk-computer-shell > p {
-  margin-top: var(--gh-s);
-}
-
-.rk-computer-result {
-  margin-top: var(--gh-l);
-}
-
-.rk-computer-result > div {
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--gh-m);
-  margin-bottom: var(--gh-xs);
-}
-
-.rk-computer-result pre {
-  white-space: pre-wrap;
-  margin: 0;
-}
-
-.rk-computer-result > div pre {
-  font-weight: 600;
-}
-
-.rk-computer-result span {
-  font-size: var(--gh-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 .rk-computer-screen {
@@ -648,12 +546,4 @@ p + .rk-computer-problem {
   overflow: auto;
   background: var(--surface);
   color: var(--ink);
-}
-
-.rk-computer-float {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
 }

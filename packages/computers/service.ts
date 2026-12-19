@@ -154,7 +154,7 @@ function isControl(action: Operation): action is Control {
 
 // READ COMMITTED gives us fresh grants after waiting for a lock or a provider.
 // Never lock the Run across remote I/O. Heartbeats, stops and steering must get through.
-async function access(client: Client, key: string, by: Caller, op?: Operation['op'] | 'clipboard') {
+async function access(client: Client, key: string, by: Caller, op?: Operation['op']) {
   const job = 'device' in by ? undefined : by
   const {
     rows: [c],
@@ -188,7 +188,7 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
     throw new Problem('This Slug’s access to the Computer changed. Review the action again.', 403)
   if (c.location === 'unconfigured' || !c.external)
     throw new Problem('Set up this Computer first.', 409)
-  if (inputOp(op) || op === 'clipboard') {
+  if (inputOp(op)) {
     if ('device' in by) {
       if (c.control !== by.device)
         throw new Problem('Take control before sending screen input.', 409)
@@ -405,51 +405,6 @@ export async function openPreview(db: DB, key: string, device: string, signal: A
       })
     },
   }
-}
-
-// Clipboard text belongs to an explicit device request. Keep it outside
-// model tools, Run history and event payloads.
-export async function clipboard(
-  db: DB,
-  key: string,
-  by: { device: string; controlRevision: string },
-  text: string | undefined,
-  signal: AbortSignal,
-) {
-  const result = await db.tx(async (tx) => {
-    await lock(tx, key)
-    const check = () => access(tx.client, key, by, 'clipboard')
-    const c = await check()
-    if (c.state !== 'running') throw new Problem('Wake the Computer first.', 409)
-    const runtime = await reconnect(tx, c, false)
-    if (!runtime) return new Problem('The Computer is asleep.', 409)
-    if (runtime instanceof Problem) return runtime
-    try {
-      const value = await runtime.desktop.clipboard(
-        text,
-        async () => {
-          await screenLock(tx, key)
-          await check()
-        },
-        signal,
-      )
-      await check()
-      const op = text === undefined ? 'clipboard.read' : 'clipboard.write'
-      tx.emit('computer.action', {}, { computer: key, device: by.device, op })
-      return { text: value }
-    } catch (error) {
-      signal.throwIfAborted()
-      if (error instanceof Problem) throw error
-      throw new Problem(
-        text === undefined
-          ? 'Could not read clipboard text. Copy text on the Computer and try again.'
-          : 'Could not confirm the clipboard change. Check the Computer before trying again.',
-        502,
-      )
-    }
-  })
-  if (result instanceof Problem) throw result
-  return result
 }
 
 export async function lifecycle(

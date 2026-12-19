@@ -12,7 +12,6 @@ import {
   MonitorPlay,
   Paperclip,
   Pause,
-  PictureInPicture2,
   Play,
   RefreshCw,
   Scan,
@@ -34,20 +33,14 @@ import { api, RequestError, useApp } from '../client.ts'
 import { endpoint, explain, type Computer, fileFromBase64, operate, type Attach } from './io.ts'
 import { useRecording } from './Recording.tsx'
 import { decodeFrame, paint, usePreviews, type Size, type Image } from './preview.ts'
-import { ClipboardMenu } from './Clipboard.tsx'
-import { float, stopFloating, useFloating } from './Floating.tsx'
 
 type Input = Extract<Operation, { op: 'click' | 'type' | 'press' | 'scroll' }>
 type Point = { x: number; y: number }
 type Selection = Point & { width: number; height: number }
 type Capture = 'preview' | 'mark' | 'attach'
 
-// Safari and Firefox lack one or both APIs; hide the command instead of failing.
+// Some browsers lack full screen; hide the command instead of failing.
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled
-const canFloat =
-  typeof document !== 'undefined' &&
-  document.pictureInPictureEnabled &&
-  'captureStream' in HTMLCanvasElement.prototype
 
 function position(image: HTMLCanvasElement, e: { clientX: number; clientY: number }): Point {
   const rect = image.getBoundingClientRect()
@@ -250,7 +243,6 @@ export function Screen({
   const [full, setFull] = useState(false)
   // Full screen keeps the control status and Take control or Release with the screen.
   const area = () => root.current?.closest<HTMLElement>('.rk-computer-details') ?? root.current
-  const pip = useFloating()?.id === id
   const [toolsOpen, setToolsOpen] = useState(false)
   const visible = useRef(false)
   useLayoutEffect(() => {
@@ -328,8 +320,7 @@ export function Screen({
     document.addEventListener('fullscreenchange', changed)
     return () => {
       document.removeEventListener('fullscreenchange', changed)
-      // Leaving the Computer or its Screen view ends full screen. Picture in
-      // picture keeps floating until it is closed. The work keeps running.
+      // Leaving the Computer ends full screen. The work keeps running.
       if (target && document.fullscreenElement === target)
         void document.exitFullscreen().catch(() => {})
     }
@@ -342,18 +333,6 @@ export function Screen({
       else await area()?.requestFullscreen()
     } catch {
       setError('Full screen isn’t available in this window.')
-    }
-  }
-
-  async function togglePip() {
-    const canvas = screen.current
-    if (!canvas) return
-    setError('')
-    try {
-      if (pip) return await stopFloating()
-      await float(id, screenName, canvas)
-    } catch {
-      setError('Picture in picture isn’t available in this window.')
     }
   }
 
@@ -491,19 +470,6 @@ export function Screen({
 
   const viewing = (
     <>
-      {canFloat && (
-        <IconButton
-          size="small"
-          variant="quiet"
-          label={pip ? 'Close picture in picture' : 'Picture in picture'}
-          title={pip ? 'Close picture in picture' : 'Picture in picture'}
-          aria-pressed={pip}
-          disabled={!frame || (unavailable && !pip)}
-          onClick={togglePip}
-        >
-          <PictureInPicture2 size={15} />
-        </IconButton>
-      )}
       {canFill && (
         <IconButton
           size="small"
@@ -678,12 +644,6 @@ export function Screen({
               </div>
               <div className="rk-computer-tools">
                 {coordinates}
-                <ClipboardMenu
-                  key={controlRevision}
-                  computer={computer}
-                  disabled={!enabled || !!pending}
-                  paste={() => send({ op: 'press', key: 'v', modifiers: ['ctrl'] })}
-                />
                 <ActionMenu
                   label="Send key"
                   trigger={

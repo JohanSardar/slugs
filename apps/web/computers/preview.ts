@@ -72,8 +72,6 @@ export function usePreviews(
   show: (id: string, frame: Image) => void,
   fail: (id: string | undefined, error: string) => void,
   record?: (id: string, image: Image) => void,
-  /** Keep streaming while the tab is hidden, for a floating picture in picture. */
-  whileHidden = false,
 ) {
   const [painted, setPainted] = useState<Set<string>>(() => new Set())
   const display = useEffectEvent(show)
@@ -98,7 +96,7 @@ export function usePreviews(
       stop()
       const ready = new Set<string>()
       setPainted(new Set())
-      if (document.hidden && !whileHidden) return
+      if (document.hidden) return
       function paintFirst(id: string, image: Image) {
         display(id, image)
         record?.(id, image)
@@ -158,11 +156,11 @@ export function usePreviews(
       }
     }
     follow()
-    if (!whileHidden) document.addEventListener('visibilitychange', follow)
+    document.addEventListener('visibilitychange', follow)
     return () => {
       document.removeEventListener('visibilitychange', follow)
       stop()
     }
-  }, [query, record, whileHidden])
+  }, [query, record])
   return painted
 }

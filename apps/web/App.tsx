@@ -33,7 +33,6 @@ import { RunView } from './Runs.tsx'
 import { Mark } from './Mark.tsx'
 import { CreateSlug, Pair, Welcome } from './Setup.tsx'
 import { chatLink } from './Message.tsx'
-import { FloatingScreen } from './computers/Floating.tsx'
 import { settingsSections } from './settings/index.tsx'
 import { glide } from './motion.ts'
 import { profileDetail } from './profile/navigation.ts'
@@ -707,7 +706,6 @@ function Room({ instance, state, appearance }: Props) {
         )}
         {rename && <Rename chat={rename} close={() => setRename(undefined)} />}
       </div>
-      <FloatingScreen />
     </WorkspaceContext.Provider>
   )
 }
