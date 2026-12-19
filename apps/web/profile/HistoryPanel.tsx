@@ -20,7 +20,6 @@ import {
 } from './types.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { PanelPage } from './PanelPage.tsx'
-import { fileTitle } from './mind.ts'
 import { saveProfile } from './editor.ts'
 
 /** `changes`: what the selected revision changed from the one before it. `restore`: current to selected. */
@@ -31,17 +30,14 @@ type RestoreTarget = {
   entry: ConfigHistoryEntry
   base: Slug
   effects: SnapshotComparison
-  file?: SnapshotMindDiff
 }
 
 export function HistoryPanel({
   slug,
-  focusFile,
   onClose,
   onRestored,
 }: {
   slug: Slug
-  focusFile?: string
   onClose: () => void
   onRestored: () => void
 }) {
@@ -85,28 +81,16 @@ export function HistoryPanel({
       : 'restore'
   const comparison = view === 'changes' ? madeChanges : restoreEffects
 
-  // The file history was opened from comes first.
-  const orderedFiles = focusFile
-    ? (comparison?.files ?? []).toSorted(
-        (a, b) => +(b.file === focusFile) - +(a.file === focusFile) || a.file.localeCompare(b.file),
-      )
-    : (comparison?.files ?? [])
-
   const canRestore =
     selected !== null &&
     !isCurrent &&
     restoreEffects !== null &&
     (restoreEffects.fields.length > 0 || restoreEffects.files.length > 0)
 
-  function startRestore(file?: SnapshotMindDiff) {
+  function startRestore() {
     if (!selected || !restoreEffects) return
     setNotice(null)
-    setRestoreTarget({
-      entry: selected,
-      base: slug,
-      effects: restoreEffects,
-      file,
-    })
+    setRestoreTarget({ entry: selected, base: slug, effects: restoreEffects })
   }
 
   async function confirmRestore() {
@@ -114,30 +98,16 @@ export function HistoryPanel({
     if (!target) return
     setRestoring(true)
     try {
-      const { entry, base, file } = target
+      const { entry, base } = target
       // Revisions saved before approval modes were removed still carry one.
       const data: SlugSnapshot & { mode?: unknown } = { ...entry.data }
       delete data.mode
-      const next = file
-        ? slugToSnapshot(base)
-        : {
-            ...data,
-            group_description: data.group_description ?? '',
-            auto_models: data.auto_models ?? [],
-          }
-      if (file) {
-        if (file.change === 'removed') delete next.mind[file.file]
-        else next.mind[file.file] = data.mind[file.file]
-      }
-
-      const saved = await saveProfile(app, base, file ? { mind: next.mind } : next)
-      app.toast(
-        !file
-          ? `Restored revision r${entry.revision} as r${saved.revision}.`
-          : file.change === 'removed'
-            ? `Removed ${file.file} as in r${entry.revision}.`
-            : `Restored ${file.file} from r${entry.revision}.`,
-      )
+      const saved = await saveProfile(app, base, {
+        ...data,
+        group_description: data.group_description ?? '',
+        auto_models: data.auto_models ?? [],
+      })
+      app.toast(`Restored revision r${entry.revision} as r${saved.revision}.`)
       setRestoreTarget(null)
       onRestored()
     } catch (cause) {
@@ -159,7 +129,7 @@ export function HistoryPanel({
   return (
     <PanelPage
       title="Change history"
-      back={focusFile ? fileTitle(focusFile) : 'Settings'}
+      back="Settings"
       onBack={onClose}
       flush
       action={
@@ -311,7 +281,7 @@ export function HistoryPanel({
                       </div>
                     )}
 
-                    {orderedFiles.map((fileDiff) => (
+                    {comparison.files.map((fileDiff) => (
                       <div key={fileDiff.file} className="rk-pr-section">
                         <div className="rk-pr-section-head">
                           <div className="rk-pr-history-file">
@@ -322,21 +292,6 @@ export function HistoryPanel({
                               </span>
                             )}
                           </div>
-                          {view === 'restore' && (
-                            <Button
-                              variant="quiet"
-                              size="small"
-                              aria-label={
-                                fileDiff.change === 'removed'
-                                  ? `Remove ${fileDiff.file}, as in r${selected.revision}`
-                                  : `Restore ${fileDiff.file} from r${selected.revision}`
-                              }
-                              onClick={() => startRestore(fileDiff)}
-                            >
-                              <RotateCcw size={13} aria-hidden="true" />
-                              {fileDiff.change === 'removed' ? 'Remove file' : 'Restore file'}
-                            </Button>
-                          )}
                         </div>
                         {fileDiff.lines.length === 0 ? (
                           <div className="rk-pr-diff rk-pr-diff-empty">Empty document</div>
@@ -369,7 +324,7 @@ export function HistoryPanel({
 
       <Dialog
         open={restoreTarget !== null}
-        title={restoreTitle(restoreTarget)}
+        title={restoreTarget ? `Restore revision r${restoreTarget.entry.revision}?` : ''}
         onClose={() => {
           if (!restoring) setRestoreTarget(null)
         }}
@@ -398,7 +353,7 @@ export function HistoryPanel({
             disabled={restoring || stale}
             onClick={() => void confirmRestore()}
           >
-            {restoring ? 'Restoring…' : confirmLabel(restoreTarget)}
+            {restoring ? 'Restoring…' : `Restore r${restoreTarget?.entry.revision ?? ''}`}
           </Button>
         </footer>
       </Dialog>
@@ -433,48 +388,10 @@ function FieldChange({ field }: { field: SnapshotFieldDiff }) {
   )
 }
 
-function restoreTitle(target: RestoreTarget | null) {
-  if (!target) return ''
-  if (!target.file) return `Restore revision r${target.entry.revision}?`
-  return target.file.change === 'removed'
-    ? `Remove ${target.file.file}?`
-    : `Restore ${target.file.file}?`
-}
-
-function confirmLabel(target: RestoreTarget | null) {
-  if (!target?.file) return `Restore r${target?.entry.revision ?? ''}`
-  return target.file.change === 'removed' ? 'Remove file' : 'Restore file'
-}
-
 function RestoreSummary({ target, name }: { target: RestoreTarget; name: string }) {
   const from = 'r' + target.entry.revision
   const base = 'r' + target.base.revision
   const next = 'r' + (target.base.revision + 1)
-  const file = target.file
-  if (file) {
-    const doc = <code className="rk-pr-mono">{file.file}</code>
-    return (
-      <>
-        <p className="rk-pr-hint">
-          {file.change === 'removed' ? (
-            <>
-              {from} has no {doc}, so restoring it removes {doc} from {name}.
-            </>
-          ) : file.change === 'added' ? (
-            <>
-              Adds {doc} from {from}. Current {base} has no {doc}.
-            </>
-          ) : (
-            <>
-              Replaces {doc} in current {base} with its {from} version.
-            </>
-          )}{' '}
-          This saves as new revision {next}. Other documents and setup stay as they are in {base}.
-        </p>
-        <p className="rk-pr-hint">Earlier revisions remain in history.</p>
-      </>
-    )
-  }
   const { fields, files } = target.effects
   return (
     <>
