@@ -58,9 +58,6 @@ export function compareSnapshots(current: RinkSnapshot, target: RinkSnapshot): S
       after: target.group_description || 'None',
     })
   }
-  if (current.mode !== target.mode) {
-    fields.push({ field: 'Permission mode', before: current.mode, after: target.mode })
-  }
   if (current.model !== target.model) {
     fields.push({ field: 'Primary model', before: current.model, after: target.model })
   }
@@ -135,7 +132,6 @@ export function summarizeDelta(prev: RinkSnapshot | undefined, next: RinkSnapsho
   if (prev.mark !== next.mark) changed.push('mark')
   if ((prev.group_description ?? '') !== (next.group_description ?? ''))
     changed.push('group description')
-  if (prev.mode !== next.mode) changed.push('mode')
   if (
     prev.model !== next.model ||
     prev.effort !== next.effort ||

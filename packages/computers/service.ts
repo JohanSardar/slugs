@@ -2,7 +2,6 @@ import pg from 'pg'
 import { z } from 'zod'
 import type { Computer as ComputerInfo } from '../contracts/index.ts'
 import { connectionString, digest, id, NotSent, Problem, type DB, type Tx } from '../db/index.ts'
-import { ReviewRequired } from '../access/handoff.ts'
 import { controls, inputOp, type Control, type Desktop } from './relay.ts'
 export { inputOp } from './relay.ts'
 import { ComputerSleepingError, due, noActiveWork } from './idle.ts'
@@ -28,7 +27,6 @@ type Caller =
       generation: number
       revision: number
       grant?: string
-      approved?: boolean
       observation?: string
     }
 type Stored = ComputerInfo & {
@@ -161,8 +159,8 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
   const job = 'device' in by ? undefined : by
   const {
     rows: [c],
-  } = await client.query<Stored & { allowed: boolean; observed: boolean; ask: boolean }>(
-    `select c.*,exists(select from rinks where id=$3 and mode='ask') ask,
+  } = await client.query<Stored & { allowed: boolean; observed: boolean }>(
+    `select c.*,
        case when $2::text is not null then exists
          (select from devices where id=$2 and revoked is null)
        else (c.owner=$3 or $3=any(c.members)) and exists
@@ -593,8 +591,6 @@ export async function operate(
     const c = await access(client, key, by, action.op)
     if (c.state !== 'running' || c.external !== runtime.id || c.location !== runtime.location)
       throw new Problem('The Computer changed while connecting. Check its current state.', 409)
-    const unreviewed = !('device' in by) && !by.approved && changes
-    if (unreviewed && c.ask) throw new ReviewRequired()
     // Even a lost response may have changed the screen. Keep ordinary input
     // in this generation available, but retire all outstanding review references.
     if (agentInput) {
@@ -604,8 +600,7 @@ export async function operate(
         [key],
       )
       // Invalidation can wait on another writer. Recheck the live grant and lease.
-      const latest = await access(client, key, by)
-      if (unreviewed && latest.ask) throw new ReviewRequired()
+      await access(client, key, by)
     }
     signal?.throwIfAborted()
     let result
@@ -615,8 +610,7 @@ export async function operate(
         await prepared(async () => {
           // Typing can span several engine batches. Check the lease, control and
           // grant at each handoff without reusing the consumed approval reference.
-          const latest = await access(client, key, by, 'device' in by ? action.op : undefined)
-          if (unreviewed && latest.ask) throw new ReviewRequired()
+          await access(client, key, by, 'device' in by ? action.op : undefined)
           dispatched = true
         })
         result = {}
@@ -626,7 +620,7 @@ export async function operate(
       }
     } catch (error) {
       signal?.throwIfAborted()
-      if (error instanceof Problem || (error instanceof ReviewRequired && !dispatched)) throw error
+      if (error instanceof Problem) throw error
       if (action.op === 'list' || action.op === 'read')
         throw new Problem('Could not read from the Computer. Check the path and file access.', 502)
       if (action.op === 'screen')
@@ -714,7 +708,7 @@ export async function operate(
     if (outcome instanceof Problem) throw outcome
     return outcome
   } catch (error) {
-    if ('device' in by || !changes || error instanceof ReviewRequired) throw error
+    if ('device' in by || !changes) throw error
     // Once Docker has the operation, losing access or the reply cannot
     // prove that nothing changed. Never return private output after revocation.
     const status = error instanceof Problem ? error.status : 503

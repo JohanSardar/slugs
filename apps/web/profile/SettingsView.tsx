@@ -1,17 +1,12 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Button, IconButton, Popover } from '@ghoul/ui'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import {
-  modelProvider,
-  type Mode,
-  type ModelOption,
-  type Rink,
-} from '../../../packages/contracts/index.ts'
+import { modelProvider, type ModelOption, type Rink } from '../../../packages/contracts/index.ts'
 import { useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { marks } from '../templates/template.ts'
 import { Mark } from '../Mark.tsx'
-import { Disclosure, Select, type SelectOption } from '../ghoul/index.ts'
+import { Disclosure, Select } from '../ghoul/index.ts'
 import { ModelMark, modelName } from '../settings/ModelMark.tsx'
 import { SettingGroup, SettingRow } from '../settings/Rows.tsx'
 import { PickerButton } from '../settings/SearchPicker.tsx'
@@ -26,20 +21,6 @@ import { UsageView } from './UsageView.tsx'
 import { leaveFrom, LinkRow, useReturn } from './Rows.tsx'
 import { fileAbout, fileTitle, useMind } from './mind.ts'
 import { markNames } from './types.ts'
-
-const modes: SelectOption<Mode>[] = [
-  {
-    value: 'ask',
-    label: 'Ask',
-    description: 'Requests approval before consequential actions.',
-  },
-  { value: 'auto', label: 'Auto', description: 'Uses judgment about when to ask.' },
-  {
-    value: 'full',
-    label: 'Full access',
-    description: 'Acts independently within granted permissions.',
-  },
-]
 
 /** Pages behind the Settings tab, with the words each one is opened by. */
 const pages = {
@@ -56,7 +37,6 @@ function setup(rink: Rink) {
     name: rink.name.trim(),
     mark: rink.mark,
     group_description: rink.group_description,
-    mode: rink.mode,
     model: rink.model.trim(),
     effort: rink.effort || null,
     helper_model: rink.helper_model?.trim() || null,
@@ -251,18 +231,6 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
             />
           </SettingRow>
         )}
-        <SettingRow
-          title="Permissions"
-          description={modes.find((m) => m.value === draft.mode)?.description}
-        >
-          <Select
-            size="small"
-            label="Permissions"
-            value={draft.mode}
-            options={modes}
-            onChange={(mode) => edit({ mode })}
-          />
-        </SettingRow>
       </SettingGroup>
 
       <SettingGroup title="Instructions and memory">

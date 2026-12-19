@@ -100,7 +100,7 @@ export async function resume(db: DB, j: Job, current: Message, signal: AbortSign
   if (!ready) return
   for (const row of ready)
     if (row.kind === 'approval' && row.answer === 'approve')
-      await perform(db, j, row.call, row.action, signal, true)
+      await perform(db, j, row.call, row.action, signal)
   const change = await corrections(db, j)
   return db.tx(async (tx) => {
     await guard(tx, j)

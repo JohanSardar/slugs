@@ -4,9 +4,7 @@ import { ConnectorError } from '../connectors/http.ts'
 import { OAuthRejected, refreshMcp, type McpClient, type Tokens } from '../connectors/mcp-oauth.ts'
 import { seal, resolveSecret, unseal } from '../access/index.ts'
 import { id, NotSent, Problem, type DB, type Query } from '../db/index.ts'
-import { ReviewRequired } from '../access/handoff.ts'
-import { guardSend, type Job } from '../agent/work.ts'
-import type { Mode } from '../contracts/index.ts'
+import { guard, type Job } from '../agent/work.ts'
 
 export type LinkedAccount = {
   id: string
@@ -201,9 +199,9 @@ export async function allowed(db: Query, j: Job) {
 }
 export async function inspect(db: Query, j: Job, account: string, tool: string) {
   const a = await db.first<
-    LinkedAccount & { mode: Mode; ask_first: boolean; grant_version: number; permission: string }
+    LinkedAccount & { ask_first: boolean; grant_version: number; permission: string }
   >(
-    `select c.*,r.mode,connection_permission(c,r.id,$3) permission,
+    `select c.*,connection_permission(c,r.id,$3) permission,
        coalesce((c.grant_versions->>r.id)::int,c.version) grant_version
      from connections c join rinks r on r.id=$1 where c.id=$2 and c.kind='mcp'`,
     [j.rink, account, j.chat],
@@ -225,8 +223,8 @@ const staleAction = () =>
   )
 
 async function granted(tx: Query, j: Job, a: { id: string; grant_version: number }) {
-  return tx.first<{ ask_first: boolean }>(
-    `select ask_first from connections c where id=$1 and coalesce((grant_versions->>$3)::int,version)=$2 and connection_permission(c,$3,$4) is not null for share`,
+  return tx.first(
+    `select id from connections c where id=$1 and coalesce((grant_versions->>$3)::int,version)=$2 and connection_permission(c,$3,$4) is not null for share`,
     [a.id, a.grant_version, j.rink, j.chat],
   )
 }
@@ -236,18 +234,16 @@ export async function dispatch(
   j: Job,
   action: Action,
   signal: AbortSignal | undefined,
-  approved = false,
 ) {
   if (action.target === 'computer' || action.target === 'machine')
     throw new Problem('Invalid connector action')
-  const { a, cap } = await inspect(db, j, action.account, action.tool)
+  const { a } = await inspect(db, j, action.account, action.tool)
   if (a.grant_version !== action.version) throw staleAction()
   const token = await credential(db, a, signal).catch((error: unknown) => {
     if (error instanceof Problem) throw new NotSent(error.message, error.status)
     throw new NotSent('Could not get credentials. No action was sent.', 503)
   })
   if (signal?.aborted) throw new NotSent('Interrupted before sending the action.', 409)
-  const unreviewedWrite = !approved && !cap.readOnly
   let dispatched = false
   const value = await invoke(
     {
@@ -257,7 +253,7 @@ export async function dispatch(
       // actual handoff, including after token refresh, DNS and TLS.
       handoff: (send, action = true) =>
         db.tx(async (tx) => {
-          await guardSend(tx, j, unreviewedWrite)
+          await guard(tx, j)
           const grant = await granted(tx, j, a)
           if (!grant)
             throw dispatched
@@ -267,9 +263,6 @@ export async function dispatch(
                   true,
                 )
               : new ConnectorError(staleAction().message, 409)
-          // The same row lock covers both access and Ask first until send().
-          // Session teardown is not a new action.
-          if (unreviewedWrite && action && grant.ask_first) throw new ReviewRequired()
           signal?.throwIfAborted()
           send()
           if (action) dispatched = true

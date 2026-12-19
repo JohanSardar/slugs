@@ -1,5 +1,4 @@
 import type { Chat, Message, Part, Run, Submission, RunAction } from '../contracts/index.ts'
-import { ReviewRequired } from '../access/handoff.ts'
 import { canLinkQuote } from '../contracts/quotes.ts'
 import { requireComputer } from '../db/workspace.ts'
 import { id, digest, Problem, type DB, type Tx } from '../db/index.ts'
@@ -292,16 +291,6 @@ export async function lockRun(tx: Tx, j: Job) {
 }
 export async function guard(tx: Tx, j: Job) {
   return lockRun(tx, j)
-}
-// A delayed send still belongs to this Run and its current mode. Keep the
-// shared mode lock only until the request is handed to the socket.
-export async function guardSend(tx: Tx, j: Job, unreviewedWrite: boolean) {
-  await guard(tx, j)
-  if (
-    unreviewedWrite &&
-    (await tx.one('select mode from rinks where id=$1 for share', [j.rink])).mode === 'ask'
-  )
-    throw new ReviewRequired()
 }
 export async function transition(
   tx: Tx,

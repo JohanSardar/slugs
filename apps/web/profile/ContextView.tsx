@@ -187,9 +187,7 @@ export function ContextView({ rink }: ContextViewProps) {
                 ? ` (${Math.round(modelOption.contextWindow / 1000).toLocaleString()}k window)`
                 : ''}
             </Fact>
-            <Fact label="Effort / Mode">
-              {rink.effort ?? 'Default'} · {rink.mode}
-            </Fact>
+            <Fact label="Effort">{rink.effort ?? 'Default'}</Fact>
             {rink.auto_models.length > 0 && (
               <Fact label="Automatic choice" mono>
                 {rink.auto_models.join(', ')}

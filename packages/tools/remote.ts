@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { desktopRun, type DB, type Query, type Tx, NotSent, Problem } from '../db/index.ts'
-import { ReviewRequired } from '../access/handoff.ts'
 import { unseal } from '../access/index.ts'
 import {
   type Machine,
@@ -11,7 +10,7 @@ import {
 } from '../machines/index.ts'
 import { fileVersionInfo, readFileVersion, saveFile } from '../library/index.ts'
 import { inputOp, operate, operation } from '../computers/service.ts'
-import { guard, guardSend, type Job } from '../agent/work.ts'
+import { guard, type Job } from '../agent/work.ts'
 import type { Output } from '../agent/effects.ts'
 import { ref } from './cards.ts'
 
@@ -25,7 +24,6 @@ export const remote = z.object({
   target: z.enum(['machine', 'computer']),
   id: z.string(),
   request: command,
-  review: z.boolean().optional(),
 })
 export type RemoteAction = {
   target: 'machine' | 'computer'
@@ -115,8 +113,8 @@ export async function remoteAction(
     version: info.version,
     grant: info.grant_id,
   }
-  const { mode } = await tx.one('select mode from rinks where id=$1', [j.rink])
-  const review = write && (mode === 'ask' || v.review)
+  // Rinkie's own Computer just runs. A Machine write can overwrite the owner's files on their Mac.
+  const review = v.target === 'machine' && write
   // Only the stored action, never model-supplied arguments, carries this observation.
   if (v.target === 'computer' && inputOp(op) && info.observation)
     action.observation = info.observation
@@ -155,7 +153,6 @@ export async function remoteCall(
   j: Job,
   a: RemoteAction,
   signal?: AbortSignal,
-  approved = false,
 ): Promise<Output> {
   const by = { rink: j.rink, run: j.id, generation: j.generation, revision: j.revision }
   const req = a.args
@@ -181,7 +178,7 @@ export async function remoteCall(
       token: unseal(m.encrypted, a.account),
       handoff: (send) =>
         db.tx(async (tx) => {
-          await guardSend(tx, j, writes && !approved)
+          await guard(tx, j)
           await machineAccess(tx, a, j.rink, writes)
           await checkSource?.(tx)
           signal?.throwIfAborted()
@@ -198,7 +195,6 @@ export async function remoteCall(
       if (req.op !== 'read' && req.op !== 'import') throw new Problem('No Machine access', 403)
       read = await machineRead(target, req.path, signal)
     } catch (error) {
-      if (error instanceof ReviewRequired) throw error
       if (error instanceof MachineBridgeError) throw bridgeProblem(a.label, writes, sent, error)
       if (writes && sent)
         throw new Problem(
@@ -220,7 +216,7 @@ export async function remoteCall(
     const value = await operate(
       db,
       a.account,
-      { ...by, approved, grant: a.grant, observation: a.observation },
+      { ...by, grant: a.grant, observation: a.observation },
       request,
       signal,
       checkSource,

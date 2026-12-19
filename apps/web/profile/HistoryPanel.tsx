@@ -11,7 +11,13 @@ import {
   type SnapshotFieldDiff,
   type SnapshotMindDiff,
 } from './diff.ts'
-import { formatStamp, rinkName, rinkToSnapshot, type ConfigHistoryEntry } from './types.ts'
+import {
+  formatStamp,
+  rinkName,
+  rinkToSnapshot,
+  type ConfigHistoryEntry,
+  type RinkSnapshot,
+} from './types.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { PanelPage } from './PanelPage.tsx'
 import { fileTitle } from './mind.ts'
@@ -154,7 +160,9 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
     setRestoring(true)
     try {
       const { entry, base, file } = target
-      const { data } = entry
+      // Revisions saved before approval modes were removed still carry one.
+      const data: RinkSnapshot & { mode?: unknown } = { ...entry.data }
+      delete data.mode
       const next = file
         ? rinkToSnapshot(base)
         : {
