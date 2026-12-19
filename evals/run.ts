@@ -19,7 +19,7 @@ const usage = `Run Rinkie evaluation cases against a real Instance through its c
 
 Options
   --cases PATH           case directory or file (default evals/cases)
-  --sources PATH         source catalogue (default docs/evals/sources.json)
+  --sources PATH         source catalogue (default evals/sources.json)
   --case ID              run only this case; repeat for more
   --out DIR              output directory (default reports/evals/<time>)
   --zone ZONE            owner time zone sent with each message (default this machine's)
@@ -33,7 +33,7 @@ Options
 const { values: opt } = parseArgs({
   options: {
     cases: { type: 'string', default: 'evals/cases' },
-    sources: { type: 'string', default: 'docs/evals/sources.json' },
+    sources: { type: 'string', default: 'evals/sources.json' },
     case: { type: 'string', multiple: true },
     out: { type: 'string' },
     model: { type: 'string' },

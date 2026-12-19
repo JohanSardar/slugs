@@ -1,7 +1,7 @@
 {
   "title": "Grok Bot practitioner evidence from X",
   "checked": "2026-12-13",
-  "method": "Public web search for candidate posts, then every status fetched from the public FxTwitter API (api.fxtwitter.com) to confirm author handle, display name, post date, text and media types. Articles were read from the same response. No logins were used. Attached videos and images were not watched, except the videos in two posts, @ashnichrist (2118079578786681002) and @shippingwithai (2101668558040391755), which docs/evals/media-review.md reviewed on 13 Dec 2026. Their entries carry a media_review block, and their timestamps are offsets into the video, labelled as in media_evidence_labels.",
+  "method": "Public web search for candidate posts, then every status fetched from the public FxTwitter API (api.fxtwitter.com) to confirm author handle, display name, post date, text and media types. Articles were read from the same response. No logins were used. Attached videos and images were not watched, except the videos in two posts, @ashnichrist (2118079578786681002) and @shippingwithai (2101668558040391755), which the 13 Dec 2026 media review reviewed on 13 Dec 2026. Their entries carry a media_review block, and their timestamps are offsets into the video, labelled as in media_evidence_labels.",
   "rules_this_adds": "None",
   "evidence_classes": {
     "primary_demo": "First-person account of a workflow the author ran, with concrete steps and attached media or a screen share that shows Grok Bot doing the work. A demo of the same workflow in another tool does not count.",
@@ -1101,7 +1101,7 @@
       "limitations": "Small show (52 followers); interview format. The guest says 'I don't use GrokBot for coding … I use GrokBot for everything else' (29:33-29:54, narrated). Two seeks into the 1080p stream failed at 9:45 and 10:15; frames 30 seconds apart cover that stretch.",
       "alternative_comparison": "Built first in Claude Code ('we initially built it in Claude Code', 12:42-13:57, narrated), and the triage terminal shown at 14:00-15:45 runs it, with 'Model: Fable 5.1' in the status bar. The release routines that close linked Linear tickets are narrated in the same setup (22:32-22:44).",
       "media_review": {
-        "document": "docs/evals/media-review.md",
+        "document": "the 13 Dec 2026 media review",
         "reviewed": "2026-12-13",
         "scope": "The whole 42-minute interview, up to 3840x2160, from extracted frames and a machine transcript checked against on-screen text."
       }
@@ -1468,7 +1468,7 @@
       "limitations": "Author participates in X's Video Kickstart bonus program, a paid incentive. The video is an edited short about its own making, so chat cards scroll past quickly. Episode 4 of a series; the other episodes, the quoted @bot post's video and the thread replies were not reviewed.",
       "alternative_comparison": null,
       "media_review": {
-        "document": "docs/evals/media-review.md",
+        "document": "the 13 Dec 2026 media review",
         "reviewed": "2026-12-13",
         "scope": "The whole video (1 min 25 s, 1080x1920), from extracted frames and a machine transcript checked against on-screen text."
       }
@@ -1850,7 +1850,7 @@
     "No verified X post documents one workflow running for three or more months with measured outcomes. The product launched on 11 Aug 2026, so four months is the maximum.",
     "No independent coding demo found with an inspectable repository or PR list; coding evidence is from Grok Bot staff, secondhand, or narrated (@shippingwithai's triage, whose shown demo runs in Claude Code).",
     "No finance post shows results, accuracy or P&L. Trading posts are promotional or hypothetical.",
-    "Attached videos were not watched, except the two reviewed in docs/evals/media-review.md (@ashnichrist, @shippingwithai); claims about the others rely on post text.",
+    "Attached videos were not watched, except the two reviewed in the 13 Dec 2026 media review (@ashnichrist, @shippingwithai); claims about the others rely on post text.",
     "Thread replies were not fetched, so details that live only in replies (e.g. @HouseHackerJon's task list) are unverified."
   ],
   "excluded": [
