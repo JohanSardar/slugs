@@ -652,6 +652,15 @@ button.rk-att-row:hover {
 .rk-lib-layout > .rk-segmented {
   margin-inline-end: auto;
   flex-wrap: wrap;
+  padding: 0;
+  background: none;
+}
+.rk-lib-layout .rk-segmented > button {
+  padding-inline: 12px;
+  border-radius: var(--gh-radius);
+}
+.rk-lib-layout .rk-segmented > [aria-checked='true'] {
+  background: var(--hover);
 }
 .rk-lib-layout > .gh-button[aria-expanded='true'] {
   background: var(--hover);
@@ -1095,6 +1104,10 @@ button.rk-att-row:hover {
   display: none;
 }
 @container rk-lib (max-width: 560px) {
+  .rk-lib-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .rk-reader-short {
     display: inline;
   }
