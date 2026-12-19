@@ -1,156 +1,38 @@
+import { useState, type ReactNode } from 'react'
+import { mindFiles, type Slug } from '../../../packages/contracts/index.ts'
+import { instructions } from '../../../packages/contracts/instructions.ts'
 import { computerName } from '../computers/name.ts'
 import { conversationKind } from '../conversationKind.ts'
+import { useApp, useRead } from '../client.ts'
 import { Disclosure, Select } from '../ghoul/index.ts'
 import { SearchPicker } from '../settings/SearchPicker.tsx'
 import { ProfileNotice } from './Feedback.tsx'
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
-import { mindFiles, type Slug } from '../../../packages/contracts/index.ts'
-import { api, describe, useApp } from '../client.ts'
 import { formatStamp, machineGrant, type RunDetail } from './types.ts'
 
-import { instructions } from '../../../packages/contracts/instructions.ts'
-
-export type ContextViewProps = {
-  slug: Slug
-}
-
-export function ContextView({ slug }: ContextViewProps) {
+export function ContextView({ slug }: { slug: Slug }) {
   const app = useApp()
-  const baseId = useId()
-
-  const slugChats = useMemo(
-    () => app.state.chats.filter((c) => c.members.includes(slug.id)),
-    [app.state.chats, slug.id],
-  )
-  const defaultChat = useMemo(() => {
-    if (app.active && app.active.members.includes(slug.id)) return app.active
-    return slugChats.find((c) => c.kind === 'main') ?? slugChats[0] ?? app.active
-  }, [app.active, slug.id, slugChats])
-
-  const slugRuns = useMemo(
-    () =>
-      app.state.runs
-        .filter((r) => r.slug === slug.id)
-        .sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime()),
-    [app.state.runs, slug.id],
-  )
-
-  const [source, setSource] = useState<'live' | string>('live')
-  const [chatId, setChatId] = useState<string>(defaultChat?.id ?? '')
-  const [showPrompt, setShowPrompt] = useState(true)
-  const [showRawData, setShowRawData] = useState(false)
-
-  // Recorded run state
-  const [runDetail, setRunDetail] = useState<RunDetail | null>(null)
-  const [selectedContextIdx, setSelectedContextIdx] = useState(0)
-  const [loadingRun, setLoadingRun] = useState(false)
-  const [runError, setRunError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setSource('live')
-    setChatId(defaultChat?.id ?? '')
-    setRunDetail(null)
-    setRunError(null)
-  }, [slug.id, defaultChat?.id])
-
-  useEffect(() => {
-    if (source === 'live') {
-      setRunDetail(null)
-      setRunError(null)
-      setLoadingRun(false)
-      return
-    }
-    const controller = new AbortController()
-    setLoadingRun(true)
-    setRunError(null)
-    api<RunDetail>('runs/' + encodeURIComponent(source), 'GET', undefined, controller.signal)
-      .then((detail) => {
-        setRunDetail(detail)
-        setSelectedContextIdx(Math.max(0, detail.context.length - 1))
-      })
-      .catch((cause) => {
-        if (!controller.signal.aborted) {
-          setRunError(describe(cause))
-          setRunDetail(null)
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingRun(false)
-      })
-    return () => controller.abort()
-  }, [source])
-
-  const selectedChat = useMemo(
-    () => slugChats.find((c) => c.id === chatId) ?? defaultChat,
-    [slugChats, chatId, defaultChat],
-  )
-  const chatKind = selectedChat ? conversationKind(selectedChat) : 'main'
-
-  const prompt = useMemo(() => instructions(slug), [slug])
-
-  const modelOption = useMemo(
-    () => app.models.find((m) => m.id === slug.model) ?? null,
-    [app.models, slug.model],
-  )
-
-  const skills = useMemo(
-    () =>
-      Object.keys(slug.mind)
-        .filter((k) => k.startsWith('skills/'))
-        .sort(),
-    [slug.mind],
-  )
-
-  const memoryInfo = useMemo(() => {
-    const localOnly = chatKind !== 'main' && chatKind !== 'chat'
-    const own = app.state.memories.filter((m) => m.slug === slug.id).length
-    return { localOnly, own }
-  }, [chatKind, app.state.memories, slug.id])
-
-  const grantedConnections = useMemo(
-    () => app.state.connections.filter((c) => c.grants.includes(slug.id)),
-    [app.state.connections, slug.id],
-  )
-  const computers = useMemo(
-    () =>
-      app.state.computers.filter(
-        (c) =>
-          (c.owner === slug.id || c.members.includes(slug.id)) && c.location !== 'unconfigured',
-      ),
-    [app.state.computers, slug.id],
-  )
-  const machines = useMemo(
-    () => app.state.machines.filter((m) => Boolean(m.grants[slug.id])),
-    [app.state.machines, slug.id],
-  )
-
-  const activeWork = useMemo(
-    () =>
-      app.state.runs.filter(
-        (r) =>
-          r.slug === slug.id &&
-          (!selectedChat || r.chat === selectedChat.id) &&
-          (r.kind === 'helper' || r.kind === 'routine') &&
-          ['running', 'waiting', 'queued', 'paused'].includes(r.state),
-      ),
-    [app.state.runs, slug.id, selectedChat],
-  )
-
-  const recordedContext = runDetail?.context[selectedContextIdx] ?? null
-
+  const chats = app.state.chats.filter((c) => c.members.includes(slug.id))
+  const fallback = app.active.members.includes(slug.id)
+    ? app.active
+    : (chats.find((c) => c.kind === 'main') ?? chats[0] ?? app.active)
+  const [source, setSource] = useState('live')
+  const [chatId, setChatId] = useState(fallback.id)
+  const chat = chats.find((c) => c.id === chatId) ?? fallback
+  const runs = app.state.runs
+    .filter((r) => r.slug === slug.id)
+    .sort((a, b) => Date.parse(b.created) - Date.parse(a.created))
   return (
     <div className="rk-pr-body">
       <div className="rk-pr-toolbar">
         <div className="rk-pr-toolbar-group rk-pr-grow">
           <SearchPicker
-            id={`${baseId}-source`}
             label="Context source"
             block
             value={source}
             onChange={setSource}
             options={[
               { value: 'live', label: 'Current effective context (live)' },
-              ...slugRuns.map((run) => ({
+              ...runs.map((run) => ({
                 value: run.id,
                 label: 'Run · ' + run.title,
                 detail: run.state + ', ' + formatStamp(run.created),
@@ -159,233 +41,234 @@ export function ContextView({ slug }: ContextViewProps) {
           />
         </div>
       </div>
-
-      {source === 'live' ? (
-        <div className="rk-pr-scroll">
-          {/* Preview scope controls */}
-          <div className="rk-pr-inline">
-            {slugChats.length > 0 && (
-              <SearchPicker
-                label="Conversation scope"
-                value={selectedChat?.id ?? ''}
-                onChange={setChatId}
-                options={slugChats.map((c) => ({
-                  value: c.id,
-                  label: c.title,
-                  detail: conversationKind(c),
-                }))}
-              />
-            )}
-          </div>
-
-          {/* Model & authorization summary */}
-          <section className="rk-pr-section">
-            <h3 className="rk-pr-section-title">Model & policy</h3>
-            <Fact label="Model" mono>
-              {slug.model}
-              {modelOption
-                ? ` (${Math.round(modelOption.contextWindow / 1000).toLocaleString()}k window)`
-                : ''}
-            </Fact>
-            <Fact label="Effort">{slug.effort ?? 'Default'}</Fact>
-            {slug.auto_models.length > 0 && (
-              <Fact label="Automatic choice" mono>
-                {slug.auto_models.join(', ')}
-              </Fact>
-            )}
-            {slug.fallbacks.length > 0 && (
-              <Fact label="Fallbacks" mono>
-                {slug.fallbacks.join(' → ')}
-              </Fact>
-            )}
-            <Fact label="Prompt size">
-              {prompt.length.toLocaleString()} chars (~
-              {Math.max(1, Math.round(prompt.length / 4)).toLocaleString()} tokens)
-            </Fact>
-          </section>
-
-          {/* Instruction files included / omitted */}
-          <section className="rk-pr-section">
-            <div className="rk-pr-section-head">
-              <h3 className="rk-pr-section-title">Loaded instructions</h3>
-            </div>
-            <div>
-              {mindFiles.map((file) => {
-                const body = slug.mind[file] ?? ''
-                const status = body.trim()
-                  ? `Included · ${body.length.toLocaleString()} chars`
-                  : 'Empty'
-                return (
-                  <div key={file} className="rk-pr-kv">
-                    <span className="rk-pr-mono">{file}</span>
-                    <span className="rk-pr-hint">{status}</span>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-
-          {/* Skills, memory, accounts, computers */}
-          <section className="rk-pr-section">
-            <h3 className="rk-pr-section-title">Workspace context</h3>
-            <Fact label="Skills indexed" mono>
-              {skills.length > 0 ? skills.map((s) => s.slice('skills/'.length)).join(', ') : 'None'}
-            </Fact>
-            <Fact label="Available memories">
-              {memoryInfo.localOnly ? (
-                'Saved memories are unavailable in this conversation.'
-              ) : (
-                <>
-                  {memoryInfo.own}
-                  <br />
-                  Searchable, and included in chat turns when they fit.
-                </>
+      <div className="rk-pr-scroll">
+        {source === 'live' ? (
+          <>
+            <div className="rk-pr-inline">
+              {chats.length > 0 && (
+                <SearchPicker
+                  label="Conversation scope"
+                  value={chat.id}
+                  onChange={setChatId}
+                  options={chats.map((c) => ({
+                    value: c.id,
+                    label: c.title,
+                    detail: conversationKind(c),
+                  }))}
+                />
               )}
-            </Fact>
-            <Fact label="Authorized accounts">
-              {grantedConnections.length > 0
-                ? grantedConnections
-                    .map((c) => `${c.name} (${c.capabilities.length} tools)`)
-                    .join(', ')
-                : 'None'}
-            </Fact>
-            <Fact label="Computers / Machines">
-              {computers.length + machines.length > 0
-                ? [
-                    ...computers.map((c) => `${computerName(c, app.state)} (${c.state})`),
-                    ...machines.map((m) => machineGrant(m, slug.id)),
-                  ].join(', ')
-                : 'None configured'}
-            </Fact>
-            {activeWork.length > 0 && (
-              <Fact label="Active background work">
-                {activeWork.map((w) => `${w.title} (${w.state})`).join(', ')}
-              </Fact>
-            )}
-          </section>
+            </div>
+            <Live slug={slug} chat={chat} />
+          </>
+        ) : (
+          <Recorded key={source} run={source} />
+        )}
+      </div>
+    </div>
+  )
+}
 
-          {/* Full assembled system prompt */}
-          <Disclosure
-            summary="Assembled system prompt"
-            open={showPrompt}
-            onOpenChange={setShowPrompt}
-          >
-            {showPrompt && <pre className="rk-pr-codeblock">{prompt}</pre>}
-          </Disclosure>
+function Live({ slug, chat }: { slug: Slug; chat: ReturnType<typeof useApp>['active'] }) {
+  const app = useApp()
+  const prompt = instructions(slug)
+  const model = app.models.find((m) => m.id === slug.model)
+  const skills = Object.keys(slug.mind)
+    .filter((k) => k.startsWith('skills/'))
+    .sort()
+  const kind = conversationKind(chat)
+  const connections = app.state.connections.filter((c) => c.grants.includes(slug.id))
+  const computers = [
+    ...app.state.computers
+      .filter(
+        (c) =>
+          (c.owner === slug.id || c.members.includes(slug.id)) && c.location !== 'unconfigured',
+      )
+      .map((c) => `${computerName(c, app.state)} (${c.state})`),
+    ...app.state.machines.filter((m) => m.grants[slug.id]).map((m) => machineGrant(m, slug.id)),
+  ]
+  const work = app.state.runs.filter(
+    (r) =>
+      r.slug === slug.id &&
+      r.chat === chat.id &&
+      (r.kind === 'helper' || r.kind === 'routine') &&
+      ['running', 'waiting', 'queued', 'paused'].includes(r.state),
+  )
+  return (
+    <>
+      <section className="rk-pr-section">
+        <h3 className="rk-pr-section-title">Model & policy</h3>
+        <Fact label="Model" mono>
+          {slug.model}
+          {model ? ` (${Math.round(model.contextWindow / 1000).toLocaleString()}k window)` : ''}
+        </Fact>
+        <Fact label="Effort">{slug.effort ?? 'Default'}</Fact>
+        {slug.auto_models.length > 0 && (
+          <Fact label="Automatic choice" mono>
+            {slug.auto_models.join(', ')}
+          </Fact>
+        )}
+        {slug.fallbacks.length > 0 && (
+          <Fact label="Fallbacks" mono>
+            {slug.fallbacks.join(' → ')}
+          </Fact>
+        )}
+        <Fact label="Prompt size">
+          {prompt.length.toLocaleString()} chars (~
+          {Math.max(1, Math.round(prompt.length / 4)).toLocaleString()} tokens)
+        </Fact>
+      </section>
+      <section className="rk-pr-section">
+        <div className="rk-pr-section-head">
+          <h3 className="rk-pr-section-title">Loaded instructions</h3>
         </div>
-      ) : (
-        <div className="rk-pr-scroll">
-          {runError && <ProfileNotice message={runError}></ProfileNotice>}
-
-          {loadingRun ? (
-            <div className="rk-pr-empty">Loading recorded run context…</div>
-          ) : !runDetail ? (
-            <div className="rk-pr-empty">Could not load this run.</div>
+        <div>
+          {mindFiles.map((file) => (
+            <div key={file} className="rk-pr-kv">
+              <span className="rk-pr-mono">{file}</span>
+              <span className="rk-pr-hint">
+                {slug.mind[file]?.trim()
+                  ? `Included · ${slug.mind[file].length.toLocaleString()} chars`
+                  : 'Empty'}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="rk-pr-section">
+        <h3 className="rk-pr-section-title">Workspace context</h3>
+        <Fact label="Skills indexed" mono>
+          {skills.length > 0 ? skills.map((s) => s.slice('skills/'.length)).join(', ') : 'None'}
+        </Fact>
+        <Fact label="Available memories">
+          {kind !== 'main' && kind !== 'chat' ? (
+            'Saved memories are unavailable in this conversation.'
           ) : (
             <>
-              <section className="rk-pr-section">
-                <div className="rk-pr-section-head">
-                  <h3 className="rk-pr-section-title">Recorded run</h3>
-                  <span className="rk-pr-meta">
-                    {runDetail.run.kind} · {runDetail.run.state} · rev {runDetail.run.revision}
-                  </span>
-                </div>
-                {runDetail.run.error && <div className="rk-pr-hint">{runDetail.run.error}</div>}
-
-                {runDetail.context.length > 1 && (
-                  <Select
-                    label="Recorded context attempt"
-                    size="small"
-                    value={String(selectedContextIdx)}
-                    onChange={(idx) => setSelectedContextIdx(Number(idx))}
-                    options={runDetail.context.map((ctx, idx) => ({
-                      value: String(idx),
-                      label: 'Gen ' + ctx.generation + ' · ' + ctx.model,
-                      detail: formatStamp(ctx.created),
-                    }))}
-                  />
-                )}
-
-                {recordedContext ? (
-                  <div>
-                    <Fact label="Model" mono>
-                      {recordedContext.model}
-                    </Fact>
-                    <Fact label="History messages">{recordedContext.history.length}</Fact>
-                    <Fact label="Compaction checkpoint">
-                      {recordedContext.checkpoint !== null
-                        ? `Through seq #${recordedContext.checkpoint}`
-                        : 'None (full history)'}
-                    </Fact>
-                    <Fact label="Tools loaded">{recordedContext.tools.length}</Fact>
-                    <Fact label="Runtime" mono>
-                      pi {recordedContext.pi}
-                    </Fact>
-                  </div>
-                ) : (
-                  <div className="rk-pr-empty">
-                    No assembled context snapshot was recorded for this run yet.
-                  </div>
-                )}
-              </section>
-
-              {recordedContext && (
-                <>
-                  <section className="rk-pr-section">
-                    <h3 className="rk-pr-section-title">Recorded system prompt</h3>
-                    <pre className="rk-pr-codeblock">{recordedContext.system_prompt}</pre>
-                  </section>
-
-                  {recordedContext.tools.length > 0 && (
-                    <section className="rk-pr-section">
-                      <h3 className="rk-pr-section-title">
-                        Available tools ({recordedContext.tools.length})
-                      </h3>
-                      <div className="rk-pr-list">
-                        {recordedContext.tools.map((t, idx) => (
-                          <div key={(t.name ?? 'tool') + idx} className="rk-pr-kv">
-                            <span className="rk-pr-mono">{t.name ?? `tool_${idx}`}</span>
-                            <span className="rk-pr-kv-val rk-pr-hint">{t.description ?? ''}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
-
-                  <Disclosure
-                    summary="Dynamic workspace data"
-                    open={showRawData}
-                    onOpenChange={setShowRawData}
-                  >
-                    {showRawData && (
-                      <pre className="rk-pr-codeblock">
-                        {JSON.stringify(recordedContext.dynamic_context, null, 2)}
-                      </pre>
-                    )}
-                  </Disclosure>
-                </>
-              )}
-
-              {runDetail.effects.length > 0 && (
-                <section className="rk-pr-section">
-                  <h3 className="rk-pr-section-title">Tool effects ({runDetail.effects.length})</h3>
-                  <div className="rk-pr-list">
-                    {runDetail.effects.map((ef) => (
-                      <div key={`${ef.revision}-${ef.call}`} className="rk-pr-kv">
-                        <span className="rk-pr-mono">{ef.tool}</span>
-                        <span className="rk-pr-kv-val">
-                          {ef.state} · {formatStamp(ef.started)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+              {app.state.memories.filter((m) => m.slug === slug.id).length}
+              <br />
+              Searchable, and included in chat turns when they fit.
             </>
           )}
+        </Fact>
+        <Fact label="Authorized accounts">
+          {connections.map((c) => `${c.name} (${c.capabilities.length} tools)`).join(', ') ||
+            'None'}
+        </Fact>
+        <Fact label="Computers / Machines">{computers.join(', ') || 'None configured'}</Fact>
+        {work.length > 0 && (
+          <Fact label="Active background work">
+            {work.map((w) => `${w.title} (${w.state})`).join(', ')}
+          </Fact>
+        )}
+      </section>
+      <Disclosure summary="Assembled system prompt" defaultOpen>
+        <pre className="rk-pr-codeblock">{prompt}</pre>
+      </Disclosure>
+    </>
+  )
+}
+
+function Recorded({ run }: { run: string }) {
+  const { data, error } = useRead<RunDetail>('runs/' + encodeURIComponent(run))
+  const [picked, pick] = useState<number>()
+  if (!data)
+    return (
+      <>
+        {error && <ProfileNotice message={error} />}
+        <div className="rk-pr-empty">
+          {error ? 'Could not load this run.' : 'Loading recorded run context…'}
         </div>
+      </>
+    )
+  const index = picked ?? Math.max(0, data.context.length - 1)
+  const context = data.context[index]
+  return (
+    <>
+      <section className="rk-pr-section">
+        <div className="rk-pr-section-head">
+          <h3 className="rk-pr-section-title">Recorded run</h3>
+          <span className="rk-pr-meta">
+            {data.run.kind} · {data.run.state} · rev {data.run.revision}
+          </span>
+        </div>
+        {data.run.error && <div className="rk-pr-hint">{data.run.error}</div>}
+        {data.context.length > 1 && (
+          <Select
+            label="Recorded context attempt"
+            size="small"
+            value={String(index)}
+            onChange={(i) => pick(Number(i))}
+            options={data.context.map((c, i) => ({
+              value: String(i),
+              label: 'Gen ' + c.generation + ' · ' + c.model,
+              detail: formatStamp(c.created),
+            }))}
+          />
+        )}
+        {context ? (
+          <div>
+            <Fact label="Model" mono>
+              {context.model}
+            </Fact>
+            <Fact label="History messages">{context.history.length}</Fact>
+            <Fact label="Compaction checkpoint">
+              {context.checkpoint !== null
+                ? `Through seq #${context.checkpoint}`
+                : 'None (full history)'}
+            </Fact>
+            <Fact label="Tools loaded">{context.tools.length}</Fact>
+            <Fact label="Runtime" mono>
+              pi {context.pi}
+            </Fact>
+          </div>
+        ) : (
+          <div className="rk-pr-empty">
+            No assembled context snapshot was recorded for this run yet.
+          </div>
+        )}
+      </section>
+      {context && (
+        <>
+          <section className="rk-pr-section">
+            <h3 className="rk-pr-section-title">Recorded system prompt</h3>
+            <pre className="rk-pr-codeblock">{context.system_prompt}</pre>
+          </section>
+          {context.tools.length > 0 && (
+            <section className="rk-pr-section">
+              <h3 className="rk-pr-section-title">Available tools ({context.tools.length})</h3>
+              <div className="rk-pr-list">
+                {context.tools.map((t, i) => (
+                  <div key={(t.name ?? 'tool') + i} className="rk-pr-kv">
+                    <span className="rk-pr-mono">{t.name ?? `tool_${i}`}</span>
+                    <span className="rk-pr-kv-val rk-pr-hint">{t.description ?? ''}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          <Disclosure summary="Dynamic workspace data">
+            <pre className="rk-pr-codeblock">
+              {JSON.stringify(context.dynamic_context, null, 2)}
+            </pre>
+          </Disclosure>
+        </>
       )}
-    </div>
+      {data.effects.length > 0 && (
+        <section className="rk-pr-section">
+          <h3 className="rk-pr-section-title">Tool effects ({data.effects.length})</h3>
+          <div className="rk-pr-list">
+            {data.effects.map((e) => (
+              <div key={`${e.revision}-${e.call}`} className="rk-pr-kv">
+                <span className="rk-pr-mono">{e.tool}</span>
+                <span className="rk-pr-kv-val">
+                  {e.state} · {formatStamp(e.started)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   )
 }
 

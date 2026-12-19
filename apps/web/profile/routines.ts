@@ -1,8 +1,8 @@
 import { useEffect, useReducer } from 'react'
 import type { Rule } from '../../../packages/contracts/index.ts'
-import { post } from '../client.ts'
+import { deviceZone, post } from '../client.ts'
 import { scheduleText } from './schedule.ts'
-import { localTimeZone, timeZoneLabel } from './types.ts'
+import { timeZoneLabel } from './types.ts'
 
 export function setRoutineEnabled(rule: Rule, enabled: boolean) {
   const { id, title, slug, chat, instruction, trigger, zone, version } = rule
@@ -34,6 +34,6 @@ export function useRoutineStatus(rule: Rule) {
 /** When a routine runs, after anything that keeps it from running. */
 export function useRoutineSchedule(rule: Rule) {
   const status = useRoutineStatus(rule)
-  const zone = rule.zone === localTimeZone() ? '' : timeZoneLabel(rule.zone)
+  const zone = rule.zone === deviceZone() ? '' : timeZoneLabel(rule.zone)
   return [status, scheduleText(rule), zone].filter(Boolean).join(' · ')
 }

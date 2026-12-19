@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Dialog, IconButton } from '@ghoul/ui'
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { Memory, Slug } from '../../../packages/contracts/index.ts'
@@ -7,11 +7,7 @@ import { SearchField } from '../SearchField.tsx'
 import { formatStamp } from './types.ts'
 import { ProfileNotice } from './Feedback.tsx'
 
-export type MemoryViewProps = {
-  slug: Slug
-}
-
-export function MemoryView({ slug }: MemoryViewProps) {
+export function MemoryView({ slug }: { slug: Slug }) {
   const app = useApp()
   const filter = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -23,20 +19,9 @@ export function MemoryView({ slug }: MemoryViewProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const messageMap = useMemo(
-    () => new Map(app.state.messages.map((m) => [m.id, m])),
-    [app.state.messages],
-  )
-  const chatMap = useMemo(() => new Map(app.state.chats.map((c) => [c.id, c])), [app.state.chats])
-
-  const ownMemories = useMemo(
-    () => app.state.memories.filter((m) => m.slug === slug.id),
-    [app.state.memories, slug.id],
-  )
-
-  const visible = useMemo(
-    () => ownMemories.filter((m) => m.body.toLowerCase().includes(query.trim().toLowerCase())),
-    [ownMemories, query],
+  const ownMemories = app.state.memories.filter((m) => m.slug === slug.id)
+  const visible = ownMemories.filter((m) =>
+    m.body.toLowerCase().includes(query.trim().toLowerCase()),
   )
 
   // Let the dialog close before focusing the list. The opener may have gone
@@ -189,8 +174,8 @@ export function MemoryView({ slug }: MemoryViewProps) {
         ) : (
           <div className="rk-pr-list" role="list" aria-label="Memories">
             {visible.map((mem) => {
-              const sourceMsg = mem.source ? messageMap.get(mem.source) : undefined
-              const sourceChat = sourceMsg ? chatMap.get(sourceMsg.chat) : undefined
+              const sourceMsg = app.state.messages.find((m) => m.id === mem.source)
+              const sourceChat = app.state.chats.find((c) => c.id === sourceMsg?.chat)
               const isEditing = editingId === mem.id
 
               return (

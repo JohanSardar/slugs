@@ -3,7 +3,7 @@ import { useId, useMemo, useState } from 'react'
 import { Button, Dialog, Popover, Switch, TextField } from '@ghoul/ui'
 import { Check, Link2 } from 'lucide-react'
 import type { Slug, Rule } from '../../../packages/contracts/index.ts'
-import { describe, post, useApp } from '../client.ts'
+import { describe, deviceZone, post, useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { locations } from '../computers/Settings.tsx'
 import { canUseComputer } from '../composer/ComputerPicker.tsx'
@@ -29,7 +29,7 @@ import {
   type Interval,
   type Schedule,
 } from './schedule.ts'
-import { listTimeZones, localTimeZone, timeZoneLabel } from './types.ts'
+import { listTimeZones, timeZoneLabel } from './types.ts'
 
 const kinds = [
   { value: 'time', label: 'At a time' },
@@ -76,7 +76,7 @@ function open(rule: Rule | undefined, chat: string): Draft {
   const draft: Draft = {
     title: '',
     chat,
-    zone: localTimeZone(),
+    zone: deviceZone(),
     instruction: '',
     model: null,
     effort: null,

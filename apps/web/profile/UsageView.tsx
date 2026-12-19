@@ -1,14 +1,9 @@
-import { useEffect, useState } from 'react'
 import { Button } from '@ghoul/ui'
 import type { SlugUsage, Spend } from '../../../packages/diagnostics/index.ts'
-import type { Slug, Run } from '../../../packages/contracts/index.ts'
-import { api, describe, useApp } from '../client.ts'
-import { kindLabels } from '../activity/shared.tsx'
+import type { Slug } from '../../../packages/contracts/index.ts'
+import { deviceZone, useApp, useRead } from '../client.ts'
 import { ProfileNotice } from './Feedback.tsx'
-import { calls, cost, costNote, duration, money, n } from '../spend.ts'
-
-const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+import { calls, cost, costNote, dayLabel, duration, kindLabel, money, n } from '../spend.ts'
 
 function Rows({
   title,
@@ -49,31 +44,14 @@ function Rows({
 
 export function UsageView({ slug }: { slug: Slug }) {
   const { state } = useApp()
-  const [data, setData] = useState<SlugUsage>()
-  const [error, setError] = useState<string>()
-  const [attempt, setAttempt] = useState(0)
   // Read again when this Slug's work starts, calls a tool, changes state or finishes.
-  const changed = state.runs
-    .filter((r) => r.slug === slug.id)
-    .map((r) => [r.id, r.state, r.updated, r.revision, r.operations?.length].join(':'))
-    .join()
-  useEffect(() => {
-    const abort = new AbortController()
-    api<SlugUsage>(
-      'diagnostics/usage?' + new URLSearchParams({ slug: slug.id, zone }),
-      'GET',
-      undefined,
-      abort.signal,
-    )
-      .then((usage) => {
-        setData(usage)
-        setError(undefined)
-      })
-      .catch((cause) => {
-        if (!abort.signal.aborted) setError(describe(cause))
-      })
-    return () => abort.abort()
-  }, [slug.id, changed, attempt])
+  const { data, error, retry } = useRead<SlugUsage>(
+    'diagnostics/usage?' + new URLSearchParams({ slug: slug.id, zone: deviceZone() }),
+    state.runs
+      .filter((r) => r.slug === slug.id)
+      .map((r) => [r.id, r.state, r.updated, r.revision, r.operations?.length].join(':'))
+      .join(),
+  )
 
   const t = data?.totals
   const facts = t
@@ -103,7 +81,7 @@ export function UsageView({ slug }: { slug: Slug }) {
       </p>
       {error && (
         <ProfileNotice message={error}>
-          <Button variant="quiet" size="small" onClick={() => setAttempt((a) => a + 1)}>
+          <Button variant="quiet" size="small" onClick={retry}>
             Try again
           </Button>
         </ProfileNotice>
@@ -149,7 +127,7 @@ export function UsageView({ slug }: { slug: Slug }) {
             rows={data.kinds.map((k) => ({
               ...k,
               key: k.key ?? '',
-              label: (k.key && kindLabels[k.key as Run['kind']]) || 'Unknown',
+              label: kindLabel(k.key),
             }))}
           />
           <Rows
@@ -157,7 +135,7 @@ export function UsageView({ slug }: { slug: Slug }) {
             rows={data.days.map((d) => ({
               ...d,
               key: d.key ?? '',
-              label: d.key ? day.format(new Date(d.key + 'T00:00:00Z')) : 'Unknown day',
+              label: dayLabel(d.key),
             }))}
           />
         </>

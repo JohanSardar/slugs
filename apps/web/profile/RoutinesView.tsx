@@ -3,7 +3,7 @@ import { useId, useMemo, useState } from 'react'
 import { Button, Dialog, Switch } from '@ghoul/ui'
 import { Pencil, Play, Plus, Webhook } from 'lucide-react'
 import type { Message, Slug, Rule, Run } from '../../../packages/contracts/index.ts'
-import { describe, post, useApp } from '../client.ts'
+import { describe, deviceZone, post, useApp } from '../client.ts'
 import { verbs } from '../instance.ts'
 import { effortLabel } from '../Setup.tsx'
 import { Field } from '../ghoul/index.ts'
@@ -15,7 +15,7 @@ import { RoutineRow } from './RoutineRow.tsx'
 import { DateSummary, formatRoutineTime } from './RoutineDates.tsx'
 import { setRoutineEnabled, useRoutineStatus } from './routines.ts'
 import { readSchedule, scheduleText } from './schedule.ts'
-import { formatStamp, localTimeZone, makeRequestId, timeZoneLabel } from './types.ts'
+import { formatStamp, makeRequestId, timeZoneLabel } from './types.ts'
 import './routines.css'
 
 type RoutineActivity = { latest?: Run; checked?: Run; message?: Message }
@@ -152,7 +152,7 @@ function RoutineDetail({ rule, edit }: { rule: Rule; edit: () => void }) {
           <strong>{rule.title}</strong>
           <small>
             {scheduleText(rule)}
-            {rule.zone !== localTimeZone() && ' · ' + timeZoneLabel(rule.zone)}
+            {rule.zone !== deviceZone() && ' · ' + timeZoneLabel(rule.zone)}
           </small>
         </div>
         <Switch

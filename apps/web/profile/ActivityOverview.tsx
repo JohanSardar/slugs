@@ -2,7 +2,7 @@ import { computerName } from '../computers/name.ts'
 import { activityPlace, useReadingPlace } from '../activity/place.ts'
 import { slugName } from '../profile/types.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { IconButton, Switch } from '@ghoul/ui'
+import { IconButton } from '@ghoul/ui'
 import {
   ArrowLeft,
   Brain,
@@ -10,7 +10,6 @@ import {
   CircleAlert,
   CircleHelp,
   ChevronRight,
-  Clock3,
   FolderOpen,
   History,
   Monitor,
@@ -20,12 +19,12 @@ import {
 import type { Computer, Slug, Rule } from '../../../packages/contracts/index.ts'
 import { Activity } from '../activity/index.tsx'
 import { focusNext, useRefocus } from '../activity/shared.tsx'
-import { describe, useApp, WorkspaceContext } from '../client.ts'
+import { useApp, WorkspaceContext } from '../client.ts'
 import { readLocal, running, verbs, writeLocal } from '../instance.ts'
 import { when } from '../Message.tsx'
 import { liveLine, LiveText, WorkIcon } from '../Runs.tsx'
 import { RoutineForm } from './RoutineForm.tsx'
-import { setRoutineEnabled, useRoutineSchedule } from './routines.ts'
+import { RoutineRow } from './RoutineRow.tsx'
 
 function ComputerCard({ computer, slug }: { computer?: Computer; slug: Slug }) {
   const app = useApp()
@@ -52,44 +51,6 @@ function ComputerCard({ computer, slug }: { computer?: Computer; slug: Slug }) {
       {status && <small>{status}</small>}
       <ChevronRight size={16} aria-hidden />
     </button>
-  )
-}
-
-function HubRoutine({ rule, edit }: { rule: Rule; edit: () => void }) {
-  const app = useApp()
-  const schedule = useRoutineSchedule(rule)
-  const [pending, setPending] = useState<boolean>()
-  const [error, setError] = useState('')
-  async function toggle(enabled: boolean) {
-    setPending(enabled)
-    setError('')
-    try {
-      await setRoutineEnabled(rule, enabled)
-      await app.refresh()
-    } catch (cause) {
-      setError(describe(cause))
-    } finally {
-      setPending(undefined)
-    }
-  }
-  return (
-    <div className="rk-slug-routine">
-      <button type="button" className="rk-slug-row" onClick={edit}>
-        <Clock3 size={17} aria-hidden />
-        <span>
-          {rule.title}
-          <small>{schedule}</small>
-        </span>
-      </button>
-      <Switch
-        label=""
-        aria-label={rule.title}
-        checked={pending ?? rule.enabled}
-        disabled={pending !== undefined}
-        onChange={(e) => void toggle(e.target.checked)}
-      />
-      {error && <p role="alert">{error}</p>}
-    </div>
   )
 }
 
@@ -359,7 +320,7 @@ export function ActivityOverview({ slug, selected }: { slug: Slug; selected?: st
         </button>
       </h3>
       {routines.map((rule) => (
-        <HubRoutine key={rule.id} rule={rule} edit={() => edit(rule)} />
+        <RoutineRow key={rule.id} rule={rule} size={17} onOpen={() => edit(rule)} />
       ))}
       {editing && (
         <RoutineForm
