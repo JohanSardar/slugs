@@ -715,7 +715,7 @@ function Loading({
     )
   if (state.some((s) => s.value === undefined))
     return (
-      <p className="rk-lib-note" aria-live="polite">
+      <p className="rk-lib-note rk-lib-loading" role="status">
         Opening…
       </p>
     )

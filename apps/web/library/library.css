@@ -227,6 +227,17 @@ button.rk-lib-open {
   font-size: calc(var(--size) - 1px);
 }
 
+/* The reader owns the available space while a document is in flight. */
+.rk-lib-loading {
+  min-height: 100%;
+}
+.rk-lib-doc[data-kind='table'] > .rk-lib-loading {
+  background: repeating-linear-gradient(
+    transparent 0 calc(1.6em + 10px),
+    var(--line) calc(1.6em + 10px) calc(1.6em + 11px)
+  );
+}
+
 /* Previews */
 .rk-lib-image {
   display: block;

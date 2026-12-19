@@ -38,7 +38,6 @@ export function useFile<R extends Ref, T>(
   const id = ref ? key(ref) : ''
   useEffect(() => {
     if (!ref) return
-    setState(undefined)
     let live = true
     load(ref).then(
       (value) => live && setState({ id, value }),
@@ -47,9 +46,16 @@ export function useFile<R extends Ref, T>(
     return () => {
       live = false
     }
-  }, [id, attempt])
+  }, [id, attempt, load])
   const current = state?.id === id ? state : undefined
-  return { value: current?.value, error: current?.error, retry: () => setAttempt((n) => n + 1) }
+  return {
+    value: current?.value,
+    error: current?.error,
+    retry: () => {
+      setState(undefined)
+      setAttempt((n) => n + 1)
+    },
+  }
 }
 
 export function useText(ref?: Ref) {
