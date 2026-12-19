@@ -1167,6 +1167,16 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
+    id: 'github',
+    name: 'GitHub',
+    category: 'developer',
+    description: 'Work with repositories, issues, pull requests, Actions and code search.',
+    url: 'https://api.githubcopilot.com/mcp/',
+    auth: 'oauth',
+    // The Slugs GitHub OAuth App, with device flow and no secret.
+    client: { id: 'Ov23liBFvhFuylsC51qT' },
+  },
+  {
     id: 'gitlab',
     name: 'GitLab',
     category: 'devops',

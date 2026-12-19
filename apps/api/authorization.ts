@@ -16,6 +16,7 @@ import {
   mcpSignIn,
   OAuthRejected,
   type McpClient,
+  type Tokens,
 } from '../../packages/connectors/mcp-oauth.ts'
 import { catalog } from '../../packages/connectors/catalog.ts'
 
@@ -24,11 +25,12 @@ type Pending = {
   name: string
   url: string
   client: McpClient
-  state: string
-  verifier: string
-  redirect: string
+  // The code flow waits for the callback to record a code for this state.
+  // The device flow polls the service until the person approves.
+  flow:
+    | { state: string; verifier: string; redirect: string; code?: string }
+    | { grant: Promise<Tokens>; settled?: boolean }
   controller: AbortController
-  code?: string
   denied?: boolean
   target?: Awaited<ReturnType<typeof reconnectTarget>>
   finishing?: Promise<string>
@@ -96,23 +98,33 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
       }
       return c.json({ connected: await linkAccount(db, { name, url }, signal, c.get('device')) })
     }
-    pending.set(key, {
+    const p: Pending = {
       device: c.get('device'),
       name,
       url,
       client: signIn.client,
       target,
-      state: signIn.state,
-      verifier: signIn.verifier,
-      redirect: signIn.redirect,
+      flow:
+        'poll' in signIn
+          ? { grant: signIn.poll(controller.signal) }
+          : { state: signIn.state, verifier: signIn.verifier, redirect: signIn.redirect },
       controller,
-    })
-    return c.json({ id: key, url: signIn.url })
+    }
+    const { flow } = p
+    if ('grant' in flow)
+      void flow.grant
+        .catch((error) => {
+          if (error instanceof OAuthRejected) p.denied = true
+        })
+        .finally(() => (flow.settled = true))
+    pending.set(key, p)
+    return c.json({ id: key, url: signIn.url, ...('code' in signIn && { code: signIn.code }) })
   })
   app.get('/oauth/callback', async (c) => {
     c.header('Cache-Control', 'no-store')
     const state = c.req.query('state')
-    const entry = state && [...pending].find(([, p]) => p.state === state)
+    const entry =
+      state && [...pending].find(([, p]) => 'state' in p.flow && p.flow.state === state)
     if (!entry)
       return c.html(
         page('This sign-in link expired or was already used. Start again in Slugs.'),
@@ -127,14 +139,14 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
       pending.delete(key)
       return c.html(page('This sign-in is no longer active. Start again in Slugs.'), 400)
     }
-    if (p.code === undefined && !p.denied) {
+    if ('state' in p.flow && p.flow.code === undefined && !p.denied) {
       const code = c.req.query('code')
       // A code from another authorization server is a mix-up attack (RFC 9207): that
       // server's code and this sign-in's verifier must not go to this one's token endpoint.
       const iss = c.req.query('iss')
       const issuer = (url: string) => url.replace(/\/$/, '')
       if (code && !c.req.query('error') && (!iss || issuer(iss) === issuer(p.client.issuer)))
-        p.code = code
+        p.flow.code = code
       else p.denied = true
     }
     return c.html(
@@ -156,15 +168,15 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
           : 'Sign-in was cancelled or not allowed. No account was connected.',
       )
     }
-    if (p.code === undefined) return c.json({ waiting: true })
+    const { flow } = p
+    if ('grant' in flow ? !flow.settled : flow.code === undefined)
+      return c.json({ waiting: true })
     // Only the poll that starts the exchange owns its request signal.
     const signal = AbortSignal.any([p.controller.signal, c.req.raw.signal])
-    const finishing = (p.finishing ??= exchangeMcp(
-      p.client,
-      p.code,
-      p.verifier,
-      p.redirect,
-      signal,
+    const finishing = (p.finishing ??= (
+      'grant' in flow
+        ? flow.grant
+        : exchangeMcp(p.client, flow.code!, flow.verifier, flow.redirect, signal)
     ).then(
       async (oauth) => {
         const credentials = { oauth, client: p.client }

@@ -14,6 +14,8 @@ import type {
   OAuthClientInformationMixed,
   OAuthTokens,
 } from '@modelcontextprotocol/sdk/shared/auth.js'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { z } from 'zod'
 import { send, ConnectorError } from './http.ts'
 import type { ShippedClient } from './catalog-types.ts'
 import { relayCallback, relayState, relayToken } from './relay.ts'
@@ -40,6 +42,15 @@ export type McpSignIn =
       redirect: string
       // The state sent, which the callback returns.
       state: string
+      scopes: string[]
+      client: McpClient
+    }
+  | {
+      open?: false
+      // The person enters `code` at `url`. Nothing calls back: `poll` waits for approval.
+      url: string
+      code: string
+      poll: (signal: AbortSignal) => Promise<Tokens>
       scopes: string[]
       client: McpClient
     }
@@ -201,6 +212,18 @@ export async function mcpSignIn(
   const offered = loopback ? callbacks(redirect, options.answers) : [redirect]
   let refused = false
   const { shipped } = options
+  // A client without a secret signs in with the device flow when the service offers it.
+  // The SDK's type omits this RFC 8628 field; its RFC 8414 parser keeps it.
+  const device = (metadata as { device_authorization_endpoint?: unknown })
+    .device_authorization_endpoint
+  if (shipped && !shipped.relay && !shipped.secret && typeof device === 'string')
+    return deviceSignIn(
+      { server: server.href, issuer, metadata, client: { client_id: shipped.id } },
+      device,
+      scopes,
+      fetchFn,
+      service,
+    )
   let state = options.state
   if (shipped?.relay) {
     client = { client_id: shipped.id }
@@ -293,6 +316,72 @@ export async function mcpSignIn(
     state,
     scopes,
     client: { server: server.href, issuer, metadata, client, resource },
+  }
+}
+
+// RFC 8628 device authorization.
+const DeviceAuthorization = z.object({
+  device_code: z.string().min(1),
+  user_code: z.string().min(1),
+  verification_uri: z.url({ protocol: /^https$/ }),
+  verification_uri_complete: z.url({ protocol: /^https$/ }).optional(),
+  expires_in: z.number().positive(),
+  interval: z.number().positive().default(5),
+})
+const form = (body: Record<string, string>) => ({
+  method: 'POST',
+  headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' },
+  body: new URLSearchParams(body),
+})
+
+async function deviceSignIn(
+  c: McpClient,
+  endpoint: string,
+  scopes: string[],
+  fetchFn: ReturnType<typeof transport>,
+  service: string,
+): Promise<McpSignIn> {
+  const client_id = c.client.client_id
+  const response = await fetchFn(
+    endpoint,
+    form({ client_id, ...(scopes.length && { scope: scopes.join(' ') }) }),
+  ).catch(() => undefined)
+  const started = DeviceAuthorization.safeParse(
+    response?.ok ? await response.json().catch(() => undefined) : undefined,
+  )
+  if (!started.success) throw unavailable(service)
+  const d = started.data
+  const deadline = Date.now() + d.expires_in * 1000
+  async function poll(signal: AbortSignal) {
+    const fetchFn = transport(new URL(c.server), signal)
+    try {
+      // Wait the interval before each request, and 5 seconds more after slow_down (RFC 8628 §3.5).
+      for (let wait = d.interval; Date.now() < deadline; ) {
+        await sleep(wait * 1000, undefined, { signal })
+        const answer = await fetchFn(
+          c.metadata.token_endpoint,
+          form({
+            grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+            device_code: d.device_code,
+            client_id,
+          }),
+        )
+        const result = await answer.json()
+        if (result?.error === 'authorization_pending') continue
+        if (result?.error === 'slow_down') wait += 5
+        else return tokens(result)
+      }
+      throw new OAuthRejected()
+    } catch (error) {
+      failure(error, signal)
+    }
+  }
+  return {
+    url: d.verification_uri_complete ?? d.verification_uri,
+    code: d.user_code,
+    poll,
+    scopes,
+    client: c,
   }
 }
 

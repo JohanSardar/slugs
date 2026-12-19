@@ -28,7 +28,8 @@ type Custom = { kind: 'mcp' | 'machine'; name?: string; url?: string }
 type Page = { entry: CatalogEntry } | { account: string } | { custom: Custom }
 type Props = { initialApp?: string; setupFor?: string; onConnected?: (account: Account) => void }
 type Added = (id: string) => Promise<void>
-type SignInRequest = { id: string; url: string }
+// With a code, the person enters it at the url (device flow).
+type SignInRequest = { id: string; url: string; code?: string }
 
 function initialPage(id: string | undefined, accounts: Account[]): Page | undefined {
   if (!id) return
@@ -612,6 +613,7 @@ function abandon(id: string) {
 function SignIn({
   id,
   url,
+  code,
   service,
   reconnecting,
   added,
@@ -619,6 +621,7 @@ function SignIn({
 }: {
   id: string
   url: string
+  code?: string
   service: string
   reconnecting?: Connection
   added: (id: string) => Promise<void>
@@ -694,8 +697,11 @@ function SignIn({
               ? 'Waiting for Slugs to reconnect…'
               : reconnecting
                 ? 'Sign in to the same account to keep its permissions.'
-                : 'Return here after signing in. This page updates automatically.'}
+                : code
+                  ? 'Enter this code on ' + service + '. This page updates when you approve.'
+                  : 'Return here after signing in. This page updates automatically.'}
           </p>
+          {code && <output className="oa-code">{code}</output>}
           <a
             ref={link}
             className="gh-button oa-signin"
@@ -704,8 +710,9 @@ function SignIn({
             href={url}
             target="_blank"
             rel="noreferrer"
+            onClick={() => code && void navigator.clipboard?.writeText(code).catch(() => {})}
           >
-            {'Open ' + service + ' sign-in'}
+            {code ? 'Copy code and open ' + service : 'Open ' + service + ' sign-in'}
             <ArrowUpRight size={14} />
           </a>
         </>
