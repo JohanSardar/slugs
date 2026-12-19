@@ -117,7 +117,6 @@ export function Inspector({
   useEffect(() => {
     if (ready) onReady?.(ready)
   }, [ready])
-  const [file, selectFile] = useState(id)
   if (view === 'slug') {
     const [owner, area, run] = (id ?? '').split('/')
     const { tab, detail } = profileRoute(area, run)
@@ -155,28 +154,26 @@ export function Inspector({
         <div className="rk-spacer" />
         {!detached && (
           <>
-            <IconButton
-              variant="quiet"
-              size="small"
-              title="Open in new window"
-              label="Open in new window"
-              onClick={() =>
-                window.open(
-                  panelLink(
-                    view === 'computers'
-                      ? { ...panel, id: computer ?? id }
-                      : view === 'library'
-                        ? { ...panel, id: file }
-                        : panel,
-                    active.id,
-                  ),
-                  '_blank',
-                  'popup,noopener,width=840,height=760',
-                )
-              }
-            >
-              <ArrowUpRight size={16} />
-            </IconButton>
+            {view !== 'library' && (
+              <IconButton
+                variant="quiet"
+                size="small"
+                title="Open in new window"
+                label="Open in new window"
+                onClick={() =>
+                  window.open(
+                    panelLink(
+                      view === 'computers' ? { ...panel, id: computer ?? id } : panel,
+                      active.id,
+                    ),
+                    '_blank',
+                    'popup,noopener,width=840,height=760',
+                  )
+                }
+              >
+                <ArrowUpRight size={16} />
+              </IconButton>
+            )}
             {!full && (
               <IconButton
                 variant="quiet"
@@ -203,7 +200,7 @@ export function Inspector({
       {status}
       <div className="rk-inspector-body" data-flush={flush || undefined} key={panel.stamp}>
         <Suspense fallback={<p className="rk-muted">Opening {title}…</p>}>
-          {view === 'library' && <Library id={id} onSelect={selectFile} />}
+          {view === 'library' && <Library id={id} />}
           {view === 'computers' && <Computers id={id} onSelect={selectComputer} />}
           {view === 'activity' && <Activity id={id} />}
           {view === 'needs' && <Needs />}
