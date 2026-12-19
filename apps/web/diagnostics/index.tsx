@@ -47,26 +47,25 @@ const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 
 const failed = (stops: Record<string, number>) =>
   (stops.error ?? 0) + (stops.aborted ?? 0) + (stops.length ?? 0)
 
-function Count({ value, alert }: { value: number; alert?: boolean }) {
-  return <span data-alert={(alert && value > 0) || undefined}>{n(value)}</span>
+function Count({ value }: { value: number }) {
+  return <span data-alert={value > 0 || undefined}>{n(value)}</span>
 }
 
-function Table({ label, head, children }: { label: string; head: string[]; children: ReactNode }) {
+type Metric = [string, ReactNode, string?]
+
+function Metrics({ items, className }: { items: Metric[]; className?: string }) {
   return (
-    <div className="dg-scroll" role="region" aria-label={label} tabIndex={0}>
-      <table className="dg-table">
-        <thead>
-          <tr>
-            {head.map((h, i) => (
-              <th key={h} scope="col" data-numeric={i > 0 || undefined}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
+    <dl className={className}>
+      {items.map(([label, value, note]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>
+            {value}
+            {note && <small>{note}</small>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -77,9 +76,9 @@ function Overview({ totals }: { totals: Summary['totals'] }) {
   const runs = Object.entries(totals.runs)
     .sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `${n(v)} ${k}`)
-  const items: [string, ReactNode, string?][] = [
+  const items: Metric[] = [
     ['Model calls', n(totals.calls), stops.join(' · ')],
-    ['Failed calls', <Count value={failed(totals.stops)} alert />],
+    ['Failed calls', <Count value={failed(totals.stops)} />],
     ['Model time', duration(totals.modelMs)],
     ...([
       totals.billed > 0 && ['Billed cost', money(totals.billedCost), calls(totals.billed)],
@@ -100,22 +99,12 @@ function Overview({ totals }: { totals: Summary['totals'] }) {
     ['Cache read', n(totals.cacheRead)],
     ['Cache written', n(totals.cacheWrite)],
     ['Tool calls', n(totals.toolCalls)],
-    ['Tool errors', <Count value={totals.toolErrors} alert />],
+    ['Tool errors', <Count value={totals.toolErrors} />],
   ]
   return (
     <section aria-labelledby="dg-overview">
       <h3 id="dg-overview">Overview</h3>
-      <dl className="dg-totals">
-        {items.map(([label, value, note]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>
-              {value}
-              {note && <small>{note}</small>}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Metrics className="dg-totals" items={items} />
       {runs.length > 0 && <p className="dg-note">Runs: {runs.join(' · ')}</p>}
       {costNote(totals) && <p className="dg-note">{costNote(totals)}</p>}
     </section>
@@ -200,9 +189,9 @@ function UsageRow({
 }: {
   of: Spend
   children: ReactNode
-  metrics: [string, ReactNode][]
+  metrics: Metric[]
 }) {
-  const facts: [string, ReactNode][] = [
+  const facts: Metric[] = [
     ['Calls', n(of.calls)],
     ...metrics,
     ['Input', n(of.input)],
@@ -218,14 +207,7 @@ function UsageRow({
           <span key={fact}>{fact}</span>
         ))}
       </div>
-      <dl>
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Metrics items={facts} />
     </li>
   )
 }
@@ -249,7 +231,7 @@ function Models({ models }: { models: ModelStats[] }) {
             key={[m.provider, m.model, m.actual].join('\n')}
             of={m}
             metrics={[
-              ['Failed', <Count value={failed(m.stops)} alert />],
+              ['Failed', <Count value={failed(m.stops)} />],
               ['Median', duration(m.medianMs)],
               ['90th pct', duration(m.p90Ms)],
               ['First text', duration(m.medianFirstMs)],
@@ -278,39 +260,50 @@ function Models({ models }: { models: ModelStats[] }) {
 
 function Tools({ tools }: { tools: ToolStats[] }) {
   if (!tools.length) return null
+  const columns = ['Tool', 'Calls', 'Errors', 'Median', '90th pct', 'Longest', 'Late', 'No result']
   return (
     <section aria-labelledby="dg-tools">
       <h3 id="dg-tools">Tools</h3>
-      <Table
-        label="Tools"
-        head={['Tool', 'Calls', 'Errors', 'Median', '90th pct', 'Longest', 'Late', 'No result']}
-      >
-        {tools.map((t) => (
-          <tr key={t.tool}>
-            <th scope="row">
-              <span>{t.tool}</span>
-              {t.timed < t.calls && (
-                <small>
-                  {t.timed ? `${n(t.timed)} of ${n(t.calls)} timed` : 'No saved timing'}
-                </small>
-              )}
-            </th>
-            <td>{n(t.calls)}</td>
-            <td>
-              <Count value={t.errors} alert />
-            </td>
-            <td>{duration(t.medianMs)}</td>
-            <td>{duration(t.p90Ms)}</td>
-            <td>{duration(t.maxMs)}</td>
-            <td>
-              <Count value={t.late} alert />
-            </td>
-            <td>
-              <Count value={t.unfinished} alert />
-            </td>
-          </tr>
-        ))}
-      </Table>
+      <div className="dg-scroll" role="region" aria-label="Tools" tabIndex={0}>
+        <table className="dg-table">
+          <thead>
+            <tr>
+              {columns.map((label) => (
+                <th key={label} scope="col">
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tools.map((t) => (
+              <tr key={t.tool}>
+                <th scope="row">
+                  <span>{t.tool}</span>
+                  {t.timed < t.calls && (
+                    <small>
+                      {t.timed ? `${n(t.timed)} of ${n(t.calls)} timed` : 'No saved timing'}
+                    </small>
+                  )}
+                </th>
+                <td>{n(t.calls)}</td>
+                <td>
+                  <Count value={t.errors} />
+                </td>
+                <td>{duration(t.medianMs)}</td>
+                <td>{duration(t.p90Ms)}</td>
+                <td>{duration(t.maxMs)}</td>
+                <td>
+                  <Count value={t.late} />
+                </td>
+                <td>
+                  <Count value={t.unfinished} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }
@@ -355,6 +348,10 @@ export function Diagnostics() {
   const [data, setData] = useState<Summary>()
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
+  function retry() {
+    setError(undefined)
+    setAttempt((a) => a + 1)
+  }
   const [saving, setSaving] = useState(false)
   // Read again whenever work starts, changes state or finishes.
   const changed = state.runs.map((r) => r.id + r.state + r.updated).join()
@@ -381,9 +378,9 @@ export function Diagnostics() {
     <div className="dg-diagnostics">
       <div className="dg-intro">
         <p>
-          Rinkie uses saved records for this report. Nothing is sent anywhere. The trace keeps
-          times, counts, IDs and model and tool names, without messages, files, tool inputs,
-          results, error text or credentials.
+          This report stays on your Instance. The trace includes times, counts, IDs and model and
+          tool names. It excludes messages, files, tool inputs and results, error text and
+          credentials.
         </p>
         <Button
           variant="quiet"
@@ -407,13 +404,17 @@ export function Diagnostics() {
       {error && (
         <div role="alert" className="dg-error">
           <span>{error}</span>
-          <Button variant="quiet" size="small" onClick={() => setAttempt((a) => a + 1)}>
+          <Button variant="quiet" size="small" onClick={retry}>
             Try again
           </Button>
         </div>
       )}
       {!data ? (
-        !error && <p className="dg-note">Reading diagnostics…</p>
+        !error && (
+          <p className="dg-note" role="status">
+            Reading diagnostics…
+          </p>
+        )
       ) : (
         <>
           <Overview totals={data.totals} />
