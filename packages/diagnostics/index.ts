@@ -404,15 +404,6 @@ export type Spend = {
   /** Calls that recorded no tokens, such as a stopped or rejected request. Pi reports zeros for these. */
   unreported: number
 }
-export type SpendSlice = Slice
-export type SlugUsage = {
-  generated: string
-  zone: string
-  totals: Spend
-  models: (Spend & { provider: string | null; model: string | null; actual: string | null })[]
-  kinds: SpendSlice[]
-  days: SpendSlice[]
-}
 // Each call lands in exactly one of billed, estimated, unpriced or unreported.
 // A zero estimate for reported tokens means the model has no catalog price.
 const spend = `count(*)::int calls,coalesce(sum(input),0)::float8 input,coalesce(sum(output),0)::float8 output,
@@ -426,34 +417,6 @@ const spend = `count(*)::int calls,coalesce(sum(input),0)::float8 input,coalesce
     and (cost is null or cost=0)))::int unpriced,
   (count(*) filter (where not reported or (input+output+cache_read+cache_write=0
     and not (billed and cost is not null) and coalesce(cost,0)=0)))::int unreported`
-
-/** Model calls made by one Slug's runs, counted once each under the Slug that ran them. */
-export async function slugUsage(db: Query, slug: string, zone = 'UTC'): Promise<SlugUsage> {
-  const known = await db.first<{ name: string }>(
-    'select name from pg_timezone_names where name=$1',
-    [zone],
-  )
-  const tz = known?.name ?? 'UTC'
-  const mine = `${finished}, m as (select * from f where slug=$1)`
-  return {
-    generated: new Date().toISOString(),
-    zone: tz,
-    totals: await db.one<Spend>(`${mine} select ${spend} from m`, [slug]),
-    models: await db.all(
-      `${mine} select provider,model,actual,${spend} from m
-       group by provider,model,actual order by count(*) desc,provider,actual`,
-      [slug],
-    ),
-    kinds: await db.all<SpendSlice>(
-      `${mine} select kind key,${spend} from m group by kind order by count(*) desc,kind`,
-      [slug],
-    ),
-    days: await db.all<SpendSlice>(
-      `${mine} select (created at time zone $2)::date::text key,${spend} from m group by 1 order by 1 desc`,
-      [slug, tz],
-    ),
-  }
-}
 
 /** Aggregates saved model, tool and run records. Days follow `zone` when PostgreSQL knows it. */
 export async function summary(db: Query, zone = 'UTC'): Promise<Summary> {

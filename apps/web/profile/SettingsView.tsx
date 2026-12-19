@@ -12,12 +12,10 @@ import { SettingGroup, SettingRow } from '../settings/Rows.tsx'
 import { missingModel, ModelPicker } from '../settings/Providers.tsx'
 import { latestProfile, profileEditor, saveFailure, saveProfile } from './editor.ts'
 import { ProfileNotice } from './Feedback.tsx'
-import { CapabilitiesView } from './CapabilitiesView.tsx'
 import { ContextView } from './ContextView.tsx'
 import { MemoryView } from './MemoryView.tsx'
 import { NewFile } from './NewFile.tsx'
 import { PanelPage } from './PanelPage.tsx'
-import { UsageView } from './UsageView.tsx'
 import { leaveFrom, LinkRow, useReturn } from './Rows.tsx'
 import { fileAbout, fileTitle, useMind } from './mind.ts'
 import { markNames } from './types.ts'
@@ -26,8 +24,6 @@ import { markNames } from './types.ts'
 const pages = {
   memory: 'Memory',
   models: 'More models',
-  capabilities: 'What it can do now',
-  usage: 'Usage',
   context: 'Current context',
 } as const
 type Page = keyof typeof pages
@@ -107,12 +103,6 @@ export function SettingsView({ slug, page: name }: { slug: Slug; page?: string }
       >
         {!page && <Home slug={slug} draft={draft} edit={edit} />}
         {page === 'models' && <MoreModels draft={draft} edit={edit} />}
-        {page === 'capabilities' && <CapabilitiesView slug={slug} />}
-        {page === 'usage' && (
-          <div className="rk-slug-settings">
-            <UsageView slug={slug} />
-          </div>
-        )}
         {page === 'memory' && <MemoryView slug={slug} />}
         {page === 'context' && <ContextView slug={slug} />}
       </PanelPage>
@@ -274,22 +264,10 @@ function Home({ slug, draft, edit }: Editing & { slug: Slug }) {
             onOpen={open('models', 'settings/models')}
           />
           <LinkRow
-            id="capabilities"
-            title={pages.capabilities}
-            description="Its accounts, tools and Computers"
-            onOpen={open('capabilities', 'settings/capabilities')}
-          />
-          <LinkRow
             id="context"
             title={pages.context}
-            description="What the model reads before it answers"
+            description="What the model reads and the accounts and Computers it can use"
             onOpen={open('context', 'settings/context')}
-          />
-          <LinkRow
-            id="usage"
-            title={pages.usage}
-            description="Model calls, tokens and cost"
-            onOpen={open('usage', 'settings/usage')}
           />
           <LinkRow
             id="history"

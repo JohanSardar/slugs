@@ -761,34 +761,6 @@
 
 /* Model and reasoning choices: quiet values beside hairline rows */
 
-.rk-pr-usage {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rk-pr-usage li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.rk-pr-usage li:last-child {
-  border-bottom: none;
-}
-
-.rk-pr-usage small {
-  color: var(--muted);
-  font-size: var(--gh-sm, 12px);
-}
-
-.rk-pr-capabilities .rk-pr-section-title {
-  margin-top: 12px;
-}
 .rk-pr-capability {
   border-bottom: 1px solid var(--line);
   font-size: var(--gh-sm, 12px);

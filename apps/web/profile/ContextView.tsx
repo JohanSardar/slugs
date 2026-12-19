@@ -6,8 +6,15 @@ import { conversationKind } from '../conversationKind.ts'
 import { useApp, useRead } from '../client.ts'
 import { Disclosure, Select } from '../ghoul/index.ts'
 import { SearchPicker } from '../settings/SearchPicker.tsx'
-import { ProfileNotice } from './Feedback.tsx'
-import { formatStamp, machineGrant, type RunDetail } from './types.ts'
+import { OpenView, ProfileNotice } from './Feedback.tsx'
+import { formatStamp, type RunDetail } from './types.ts'
+
+const computerState: Record<string, string> = {
+  running: 'Running',
+  sleeping: 'Asleep',
+  disconnected: 'Disconnected',
+  unconfigured: 'Not set up',
+}
 
 export function ContextView({ slug }: { slug: Slug }) {
   const app = useApp()
@@ -76,16 +83,13 @@ function Live({ slug, chat }: { slug: Slug; chat: ReturnType<typeof useApp>['act
     .filter((k) => k.startsWith('skills/'))
     .sort()
   const kind = conversationKind(chat)
-  const connections = app.state.connections.filter((c) => c.grants.includes(slug.id))
-  const computers = [
-    ...app.state.computers
-      .filter(
-        (c) =>
-          (c.owner === slug.id || c.members.includes(slug.id)) && c.location !== 'unconfigured',
-      )
-      .map((c) => `${computerName(c, app.state)} (${c.state})`),
-    ...app.state.machines.filter((m) => m.grants[slug.id]).map((m) => machineGrant(m, slug.id)),
-  ]
+  // Saved settings, not an unsaved draft: this is what runs now.
+  const granted = app.state.connections.filter((c) => c.grants.includes(slug.id))
+  const others = app.state.connections.length - granted.length
+  const computers = app.state.computers.filter(
+    (c) => c.owner === slug.id || c.members.includes(slug.id),
+  )
+  const machines = app.state.machines.filter((m) => m.grants[slug.id])
   const work = app.state.runs.filter(
     (r) =>
       r.slug === slug.id &&
@@ -99,7 +103,9 @@ function Live({ slug, chat }: { slug: Slug; chat: ReturnType<typeof useApp>['act
         <h3 className="rk-pr-section-title">Model & policy</h3>
         <Fact label="Model" mono>
           {slug.model}
-          {model ? ` (${Math.round(model.contextWindow / 1000).toLocaleString()}k window)` : ''}
+          {model
+            ? ` (${Math.round(model.contextWindow / 1000).toLocaleString()}k window)`
+            : ' · Not in the model catalog. Add its provider in Models.'}
         </Fact>
         <Fact label="Effort">{slug.effort ?? 'Default'}</Fact>
         {slug.auto_models.length > 0 && (
@@ -150,16 +156,84 @@ function Live({ slug, chat }: { slug: Slug; chat: ReturnType<typeof useApp>['act
             </>
           )}
         </Fact>
-        <Fact label="Authorized accounts">
-          {connections.map((c) => `${c.name} (${c.capabilities.length} tools)`).join(', ') ||
-            'None'}
-        </Fact>
-        <Fact label="Computers / Machines">{computers.join(', ') || 'None configured'}</Fact>
         {work.length > 0 && (
           <Fact label="Active background work">
             {work.map((w) => `${w.title} (${w.state})`).join(', ')}
           </Fact>
         )}
+      </section>
+      <section className="rk-pr-section">
+        <h3 className="rk-pr-section-title">Accounts</h3>
+        {granted.length === 0 && (
+          <p className="rk-pr-hint">No connected accounts are shared with {slug.name}.</p>
+        )}
+        {granted.map((c) => (
+          <Disclosure
+            key={c.id}
+            className="rk-pr-capability"
+            summary={c.name}
+            trailing={[
+              c.error && 'Needs attention',
+              c.capabilities.length + (c.capabilities.length === 1 ? ' tool' : ' tools'),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          >
+            {c.error && <p className="rk-pr-hint">{c.error}</p>}
+            <p className="rk-pr-hint">
+              {c.askFirst ? 'Asks before any change.' : 'Asks before destructive changes.'}
+            </p>
+            {c.capabilities.length > 0 && (
+              <ul>
+                {c.capabilities.map((t) => (
+                  <li key={t.name} title={t.description}>
+                    {t.title ?? t.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Disclosure>
+        ))}
+        {others > 0 && (
+          <p className="rk-pr-hint">
+            {others} other {others === 1 ? 'account isn’t' : 'accounts aren’t'} shared with{' '}
+            {slug.name}.
+          </p>
+        )}
+      </section>
+      <section className="rk-pr-section">
+        <h3 className="rk-pr-section-title">Computers</h3>
+        {computers.length === 0 && machines.length === 0 && (
+          <p className="rk-pr-hint">No Computer is assigned.</p>
+        )}
+        {computers.map((c) => {
+          const holder = c.control && app.state.devices.find((d) => d.id === c.control)
+          return (
+            <div key={c.id} className="rk-pr-kv">
+              <span>{computerName(c, app.state)}</span>
+              <span className="rk-pr-kv-val">
+                {[
+                  c.owner === slug.id ? 'Owner' : 'Shared',
+                  computerState[c.state] ?? c.state,
+                  c.control &&
+                    'input paused while ' + (holder ? holder.name : 'a person') + ' has control',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </div>
+          )
+        })}
+        {machines.map((m) => (
+          <div key={m.id} className="rk-pr-kv">
+            <span>{m.name}</span>
+            <span className="rk-pr-kv-val">
+              {m.grants[slug.id] === 'write' ? 'Can read and act' : 'Can read'}
+              {m.folder?.active === false && ' · sharing stopped'}
+            </span>
+          </div>
+        ))}
+        <OpenView onClick={() => app.open('connections')}>Manage connections</OpenView>
       </section>
       <Disclosure summary="Assembled system prompt" defaultOpen>
         <pre className="rk-pr-codeblock">{prompt}</pre>
@@ -246,11 +320,6 @@ function Recorded({ run }: { run: string }) {
               </div>
             </section>
           )}
-          <Disclosure summary="Dynamic workspace data">
-            <pre className="rk-pr-codeblock">
-              {JSON.stringify(context.dynamic_context, null, 2)}
-            </pre>
-          </Disclosure>
         </>
       )}
       {data.effects.length > 0 && (

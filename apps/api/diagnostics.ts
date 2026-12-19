@@ -1,6 +1,6 @@
 import type { App } from './models.ts'
 import type { DB, Query } from '../../packages/db/index.ts'
-import { publicEvents, slugUsage, summary, trace } from '../../packages/diagnostics/index.ts'
+import { publicEvents, summary, trace } from '../../packages/diagnostics/index.ts'
 
 // Read-only views of saved records for the paired Owner. Nothing is sent elsewhere.
 export function diagnosticRoutes(app: App, db: DB) {
@@ -14,13 +14,6 @@ export function diagnosticRoutes(app: App, db: DB) {
   app.get('/api/diagnostics', async (c) => c.json(await publicEvents(db)))
   app.get('/api/diagnostics/summary', async (c) =>
     c.json(await snapshot((tx) => summary(tx, c.req.query('zone') || undefined))),
-  )
-  app.get('/api/diagnostics/usage', async (c) =>
-    c.json(
-      await snapshot((tx) =>
-        slugUsage(tx, c.req.query('slug') ?? '', c.req.query('zone') || undefined),
-      ),
-    ),
   )
   app.get('/api/diagnostics/trace', async (c) => {
     const day = new Date().toISOString().slice(0, 10)
