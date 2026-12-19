@@ -397,6 +397,9 @@
   color: var(--muted);
 }
 
+.rk-pr-memory-tools {
+  padding-bottom: 0;
+}
 .rk-pr-memory-meta {
   gap: var(--gh-xs) var(--gh-m);
 }
@@ -418,6 +421,7 @@
 
   .rk-pr-memory:has(.rk-pr-item-actions) {
     display: grid;
+    align-items: center;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--gh-xs) var(--gh-s);
   }
