@@ -1,15 +1,13 @@
 import { useId, useState } from 'react'
 import { Button, Dialog, IconButton, TextField } from '@ghoul/ui'
 import { Eye, Pencil } from 'lucide-react'
-import MarkdownIt from 'markdown-it'
 import type { Slug } from '../../../packages/contracts/index.ts'
 import { describe, useApp } from '../client.ts'
 import { Field } from '../ghoul/index.ts'
+import { Markdown } from '../rich/index.tsx'
 import { saveProfile } from './editor.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { fileTitle, useFilePosition, type useMind } from './mind.ts'
-
-const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
 // The empty key is the new skill draft. Existing skills keep their full path until Save.
 export function SkillDialog({
@@ -147,8 +145,9 @@ export function SkillDialog({
                 tabIndex={0}
                 className="rk-pr-preview"
                 aria-label="Preview"
-                dangerouslySetInnerHTML={{ __html: md.render(body || '_Empty._') }}
-              />
+              >
+                <Markdown body={body || '_Empty._'} />
+              </article>
             ) : (
               <textarea
                 {...position}
