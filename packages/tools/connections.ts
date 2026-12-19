@@ -2,7 +2,7 @@ import { discover, invoke, type Capability } from '../connectors/index.ts'
 import { catalog } from '../connectors/catalog.ts'
 import { ConnectorError } from '../connectors/http.ts'
 import { OAuthRejected, refreshMcp, type McpClient, type Tokens } from '../connectors/mcp-oauth.ts'
-import { seal, resolveSecret, unseal } from '../access/index.ts'
+import { seal, unseal } from '../access/index.ts'
 import { id, NotSent, Problem, type DB, type Query } from '../db/index.ts'
 import { guard, type Job } from '../agent/work.ts'
 
@@ -287,7 +287,7 @@ const fresh = (expires: Date | null | undefined) => !expires || +expires > Date.
 // Serialize rotating refreshes across workers without blocking grants or disconnection.
 export async function credential(db: DB, a: LinkedAccount, signal?: AbortSignal) {
   signal?.throwIfAborted()
-  if (fresh(a.expires)) return a.encrypted ? await resolveSecret(a.encrypted, a.id) : undefined
+  if (fresh(a.expires)) return a.encrypted ? unseal(a.encrypted, a.id) : undefined
   const outcome = await db.tx(async (tx) => {
     await lockCredentials(tx, a.id)
     signal?.throwIfAborted()
@@ -335,6 +335,6 @@ export async function credential(db: DB, a: LinkedAccount, signal?: AbortSignal)
   if (outcome.rejected) throw new Problem(outcome.rejected, 409)
   signal?.throwIfAborted()
   if ('encrypted' in outcome)
-    return outcome.encrypted ? resolveSecret(outcome.encrypted, a.id) : undefined
+    return outcome.encrypted ? unseal(outcome.encrypted, a.id) : undefined
   return outcome.token
 }
