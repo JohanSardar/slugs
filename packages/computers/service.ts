@@ -6,7 +6,6 @@ import { controls, inputOp, type Control, type Desktop } from './relay.ts'
 export { inputOp } from './relay.ts'
 import { ComputerSleepingError, due, noActiveWork } from './idle.ts'
 import { activeDockerInput, openDocker } from './docker.ts'
-import { record } from './recording.ts'
 import { ComputerMissingError, type Computer } from './common.ts'
 
 const path = z.string().min(1)
@@ -639,14 +638,6 @@ export async function operate(
           : undefined
       await activity(client, key, busy)
     }
-    // Opt-in recording uses its own connection, so it can never roll back this operation.
-    await record(db, key, 'device' in by ? by : { run: by.run }, action, async () =>
-      action.op === 'screen'
-        ? Buffer.from((result as { base64: string }).base64, 'base64')
-        : isControl(action)
-          ? runtime.desktop.screenshot(signal)
-          : undefined,
-    )
     signal?.throwIfAborted()
     // The screen lock still excludes takeover. The input just consumed its observation.
     await access(client, key, by, agentInput ? undefined : action.op)
