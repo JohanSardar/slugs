@@ -25,7 +25,6 @@ import {
   AtSign,
   Brain,
   ChevronDown,
-  FileAudio,
   Clock3,
   Library,
   LoaderCircle,
@@ -69,7 +68,6 @@ import { useAttachments } from './composer/Attachments.tsx'
 import { useStopResponse } from './composer/StopResponse.tsx'
 import { readLocal, useLocal } from './instance.ts'
 import { EditRef, focusReference, References, ReferenceIcon } from './References.tsx'
-import { Voice } from './voice/index.tsx'
 import { useDictation } from './voice/dictation.tsx'
 import { canUseComputer, ComputerPicker } from './composer/ComputerPicker.tsx'
 import { Suggestions } from './composer/Suggestions.tsx'
@@ -108,7 +106,7 @@ export function Composer({
     picker = useRef<HTMLInputElement>(null)
   const [busy, working] = useState(false)
   const { files, uploads, retries } = useAttachments(view, chat.id, slug.id)
-  const [dialog, show] = useState<'pins' | 'schedule' | 'voice'>()
+  const [dialog, show] = useState<'pins' | 'schedule'>()
   const [date, when] = useState('')
   const [edit, select] = useState<Edit>()
   const [region, preview] = useState<HTMLImageElement>()
@@ -156,7 +154,6 @@ export function Composer({
     view,
     empty: !document.body && !document.parts.length,
     attach: (file) => files([file]),
-    note: () => show('voice'),
   })
   // Reads the current state when called, so a fast "@At⏎" picks Atlas before React renders.
   const suggestionsFor = (query: string): Token[] =>
@@ -593,12 +590,6 @@ export function Composer({
       requestAnimationFrame(() => view.current?.focus())
     },
   }
-  const voice = {
-    label: 'Voice note',
-    icon: <FileAudio />,
-    disabled: dictation.busy,
-    onSelect: () => show('voice'),
-  }
   const settings: ActionMenuProps['items'] = [
     ...(pins.computer || selectedComputer
       ? []
@@ -612,11 +603,10 @@ export function Composer({
         ]),
   ]
   const plus: ActionMenuProps['items'] = target
-    ? [...inserts, dictate, voice]
+    ? [...inserts, dictate]
     : [
         ...inserts,
         dictate,
-        voice,
         { label: 'Schedule message', icon: <Clock3 />, onSelect: () => show('schedule') },
         ...(!wide ? [{ label: 'Expand editor', icon: <Maximize2 />, onSelect: toggleWide }] : []),
         ...settings.map((item, i) => ({ ...item, separator: i === 0 })),
@@ -936,14 +926,6 @@ export function Composer({
             }}
           />
         )
-      )}
-      {dialog === 'voice' && (
-        <Voice
-          key={key}
-          onClose={() => show(undefined)}
-          insert={write}
-          onFile={(file, upload) => files([file], upload)}
-        />
       )}
       {stopDialog}
       <Dialog title="Customize composer" open={dialog === 'pins'} onClose={() => show(undefined)}>
