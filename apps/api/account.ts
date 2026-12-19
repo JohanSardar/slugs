@@ -5,6 +5,7 @@ import { seal } from '../../packages/access/index.ts'
 import {
   connectorFailure,
   credential,
+  markRejected,
   type LinkedAccount,
 } from '../../packages/tools/connections.ts'
 import { discover, invoke } from '../../packages/connectors/index.ts'
@@ -68,7 +69,10 @@ export function accountRoutes(app: App, db: DB) {
     const token = await credential(db, a, c.req.raw.signal)
     return c.json({
       result: await invoke({ url: a.url, token }, tool, args, c.req.raw.signal).catch(
-        connectorFailure,
+        async (error) => {
+          await markRejected(db, a.id, token, error)
+          return connectorFailure(error)
+        },
       ),
     })
   })

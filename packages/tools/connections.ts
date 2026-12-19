@@ -1,6 +1,6 @@
 import { discover, invoke, type Capability } from '../connectors/index.ts'
 import { catalog } from '../connectors/catalog.ts'
-import { ConnectorError } from '../connectors/http.ts'
+import { ConnectorError, SignInRejected } from '../connectors/http.ts'
 import { OAuthRejected, refreshMcp, type McpClient, type Tokens } from '../connectors/mcp-oauth.ts'
 import { seal, unseal } from '../access/index.ts'
 import { id, NotSent, Problem, type DB, type Query } from '../db/index.ts'
@@ -267,7 +267,8 @@ export async function dispatch(
     action.tool,
     action.args,
     signal,
-  ).catch((error) => {
+  ).catch(async (error) => {
+    await markRejected(db, a.id, token, error)
     if (!dispatched && signal?.aborted)
       throw new NotSent('Interrupted before sending the action.', 409)
     if (!dispatched && error instanceof ConnectorError)
@@ -280,6 +281,28 @@ export async function dispatch(
     return connectorFailure(error)
   })
   return value
+}
+
+// The service refused a credential Slugs still holds, so its grant ended elsewhere.
+// Record it so Connections shows the account needs reconnecting.
+export async function markRejected(
+  db: DB,
+  account: string,
+  token: string | undefined,
+  error: unknown,
+) {
+  if (!(error instanceof SignInRejected)) return
+  await db.tx(async (tx) => {
+    await lockCredentials(tx, account)
+    const row = await tx.first<{ encrypted: string | null }>(
+      'select encrypted from connections where id=$1',
+      [account],
+    )
+    // A sign-in renewed in the meantime is not the one the service refused.
+    if (!row || (row.encrypted ? unseal(row.encrypted, account) : undefined) !== token) return
+    await tx.all('update connections set error=$2 where id=$1', [account, error.message])
+    tx.emit('connection.changed', {}, { account })
+  })
 }
 
 const fresh = (expires: Date | null | undefined) => !expires || +expires > Date.now()
