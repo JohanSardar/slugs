@@ -87,7 +87,7 @@
   position: absolute;
   inset: var(--draft-padding) 3px auto;
   color: var(--gh-muted);
-  font-size: calc(var(--size) + 2px);
+  font-size: var(--size);
   line-height: 1.5;
   pointer-events: none;
   white-space: nowrap;
@@ -98,7 +98,7 @@
   min-height: var(--control-size, 36px);
   max-height: 24dvh;
   padding: var(--draft-padding) 3px;
-  font-size: calc(var(--size) + 2px);
+  font-size: var(--size);
   line-height: 1.5;
   outline: none;
   box-shadow: none;
@@ -256,6 +256,14 @@
   transition:
     transform var(--motion-fast) var(--ease-out),
     background-color var(--motion-fast) var(--ease-out);
+}
+[data-motion='on'] .rk-composer-controls [data-send][aria-busy='true'] svg {
+  animation: rk-sending calc(3 * var(--motion-view)) linear infinite;
+}
+@keyframes rk-sending {
+  to {
+    rotate: 1turn;
+  }
 }
 .rk-composer-controls > .gh-button[data-send]:disabled {
   background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
@@ -601,7 +609,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Leave space for the caret in a split pane, including while Stop is visible. */
+/* Leave space for the caret in a narrow chat, including while Stop is visible. */
 @container (width < 480px) {
   .rk-composer-controls {
     gap: 0;
@@ -654,7 +662,7 @@
 @media (max-width: 500px) and (pointer: coarse) {
   .rk-edit .ProseMirror,
   .rk-edit[data-empty]::before {
-    font-size: max(16px, calc(var(--size) + 2px));
+    font-size: max(16px, var(--size));
   }
   .rk-ref-edit button {
     min-height: 36px;
