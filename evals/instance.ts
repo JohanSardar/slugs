@@ -6,7 +6,6 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import type { InstanceState } from '../packages/contracts/index.ts'
 
 const root = new URL('..', import.meta.url).pathname
 
@@ -169,24 +168,3 @@ export async function disposable(options: {
     throw error
   }
 }
-
-export function existing(base: string, token: string) {
-  return client(base.replace(/\/+$/, ''), token, false, async () => {})
-}
-
-/**
- * Hard facts that make a production send impossible: no connected accounts, no linked Machines,
- * and no configured Computer. An Instance that has any of them is not a test Instance.
- */
-export function outboundReach(state: InstanceState) {
-  return {
-    connections: state.connections.map((c) => ({ id: c.id, kind: c.kind, name: c.name })),
-    machines: state.machines.map((m) => ({ id: m.id, name: m.name })),
-    computers: state.computers
-      .filter((c) => c.location !== 'unconfigured')
-      .map((c) => ({ id: c.id, name: c.name, location: c.location })),
-  }
-}
-export type Reach = ReturnType<typeof outboundReach>
-export const unreachable = (r: Reach) =>
-  !r.connections.length && !r.machines.length && !r.computers.length
