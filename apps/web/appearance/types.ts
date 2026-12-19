@@ -127,7 +127,7 @@ export const DEFAULT_THEME: Theme = {
   scene: null,
   artwork: {},
   trip: 'original',
-  mode: 'light',
+  mode: 'system',
   accent: null,
   density: 'compact',
   font: 'system',
