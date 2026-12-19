@@ -17,7 +17,7 @@ import { rinkName } from '../profile/types.ts'
 import { Disclosure } from '../ghoul/index.ts'
 import { Problem, Remove, useRequest } from './common.tsx'
 import { FolderAction, FolderDetails } from './folder.tsx'
-import { Catalog, catalogEntry, matches, status } from './catalog.tsx'
+import { Catalog, catalogEntry, connectionAction, matches, status } from './catalog.tsx'
 import { ChoiceMenu } from './choice.tsx'
 import { AppMark } from './mark.tsx'
 import { ReadResult } from './ReadResult.tsx'
@@ -240,7 +240,8 @@ function summary(account: Account) {
         : account.folder.online === false
           ? 'Mac offline'
           : 'Sharing until quit'
-  const detail = catalogEntry(account.url)?.name ?? 'Custom server'
+  const detail =
+    account.kind === 'retired' ? '' : (catalogEntry(account.url)?.name ?? 'Custom server')
   const title = detail === account.name ? '' : detail
   return status(account) === 'Connected'
     ? title
@@ -793,9 +794,7 @@ function Actions({ account, path }: { account: Connection; path: string }) {
       {!account.capabilities.length && <p>No actions found.</p>}
       {account.capabilities.map((action) => (
         <Action
-          service={
-            account.kind === 'mcp' ? (catalogEntry(account.url)?.id ?? account.name) : account.kind
-          }
+          title={connectionAction(account, action.name)}
           key={action.name}
           path={path}
           action={action}
@@ -885,22 +884,12 @@ function Storage({ account, setupFor }: { account: Machine; setupFor?: string })
   )
 }
 
-function actionTitle(name: string, service: string) {
-  const words = name.replace(/[-_]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-  const prefix = service.replace(/[-_]+/g, ' ') + ' '
-  const title = words.toLowerCase().startsWith(prefix.toLowerCase())
-    ? words.slice(prefix.length)
-    : words
-  if (title === 'memory search') return 'Search memory'
-  return title.charAt(0).toUpperCase() + title.slice(1)
-}
-
 function Action({
   path,
   action,
-  service,
+  title,
 }: {
-  service: string
+  title: string
   path: string
   action: Connection['capabilities'][number]
 }) {
@@ -910,7 +899,7 @@ function Action({
   return (
     <Disclosure
       className="oa-action"
-      summary={actionTitle(action.name, service)}
+      summary={title}
       trailing={action.readOnly ? 'Read only' : 'Requires write access'}
     >
       <div className="oa-stack oa-action-body">
