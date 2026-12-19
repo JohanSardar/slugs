@@ -17,7 +17,7 @@ const marker = former.toUpperCase() + '_DESKTOP=1'
 
 // Existing Computers have no published ports and already contain their owner's files.
 // Install in place on first use. Keep Node private, including on Debian with Node <22.
-const install = String.raw`
+export const install = String.raw`
 set -eu
 if [ ! -f ${root}/installed ]; then
   for path in ${root} /home/${user}; do

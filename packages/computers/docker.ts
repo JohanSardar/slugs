@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { Socket } from 'node:net'
 import { homedir } from 'node:os'
@@ -14,7 +14,7 @@ import {
   EXEC_MARKER,
   KILL_MARKED,
 } from './common.ts'
-import { desktopProcesses, dockerRelay } from './docker-relay.ts'
+import { desktopProcesses, dockerRelay, install } from './docker-relay.ts'
 import { ComputerSleepingError } from './idle.ts'
 import { connectedInput, relayDesktop } from './relay.ts'
 
@@ -59,6 +59,7 @@ export function saveDockerHost(host: string | null) {
   inherited = host
   if (host) process.env.DOCKER_HOST = host
   else delete process.env.DOCKER_HOST
+  void prepareImage()
 }
 
 export function dockerEnv(host = dockerHost()) {
@@ -73,6 +74,39 @@ export function dockerEnv(host = dockerHost()) {
 // The default Linux image for a new Computer. Commands run only inside the container, never on the host.
 const IMAGE = 'debian:stable-slim'
 const ID = /^[0-9a-f]{64}$/
+// The same image with the desktop already installed, so a new Computer's browser opens in seconds.
+const NAME = 'slugs-computer'
+const PREPARED = NAME + ':' + createHash('sha256').update(IMAGE + install).digest('hex').slice(0, 12)
+const preparing = new Map<string, Promise<void>>()
+
+/** Builds the prepared image on the Docker host once, in the background. Never throws. */
+export function prepareImage(host = dockerHost()) {
+  const key = host ?? ''
+  const pending =
+    preparing.get(key) ??
+    (async () => {
+      const run = (args: string[]) => docker(args, undefined, host)
+      if ((await run(['image', 'inspect', PREPARED])).code === 0) return
+      // One fixed name, so a build cut short by a restart is replaced instead of left running.
+      const name = NAME + '-prepare'
+      await run(['rm', '--force', name])
+      try {
+        await check(['run', '--detach', '--init', '--name', name, IMAGE, 'sleep', 'infinity'], run)
+        await check(['exec', name, 'sh', '-ec', install], run)
+        await check(['commit', name, PREPARED], run)
+      } finally {
+        await run(['rm', '--force', name])
+      }
+      // Earlier versions stay only while a Computer still uses them.
+      const tags = await check(['images', NAME, '--format', '{{.Repository}}:{{.Tag}}'], run)
+      for (const tag of tags.toString().split('\n'))
+        if (tag && tag !== PREPARED) await run(['image', 'rm', tag])
+    })()
+      .catch(() => {})
+      .finally(() => preparing.delete(key))
+  preparing.set(key, pending)
+  return pending
+}
 
 interface Output {
   stdout: Buffer
@@ -230,6 +264,8 @@ interface Inspect {
 export async function openDocker(id?: string, wake = true): Promise<Computer> {
   const host = dockerHost()
   if (id === undefined) {
+    const ready = (await docker(['image', 'inspect', PREPARED], undefined, host)).code === 0
+    if (!ready) void prepareImage(host)
     // No volumes, binds, host network or privileges. The keep-alive process holds the container open.
     const created = await check([
       'run',
@@ -239,7 +275,7 @@ export async function openDocker(id?: string, wake = true): Promise<Computer> {
       `${COMPUTER_TAG}=1`,
       '--name',
       `slugs-computer-${randomUUID()}`,
-      IMAGE,
+      ready ? PREPARED : IMAGE,
       'sleep',
       'infinity',
     ])
