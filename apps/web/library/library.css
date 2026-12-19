@@ -552,8 +552,9 @@ button.rk-lib-open {
   gap: 4px;
 }
 .rk-att-run > .rk-att-media {
-  flex: var(--ratio, 1) 1 100px;
-  min-width: 0;
+  flex: var(--ratio, 1) 1 0;
+  min-width: min(100%, 64px);
+  max-width: calc(var(--ratio, 1) * 150px);
 }
 .rk-att-run .rk-att-frame {
   height: 150px;
