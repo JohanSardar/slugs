@@ -204,7 +204,7 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
         </div>
       </SettingGroup>
 
-      <SettingGroup title="Model and permissions">
+      <SettingGroup title="Model">
         <SettingRow title="Model">
           <ModelPicker
             label="Model"
