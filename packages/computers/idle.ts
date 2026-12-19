@@ -24,6 +24,6 @@ export const noActiveWork = `not exists (
     (r.updated>c.idle_since and extract(epoch from clock_timestamp()-r.updated)<c.idle_seconds))
   and (r.payload->>'computer'=c.id or exists (
     select from effects e where e.run=r.id and e.revision=r.revision and e.args->>'id'=c.id
-      and (e.tool='harness' or (e.tool='computer' and e.args->>'target'='computer'))
+      and e.tool='computer' and e.args->>'target'='computer'
   ))
 )`

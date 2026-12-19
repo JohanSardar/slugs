@@ -12,7 +12,6 @@ import type { Job } from './work.ts'
 import { desktopRun, type DB, Problem } from '../db/index.ts'
 import { allowed } from '../tools/connections.ts'
 import { capabilityContext } from '../tools/capabilities.ts'
-import { savedSessions } from '../harnesses/session.ts'
 import { readFileVersion } from '../library/index.ts'
 
 export const user = (content: UserMessage['content']): UserMessage => ({
@@ -241,17 +240,11 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       state: string
       location: string
       takeover: boolean
-      harnesses: string[]
-      harnessReceipts: { cli: string; resume: string; replyTarget: boolean }[]
     }>(
-      `select c.id,c.name,c.state,c.location,c.control is not null as takeover,
-            array(select cli from harness_grants g where g.computer=c.id and g.rink=$1 order by cli) harnesses,
-            array(select jsonb_build_object('cli',cli,'resume',ref,'replyTarget',reply_target)
-              from (${savedSessions}) s
-              where job=$3 and computer=c.id order by reply_target desc,finished desc) "harnessReceipts"
+      `select c.id,c.name,c.state,c.location,c.control is not null as takeover
           from computers c where (owner=$1 or $1=any(members)) and location<>'unconfigured'
             and ($2::text is null or c.id=$2)`,
-      [r.id, j.payload.computer, j.id],
+      [r.id, j.payload.computer],
     ),
     revisions(db, j, j.payload.followup ? j.parent! : j.id),
     db.all(

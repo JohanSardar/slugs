@@ -1,5 +1,4 @@
 import { computerName } from '../computers/name.ts'
-import { harnessName, type Harness } from '../../../packages/contracts/harnesses.ts'
 import type { InstanceState, Run } from '../../../packages/contracts/index.ts'
 
 const computerOps: Record<string, string> = {
@@ -126,17 +125,6 @@ export function describeAction(
         ' ',
       )
       return [targetName, toolName].filter(Boolean).join(' · ') || 'Use connected account'
-    }
-    case 'harness': {
-      const cli = op ?? args?.cli
-      return [
-        targetName,
-        typeof cli === 'string' && Object.hasOwn(harnessName, cli)
-          ? harnessName[cli as Harness]
-          : 'Coding assistant',
-      ]
-        .filter(Boolean)
-        .join(' · ')
     }
     case 'computer': {
       const req = args?.request as { op?: string; path?: string } | undefined

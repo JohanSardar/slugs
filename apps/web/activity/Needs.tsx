@@ -1,6 +1,5 @@
 import { rinkName } from '../profile/types.ts'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { harnessName, type Harness } from '../../../packages/contracts/harnesses.ts'
 import { Button, IconButton } from '@ghoul/ui'
 import { Activity, ArrowUpRight, Mail, MailOpen } from 'lucide-react'
 import type { ChatSetup, Decision, Notice, Ref, Run } from '../../../packages/contracts/index.ts'
@@ -85,10 +84,8 @@ function Action({ action }: { action: NonNullable<Decision['action']> }) {
       : typeof action.tool === 'string'
         ? action.tool
         : ''
-  const external = action.harness as { cli: Harness; prompt: string; previous?: string } | undefined
-  const summary = external
-    ? harnessName[external.cli] + ' · ' + targetLabel
-    : toolName && remote
+  const summary =
+    toolName && remote
       ? describeAction(
           'computer',
           undefined,
@@ -115,84 +112,55 @@ function Action({ action }: { action: NonNullable<Decision['action']> }) {
           {dav.url}
         </p>
       )}
-      {external ? (
-        <>
-          <p className="act-note">
-            This assistant can use the Computer’s files, tools and signed-in accounts.
-          </p>
-          {external.previous ? (
-            <>
-              <dl className="act-args">
-                <dt>Request on the selected receipt</dt>
-                <dd className="act-prompt" dir="auto">
-                  {external.previous}
+      {args && Object.keys(args).length > 0 && (
+        <dl className="act-args">
+          {Object.entries(args)
+            .filter(([name, value]) => !(remote && name === 'op' && value === toolName))
+            .map(([name, value]) => (
+              <div key={name}>
+                <dt>
+                  {graph
+                    ? microsoftLabels[name]
+                    : folder && name === 'source'
+                      ? 'Library source'
+                      : dav && name === 'etag'
+                        ? 'ETag'
+                        : name.replaceAll('_', ' ')}
+                </dt>
+                <dd dir="auto">
+                  {file && name === 'source' ? (
+                    <>
+                      <FileVersion value={file} name={upload?.name} context="action" />
+                      {upload && (
+                        <p className="act-note">
+                          {upload.bytes.toLocaleString()} {upload.bytes === 1 ? 'byte' : 'bytes'} ·{' '}
+                          {upload.mime}
+                        </p>
+                      )}
+                    </>
+                  ) : name === 'attachments' && attachments ? (
+                    attachments.map((item, index) => (
+                      <div key={index}>
+                        <FileVersion value={item} name={item.name} context="action" />
+                        <p className="act-note">
+                          {item.bytes.toLocaleString()} {item.bytes === 1 ? 'byte' : 'bytes'} ·{' '}
+                          {item.libraryMime
+                            ? `${item.libraryMime} → ${item.mime} in email`
+                            : item.mime}
+                        </p>
+                      </div>
+                    ))
+                  ) : typeof value === 'string' ? (
+                    value
+                  ) : value && typeof value === 'object' ? (
+                    <pre>{JSON.stringify(value, null, 2)}</pre>
+                  ) : (
+                    String(value)
+                  )}
                 </dd>
-              </dl>
-              <dl className="act-args">
-                <dt>Send this follow-up</dt>
-                <dd className="act-prompt" dir="auto">
-                  {external.prompt}
-                </dd>
-              </dl>
-            </>
-          ) : (
-            <p className="act-prompt" dir="auto">
-              {external.prompt}
-            </p>
-          )}
-        </>
-      ) : (
-        args &&
-        Object.keys(args).length > 0 && (
-          <dl className="act-args">
-            {Object.entries(args)
-              .filter(([name, value]) => !(remote && name === 'op' && value === toolName))
-              .map(([name, value]) => (
-                <div key={name}>
-                  <dt>
-                    {graph
-                      ? microsoftLabels[name]
-                      : folder && name === 'source'
-                        ? 'Library source'
-                        : dav && name === 'etag'
-                          ? 'ETag'
-                          : name.replaceAll('_', ' ')}
-                  </dt>
-                  <dd dir="auto">
-                    {file && name === 'source' ? (
-                      <>
-                        <FileVersion value={file} name={upload?.name} context="action" />
-                        {upload && (
-                          <p className="act-note">
-                            {upload.bytes.toLocaleString()} {upload.bytes === 1 ? 'byte' : 'bytes'}{' '}
-                            · {upload.mime}
-                          </p>
-                        )}
-                      </>
-                    ) : name === 'attachments' && attachments ? (
-                      attachments.map((item, index) => (
-                        <div key={index}>
-                          <FileVersion value={item} name={item.name} context="action" />
-                          <p className="act-note">
-                            {item.bytes.toLocaleString()} {item.bytes === 1 ? 'byte' : 'bytes'} ·{' '}
-                            {item.libraryMime
-                              ? `${item.libraryMime} → ${item.mime} in email`
-                              : item.mime}
-                          </p>
-                        </div>
-                      ))
-                    ) : typeof value === 'string' ? (
-                      value
-                    ) : value && typeof value === 'object' ? (
-                      <pre>{JSON.stringify(value, null, 2)}</pre>
-                    ) : (
-                      String(value)
-                    )}
-                  </dd>
-                </div>
-              ))}
-          </dl>
-        )
+              </div>
+            ))}
+        </dl>
       )}
       <Fold name="Exact action">
         <pre>{JSON.stringify(action, null, 2)}</pre>
