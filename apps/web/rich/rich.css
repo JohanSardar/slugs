@@ -1076,96 +1076,6 @@ a.rk-explore-name:focus-visible {
   border-radius: var(--gh-radius, 8px);
 }
 
-/* The illustration takes its hues from the accent: warm light, cool shade. */
-.rk-scene {
-  --a: var(--accent);
-  display: block;
-}
-.rk-sky-0 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.83 0.06 calc(h + 245)),
-    oklch(from var(--a) 0.3 0.06 calc(h + 245))
-  );
-}
-.rk-sky-1 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.9 0.06 calc(h + 20)),
-    oklch(from var(--a) 0.42 0.08 calc(h + 10))
-  );
-}
-.rk-sky-2 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.82 0.1 calc(h + 5)),
-    oklch(from var(--a) 0.5 0.11 h)
-  );
-}
-.rk-sun {
-  /* The sun stays warm on every palette; a cool accent would read as a moon. */
-  fill: light-dark(oklch(0.7 0.17 33), oklch(0.72 0.14 40));
-}
-.rk-cloud {
-  fill: light-dark(oklch(from var(--a) 0.96 0.03 h), oklch(from var(--a) 0.7 0.06 h));
-  opacity: 0.65;
-}
-.rk-ridge-0 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.8 0.1 calc(h + 5)),
-    oklch(from var(--a) 0.48 0.09 h)
-  );
-}
-.rk-ridge-1 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.6 0.09 calc(h + 245)),
-    oklch(from var(--a) 0.34 0.07 calc(h + 245))
-  );
-}
-.rk-peak-shade {
-  fill: light-dark(
-    oklch(from var(--a) 0.45 0.08 calc(h + 245)),
-    oklch(from var(--a) 0.2 0.05 calc(h + 245))
-  );
-  opacity: 0.48;
-}
-.rk-snow {
-  fill: light-dark(oklch(from var(--a) 0.97 0.02 calc(h + 20)), oklch(from var(--a) 0.86 0.02 h));
-}
-.rk-hill-0 {
-  fill: light-dark(
-    oklch(from var(--a) 0.6 0.08 calc(h + 320)),
-    oklch(from var(--a) 0.3 0.06 calc(h + 300))
-  );
-}
-.rk-water-0 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.85 0.07 calc(h + 10)),
-    oklch(from var(--a) 0.46 0.08 h)
-  );
-}
-.rk-water-1 {
-  stop-color: light-dark(
-    oklch(from var(--a) 0.76 0.05 calc(h + 245)),
-    oklch(from var(--a) 0.3 0.05 calc(h + 245))
-  );
-}
-.rk-hill-1 {
-  fill: light-dark(
-    oklch(from var(--a) 0.36 0.06 calc(h + 260)),
-    oklch(from var(--a) 0.2 0.04 calc(h + 260))
-  );
-}
-.rk-birds {
-  fill: none;
-  stroke: light-dark(
-    oklch(from var(--a) 0.38 0.05 calc(h + 280)),
-    oklch(from var(--a) 0.85 0.03 h)
-  );
-  stroke-width: 1.6;
-}
-.rk-grain {
-  fill: light-dark(#503051, #000);
-  opacity: 0.2;
-}
-
 .rk-photo-missing {
   display: flex;
   align-items: center;
@@ -1214,29 +1124,12 @@ a.rk-explore-name:focus-visible {
     )
   );
 }
-.rk-cover[data-art='scene'] {
+.rk-cover[data-art='plain'] {
   align-items: flex-start;
   .rk-cover-text {
-    max-width: min(36ch, 56%, 100% - 66px);
+    max-width: min(48ch, 100% - 66px);
     position: relative;
   }
-}
-/* The landscape stays beside the title as the inspector opens. */
-.rk-cover > .rk-scene {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: min(100%, 466px);
-  height: 100%;
-  mask-image: linear-gradient(
-    90deg,
-    transparent max(0px, 100% - 63cqi),
-    #000 max(204px, 100% - 27cqi)
-  );
-}
-.rk-cover > .rk-scene:dir(rtl) {
-  transform: scaleX(-1);
 }
 .rk-cover[data-art='photo'] {
   justify-content: flex-end;
@@ -1338,7 +1231,7 @@ a.rk-explore-name:focus-visible {
   color: #fff;
   background: #070e18ad;
 }
-.rk-cover[data-art='scene'] + .rk-cover-tools .gh-button {
+.rk-cover[data-art='plain'] + .rk-cover-tools .gh-button {
   color: light-dark(#433241, #fffcfa);
   filter: none;
   &:hover {
@@ -1502,14 +1395,11 @@ button.rk-stop[aria-expanded='true'] {
   }
 }
 @container rk-card (max-width: 570px) {
-  .rk-cover[data-art='scene'] {
+  .rk-cover[data-art='plain'] {
     min-height: 83px;
     padding: 10px 12px;
     .rk-cover-title {
       font-size: 22px;
-    }
-    > .rk-scene {
-      mask-image: linear-gradient(90deg, transparent 46%, #000 74%);
     }
   }
   .rk-cover-tools .gh-button svg {
@@ -1525,7 +1415,7 @@ button.rk-stop[aria-expanded='true'] {
   }
 }
 @container rk-card (max-width: 505px) {
-  .rk-cover[data-art='scene'] {
+  .rk-cover[data-art='plain'] {
     padding-inline: 10px;
   }
   .rk-stop-arrow {
@@ -1548,10 +1438,10 @@ button.rk-stop[aria-expanded='true'] {
   }
 }
 
-/* Graphite's illustrated trips use a plain title. Photo tiles keep all
+/* Graphite shows a cover without a photo as one title line. Photo tiles keep all
    their text when a long route or a large type size needs more space. */
 [data-scene='graphite'] :where(.rk-rich:not([data-trip='story'] [data-tiles])) {
-  .rk-cover[data-art='scene'] {
+  .rk-cover[data-art='plain'] {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
@@ -1561,9 +1451,6 @@ button.rk-stop[aria-expanded='true'] {
     padding: 14px 18px 12px;
     padding-inline-end: 78px;
     background: none;
-    > .rk-scene {
-      display: none;
-    }
     .rk-cover-text {
       display: contents;
     }
@@ -1709,7 +1596,7 @@ button.rk-stop[aria-expanded='true'] {
   outline: none;
   background: #1c1a1f;
 }
-.rk-postcard > :is(img, .rk-scene) {
+.rk-postcard > img {
   position: absolute;
   inset: 0;
   z-index: -2;
@@ -2020,16 +1907,13 @@ button.rk-stop[aria-expanded='true'] {
   .rk-cover {
     border-radius: var(--gh-radius-large, 12px);
   }
-  .rk-cover[data-art='scene'] {
+  .rk-cover[data-art='plain'] {
     display: block;
     min-height: 0;
     padding: 0;
     padding-inline-end: 72px;
     overflow: visible;
     background: none;
-    > .rk-scene {
-      display: none;
-    }
     .rk-cover-text {
       max-width: none;
       margin: 0;
