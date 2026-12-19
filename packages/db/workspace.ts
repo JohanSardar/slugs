@@ -276,18 +276,18 @@ export function snapshot(db: DB, device: string) {
                where e.run=r.id and e.revision=r.revision and e.receipt->'details'->'part' is not null)
            else '[]'::jsonb end "pendingParts",
            case when state='running' then
-             (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('tool',tool,'op',coalesce(args->>'tool',args#>>'{request,op}',args->>'cli'),'account',coalesce(args->>'account',args->>'id'))) order by started),'[]'::jsonb)
+             (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('tool',tool,'op',coalesce(args->>'tool',args#>>'{request,op}'),'account',coalesce(args->>'account',args->>'id'))) order by started),'[]'::jsonb)
               from effects e where e.run=r.id and e.revision=r.revision and e.state in ('started','sending'))
            else '[]'::jsonb end operations,
            case when kind='chat' then (
              select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
                'tool', e.tool, 'where', e.args->>'where', 'file', e.args->>'file',
-               'op',coalesce(e.args->>'tool',e.args#>>'{request,op}',e.args->>'cli'),
+               'op',coalesce(e.args->>'tool',e.args#>>'{request,op}'),
                'account',coalesce(e.args->>'account',e.args->>'id'),
                'state', ${effectOutcome}
              )) order by e.started)
              from effects e left join decisions d using(run,revision,call)
-             where e.run=r.id and e.revision=r.revision and e.tool in ('find','read_file','use','computer','harness')
+             where e.run=r.id and e.revision=r.revision and e.tool in ('find','read_file','use','computer')
            ) end lookups
            from runs r order by seq`,
       ),
@@ -299,7 +299,7 @@ export function snapshot(db: DB, device: string) {
              from events ev where ev.run=d.run and ev.kind='decision.resolved' and ev.data->>'decision'=d.id
            ) end "answerSource",
            case when d.kind='approval' then ${effectOutcome} end outcome,
-           d.action - 'grant' - 'observation' #- '{harness,grant}' as action,
+           d.action - 'grant' - 'observation' as action,
            case when d.kind='approval' and d.answer='approve' and e.receipt->>'isError'='true'
            then e.receipt#>>'{details,value,error}' end "outcomeError"
          from decisions d left join effects e using(run,revision,call) join runs r on r.id=d.run
@@ -321,9 +321,7 @@ export function snapshot(db: DB, device: string) {
         providerLabel: connectionLabel(row.id, row.providerLabel),
       })),
       computers: await rows<'computers'>(
-        `select c.id,c.name,c.location,c.owner,c.members,c.mode,c.state,c.control,c.control_revision "controlRevision",c.updated,c.settings_version "settingsVersion",c.idle_seconds "idleSeconds",
-          coalesce((select jsonb_agg(jsonb_build_object('rink',g.rink,'cli',g.cli) order by g.rink,g.cli)
-            from harness_grants g where g.computer=c.id),'[]'::jsonb) harnesses
+        `select c.id,c.name,c.location,c.owner,c.members,c.mode,c.state,c.control,c.control_revision "controlRevision",c.updated,c.settings_version "settingsVersion",c.idle_seconds "idleSeconds"
          from computers c order by c.name`,
       ),
       machines: await machines(tx, device),

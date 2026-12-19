@@ -7,8 +7,6 @@ import { registerTeach } from './teach.ts'
 import { registerMemory } from './memory.ts'
 import { peerChat, requireExchange } from './peers.ts'
 import { canWait } from './joins.ts'
-import { harness, prepareHarness } from '../harnesses/index.ts'
-import { harnessName } from '../contracts/harnesses.ts'
 import { remote, remoteAction } from '../tools/remote.ts'
 import { registerCapabilities, type CapabilityContext } from '../tools/capabilities.ts'
 import { z } from 'zod'
@@ -35,7 +33,7 @@ export function makeTools(
     work: { id: string; revision: number; kind: string }[]
     accounts: unknown[]
     machines: unknown[]
-    screens: { id: string; harnesses: string[]; harnessReceipts?: { resume: string }[] }[]
+    screens: { id: string }[]
     receipts?: { receipt?: number; importReceipt?: number }[]
     questions?: { id: string; kind: string }[]
     capabilities?: CapabilityContext
@@ -542,42 +540,6 @@ export function makeTools(
         return { action }
       },
       (_, v, signal) => prepareGoogle(db, j, v, signal),
-    )
-  }
-  const computers = available.screens.filter((c) => c.harnesses.length)
-  if (computers.length) {
-    const hasPrevious = computers.some((c) => c.harnessReceipts?.length)
-    const options = harness.extend({
-      id: z.enum(computers.map((c) => c.id)),
-      cli: z.enum(
-        harness.shape.cli.options.filter((cli) => computers.some((c) => c.harnesses.includes(cli))),
-      ),
-    })
-    add(
-      'harness',
-      'Run a coding assistant with this Computer’s files, tools and account. Send the full prompt and check the result.' +
-        (hasPrevious
-          ? ' For follow-ups, set resume to the replyTarget receipt or find the matching receipt by prompt. Use new for a separate task.'
-          : ''),
-      // Ask the model to choose explicitly when it has saved work. Keep the
-      // parser compatible with earlier calls that had no resume argument.
-      hasPrevious ? options.meta({ required: ['id', 'cli', 'prompt', 'resume'] }) : options,
-      async (tx, v, call) => {
-        const { action, review } = await prepareHarness(tx, j, v)
-        return review
-          ? ask(
-              tx,
-              j,
-              call,
-              (action.args.op === 'resume' ? 'Continue ' : 'Run ') +
-                harnessName[v.cli] +
-                ' on ' +
-                action.label +
-                '?',
-              action,
-            )
-          : { action }
-      },
     )
   }
   if (available.screens.length || available.machines.length)

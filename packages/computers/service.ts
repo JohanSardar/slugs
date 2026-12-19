@@ -41,7 +41,6 @@ type Caller =
       grant?: string
       approved?: boolean
       observation?: string
-      harness?: { cli: string; grant: string }
     }
 type Stored = ComputerInfo & {
   external: string | null
@@ -181,9 +180,7 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
   const job = 'device' in by ? undefined : by
   const {
     rows: [c],
-  } = await client.query<
-    Stored & { allowed: boolean; observed: boolean; delegated: boolean; ask: boolean }
-  >(
+  } = await client.query<Stored & { allowed: boolean; observed: boolean; ask: boolean }>(
     `select c.*,exists(select from rinks where id=$3 and mode='ask') ask,
        case when $2::text is not null then exists
          (select from devices where id=$2 and revoked is null)
@@ -192,8 +189,6 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
           where r.id=$4 and r.rink=$3 and r.rink=any(h.members) and r.state='running'
           and r.generation=$5 and r.revision=$6 and r.lease>clock_timestamp()
           and (r.payload->>'computer' is null or r.payload->>'computer'=c.id)) end allowed,
-       ($8::text is null or exists (select 1 from harness_grants g
-         where g.id=$8 and g.computer=c.id and g.rink=$3 and g.cli=$9)) delegated,
        exists (select from screen_observations where computer=c.id and run=$4 and revision=$6
                and case when $7::uuid is null then generation=$5 else observation=$7 end) observed
      from computers c where c.id=$1`,
@@ -205,24 +200,14 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
       job?.generation,
       job?.revision,
       job?.observation,
-      job?.harness?.grant,
-      job?.harness?.cli,
     ],
   )
   if (!c) throw new Problem('Computer not found.', 404)
   if (!c.allowed) throw new Problem('Computer access is no longer authorized.', 403)
   // A new grant cannot authorize work reviewed under a previous one. On older
-  // approvals, only immutable ownership or an unchanged CLI grant proves continuity.
-  if (
-    job &&
-    (job.grant ? c.access_grants[job.rink] !== job.grant : job.rink !== c.owner && !job.harness)
-  )
+  // approvals, only immutable ownership proves continuity.
+  if (job && (job.grant ? c.access_grants[job.rink] !== job.grant : job.rink !== c.owner))
     throw new Problem('This Rink’s access to the Computer changed. Review the action again.', 403)
-  if (!c.delegated)
-    throw new Problem(
-      'Access to this coding assistant changed. Check the Computer settings and any existing work before retrying.',
-      403,
-    )
   if (c.location === 'unconfigured' || !c.external)
     throw new Problem('Set up this Computer first.', 409)
   if (inputOp(op) || op === 'clipboard') {

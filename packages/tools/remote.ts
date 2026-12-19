@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { desktopRun, id, type DB, type Query, type Tx, NotSent, Problem } from '../db/index.ts'
+import { desktopRun, type DB, type Query, type Tx, NotSent, Problem } from '../db/index.ts'
 import { ReviewRequired } from '../access/handoff.ts'
 import { unseal } from '../access/index.ts'
 import {
@@ -14,9 +14,6 @@ import { inputOp, operate, operation } from '../computers/service.ts'
 import { guard, guardSend, type Job } from '../agent/work.ts'
 import type { Output } from '../agent/effects.ts'
 import { ref } from './cards.ts'
-import { project } from '../harnesses/result.ts'
-import { harnessCommand, source } from '../harnesses/session.ts'
-import type { Harness } from '../contracts/harnesses.ts'
 
 export const command = z.discriminatedUnion('op', [
   ...operation.options,
@@ -30,17 +27,15 @@ export const remote = z.object({
   request: command,
   review: z.boolean().optional(),
 })
-type Resume = { op: 'resume'; receipt: string }
 export type RemoteAction = {
   target: 'machine' | 'computer'
   account: string
   version: number
   label: string
   tool: string
-  args: z.output<typeof command> | Resume
+  args: z.output<typeof command>
   grant?: string
   observation?: string
-  harness?: { cli: Harness; prompt: string; grant: string; previous?: string }
 }
 function unavailableSource(error: unknown): never {
   if (error instanceof Problem)
@@ -163,16 +158,7 @@ export async function remoteCall(
   approved = false,
 ): Promise<Output> {
   const by = { rink: j.rink, run: j.id, generation: j.generation, revision: j.revision }
-  let resolved = a.args
-  let session: string | undefined
-  if (resolved.op === 'resume') {
-    if (a.target !== 'computer' || !a.harness)
-      throw new NotSent('This follow-up requires a Computer and coding assistant.', 403)
-    const { cli, prompt, grant } = a.harness
-    session = (await source(db, j, resolved.receipt, a.account, cli, grant, a.grant)).session
-    resolved = { op: 'exec', command: harnessCommand(cli, prompt, session) }
-  }
-  const req = resolved
+  const req = a.args
   let bytes: Uint8Array | undefined
   // The owner may delete the source during approval or connection setup.
   // Recheck its exact ID and version under lock at the actual handoff.
@@ -234,20 +220,11 @@ export async function remoteCall(
     const value = await operate(
       db,
       a.account,
-      { ...by, approved, grant: a.grant, observation: a.observation, harness: a.harness },
+      { ...by, approved, grant: a.grant, observation: a.observation },
       request,
       signal,
       checkSource,
     )
-    if (a.harness) {
-      const result = project(value, a.harness.cli)
-      if (!result.session || !a.grant || (session && result.session !== session))
-        return { value: result.value }
-      return {
-        value: { ...result.value, resume: id(), computer: a.account, cli: a.harness.cli },
-        session: { id: result.session, grant: a.harness.grant, access: a.grant },
-      }
-    }
     if (req.op === 'screen')
       return {
         image: { data: (value as { base64: string }).base64, mimeType: 'image/png' },

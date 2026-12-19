@@ -14,7 +14,6 @@ import type { Part } from '../contracts/index.ts'
 export type Output = {
   value?: unknown
   readGrant?: string
-  session?: import('../harnesses/session.ts').Session
   part?: Part
   waiting?: string
   waitFor?: string[]

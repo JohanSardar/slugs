@@ -83,7 +83,7 @@ export type Message = {
 export type RunState =
   'queued' | 'running' | 'waiting' | 'checking' | 'done' | 'failed' | 'stopped' | 'paused'
 export type Lookup = {
-  tool: 'find' | 'read_file' | 'use' | 'computer' | 'harness'
+  tool: 'find' | 'read_file' | 'use' | 'computer'
   where?: string
   file?: string
   op?: string
@@ -211,7 +211,6 @@ export type Provider = {
 export type Computer = {
   idleSeconds: number | null
   settingsVersion: number
-  harnesses: import('./harnesses.ts').HarnessGrant[]
   id: string
   name: string
   location: 'e2b' | 'daytona' | 'docker' | 'unconfigured'

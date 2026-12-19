@@ -4,7 +4,6 @@ import { dockerEnv, dockerHost, saveDockerHost } from '../../packages/computers/
 import { z } from 'zod'
 import { streamSSE } from 'hono/streaming'
 import { MAX_CLIPBOARD_BYTES } from 'screen-relay/protocol'
-import { harnesses } from '../../packages/contracts/harnesses.ts'
 import type { App } from './models.ts'
 import { type DB, Problem } from '../../packages/db/index.ts'
 import {
@@ -60,7 +59,6 @@ const settings = z.object({
 })
 const changes = settings.extend({
   settingsVersion: z.number().int().optional(),
-  harnesses: z.array(z.object({ rink: z.string(), cli: z.enum(harnesses) })).optional(),
 })
 export function computerRoutes(app: App, db: DB) {
   app.patch('/api/computers/setup/docker', async (c) => {
@@ -103,28 +101,16 @@ export function computerRoutes(app: App, db: DB) {
     return c.json({ id: await provision(db, v) })
   })
   app.patch('/api/computers/:id', async (c) => {
-    const {
-      name,
-      mode,
-      idleSeconds,
-      members,
-      harnesses: grants,
-      settingsVersion,
-    } = changes.parse(await c.req.json())
+    const { name, mode, idleSeconds, members, settingsVersion } = changes.parse(await c.req.json())
     const computer = c.req.param('id')
     await db.tx(async (tx) => {
       const current = await tx.one(
-        'select owner,members,settings_version,location,idle_seconds from computers where id=$1 for update',
+        'select settings_version,idle_seconds from computers where id=$1 for update',
         [computer],
       )
       if (settingsVersion !== undefined && current.settings_version !== settingsVersion)
         throw new Problem(
           'Settings changed. Reopen Computer settings to review them before saving.',
-          409,
-        )
-      if (grants && settingsVersion === undefined)
-        throw new Problem(
-          'Review the current Computer settings before changing coding assistants.',
           409,
         )
       if (
@@ -138,11 +124,6 @@ export function computerRoutes(app: App, db: DB) {
         (await tx.all('select id from rinks where id=any($1)', [members])).length !== members.length
       )
         throw new Problem('Choose existing Rinks.')
-      const access = [current.owner, ...(members ?? current.members)]
-      if (grants?.some((g) => !access.includes(g.rink)))
-        throw new Problem('A Rink needs access to this Computer to use its coding assistants.', 403)
-      if (grants?.length && current.location === 'unconfigured')
-        throw new Problem('Set up this Computer first.', 409)
       await tx.all(
         `update computers set name=$2,mode=coalesce($3,mode),members=coalesce($4,members),
          idle_seconds=$5,settings_version=settings_version+1,updated=clock_timestamp() where id=$1`,
@@ -154,25 +135,10 @@ export function computerRoutes(app: App, db: DB) {
           idleSeconds === undefined ? current.idle_seconds : idleSeconds,
         ],
       )
-      // Preserve IDs on unchanged grants. Revocation followed by a new grant cannot revive an approval.
-      const desired = grants && JSON.stringify(grants)
-      await tx.all(
-        `delete from harness_grants g where g.computer=$1 and
-        (not g.rink=any($2) or ($3::jsonb is not null and not exists
-           (select 1 from jsonb_to_recordset($3) a(rink text,cli text) where (a.rink,a.cli)=(g.rink,g.cli))))`,
-        [computer, access, desired],
-      )
-      if (grants?.length)
-        await tx.all(
-          `insert into harness_grants(id,computer,rink,cli)
-          select gen_random_uuid()::text,$1,rink,cli from jsonb_to_recordset($2) a(rink text,cli text)
-          on conflict(computer,rink,cli) do nothing`,
-          [computer, desired],
-        )
       tx.emit(
         'computer.updated',
         {},
-        { computer, device: c.get('device'), members, mode, idleSeconds, harnesses: grants },
+        { computer, device: c.get('device'), members, mode, idleSeconds },
       )
     })
     return c.json({ ok: true })

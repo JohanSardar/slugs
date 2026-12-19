@@ -2,12 +2,10 @@ import { Button, Dialog, TextField } from '@ghoul/ui'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CircleAlert } from 'lucide-react'
 import { rinkName } from '../profile/types.ts'
-import { Disclosure } from '../ghoul/index.ts'
 import { DockerHost } from './DockerHost.tsx'
 import { Mark } from '../Mark.tsx'
 import { Select } from '../Select.tsx'
 import { api, post, useApp } from '../client.ts'
-import { harnesses, harnessName } from '../../../packages/contracts/harnesses.ts'
 import { explain, type Computer, endpoint } from './io.ts'
 
 export const locations = {
@@ -53,7 +51,6 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
   const [members, setMembers] = useState(computer?.members ?? [])
   const [version] = useState(computer?.settingsVersion)
   const [request] = useState(() => crypto.randomUUID())
-  const [grants, setGrants] = useState(computer?.harnesses ?? [])
   const [location, setLocation] = useState(edit ? '' : 'docker')
   const [dockerReady, setDockerReady] = useState(false)
   const needsDocker = location === 'docker' && !dockerReady
@@ -103,7 +100,6 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
         await api(endpoint(computer.id), 'PATCH', {
           ...settings,
           settingsVersion: version,
-          harnesses: grants.filter((g) => g.rink === owner || members.includes(g.rink)),
         })
       } else {
         const result = await post<{ id: string }>('computers', {
@@ -270,41 +266,6 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
                 </label>
               ))}
           </fieldset>
-        )}
-        {edit && computer && computer.location !== 'unconfigured' && (
-          <Disclosure className="rk-coding" summary="Coding assistants">
-            <p className="rk-computer-note">
-              Choose which installed assistants each Rink can call. They use this Computer’s files,
-              tools and signed-in accounts. Shell access is separate.
-            </p>
-            {state.rinks
-              .filter((r) => r.id === owner || members.includes(r.id))
-              .map((r) => (
-                <fieldset key={r.id} disabled={pending}>
-                  <legend>{rinkName(r, state.rinks)}</legend>
-                  <div>
-                    {harnesses.map((cli) => {
-                      const match = (g: (typeof grants)[number]) => g.rink === r.id && g.cli === cli
-                      return (
-                        <label key={cli}>
-                          <Switch
-                            checked={grants.some(match)}
-                            change={(checked) =>
-                              setGrants(
-                                checked
-                                  ? [...grants, { rink: r.id, cli }]
-                                  : grants.filter((g) => !match(g)),
-                              )
-                            }
-                          />
-                          {harnessName[cli]}
-                        </label>
-                      )
-                    })}
-                  </div>
-                </fieldset>
-              ))}
-          </Disclosure>
         )}
       </form>
       <footer>

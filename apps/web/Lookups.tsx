@@ -1,5 +1,5 @@
 import { computerName } from './computers/name.ts'
-import { ChevronRight, Files, Folder, Library, Monitor, Plug, Search, Terminal } from 'lucide-react'
+import { ChevronRight, Files, Folder, Library, Monitor, Plug, Search } from 'lucide-react'
 import type { InstanceState, Lookup, Run } from '../../packages/contracts/index.ts'
 import { useApp } from './client.ts'
 import { computerAction, describeAction } from './activity/actions.ts'
@@ -20,17 +20,14 @@ const services: Record<string, [string, string, string]> = {
 function row(step: Lookup, state: InstanceState) {
   const { tool, where, op, file, account } = step
   const computer = state.computers.find((c) => c.id === account)
-  const machine =
-    tool === 'computer' || tool === 'harness'
-      ? state.machines.find((m) => m.id === account)
-      : undefined
+  const machine = tool === 'computer' ? state.machines.find((m) => m.id === account) : undefined
   const connection = state.connections.find((c) => c.id === account)
   const native =
     tool === 'use' && connection && connection.kind !== 'mcp' && op ? services[op] : undefined
   const source =
     (tool === 'find' && where === 'library') || tool === 'read_file'
       ? 'Library'
-      : tool === 'computer' || tool === 'harness'
+      : tool === 'computer'
         ? computer
           ? computerName(computer, state)
           : (machine?.name ?? 'Computer')
@@ -44,13 +41,11 @@ function row(step: Lookup, state: InstanceState) {
         ? machine?.folder
           ? Folder
           : Monitor
-        : tool === 'harness'
-          ? Terminal
-          : tool === 'use'
-            ? Plug
-            : where === 'library'
-              ? Library
-              : Search
+        : tool === 'use'
+          ? Plug
+          : where === 'library'
+            ? Library
+            : Search
   const finished = step.state === 'done' || step.state === 'delivered'
   const detail =
     tool === 'read_file'

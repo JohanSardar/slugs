@@ -293,24 +293,10 @@
   cursor: pointer;
 }
 
-/* Only the body collapses. Keep the trigger visible with provider settings loaded. */
-.rk-computer-form .rk-coding {
-  display: flex;
-  opacity: 1;
-}
-
-.rk-coding fieldset {
-  margin-top: var(--gh-m);
-}
-.rk-coding fieldset > div {
-  display: grid;
-  gap: 0 var(--gh-m);
-  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
-}
 .gh-dialog-body:has(> .rk-computer-form) {
   mask-image: linear-gradient(transparent, black var(--gh-m));
 }
-.rk-computer-form > div:not(.rk-computer-bar, .rk-coding),
+.rk-computer-form > div:not(.rk-computer-bar),
 .rk-computer-form > label {
   display: grid;
   gap: 6px;

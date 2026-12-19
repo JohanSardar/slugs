@@ -21,7 +21,6 @@ import type {
   Run,
   RunAction,
 } from '../../packages/contracts/index.ts'
-import { harnessName, type Harness } from '../../packages/contracts/harnesses.ts'
 import { api, describe, useApp } from './client.ts'
 import {
   progress,
@@ -63,10 +62,8 @@ const busy = (r: Run, state: InstanceState) =>
 
 /** Where the work is happening, for an open call that names an account, Computer or assistant. */
 function place(r: Run, state: InstanceState) {
-  const op = r.operations?.findLast((o) => ['use', 'computer', 'harness'].includes(o.tool))
+  const op = r.operations?.findLast((o) => ['use', 'computer'].includes(o.tool))
   if (!op) return
-  if (op.tool === 'harness' && op.op && Object.hasOwn(harnessName, op.op))
-    return 'Working in ' + harnessName[op.op as Harness]
   const name = [...state.connections, ...state.computers, ...state.machines].find(
     (c) => c.id === op.account,
   )?.name
