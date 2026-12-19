@@ -1,27 +1,14 @@
 import { computerName } from '../computers/name.ts'
 import { activityPlace, useReadingPlace } from '../activity/place.ts'
 import { slugName } from '../profile/types.ts'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { IconButton } from '@ghoul/ui'
-import {
-  ArrowLeft,
-  Brain,
-  Check,
-  CircleAlert,
-  CircleHelp,
-  ChevronRight,
-  FolderOpen,
-  History,
-  Monitor,
-  Plus,
-  Square,
-} from 'lucide-react'
+import { ArrowLeft, ChevronRight, History, Monitor, Plus } from 'lucide-react'
 import type { Computer, Slug, Rule } from '../../../packages/contracts/index.ts'
 import { Activity } from '../activity/index.tsx'
 import { focusNext, useRefocus } from '../activity/shared.tsx'
 import { useApp, WorkspaceContext } from '../client.ts'
-import { readLocal, running, verbs, writeLocal } from '../instance.ts'
-import { when } from '../Message.tsx'
+import { running, verbs } from '../instance.ts'
 import { liveLine, LiveText, WorkIcon } from '../Runs.tsx'
 import { RoutineForm } from './RoutineForm.tsx'
 import { RoutineRow } from './RoutineRow.tsx'
@@ -77,126 +64,6 @@ function WorkDetails({ slug, id }: { slug: string; id?: string }) {
     >
       <Activity slug={slug} id={id} />
     </WorkspaceContext.Provider>
-  )
-}
-
-/**
- * What happened for this Slug since this device last left its Activity.
- * Only recorded facts: finished work, open questions, saved files and memories.
- */
-// Opening work from the summary remounts the profile. Keep the same starting
-// point until the person leaves the page, then read the stored time again.
-const sessionSince = new Map<string, string | null>()
-if (typeof document !== 'undefined')
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) sessionSince.clear()
-  })
-function AwaySummary({ slug }: { slug: Slug }) {
-  const app = useApp()
-  const key = 'slugs.activitySeen.' + slug.id
-  const [since] = useState(() => {
-    if (!sessionSince.has(slug.id)) sessionSince.set(slug.id, readLocal<string | null>(key, null))
-    return sessionSince.get(slug.id) ?? null
-  })
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const save = () => writeLocal(key, new Date().toISOString())
-    const hidden = () => {
-      if (document.hidden) save()
-    }
-    window.addEventListener('pagehide', save)
-    document.addEventListener('visibilitychange', hidden)
-    return () => {
-      window.removeEventListener('pagehide', save)
-      document.removeEventListener('visibilitychange', hidden)
-      save()
-    }
-  }, [key])
-  if (!since) return null
-  const after = (at: string) => Date.parse(at) > Date.parse(since)
-  const go = (view: string) => app.open('slug', slug.id + '/' + view)
-  const finished = app.state.runs.filter(
-    (r) => r.slug === slug.id && !r.parent && !running(r) && after(r.updated),
-  )
-  const asked = app.state.decisions.filter(
-    (d) =>
-      !d.resolved &&
-      after(d.created) &&
-      app.state.runs.some((r) => r.id === d.run && r.slug === slug.id),
-  )
-  const files = [
-    ...new Map(
-      app.state.files.filter((f) => f.slug === slug.id && after(f.created)).map((f) => [f.file, f]),
-    ).values(),
-  ]
-  const remembered = app.state.memories.filter((m) => m.slug === slug.id && after(m.created))
-  const count = finished.length + asked.length + files.length + remembered.length
-  const label = 'Since ' + when(since)
-  if (!count) return null
-  return (
-    <div className="rk-slug-away">
-      <button
-        type="button"
-        className="rk-slug-row"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <History size={16} aria-hidden />
-        <span>Changes while away</span>
-        <small>{count}</small>
-        <ChevronRight size={13} aria-hidden />
-      </button>
-      {open && <p className="rk-slug-away-since">{label}</p>}
-      {open && (
-        <ul aria-label={'Changes while away, ' + label.toLowerCase()}>
-          {asked.map((d) => (
-            <li key={d.id}>
-              <button type="button" className="rk-slug-row" onClick={() => app.open('needs')}>
-                <CircleHelp size={15} aria-hidden />
-                <span>{d.question}</span>
-                <small>Needs you</small>
-              </button>
-            </li>
-          ))}
-          {finished.map((r) => (
-            <li key={r.id}>
-              <button type="button" className="rk-slug-row" onClick={() => go('activity/' + r.id)}>
-                {r.state === 'failed' ? (
-                  <CircleAlert size={15} aria-hidden />
-                ) : r.state === 'done' ? (
-                  <Check size={15} aria-hidden />
-                ) : (
-                  <Square size={15} aria-hidden />
-                )}
-                <span>
-                  {(r.kind === 'chat' && app.state.messages.find((m) => m.id === r.origin)?.body) ||
-                    r.title}
-                </span>
-                <small>{verbs[r.state]}</small>
-              </button>
-            </li>
-          ))}
-          {files.map((f) => (
-            <li key={f.file}>
-              <button type="button" className="rk-slug-row" onClick={() => go('library/' + f.file)}>
-                <FolderOpen size={15} aria-hidden />
-                <span>{f.name}</span>
-                <small>Saved</small>
-              </button>
-            </li>
-          ))}
-          {remembered.map((m) => (
-            <li key={m.id}>
-              <button type="button" className="rk-slug-row" onClick={() => go('settings/memory')}>
-                <Brain size={15} aria-hidden />
-                <span>{m.body}</span>
-                <small>Remembered</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   )
 }
 
@@ -329,7 +196,6 @@ export function ActivityOverview({ slug, selected }: { slug: Slug; selected?: st
           close={() => edit(undefined)}
         />
       )}
-      <AwaySummary slug={slug} />
     </div>
   )
 }
