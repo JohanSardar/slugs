@@ -37,7 +37,7 @@ export function caseFiles(target: string) {
     .map((f) => join(path, f))
 }
 
-// docs/evals/sources.json keeps verified X posts in `sources`, keyed by status id, and the external
+// evals/sources.json keeps verified X posts in `sources`, keyed by status id, and the external
 // standards that cases cite in `standards`, keyed by the exact URL.
 const xHost = /^https:\/\/(?:x|twitter)\.com\//
 const catalogueFormat = z.object({
