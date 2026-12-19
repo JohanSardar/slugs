@@ -70,7 +70,7 @@ export async function reconnectTarget(db: DB, account: string, version: number) 
 async function checkDevice(tx: Query, device: string) {
   if (
     !(await tx.first(
-      "select id from devices where id=$1 and person='owner' and revoked is null for share",
+      "select id from devices where id=$1 and revoked is null for share",
       [device],
     ))
   )
