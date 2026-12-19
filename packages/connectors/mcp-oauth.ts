@@ -125,9 +125,10 @@ export function clientMetadata(origin: string) {
   }
 }
 
-// Describes Rinkie to services that identify an app by a public address. A local
-// Instance has none, so every local Instance shares this one.
-const localClient = 'https://rinkie.vercel.app/oauth/client.json'
+// Describes Slugs to services that identify an app by a public address. A local
+// Instance has none, so every local Instance shares this one. Connections made with the
+// earlier rinkie.vercel.app document keep their stored client id and still refresh.
+const localClient = 'https://slugs.eilmer.si/oauth/client.json'
 
 // Most services that accept only one loopback name accept localhost, so offer it first.
 function callbacks(redirect: string, answers: (host: string) => boolean) {

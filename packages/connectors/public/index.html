@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slugs: a personal assistant you run yourself</title>
+    <meta
+      name="description"
+      content="Slugs is an open-source personal assistant you run on your own Mac or server."
+    />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <a class="brand" href="/"><img src="/mark.svg" alt="" />Slugs</a>
+        <nav aria-label="Site">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="https://github.com/JohanSardar/slugs">GitHub</a>
+        </nav>
+      </header>
+      <main>
+        <h1>A personal assistant you run yourself</h1>
+        <p class="lede">
+          Text it and it answers. It searches the web, uses the apps you connect, such as Gmail,
+          Calendar and Notion, works on its own computer and keeps going in the background while you
+          keep talking. It remembers you and can do things on a schedule.
+        </p>
+        <p class="lede">
+          Slugs is open source. It runs on your own Mac or server, so your conversations and
+          connected accounts stay there.
+        </p>
+        <div class="actions">
+          <a class="quiet" href="https://github.com/JohanSardar/slugs">View on GitHub</a>
+          <a class="quiet" href="#run">Run it</a>
+        </div>
+        <figure>
+          <img
+            src="/screenshot.webp"
+            width="1440"
+            height="900"
+            alt="Slugs on a Mac: a sidebar with Search, Library and a Rink named Atlas, and an empty chat asking what’s on your mind"
+          />
+        </figure>
+
+        <h2 id="run">Run it on your Mac</h2>
+        <p>You need Node 24.12 or newer.</p>
+        <pre><code>git clone https://github.com/JohanSardar/slugs
+cd slugs
+npm ci
+npm start</code></pre>
+        <p>
+          Open <code>http://127.0.0.1:7465</code>, pair with the code it gives you, add a model and
+          start talking.
+        </p>
+
+        <h2>Run it on a VPS</h2>
+        <p>
+          Any Linux server with Docker keeps Slugs running while your laptop is closed. Your Mac,
+          phone and browser become windows into it.
+        </p>
+        <pre><code>git clone https://github.com/JohanSardar/slugs
+cd slugs
+docker compose up -d --build</code></pre>
+        <p>
+          The
+          <a href="https://github.com/JohanSardar/slugs/blob/main/docs/self-host.md"
+            >self-host guide</a
+          >
+          shows how to pair and reach it privately from your devices.
+        </p>
+      </main>
+      <footer>
+        <span>Slugs is MIT licensed.</span>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="mailto:johansardar77@gmail.com">Contact</a>
+      </footer>
+    </div>
+  </body>
+</html>
