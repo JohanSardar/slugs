@@ -116,7 +116,6 @@ type Entry = {
   revision?: number
   file?: unknown
   waiting?: string
-  waitFor?: unknown
   error?: string
 }
 // Hard facts only: the recorded state of each call, never a judgement about it.
@@ -135,11 +134,10 @@ async function ledger(db: DB, run: string, region: Step[]) {
     outcome: string
     file: unknown
     waiting: string | null
-    wait_for: unknown
     error: string | null
   }>(
     `select e.call,e.revision,${effectOutcome} as outcome,e.receipt#>'{details,part}' as file,
-       e.receipt#>>'{details,waiting}' as waiting,e.receipt#>'{details,waitFor}' as wait_for,
+       e.receipt#>>'{details,waiting}' as waiting,
        case when e.receipt->>'isError'='true' then e.receipt#>>'{details,value,error}' end as error
      from effects e left join decisions d using(run,revision,call) join runs r on r.id=e.run
      where e.run=$1 and (e.revision,e.call) in (select * from unnest($2::int[],$3::text[]))`,
@@ -163,7 +161,6 @@ async function ledger(db: DB, run: string, region: Step[]) {
       ...(revisions.size > 1 && { revision }),
       ...(row?.file ? { file: row.file } : {}),
       ...(row?.waiting ? { waiting: row.waiting } : {}),
-      ...(row?.wait_for ? { waitFor: row.wait_for } : {}),
       ...(row?.error ? { error: row.error } : {}),
     }
   })

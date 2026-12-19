@@ -1,5 +1,4 @@
 import { CronDate } from 'cron-parser'
-import { joinedWork } from './joins.ts'
 import { relaySource } from './decisions.ts'
 import { readable } from './memory.ts'
 import { instructions } from '../contracts/instructions.ts'
@@ -264,7 +263,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
         )
       : [],
   ])
-  j.joined = await joinedWork(db, j)
   const questions = pendingQuestions.map(({ id, kind, work: job, title, question }) => ({
     id,
     kind,
@@ -313,9 +311,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       : {}),
     changes,
     ...(j.kind === 'routine' ? await routineContext(db, j) : {}),
-    ...(j.joined?.length
-      ? { joined: j.joined.map(({ chat: _chat, pending: _pending, ...report }) => report) }
-      : {}),
     ...(j.payload.followup
       ? {
           helperReport: j.payload.source,
@@ -327,7 +322,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
           handovers: await db.all(
             `select r.id,r.title,r.kind,r.state,case when r.state='done' then r.result end result from runs r
           where r.parent=(select parent from runs where id=$1) and r.id<>$1 and r.kind='helper'
-            and not r.payload ? 'joinRevision' and r.chat=$2 order by r.seq`,
+            and r.chat=$2 order by r.seq`,
             [j.payload.source, j.chat],
           ),
         }

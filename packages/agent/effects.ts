@@ -15,7 +15,6 @@ export type Output = {
   readGrant?: string
   part?: Part
   waiting?: string
-  waitFor?: string[]
   finish?: boolean
   local?: LocalOperation
   action?: Action
