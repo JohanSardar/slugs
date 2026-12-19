@@ -9,9 +9,9 @@ import { Explore, Story } from './story.tsx'
 
 export { AudioPlayer } from './audio.tsx'
 export { InlineHtml } from './html.tsx'
-export { Markdown, summaryText, type RenderText } from './markdown.tsx'
+export { Markdown, summaryText } from './markdown.tsx'
 
-export type RichProps = {
+type RichProps = {
   card: Card
   /** For a choice: the index of the option already chosen, if any. */
   selected?: number

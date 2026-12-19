@@ -30,7 +30,7 @@ type ModelOptions = {
   customize: () => void
 }
 
-export function ModelPicker({
+function ModelPicker({
   small,
   icon,
   ...options
@@ -138,7 +138,7 @@ export function ModelList({
   )
 }
 
-export function ModelChoices({
+function ModelChoices({
   models,
   providers,
   selected,

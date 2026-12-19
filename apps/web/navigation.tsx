@@ -86,7 +86,7 @@ export const views: Record<View, [string, LucideIcon]> = {
   group: ['New group', UsersRound],
 }
 export const profileViews: View[] = ['mind', 'context', 'memory', 'routines', 'setup']
-export const settingsViews: View[] = [
+const settingsViews: View[] = [
   'appearance',
   'models',
   'devices',
@@ -102,7 +102,7 @@ export const startupScreens: View[] = [
   'settings',
   ...settingsViews,
 ]
-export function ViewLink({
+function ViewLink({
   view,
   extra,
   active,
@@ -558,7 +558,7 @@ export function NewDialog({
 }
 
 /** Each typed word must appear in the label, in any order: "new chat atlas" finds "Start a new chat with Atlas". */
-export function matchesWords(label: string, query: string) {
+function matchesWords(label: string, query: string) {
   const text = label.toLowerCase()
   return query
     .toLowerCase()
@@ -608,7 +608,7 @@ function Snippet({ message: m, query }: { message: Message; query: string }) {
     </span>
   )
 }
-export const messageAction = (message: string, action: 'follow') =>
+const messageAction = (message: string, action: 'follow') =>
   window.dispatchEvent(new CustomEvent('slugs:message-action', { detail: { message, action } }))
 
 export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {

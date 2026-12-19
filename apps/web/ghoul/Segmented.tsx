@@ -65,7 +65,7 @@ const dayName = (day: number, weekday: 'long' | 'narrow' | 'short') =>
     Date.UTC(2023, 0, 1 + day),
   )
 /** The first day of the week here, from 0 for Sunday. */
-export function weekStart() {
+function weekStart() {
   const locale = new Intl.Locale(navigator.language) as Intl.Locale & {
     getWeekInfo?: () => { firstDay: number }
     weekInfo?: { firstDay: number }

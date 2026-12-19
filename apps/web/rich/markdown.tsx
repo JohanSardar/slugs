@@ -58,7 +58,7 @@ function align(token: Token) {
 }
 
 /** Renders a run of plain text, such as to link names. Never called for links, images or code. */
-export type RenderText = (text: string) => ReactNode
+type RenderText = (text: string) => ReactNode
 
 /** Builds React elements from a markdown-it token stream, block or inline. */
 function render(tokens: Token[], renderText?: RenderText): ReactNode[] {
@@ -216,7 +216,7 @@ function element(open: Token, children: ReactNode[], key: number): ReactNode {
   }
 }
 
-export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
+function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])

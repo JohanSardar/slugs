@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "apps/start.ts",
+    "apps/postgres.ts",
+    "apps/api/main.ts",
+    "apps/worker/main.ts",
+    "apps/web/{main,PairInstance}.tsx",
+    "apps/desktop/{main,preload,notices,folders}.ts",
+    "apps/web/{index,desktop}.html",
+    "evals/*.ts",
+    "scripts/*.ts",
+    "packages/machines/{cli,relay,tunnel,bonjour,link}.ts",
+    "packages/connectors/api/*.ts"
+  ],
+  "project": ["apps/**/*.{ts,tsx}", "packages/**/*.ts", "scripts/**/*.ts", "evals/**/*.ts"],
+  "vite": { "config": "apps/web/vite.config.ts" },
+  "ignoreDependencies": ["prettier", "lightningcss"]
+}

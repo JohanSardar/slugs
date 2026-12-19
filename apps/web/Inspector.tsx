@@ -34,7 +34,7 @@ export const surface = ({ view, id, stamp }: Panel) =>
     : profileTabs.has(view)
       ? 'slug:' + (view === 'slug' ? (id ?? '').split('/')[0] : id)
       : stamp
-export const panelLink = (panel: Panel, chat: string) =>
+const panelLink = (panel: Panel, chat: string) =>
   location.origin +
   '/?' +
   new URLSearchParams({ panel: panel.view, detail: panel.id ?? '' }) +

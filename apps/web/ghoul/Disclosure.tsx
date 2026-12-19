@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 
-export interface DisclosureProps {
+interface DisclosureProps {
   summary: ReactNode
   children: ReactNode
   defaultOpen?: boolean
