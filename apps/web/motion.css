@@ -113,13 +113,6 @@
   animation: rk-fade-in var(--motion-fast) var(--ease-out);
 }
 
-/* New messages rise into the conversation as they arrive (Chat.tsx marks them).
-   History that was already there when the conversation opened stays still. */
-.rk-app :is(.rk-message[data-enter], .rk-live) {
-  animation: rk-enter var(--motion-view) var(--ease-out);
-  transform-origin: 50% 100%;
-}
-
 /* Menus, dropdowns and popovers grow from their trigger (Ghoul's anchor sets the
    origin on the side they open from) and shrink away when they close. */
 .rk-app :is(.gh-menu, .gh-popover) {
