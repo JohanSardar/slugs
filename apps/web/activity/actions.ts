@@ -102,14 +102,8 @@ export function describeAction(
       return typeof args?.action === 'string' ? `Manage work · ${args.action}` : 'Manage work'
     case 'present':
       return 'Add formatted card'
-    case 'remember':
-      return Array.isArray(args?.replaces) && args.replaces.length
-        ? 'Update memory'
-        : 'Save to memory'
-    case 'forget':
-      return 'Forget memory'
-    case 'save_routine_note':
-      return 'Save routine note'
+    case 'memory':
+      return !args?.body ? 'Forget memory' : args.replaces ? 'Update memory' : 'Save to memory'
     case 'schedule':
       return typeof args?.title === 'string' ? `Save routine · ${args.title}` : 'Save routine'
     case 'stay_quiet':
@@ -118,8 +112,6 @@ export function describeAction(
       return typeof args?.tool === 'string'
         ? `Inspect tool · ${connectionAction(connection, args.tool)}`
         : 'Inspect connected tool'
-    case 'review':
-      return 'Record review'
     case 'use': {
       const name = op ?? (typeof args?.tool === 'string' ? args.tool : undefined)
       return (

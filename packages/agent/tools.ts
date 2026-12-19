@@ -417,14 +417,6 @@ export function makeTools(
       )
     }
   }
-  if (j.kind === 'routine') {
-    add(
-      'save_routine_note',
-      'Leave comparison data for the next check of this routine. A new note replaces the previous one.',
-      z.object({ note: text }),
-      async () => ({ value: { saved: true } }),
-    )
-  }
   if (j.kind === 'routine' || returnedResult(j)) {
     add(
       'stay_quiet',
