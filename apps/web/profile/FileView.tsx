@@ -1,5 +1,4 @@
-import { useLayoutEffect, useMemo, useState } from 'react'
-import MarkdownIt from 'markdown-it'
+import { useLayoutEffect, useState } from 'react'
 import { Button, Dialog, IconButton } from '@ghoul/ui'
 import { Eye, Pencil, Trash2 } from 'lucide-react'
 import type { Slug } from '../../../packages/contracts/index.ts'
@@ -7,9 +6,8 @@ import { describe, useApp } from '../client.ts'
 import { latestProfile, saveFailure, saveProfile } from './editor.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { PanelPage } from './PanelPage.tsx'
+import { Markdown } from '../rich/index.tsx'
 import { fileHint, fileTitle, isStandard, useFilePosition, useMind } from './mind.ts'
-
-const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
 /** One of a Slug's files: its personality or another document. */
 export function FileView({ slug, file }: { slug: Slug; file: string }) {
@@ -34,8 +32,6 @@ export function FileView({ slug, file }: { slug: Slug; file: string }) {
     if (Object.keys(next).every((name) => base.mind[name] === slug.mind[name]))
       update({ base: slug, drafts: next })
   }, [base, slug, drafts, saving, update])
-
-  const html = useMemo(() => (preview ? md.render(value || '_Empty._') : ''), [preview, value])
 
   function discard() {
     const next = { ...read().drafts }
@@ -145,8 +141,9 @@ export function FileView({ slug, file }: { slug: Slug; file: string }) {
             tabIndex={0}
             className="rk-pr-preview"
             aria-label={fileTitle(file)}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          >
+            <Markdown body={value || '_Empty._'} />
+          </article>
         ) : (
           <textarea
             {...position}
