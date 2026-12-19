@@ -5,7 +5,7 @@
 ## What the owner confirmed
 
 - Self-host on a VPS, keep local installation possible, and leave customer infrastructure for later. Owner and invited Members can have private and shared Rinks. Web and Electron share an interface. Native mobile shares logic. TypeScript and Pi remain good fits. A shared language still requires runtime checks of messages from other devices.
-- Peer Rinks stay available during delegated work. Helpers can nest. Questions go through the Rink. Approval cards can go directly to the person. Independent Checks precede completion. Self-repair is deferred. See [delegation](adr/0006-every-rink-delegates.md).
+- Peer Rinks stay available during delegated work. Helpers can nest. Questions go through the Rink. Approval cards can go directly to the person. Independent Checks precede completion. Self-repair is deferred.
 - The owner chose [conversation and parallel work](plan.md#conversation-and-parallel-work). Activity shows ongoing work. Needs you collects questions and approvals. Saved instructions can run on schedules or events. Personal to-dos belong in optional connected apps.
 - Editable personality and memory, searchable history, shared memory and optional memory providers. See the [confirmed sharing, approval and memory rules](plan.md#sharing-approvals-and-memory).
 - Auto is the default alongside Ask and Full access. Earlier proposed mandatory exceptions for money movement, instruction changes and first Machine use were not adopted as part of these modes. An unanswered approval waits and gets one nudge. Timing is unspecified.
@@ -78,4 +78,4 @@ These are background scenarios for design work. They do not block the first work
 5. How can a person redirect one of several active Runs from chat? See the [parallelism scenario](harness.md#4-main-flows).
 6. What should Forget remove from shared history and recoverable backups? What should still be visible after a restore?
 
-For later discussion, settle licensing details before accepting outside contributions. See [licensing intent](adr/0001-agpl-license.md). Hosting economics, marketplace safety and UI refinements depend on the answers above.
+For later discussion, settle licensing details before accepting outside contributions. Hosting economics, marketplace safety and UI refinements depend on the answers above.
