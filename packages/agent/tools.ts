@@ -305,6 +305,7 @@ export function makeTools(
           tool: v.tool,
           title: actionName(cap, catalog.find((e) => e.url === a.url)?.id ?? a.name),
           args: v.args,
+          ...(cap.fields && { fields: cap.fields }),
         }
         // Reads run. A change asks unless the owner turned asking off for this app,
         // and a tool the server marks destructive (or one saved before Slugs read that) always asks.

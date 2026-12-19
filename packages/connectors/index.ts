@@ -19,6 +19,8 @@ export type Capability = {
   title?: string
   description: string
   inputSchema: Record<string, unknown>
+  /** The input fields in the server's order. Saved as a list because stored JSON objects lose key order. */
+  fields?: string[]
   /** The server's annotations.readOnlyHint. */
   readOnly: boolean
   /** The server's annotations.destructiveHint. Absent on tools saved before Slugs read it. */
@@ -134,6 +136,7 @@ export async function discover(
             ...(label && { title: label }),
             description: description ?? '',
             inputSchema,
+            fields: Object.keys(inputSchema.properties ?? {}),
             readOnly: annotations?.readOnlyHint === true,
             destructive: annotations?.destructiveHint === true,
           })

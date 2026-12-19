@@ -30,6 +30,8 @@ export type ConnectorAction = {
   // The tool in plain words, for the owner's approval.
   title: string
   args: Record<string, unknown>
+  /** The tool's input fields in the server's order, so the approval reads as the app lists them. */
+  fields?: string[]
 }
 export type Action =
   | import('./remote.ts').RemoteAction

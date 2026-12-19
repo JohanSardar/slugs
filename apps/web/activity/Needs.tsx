@@ -94,34 +94,47 @@ function Action({
           typeof action.account === 'string' ? action.account : undefined,
         )
       : undefined
+  const fields = Array.isArray(action.fields) ? (action.fields as string[]) : []
+  const rank = (name: string) => {
+    const at = fields.indexOf(name)
+    return at < 0 ? fields.length : at
+  }
+  const entries = Object.entries(args ?? {})
+    .filter(([name, value]) => !(remote && name === 'op' && value === toolName))
+    .sort(([a], [b]) => rank(a) - rank(b))
+  // An id names a record for the app, not for a person. It stays reachable under Details.
+  const opaque = ([name]: [string, unknown]) => / ids?$/.test(' ' + words(name).toLowerCase())
+  const field = ([name, value]: [string, unknown]) => (
+    <div key={name}>
+      <dt>{words(name)}</dt>
+      <dd dir="auto">
+        {file && name === 'source' ? (
+          <FileVersion value={file} context="action" />
+        ) : edit && typeof value === 'string' && !opaque([name, value]) ? (
+          <textarea
+            className="rk-text act-edit"
+            aria-label={words(name)}
+            rows={1}
+            value={edits?.[name] ?? value}
+            onChange={(event) => edit(name, event.target.value)}
+          />
+        ) : (
+          <Value value={value} />
+        )}
+      </dd>
+    </div>
+  )
+  const details = entries.filter(opaque)
   return (
     <>
       {summary && <p className="act-action-target">{summary}</p>}
-      {args && Object.keys(args).length > 0 && (
-        <dl className="act-args">
-          {Object.entries(args)
-            .filter(([name, value]) => !(remote && name === 'op' && value === toolName))
-            .map(([name, value]) => (
-              <div key={name}>
-                <dt>{words(name)}</dt>
-                <dd dir="auto">
-                  {file && name === 'source' ? (
-                    <FileVersion value={file} context="action" />
-                  ) : edit && typeof value === 'string' ? (
-                    <textarea
-                      className="rk-text act-edit"
-                      aria-label={words(name)}
-                      rows={1}
-                      value={edits?.[name] ?? value}
-                      onChange={(event) => edit(name, event.target.value)}
-                    />
-                  ) : (
-                    <Value value={value} />
-                  )}
-                </dd>
-              </div>
-            ))}
-        </dl>
+      {entries.length > details.length && (
+        <dl className="act-args">{entries.filter((e) => !opaque(e)).map(field)}</dl>
+      )}
+      {details.length > 0 && (
+        <Fold name="Details">
+          <dl className="act-args">{details.map(field)}</dl>
+        </Fold>
       )}
     </>
   )
