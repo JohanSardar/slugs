@@ -254,13 +254,13 @@ function Details({
   function controls(preview?: string) {
     const label =
       busy === 'release'
-        ? 'Returning control…'
+        ? 'Returning…'
         : busy === 'take'
-          ? 'Taking control…'
+          ? 'Taking…'
           : busy === 'sleep'
             ? 'Putting to sleep…'
             : control
-              ? 'You’re in control'
+              ? 'In control'
               : c.control
                 ? (holder?.name ?? 'Another device') + ' has control'
                 : preview
@@ -278,11 +278,11 @@ function Details({
           <Button
             size="small"
             variant="quiet"
-            title="Stop controlling this computer"
+            title="Hand control back to the Rink"
             aria-disabled={!!busy}
             onClick={() => !busy && change('release')}
           >
-            Stop
+            Hand back
           </Button>
         ) : (
           preview && (
