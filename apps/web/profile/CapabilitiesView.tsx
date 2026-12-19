@@ -47,13 +47,15 @@ export function CapabilitiesView({ rink }: { rink: Rink }) {
           summary={c.name}
           trailing={[
             c.error && 'Needs attention',
-            c.askFirst ? 'Asks before changes' : 'Asks before destructive changes',
             c.capabilities.length + (c.capabilities.length === 1 ? ' tool' : ' tools'),
           ]
             .filter(Boolean)
             .join(' · ')}
         >
           {c.error && <p className="rk-pr-hint">{c.error}</p>}
+          <p className="rk-pr-hint">
+            {c.askFirst ? 'Asks before any change.' : 'Asks before destructive changes.'}
+          </p>
           {c.capabilities.length > 0 && (
             <ul>
               {c.capabilities.map((t) => (
