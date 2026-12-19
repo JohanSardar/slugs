@@ -11,6 +11,7 @@ export async function localDatabase() {
   const server = new EmbeddedPostgres({
     databaseDir,
     port,
+    // The cluster's bootstrap role keeps its former name: existing clusters were created with it.
     user: 'rinkie',
     password,
     authMethod: 'scram-sha-256',
