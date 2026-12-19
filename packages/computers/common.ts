@@ -1,4 +1,5 @@
-/** The label or metadata key every Computer carries, checked before reconnecting. */
+/** The label or metadata key every Computer carries, checked before reconnecting. Existing
+ * Computers carry it under the former name, so it keeps that name. */
 export const COMPUTER_TAG = 'rinkie.computer'
 
 /** Thrown when a Computer to resume no longer exists or is not one of ours. Never replaced silently. */
