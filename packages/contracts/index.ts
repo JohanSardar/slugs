@@ -95,7 +95,6 @@ export type Run = {
   origin: string | null
   kind: 'chat' | 'helper' | 'routine'
   routine?: string | null
-  occurrence?: string | null
   quiet?: boolean
   routing?: boolean
   computer?: string | null

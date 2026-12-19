@@ -231,7 +231,7 @@ export function snapshot(db: DB, device: string) {
            ${streamColumns},
            (select instruction from revisions v where v.run=r.id and v.revision=r.revision) correction,
            r.payload ? 'routing' routing, r.payload->>'computer' computer,
-           r.payload->>'routine' routine, r.payload->>'occurrence' occurrence,
+           r.payload->>'routine' routine,
            ((r.kind='routine' or r.payload ? 'followup') and r.state='done' and
             exists(select from effects e where e.run=r.id and e.revision=r.revision and e.tool='stay_quiet' and e.state='done')
             and not exists(select from deliveries d where d.run=r.id and d.revision=r.revision)) quiet,
