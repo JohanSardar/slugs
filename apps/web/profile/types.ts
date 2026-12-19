@@ -1,5 +1,5 @@
 import { rinkName } from '../../../packages/contracts/identity.ts'
-import type { InstanceState, Mind, Mode, Rink } from '../../../packages/contracts/index.ts'
+import type { InstanceState, Mind, Rink } from '../../../packages/contracts/index.ts'
 
 export type RinkSnapshot = {
   name: string
@@ -10,7 +10,6 @@ export type RinkSnapshot = {
   helper_model: string | null
   fallbacks: string[]
   auto_models?: string[]
-  mode: Mode
   mind: Mind
 }
 
@@ -78,7 +77,6 @@ export function rinkToSnapshot(rink: Rink): RinkSnapshot {
     helper_model: rink.helper_model,
     fallbacks: [...rink.fallbacks],
     auto_models: [...rink.auto_models],
-    mode: rink.mode,
     mind: { ...rink.mind },
   }
 }

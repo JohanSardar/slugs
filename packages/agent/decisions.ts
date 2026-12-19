@@ -8,15 +8,13 @@ import type { RinkProposal } from '../contracts/teach.ts'
 import type { Action } from '../tools/connections.ts'
 
 export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
-  const op = 'op' in action.args ? action.args.op : undefined
+  // A connected app's tool, or a write to a Machine folder.
   const question =
     'title' in action
       ? 'Allow “' + action.title + '” in ' + action.label + '?'
-      : op === 'write_text'
-        ? 'Write a file to ' + action.label + '?'
-        : op === 'export'
-          ? 'Copy a Library file to ' + action.label + '?'
-          : 'Allow ' + action.tool + ' on ' + action.label + '?'
+      : action.tool === 'export'
+        ? 'Copy a Library file to ' + action.label + '?'
+        : 'Write a file to ' + action.label + '?'
   return ask(tx, j, call, question, action)
 }
 

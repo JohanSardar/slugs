@@ -7,7 +7,7 @@ import type { ask } from './decisions.ts'
 import type { registry } from './effects.ts'
 import type { Job } from './work.ts'
 
-type Profile = Pick<Rink, 'id' | 'name' | 'mark' | 'revision' | 'mode' | 'mind'>
+type Profile = Pick<Rink, 'id' | 'name' | 'mark' | 'revision' | 'mind'>
 
 const text = z.string().trim().min(1)
 const change = z.strictObject({
@@ -26,17 +26,13 @@ const change = z.strictObject({
       }),
     )
     .optional(),
-  review: z
-    .boolean()
-    .optional()
-    .describe('For self edits, request a preview when asked or uncertain in Auto.'),
 })
 
 // Serialize with manual edits. A new Rink is created from the author's chat only.
 async function profiles(tx: Tx, j: Job) {
   if (j.kind !== 'chat' || j.parent || !j.origin) return
   const rows = await tx.all<Profile>(
-    `select r.id,r.name,r.mark,r.revision,r.mode,r.mind
+    `select r.id,r.name,r.mark,r.revision,r.mind
        from rinks r join chats c on c.id=$2 and c.members=array[$1::text]
        join messages m on m.chat=c.id and m.id=$3 and m.role='user'
        where c.kind in ('main','chat') and not c.temporary and r.id=$1
@@ -99,7 +95,7 @@ export function registerTeach(
     return
   add(
     'configure_rink',
-    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. The owner reviews creation. Self edits follow your mode. Permissions are outside this tool.',
+    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. The owner reviews creation and edits to other Rinks. Permissions are outside this tool.',
     change,
     async (tx, v, call) => {
       if (v.target === 'new' && !v.name) throw new Problem('Provide a name for the new Rink.')
@@ -144,7 +140,7 @@ export function registerTeach(
       }
       if (subject.kind === 'edit' && !proposal.rename && !files.length)
         throw new Problem('Supply a new name or changed files. This tool cannot grant access.')
-      if (v.target !== 'self' || target.mode === 'ask' || v.review) {
+      if (v.target !== 'self') {
         const question =
           subject.kind === 'new' ? 'Create ' + subject.name + '?' : 'Apply these changes?'
         return request(tx, j, call, question, proposal)

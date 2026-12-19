@@ -6,7 +6,6 @@ import {
 import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { send, ConnectorError, authenticationError } from './http.ts'
-import { ReviewRequired } from '../access/handoff.ts'
 
 // A remote MCP server over Streamable HTTP, with the access token from its sign-in.
 export type Connection = {
@@ -96,7 +95,7 @@ async function guarded<T>(
     return result
   } catch (error) {
     if (signal?.aborted) throw new DOMException('Connector cancelled', 'AbortError')
-    if (error instanceof ConnectorError || error instanceof ReviewRequired) throw error
+    if (error instanceof ConnectorError) throw error
     if (error instanceof StreamableHTTPError && error.code === 401)
       throw authenticationError('The MCP server', connection.token)
     throw new ConnectorError(

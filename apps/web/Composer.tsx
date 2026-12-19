@@ -37,14 +37,13 @@ import {
   Quote,
   Scan,
   Settings2,
-  ShieldCheck,
   Square,
   X,
 } from 'lucide-react'
 import type { EditorView } from 'prosemirror-view'
 import { type Chat, type Rink, type Run, type Submission } from '../../packages/contracts/index.ts'
 import { Surface } from './appearance/Surface.tsx'
-import { api, describe, deviceZone, post, submitMessage, useApp } from './client.ts'
+import { describe, deviceZone, post, submitMessage, useApp } from './client.ts'
 import {
   editor,
   type ComposerPort,
@@ -83,10 +82,8 @@ import './composer.css'
 const pinNames = {
   computer: 'Computer',
   library: 'Library',
-  mode: 'Approval mode',
   effort: 'Reasoning',
 }
-const modes = { auto: 'Auto', ask: 'Ask', full: 'Full access' } as const
 export function Composer({
   ref,
   chat,
@@ -118,7 +115,6 @@ export function Composer({
   const [pins, pin] = useLocal('rk:composer:pins', {
     computer: false,
     library: false,
-    mode: false,
     effort: false,
   })
   const [mention, suggest] = useState<ReturnType<typeof mentionAt>>()
@@ -508,15 +504,6 @@ export function Composer({
     }
   }, [key])
   const cancel = () => change({ reply: undefined })
-  const access = (Object.keys(modes) as (keyof typeof modes)[]).map((mode) => ({
-    label: modes[mode],
-    selected: mode === rink.mode,
-    onSelect: () => {
-      void api('rinks/' + rink.id, 'PATCH', { mode, revision: rink.revision })
-        .then(refresh)
-        .catch((e) => toast(describe(e)))
-    },
-  }))
   const reasoning = [
     {
       label: defaultReasoning,
@@ -633,17 +620,6 @@ export function Composer({
             panel: selectComputer,
           },
         ]),
-    ...(pins.mode
-      ? []
-      : [
-          {
-            label: 'Approval mode',
-            panelTitle: 'Approval mode for ' + rinkName(rink, state.rinks),
-            icon: <ShieldCheck />,
-            detail: modes[rink.mode],
-            panel: access,
-          },
-        ]),
   ]
   const plus: ActionMenuProps['items'] = target
     ? [...inserts, dictate, voice]
@@ -663,7 +639,7 @@ export function Composer({
       ]
   const showEffort = pins.effort && efforts.length > 0
   const rail =
-    !target && (pins.computer || !!selectedComputer || pins.library || pins.mode || showEffort)
+    !target && (pins.computer || !!selectedComputer || pins.library || showEffort)
   const microphone =
     typeof navigator.mediaDevices?.getUserMedia === 'function' &&
     typeof MediaRecorder !== 'undefined' &&
@@ -750,21 +726,6 @@ export function Composer({
               <Library size={18} />
               <span>Library</span>
             </Button>
-          )}
-          {pins.mode && (
-            <ActionMenu
-              size="small"
-              iconOnly={false}
-              label={'Approval mode for ' + rinkName(rink, state.rinks)}
-              trigger={
-                <>
-                  <ShieldCheck size={18} />
-                  <span>{modes[rink.mode]}</span>
-                  <ChevronDown size={12} data-chevron="" />
-                </>
-              }
-              items={access}
-            />
           )}
           {showEffort && (
             <ActionMenu

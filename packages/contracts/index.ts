@@ -1,5 +1,4 @@
 // Public wire types. Provider keys, raw tool transcripts and lease tokens stay on the Instance.
-export type Mode = 'auto' | 'ask' | 'full'
 export const mindFiles = [
   'SOUL.md',
   'AGENTS.md',
@@ -17,7 +16,6 @@ export type Rink = {
   mark: number
   model: string
   effort: string | null
-  mode: Mode
   helper_model: string | null
   fallbacks: string[]
   auto_models: string[]

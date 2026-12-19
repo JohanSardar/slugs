@@ -304,13 +304,8 @@ export function makeTools(
     )
     add(
       'use',
-      'Run the named tool on the selected account using its schema. The approval control handles confirmation, including in Ask mode.',
-      z.object({
-        account,
-        tool: text,
-        args: z.record(z.string(), z.unknown()),
-        review: z.boolean().optional().describe('Ask the owner to approve this call first.'),
-      }),
+      'Run the named tool on the selected account using its schema. Rinkie asks the owner before changes.',
+      z.object({ account, tool: text, args: z.record(z.string(), z.unknown()) }),
       async (tx, v, call) => {
         const { a, cap } = await inspect(tx, j, v.account, v.tool)
         const action = {
@@ -324,7 +319,7 @@ export function makeTools(
         if (!cap.readOnly) await reserveWrite(tx, j, call, a.grant_version)
         // Reads run. A change asks unless the owner turned asking off for this app,
         // and a tool the server marks destructive (or one saved before Rinkie read that) always asks.
-        if (!cap.readOnly && (a.mode === 'ask' || a.ask_first || cap.destructive !== false || v.review))
+        if (!cap.readOnly && (a.ask_first || cap.destructive !== false))
           return requestApproval(tx, j, call, action)
         return { action }
       },

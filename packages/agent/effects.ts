@@ -1,6 +1,4 @@
 import { isDeepStrictEqual } from 'node:util'
-import { ReviewRequired } from '../access/handoff.ts'
-import { requestApproval } from './decisions.ts'
 import { remoteCall } from '../tools/remote.ts'
 import { macCall } from '../tools/mac.ts'
 import { type AgentTool, type AgentToolResult } from '@earendil-works/pi-agent-core'
@@ -79,7 +77,6 @@ export async function perform(
   call: string,
   action: Action | LocalOperation,
   signal?: AbortSignal,
-  approved = false,
 ) {
   const sending = async (tx: Tx) => {
     const row = await tx.one(
@@ -93,20 +90,15 @@ export async function perform(
     await db.tx((tx) => guard(tx, j))
     if (typeof action === 'function') result = reply({ value: await action(signal) })
     else if (action.target === 'computer' || action.target === 'machine')
-      result = reply(await remoteCall(db, j, action, signal, approved))
+      result = reply(await remoteCall(db, j, action, signal))
     else if (action.target === 'capability') result = reply(await macCall(db, j, action, signal))
     else {
-      const value = await dispatch(db, j, action, signal, approved)
+      const value = await dispatch(db, j, action, signal)
       result = reply({
         value: { account: action.label, tool: action.tool, externalData: value },
       })
     }
   } catch (error) {
-    if (typeof action !== 'function' && !approved && error instanceof ReviewRequired)
-      return db.tx(async (tx) => {
-        await guard(tx, j)
-        return receipt(tx, j, call, reply(await requestApproval(tx, j, call, action)))
-      })
     result = failure(error)
   }
   return db.tx(async (tx) => {

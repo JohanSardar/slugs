@@ -4,11 +4,6 @@ import { useApp } from '../client.ts'
 import { Disclosure } from '../ghoul/index.ts'
 import { OpenView } from './Feedback.tsx'
 
-const modeText = {
-  ask: 'Asks before consequential actions.',
-  auto: 'Uses judgment about when to ask.',
-  full: 'Acts within granted permissions without asking.',
-} as const
 const computerState: Record<string, string> = {
   running: 'Running',
   sleeping: 'Asleep',
@@ -32,7 +27,6 @@ export function CapabilitiesView({ rink }: { rink: Rink }) {
     (c) => c.owner === rink.id || c.members.includes(rink.id),
   )
   const machines = app.state.machines.filter((m) => m.grants[rink.id])
-  const mode = rink.mode
   return (
     <section className="rk-pr-section rk-pr-capabilities" aria-label="What it can do now">
       <h3 className="rk-pr-section-title">Model</h3>
@@ -42,8 +36,6 @@ export function CapabilitiesView({ rink }: { rink: Rink }) {
           {selected ? 'Available' : 'Not in the model catalog. Add its provider in Models.'}
         </span>
       </div>
-      <h3 className="rk-pr-section-title">Approvals</h3>
-      <p className="rk-pr-hint">{modeText[mode]}</p>
       <h3 className="rk-pr-section-title">Accounts</h3>
       {granted.length === 0 && (
         <p className="rk-pr-hint">No connected accounts are shared with {rink.name}.</p>

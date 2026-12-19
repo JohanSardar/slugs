@@ -1,9 +1,6 @@
 import type { ClientRequest } from 'node:http'
 import { TLSSocket } from 'node:tls'
 
-// A write was prepared without review, but the owner has since enabled Ask.
-export class ReviewRequired extends Error {}
-
 // The guard calls send synchronously while the authorization is protected.
 export type Handoff = (send: () => void) => Promise<void>
 
