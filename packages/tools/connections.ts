@@ -50,7 +50,7 @@ const changedMail = () =>
 
 export type Action =
   | import('./remote.ts').RemoteAction
-  | import('./capabilities.ts').CapabilityAction
+  | import('./mac.ts').MacAction
   | {
       target?: 'connector'
       account: string

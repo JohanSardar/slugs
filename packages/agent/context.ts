@@ -11,7 +11,6 @@ import type { Chat, Rink, Message, Decision } from '../contracts/index.ts'
 import type { Job } from './work.ts'
 import { desktopRun, type DB, Problem } from '../db/index.ts'
 import { allowed } from '../tools/connections.ts'
-import { capabilityContext } from '../tools/capabilities.ts'
 import { readFileVersion } from '../library/index.ts'
 
 export const user = (content: UserMessage['content']): UserMessage => ({
@@ -310,7 +309,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       ...(a.error ? { problem: a.error } : {}),
     })),
     screens,
-    ...(await capabilitySlot(db, r.id)),
+    ...(await macSlot(db, r.id)),
     ...(j.payload.computer
       ? { selectedComputer: screens[0]?.id ?? 'Unavailable to this Rink' }
       : {}),
@@ -399,7 +398,11 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
   }
 }
 
-async function capabilitySlot(db: DB, rink: string) {
-  const capabilities = await capabilityContext(db, rink)
-  return Object.keys(capabilities).length ? { capabilities } : {}
+async function macSlot(db: DB, rink: string) {
+  const mac = await db.all(
+    `select id,name,control_grants->$1 control from machines
+     where link_secret is not null and jsonb_array_length(coalesce(control_grants->$1,'[]'))>0`,
+    [rink],
+  )
+  return mac.length ? { capabilities: { mac } } : {}
 }

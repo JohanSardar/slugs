@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { ReviewRequired } from '../access/handoff.ts'
 import { requestApproval } from './decisions.ts'
 import { remoteCall } from '../tools/remote.ts'
-import { capabilityCall } from '../tools/capabilities.ts'
+import { macCall } from '../tools/mac.ts'
 import { type AgentTool, type AgentToolResult } from '@earendil-works/pi-agent-core'
 import { z } from 'zod'
 import { guard, Stale, type Job } from './work.ts'
@@ -96,8 +96,7 @@ export async function perform(
     if (typeof action === 'function') result = reply({ value: await action(signal) })
     else if (action.target === 'computer' || action.target === 'machine')
       result = reply(await remoteCall(db, j, action, signal, approved))
-    else if (action.target === 'capability')
-      result = reply(await capabilityCall(db, j, action, signal, approved))
+    else if (action.target === 'capability') result = reply(await macCall(db, j, action, signal))
     else {
       const { value, commit } = await dispatch(db, j, action, signal, approved)
       const outcome = (saved?: FileRef) =>
