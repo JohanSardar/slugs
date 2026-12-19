@@ -4,11 +4,7 @@
 
 ## Rinkie appearance
 
-The [workspace study](design/workspace.md) connects the four groups of proposed screens and describes how to try them.
-
-Use the [appearance study](design/appearance.md) for the owner’s visual direction, contrast goals and theme import scope. The owner found the initial shell too circular. In the [updated shell](design/rinkie.html), keep the compact shape of Linear controls with a little extra height inspired by T3 Code. Use softly rounded rectangles for selected rows, messages, buttons and the composer across themes. Preserve touch space on phones. The December 15 walkthrough sets the current direction for the sidebar, chat header, compact composer and Rink profile.
-
-For each UI area, follow the [research and comparison guide](design/chat.md). Check recent Grok Bot releases and comparable agent interfaces for behavior, and use the relevant design references for general controls and layout.
+The [workspace study](design/workspace.md), [appearance study](design/appearance.md) and [chat study](design/chat.md) record the approved visual direction. The owner found the initial shell too circular. Keep the compact shape of Linear controls with a little extra height inspired by T3 Code. Use softly rounded rectangles for selected rows, messages, buttons and the composer across themes. Preserve touch space on phones. The December 15 walkthrough sets the current direction for the sidebar, chat header, compact composer and Rink profile.
 
 ### Desktop sizing and commands
 
@@ -30,13 +26,13 @@ Use Journal (B) by default. Keep messages left aligned, with compact connector l
 
 Keep the header to the conversation identity and profile control in an ordinary chat. Align messages, tables, hover actions and the composer to the same column. Keep the first line and mark in place as a reply streams and finishes. Follow new content if the reader was at the bottom. Otherwise preserve the reader’s place, including when switching chats. A file referenced in the reply needs only one representation of that version. Preserve separate versions and media previews.
 
-Show one live Helper summary in chat. Keep compact job links under the Rink and give each Helper a consistent colored icon across views. Activity shows current steps and opens history on demand. A report can use a wider reading pane. Preserve both the vertical position and the horizontal position of a wide table on return. See the [live activity study](design/chat.md#live-agent-activity-study).
+Show one live Helper summary in chat. Keep compact job links under the Rink and give each Helper a consistent colored icon across views. Activity shows current steps and opens history on demand. A report can use a wider reading pane. Preserve both the vertical position and the horizontal position of a wide table on return. See the [chat study](design/chat.md).
 
-The owner approved all three [parallel conversation layouts](design/chat.md#parallel-conversations). Keep Side, Tabs and Split available with independent drafts.
+The owner approved all three parallel conversation layouts. Keep Side, Tabs and Split available with independent drafts.
 
-Combine quick actions on hover or keyboard focus, a full menu beside the message and searchable commands for that same message. Keep the menu reachable by touch. See [message interactions](design/chat.md#message-interactions).
+Combine quick actions on hover or keyboard focus, a full menu beside the message and searchable commands for that same message. Keep the menu reachable by touch.
 
-The owner approved all three [rich response formats](design/chat.md#rich-responses). Story, Compare and Explore can coexist. See the [combined chat study](design/chat.md#combined-chat-study) for the remaining explorations.
+The owner approved all three rich response formats. Story, Compare and Explore can coexist.
 
 ### Commands and feedback
 
@@ -44,7 +40,7 @@ The owner rejected the small, accent-colored, underlined “Sharing settings” 
 
 ### Icons and logos
 
-The owner banned decorative frames around marks across the interface. Place the icon or logo directly on the row, card, menu, button or composer. Never give it an extra tile, badge, border, shadow or filled backplate. A button can show its own interaction state and a real photo can have a thumbnail. The [shell check](design/shell/check-icons.mjs) tests rendered examples.
+The owner banned decorative frames around marks across the interface. Place the icon or logo directly on the row, card, menu, button or composer. Never give it an extra tile, badge, border, shadow or filled backplate. A button can show its own interaction state and a real photo can have a thumbnail.
 
 Use the [Google Drive product mark](https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png) for native Drive actions. Only a successful receipt earns a completed action label. Keep the account and the exact request accessible from the action.
 
@@ -136,9 +132,7 @@ Routines use one form: title, prompt, model, conversation, time zone and a sched
 
 The owner rejected grey choice chips with a faint orange selection, repeated button bars under messages, the inline search and bookmark list, the nested thread composer, and the decorative voice waveform. Keep those patterns out of Rinkie. Let the answer explain the result first. Link the specific person, time, or update in context. Put search and thread tools in their own views. Use the same recognizable mark and color for a group member and their mentions. Keep secondary tools on the object they affect. Show the recipient and consequence when a person opens an approval.
 
-Run `npm run check:icons` in the [shell study](design/shell) for the rendered regression examples. The check covers the eight sample replies in their initial states. It rejects a recreated tinted time strip and permits the explicit approval step and an interactive photo.
-
-The owner banned inline names that sit above or below the surrounding sentence. Let the text set the baseline, center its icon independently and keep adjacent punctuation on that baseline. Align inline mentions and reply destinations with surrounding text. The group chat study checks the rendered baseline of names and following characters at desktop and phone widths.
+The owner banned inline names that sit above or below the surrounding sentence. Let the text set the baseline, center its icon independently and keep adjacent punctuation on that baseline. Align inline mentions and reply destinations with surrounding text.
 
 ### Appearance changes preserve structure
 
