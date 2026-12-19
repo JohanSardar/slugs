@@ -523,7 +523,8 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
     // journal's size. Reacquire its line or pin the new bottom on that commit.
     align()
     const observer = new ResizeObserver(align)
-    observer.observe(contentNode)
+    // The composer changes the journal’s bottom padding without resizing its content.
+    observer.observe(contentNode, { box: 'border-box' })
     observer.observe(log)
     if (anchor.current) observer.observe(anchor.current)
     return () => observer.disconnect()
