@@ -1,7 +1,7 @@
 import { Button } from '@ghoul/ui'
 import { CircleAlert, Play, Square } from 'lucide-react'
 import { useState } from 'react'
-import type { ExecResult } from '../../../packages/computers/providers.ts'
+import type { ExecResult } from '../../../packages/computers/common.ts'
 import { explain, operate } from './io.ts'
 
 type Execution = { command: string } & (ExecResult | { error: string })

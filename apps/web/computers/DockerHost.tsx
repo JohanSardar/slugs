@@ -86,7 +86,7 @@ export function DockerHost({
         {pending
           ? 'Connecting…'
           : status?.ready
-            ? status.host?.replace(/^ssh:\/\//, '') || 'This Mac'
+            ? status.host?.replace(/^ssh:\/\//, '') || 'This Instance'
             : (status?.note ?? (error || 'Checking host…'))}
       </span>
       {ready ? (
@@ -110,7 +110,7 @@ export function DockerHost({
               label="Docker location"
               value={remote ? 'remote' : 'local'}
               options={[
-                { value: 'local', label: 'This Mac' },
+                { value: 'local', label: 'This Instance' },
                 { value: 'remote', label: 'Remote VPS' },
               ]}
               onChange={(value) => {

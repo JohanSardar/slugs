@@ -15,8 +15,6 @@ import {
   clipboard,
 } from '../../packages/computers/service.ts'
 
-const provider = z.enum(['e2b', 'daytona', 'docker'])
-
 const run = promisify(execFile)
 
 function sshHost(value: string) {
@@ -29,7 +27,7 @@ async function dockerSetup(signal: AbortSignal) {
   const target = dockerHost()
   // An externally configured endpoint may contain credentials.
   const host = target && sshHost(target) ? target : null
-  const name = host ? host.slice(6) : target ? 'the configured host' : 'this Mac'
+  const name = host ? host.slice(6) : target ? 'the configured host' : 'this Instance'
   try {
     const { stdout } = await run('docker', ['version', '--format', '{{.Server.Version}}'], {
       env: dockerEnv(target),
@@ -45,7 +43,7 @@ async function dockerSetup(signal: AbortSignal) {
       }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT')
-      return { ready: false, host, note: 'Docker isn’t installed on this Mac.' }
+      return { ready: false, host, note: 'Docker isn’t installed on this Instance.' }
   }
   return { ready: false, host, note: `Couldn’t reach Docker on ${name}.` }
 }
@@ -72,28 +70,12 @@ export function computerRoutes(app: App, db: DB) {
     }
     return c.json(await dockerSetup(c.req.raw.signal))
   })
-  app.get('/api/computers/setup/:provider', async (c) => {
-    const location = provider.parse(c.req.param('provider'))
-    if (location === 'docker') return c.json(await dockerSetup(c.req.raw.signal))
-    if (location === 'e2b')
-      return c.json({
-        note: process.env.E2B_API_KEY
-          ? 'This Instance has an E2B API key.'
-          : 'Add an E2B API key to this Instance.',
-      })
-    const { DAYTONA_API_KEY, DAYTONA_JWT_TOKEN, DAYTONA_ORGANIZATION_ID } = process.env
-    return c.json({
-      note:
-        DAYTONA_API_KEY || (DAYTONA_JWT_TOKEN && DAYTONA_ORGANIZATION_ID)
-          ? 'This Instance has Daytona credentials.'
-          : 'Add a Daytona API key or a JWT and organization ID to this Instance.',
-    })
-  })
+  app.get('/api/computers/setup/docker', async (c) => c.json(await dockerSetup(c.req.raw.signal)))
   app.post('/api/computers', async (c) => {
     const v = settings
       .extend({
         owner: z.string(),
-        location: provider,
+        location: z.literal('docker').optional(),
         id: z.string().optional(),
         request: z.uuid().optional(),
       })

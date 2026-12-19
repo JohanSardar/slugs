@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Operation } from '../../../packages/computers/service.ts'
-import type { ExecResult, Entry } from '../../../packages/computers/providers.ts'
+import type { ExecResult, Entry } from '../../../packages/computers/common.ts'
 import { describe, post, upload, useApp } from '../client.ts'
 
 export type { Computer } from '../../../packages/contracts/index.ts'
