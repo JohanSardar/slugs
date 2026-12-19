@@ -55,13 +55,20 @@ export async function withMcp<T>(
       // tools/call hands the requested operation to the server.
       const guard = connection.handoff
       const rpc = guard && typeof init.body === 'string' ? JSON.parse(init.body) : undefined
-      return send(
-        url,
-        connection.token,
-        { ...init, signal: AbortSignal.any(signals) },
-        local,
-        guard ? (send) => guard(send, rpc?.method === 'tools/call') : undefined,
-      )
+      const resend = init.method === 'POST' && new Headers(init.headers).has('mcp-session-id')
+      for (let left = resend ? 5 : 0; ; left--) {
+        const response = await send(
+          url,
+          connection.token,
+          { ...init, signal: AbortSignal.any(signals) },
+          local,
+          guard ? (send) => guard(send, rpc?.method === 'tools/call') : undefined,
+        )
+        // 404 refuses the session before running the request. Some services keep a
+        // session on only one of their machines, and a fresh socket can reach it.
+        if (response.status !== 404 || !left) return response
+        await response.body?.cancel().catch(() => {})
+      }
     },
   })
   const client = new Client({ name: 'rinkie', version: '0.1.0' }, { capabilities })

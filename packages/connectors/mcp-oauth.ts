@@ -27,7 +27,15 @@ export type McpClient = {
 }
 export type McpSignIn =
   | { open: true }
-  | { open?: false; url: string; verifier: string; scopes: string[]; client: McpClient }
+  | {
+      open?: false
+      url: string
+      verifier: string
+      // The callback registered with this service. The code exchange must repeat it.
+      redirect: string
+      scopes: string[]
+      client: McpClient
+    }
 
 const local = (url: URL) =>
   process.env.RINKIE_LOCAL_MCP_URLS?.split(',').some((entry) => entry.trim() === url.href) ?? false
@@ -119,8 +127,21 @@ export function clientMetadata(origin: string) {
   }
 }
 
+// Describes Rinkie to services that identify an app by a public address. A local
+// Instance has none, so every local Instance shares this one.
+const localClient = 'https://rinkie.vercel.app/oauth/client.json'
+
+// Most services that accept only one loopback name accept localhost, so offer it first.
+function callbacks(redirect: string, answers: (host: string) => boolean) {
+  const url = new URL(redirect)
+  return ['localhost', '127.0.0.1'].flatMap((name) => {
+    url.hostname = name
+    return answers(url.host) ? [url.href] : []
+  })
+}
+
 // Prefer an operator's registered client, then dynamic registration, then a
-// Client ID Metadata Document when this Instance has a public HTTPS origin.
+// Client ID Metadata Document: the Instance's own on HTTPS, the shared one on loopback.
 export async function mcpSignIn(
   serverUrl: string,
   redirect: string,
@@ -130,6 +151,8 @@ export async function mcpSignIn(
     catalog?: string
     // Registration is known to be limited to clients the vendor approved.
     approvedOnly?: boolean
+    // Whether this Instance receives requests for a host.
+    answers: (host: string) => boolean
     signal?: AbortSignal
   },
 ): Promise<McpSignIn> {
@@ -171,29 +194,39 @@ export async function mcpSignIn(
   const origin = new URL(redirect).origin
   let client = operatorClient(options.catalog)
   // A public client with PKCE, unless the server only issues confidential clients.
+  // Then use the secret method it lists first: some list a second one they reject.
   const methods = metadata.token_endpoint_auth_methods_supported
   const method =
     !methods || methods.includes('none')
       ? 'none'
-      : (['client_secret_basic', 'client_secret_post'].find((m) => methods.includes(m)) ?? 'none')
+      : (methods.find((m) => ['client_secret_basic', 'client_secret_post'].includes(m)) ?? 'none')
+  const loopback = /^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(origin)
+  const offered = loopback ? callbacks(redirect, options.answers) : [redirect]
   let refused = false
   if (!client && metadata.registration_endpoint && !options.approvedOnly)
-    client = await registerClient(issuer, {
-      metadata,
-      fetchFn,
-      scope,
-      clientMetadata: {
-        client_name: 'Rinkie',
-        redirect_uris: [redirect],
-        grant_types: ['authorization_code', 'refresh_token'],
-        response_types: ['code'],
-        token_endpoint_auth_method: method,
-      },
-    }).catch(() => {
-      signal?.throwIfAborted()
-      refused = true
-      return undefined
-    })
+    for (const callback of offered) {
+      client = await registerClient(issuer, {
+        metadata,
+        fetchFn,
+        scope,
+        clientMetadata: {
+          client_name: 'Rinkie',
+          // OpenID Connect registration assumes a web app and refuses a loopback callback.
+          ...(loopback && { application_type: 'native' }),
+          redirect_uris: [callback],
+          grant_types: ['authorization_code', 'refresh_token'],
+          response_types: ['code'],
+          token_endpoint_auth_method: method,
+        },
+      }).catch(() => {
+        signal?.throwIfAborted()
+        refused = true
+        return undefined
+      })
+      if (!client) continue
+      redirect = callback
+      break
+    }
   const https = origin.startsWith('https:')
   if (
     !client &&
@@ -202,6 +235,10 @@ export async function mcpSignIn(
     redirect === new URL('/oauth/callback', origin).href
   )
     client = { client_id: clientMetadataUrl(origin) }
+  if (!client && metadata.client_id_metadata_document_supported && loopback) {
+    client = { client_id: localClient }
+    redirect = offered[0]
+  }
   if (!client)
     throw new ConnectorError(
       metadata.client_id_metadata_document_supported && !https
@@ -228,9 +265,13 @@ export async function mcpSignIn(
   }).catch(() => {
     throw new ConnectorError(service + ' does not support a secure sign-in that Rinkie can use.')
   })
+  // The SDK appends its prompt even when the service's address already has one.
+  const prompt = authorizationUrl.searchParams.getAll('prompt').at(-1)
+  if (prompt) authorizationUrl.searchParams.set('prompt', prompt)
   return {
     url: authorizationUrl.href,
     verifier: codeVerifier,
+    redirect,
     scopes,
     client: { server: server.href, issuer, metadata, client, resource },
   }

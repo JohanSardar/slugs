@@ -129,6 +129,7 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
         state,
         catalog: entry?.id,
         approvedOnly: entry?.auth === 'registered',
+        answers: (host) => !!addressOf(host),
         signal,
       }).catch(connectorFailure)
       if (signIn.open) {
@@ -158,7 +159,7 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
         target,
         state,
         verifier: signIn.verifier,
-        redirect,
+        redirect: signIn.redirect,
         controller,
       })
       return c.json({ id: key, url: signIn.url, scopes: signIn.scopes })
