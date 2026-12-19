@@ -1,4 +1,4 @@
-import { hasSetupAccess } from '../contracts/connections.ts'
+import { offersSetupAction } from '../contracts/connections.ts'
 import { catalog } from '../connectors/catalog.ts'
 import type { ChatSetup } from '../contracts/index.ts'
 import { type Tx, Problem } from '../db/index.ts'
@@ -70,9 +70,7 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
     setup.kind === 'custom' ||
     (setup.kind === 'account' ? account.id === setup.id : account.url === app?.url)
   if (!matches) throw new Problem('Choose a connected account for ' + setup.label + '.', 409)
-  if (setup.write && account.grants[j.slug] !== 'write')
-    throw new Problem('Read and write access is still required for this request.', 409)
-  if (!hasSetupAccess(account, j.slug, setup))
+  if (!offersSetupAction(account, setup))
     throw new Problem(
       'This sign-in doesn’t grant the requested action. Check the app’s permissions.',
       409,

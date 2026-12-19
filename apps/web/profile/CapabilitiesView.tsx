@@ -13,7 +13,7 @@ const computerState: Record<string, string> = {
 
 /**
  * What this Slug can do right now. Each line comes from the same facts the
- * server enforces: account grants, each tool's read-only flag, approval
+ * server enforces: account access, each tool's read-only flag, approval
  * settings, Computer access and state, and the model catalog.
  */
 export function CapabilitiesView({ slug }: { slug: Slug }) {
@@ -21,7 +21,7 @@ export function CapabilitiesView({ slug }: { slug: Slug }) {
   // Saved settings, not an unsaved draft: this is what runs now.
   const model = slug.model
   const selected = app.models.find((m) => m.id === model)
-  const granted = app.state.connections.filter((c) => c.grants[slug.id])
+  const granted = app.state.connections.filter((c) => c.grants.includes(slug.id))
   const others = app.state.connections.length - granted.length
   const computers = app.state.computers.filter(
     (c) => c.owner === slug.id || c.members.includes(slug.id),
