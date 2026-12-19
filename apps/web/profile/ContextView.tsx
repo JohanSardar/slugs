@@ -1,6 +1,6 @@
 import { computerName } from '../computers/name.ts'
 import { conversationKind } from '../conversationKind.ts'
-import { Segmented, Select } from '../ghoul/index.ts'
+import { Select } from '../ghoul/index.ts'
 import { SearchPicker } from '../settings/SearchPicker.tsx'
 import { ProfileNotice } from './Feedback.tsx'
 import { useEffect, useId, useMemo, useState } from 'react'
@@ -39,7 +39,6 @@ export function ContextView({ rink }: ContextViewProps) {
 
   const [source, setSource] = useState<'live' | string>('live')
   const [chatId, setChatId] = useState<string>(defaultChat?.id ?? '')
-  const [runKind, setRunKind] = useState<'chat' | 'routine'>('chat')
   const [showPrompt, setShowPrompt] = useState(true)
   const [showRawData, setShowRawData] = useState(false)
 
@@ -89,11 +88,7 @@ export function ContextView({ rink }: ContextViewProps) {
   )
   const chatKind = selectedChat ? conversationKind(selectedChat) : 'main'
 
-  const groupRequest = runKind === 'chat' && selectedChat.members.length > 1
-  const live = useMemo(
-    () => instructions(rink, chatKind, runKind, false, groupRequest),
-    [rink, chatKind, runKind, groupRequest],
-  )
+  const prompt = useMemo(() => instructions(rink), [rink])
 
   const modelOption = useMemo(
     () => app.models.find((m) => m.id === rink.model) ?? null,
@@ -183,15 +178,6 @@ export function ContextView({ rink }: ContextViewProps) {
                 }))}
               />
             )}
-            <Segmented
-              label="Turn kind"
-              value={runKind}
-              onChange={setRunKind}
-              options={[
-                { value: 'chat', label: 'Chat turn' },
-                { value: 'routine', label: 'Routine turn' },
-              ]}
-            />
           </div>
 
           {/* Model & authorization summary */}
@@ -227,8 +213,8 @@ export function ContextView({ rink }: ContextViewProps) {
             <div className="rk-pr-kv">
               <span className="rk-pr-kv-key">Prompt size</span>
               <span className="rk-pr-kv-val">
-                {live.prompt.length.toLocaleString()} chars (~
-                {Math.max(1, Math.round(live.prompt.length / 4)).toLocaleString()} tokens)
+                {prompt.length.toLocaleString()} chars (~
+                {Math.max(1, Math.round(prompt.length / 4)).toLocaleString()} tokens)
               </span>
             </div>
           </section>
@@ -241,16 +227,9 @@ export function ContextView({ rink }: ContextViewProps) {
             <div>
               {mindFiles.map((file) => {
                 const body = rink.mind[file] ?? ''
-                const inScope = live.sections.includes(file)
-                let status: string
-                if (!inScope) {
-                  status =
-                    file === 'HEARTBEAT.md' ? 'Routine turns only' : `Omitted in ${chatKind} chat`
-                } else if (!body.trim()) {
-                  status = 'Empty'
-                } else {
-                  status = `Included · ${body.length.toLocaleString()} chars`
-                }
+                const status = body.trim()
+                  ? `Included · ${body.length.toLocaleString()} chars`
+                  : 'Empty'
                 return (
                   <div key={file} className="rk-pr-kv">
                     <span className="rk-pr-mono">{file}</span>
@@ -281,9 +260,7 @@ export function ContextView({ rink }: ContextViewProps) {
                   <>
                     {memoryInfo.own}
                     <br />
-                    {runKind === 'chat'
-                      ? 'Searchable and included automatically when they fit.'
-                      : 'Searchable, but not included automatically.'}
+                    Searchable, and included in chat turns when they fit.
                   </>
                 )}
               </span>
@@ -336,7 +313,7 @@ export function ContextView({ rink }: ContextViewProps) {
                 Assembled system prompt
               </Button>
             </div>
-            {showPrompt && <pre className="rk-pr-codeblock">{live.prompt}</pre>}
+            {showPrompt && <pre className="rk-pr-codeblock">{prompt}</pre>}
           </section>
         </div>
       ) : (
