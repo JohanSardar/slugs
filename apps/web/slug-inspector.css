@@ -338,27 +338,6 @@
   -webkit-app-region: no-drag;
 }
 
-.rk-slug-away > ul {
-  margin: 0 0 4px;
-  padding: 0 0 0 22px;
-  list-style: none;
-}
-.rk-slug-away > ul .rk-slug-row > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rk-slug-away > .rk-slug-row[aria-expanded='true'] > svg:last-child {
-  transform: rotate(90deg);
-}
-.rk-slug-away > .rk-slug-away-since {
-  margin: 0 0 0 22px;
-  padding: 2px 3px 4px;
-  color: var(--muted);
-  font-size: var(--gh-sm);
-}
-
 .rk-top [data-hub-toggle][aria-expanded='true'] {
   background: var(--selected);
   color: var(--ink);
