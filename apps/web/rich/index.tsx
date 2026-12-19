@@ -43,12 +43,12 @@ export function Rich({ card, selected, onChoose, onReference }: RichProps) {
     case 'booking':
       return <Booking card={card} />
     default: {
-      // A newer Instance may send a card this client does not know yet.
+      // A card from a newer Instance, or a retired one such as an old message draft.
       const title = (card as { title?: unknown }).title
       return typeof title === 'string' ? (
         <section className="rk-rich" data-type="unknown">
           <h3 className="rk-rich-title">{title}</h3>
-          <p className="rk-rich-empty">This result needs a newer version of Rinkie.</p>
+          <p className="rk-rich-empty">This version of Rinkie can’t show this card.</p>
         </section>
       ) : null
     }
