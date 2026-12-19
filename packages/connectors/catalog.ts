@@ -48,14 +48,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'adapter',
-    name: 'Adapter',
-    category: 'agents',
-    description: 'Find internal knowledge and context in Adapter Mind.',
-    url: 'https://api.adapter.com/v1/mcp/mind/http',
-    auth: 'oauth',
-  },
-  {
     id: 'adaption',
     name: 'Adaption',
     category: 'developer',
@@ -186,31 +178,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'allo',
-    name: 'Allo',
-    category: 'communication',
-    description:
-      'An AI receptionist that answers your calls, sends and reads texts, and manages contacts.',
-    url: 'https://mcp.withallo.com/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'alpaca-broker-api',
-    name: 'Alpaca Broker API',
-    category: 'finance',
-    description: "Connect to Alpaca's Broker API.",
-    url: 'https://broker-api.alpaca.markets/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'alpaca-trading-api',
-    name: 'Alpaca Trading API',
-    category: 'finance',
-    description: "Connect to Alpaca's Trading and Market Data APIs.",
-    url: 'https://api.alpaca.markets/mcp',
-    auth: 'oauth',
-  },
-  {
     id: 'ambrook',
     name: 'Ambrook',
     category: 'finance',
@@ -297,29 +264,12 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'arize',
-    name: 'Arize',
-    category: 'observability',
-    description:
-      'Add Arize AX observability to LLM applications — auto-instrumentation, trace export, dataset management, experiment workflows, prompt optimization, and deep linking via the ax CLI.',
-    url: 'https://api.arize.com/mcp',
-    auth: 'registered',
-  },
-  {
     id: 'artie',
     name: 'Artie',
     category: 'analytics',
     description: 'Artie real-time CDC pipelines via MCP',
     url: 'https://mcp.artie.com/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'asana',
-    name: 'Asana',
-    category: 'productivity',
-    description: 'Connect to an Asana workspace.',
-    url: 'https://mcp.asana.com/v2/mcp',
-    auth: 'registered',
   },
   {
     id: 'assemblyai',
@@ -370,14 +320,6 @@ export const catalog: CatalogEntry[] = [
     category: 'sales',
     description: 'Search and update CRM records, lists, notes, and tasks.',
     url: 'https://mcp.attio.com/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'auth0',
-    name: 'Auth0',
-    category: 'security',
-    description: 'Connect to Auth0’s management service for your tenant.',
-    url: 'https://mcp.auth0.com/mcp/management',
     auth: 'oauth',
   },
   {
@@ -440,14 +382,6 @@ export const catalog: CatalogEntry[] = [
       "Blackbird's MCP gets you access to book, reserve, and explore reservations via OpenTable, Resy, and SevenRooms.",
     url: 'https://concierge.api.blackbird.xyz/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'box',
-    name: 'Box',
-    category: 'productivity',
-    description: 'Search and manage files in Box and extract information with Box AI.',
-    url: 'https://mcp.box.com',
-    auth: 'registered',
   },
   {
     id: 'braintrust',
@@ -626,14 +560,6 @@ export const catalog: CatalogEntry[] = [
     description: 'Secure container images and hardened library dependencies powered by Chainguard.',
     url: 'https://console-api.enforce.dev/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'chargebee',
-    name: 'Chargebee',
-    category: 'finance',
-    description: 'Look up Chargebee billing APIs, webhooks and SDK examples.',
-    url: 'https://mcp.chargebee.com/mcp',
-    auth: 'registered',
   },
   {
     id: 'chatprd',
@@ -879,14 +805,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'd-b-risk-analytics',
-    name: 'D&B Risk Analytics',
-    category: 'operations',
-    description: 'Check business identities, screen counterparties and review risk alerts.',
-    url: 'https://agents.riskanalytics.dnb.com/mcp',
-    auth: 'registered',
-  },
-  {
     id: 'dadan',
     name: 'Dadan',
     category: 'communication',
@@ -972,38 +890,12 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'dnb-commercial-graph',
-    name: 'D&B Commercial Graph',
-    category: 'research',
-    description:
-      'Dun & Bradstreet empowers teams to execute workflows such as entity resolution, Sales & Marketing, Finance, Enterprise Master Data Management, Supply Chain, Compliance and more using relationship-aware business context from the D&B Commercial Graph™.',
-    url: 'https://plus.dnb.com/v2/mcp',
-    auth: 'registered',
-  },
-  {
-    id: 'docusign',
-    name: 'Docusign',
-    category: 'productivity',
-    description: 'Manage envelopes, templates, workflows, and agreements.',
-    url: 'https://mcp.docusign.com/mcp',
-    auth: 'registered',
-  },
-  {
     id: 'dropbox',
     name: 'Dropbox',
     category: 'productivity',
     description: 'Find, organize and save files in Dropbox.',
     url: 'https://mcp.dropbox.com/cursor_app_mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'easyship',
-    name: 'Easyship',
-    category: 'commerce',
-    description:
-      'Connect Easyship to compare rates, create shipments, buy labels, and track packages globally.',
-    url: 'https://mcp.easyship.com/mcp',
-    auth: 'registered',
   },
   {
     id: 'elevenlabs',
@@ -1021,15 +913,6 @@ export const catalog: CatalogEntry[] = [
     description:
       'Send email, run campaigns and automations, manage contacts and domains, fix deliverability.',
     url: 'https://api.emailit.com/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'engine',
-    name: 'Engine',
-    category: 'lifestyle',
-    description:
-      'Search and book hotels, shorten or cancel stays, and check support cases in Engine.',
-    url: 'https://mcp.engine.com/mcp',
     auth: 'oauth',
   },
   {
@@ -1135,14 +1018,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'figma',
-    name: 'Figma',
-    category: 'design',
-    description: 'The Figma MCP server brings Figma design context directly into your AI workflow.',
-    url: 'https://mcp.figma.com/mcp',
-    auth: 'oauth',
-  },
-  {
     id: 'firecrawl',
     name: 'Firecrawl',
     category: 'research',
@@ -1229,15 +1104,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'front',
-    name: 'Front',
-    category: 'operations',
-    description:
-      'Search conversations, draft and send replies, and manage tags, tasks, and inboxes.',
-    url: 'https://mcp.frontapp.com/mcp',
-    auth: 'registered',
-  },
-  {
     id: 'fullenrich',
     name: 'Fullenrich',
     category: 'sales',
@@ -1255,21 +1121,12 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'fyn',
-    name: 'FYN',
-    category: 'finance',
-    description:
-      'Read-only access to receipts, budgets and bank data for AI agents. The Free plan supports CSV and OFX imports. Live bank sync via Plaid requires Pro.',
-    url: 'https://mcp.fyn.fyi',
-    auth: 'oauth',
-  },
-  {
     id: 'gamma',
     name: 'Gamma',
     category: 'productivity',
     description: 'Generate presentations, documents, and webpages.',
     url: 'https://mcp.gamma.app/mcp',
-    auth: 'registered',
+    auth: 'oauth',
   },
   {
     id: 'gitbook',
@@ -1288,13 +1145,6 @@ export const catalog: CatalogEntry[] = [
       'Search public open-source code, documentation, metadata, vulnerabilities, changelogs, and examples.',
     url: 'https://mcp.githits.com',
     auth: 'oauth',
-  },
-  {
-    id: 'github',
-    name: 'GitHub',
-    category: 'devops',
-    description: 'List, read and create GitHub issues.',
-    service: 'github',
   },
   {
     id: 'gitlab',
@@ -1332,13 +1182,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'gmail',
-    name: 'Gmail',
-    category: 'communication',
-    description: 'Search, read and send mail.',
-    service: 'google',
-  },
-  {
     id: 'gojiberry-ai',
     name: 'Gojiberry AI',
     category: 'sales',
@@ -1353,28 +1196,6 @@ export const catalog: CatalogEntry[] = [
     description: 'Maintained golf course data for AI agents. 34,000+ courses, updated daily.',
     url: 'https://mcp.golfintelligence.com/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'gong',
-    name: 'Gong',
-    category: 'sales',
-    description: 'Pull account summaries, deal insights, and call briefs.',
-    url: 'https://mcp.gong.io/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'google-calendar',
-    name: 'Google Calendar',
-    category: 'productivity',
-    description: 'Read and add calendar events.',
-    service: 'google',
-  },
-  {
-    id: 'google-drive',
-    name: 'Google Drive',
-    category: 'productivity',
-    description: 'Search, download and upload Drive files.',
-    service: 'google',
   },
   {
     id: 'grafana-cloud',
@@ -1420,14 +1241,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'gumloop',
-    name: 'Gumloop',
-    category: 'productivity',
-    description: 'Connect to Gumloop’s hosted MCP service.',
-    url: 'https://mcp.gumloop.com/gumloop/mcp',
-    auth: 'oauth',
-  },
-  {
     id: 'guru',
     name: 'Guru',
     category: 'productivity',
@@ -1441,15 +1254,6 @@ export const catalog: CatalogEntry[] = [
     category: 'research',
     description: 'Discover, research, and enrich companies and people',
     url: 'https://mcp.api.harmonic.ai',
-    auth: 'oauth',
-  },
-  {
-    id: 'harness',
-    name: 'Harness',
-    category: 'devops',
-    description:
-      'AI-native interface to Harness CI/CD — create pipelines, debug failures, analyze costs, and manage 160+ resource types.',
-    url: 'https://mcp.harness.io/mcp',
     auth: 'oauth',
   },
   {
@@ -1510,14 +1314,6 @@ export const catalog: CatalogEntry[] = [
     description: 'Generate images and PDFs from HTML/CSS, live websites, and reusable templates.',
     url: 'https://mcp.hcti.io',
     auth: 'oauth',
-  },
-  {
-    id: 'hubspot',
-    name: 'HubSpot',
-    category: 'sales',
-    description: 'Search and update contacts, companies, deals, and tickets.',
-    url: 'https://mcp.hubspot.com/',
-    auth: 'registered',
   },
   {
     id: 'hugging-face',
@@ -1622,14 +1418,6 @@ export const catalog: CatalogEntry[] = [
       'Notes your team and their agents build on together: write, share, comment and edit.',
     url: 'https://www.jetpost.com/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'jobber',
-    name: 'Jobber',
-    category: 'operations',
-    description: 'Work with clients, requests, quotes, jobs, visits and invoices.',
-    url: 'https://mcp.getjobber.com/mcp',
-    auth: 'registered',
   },
   {
     id: 'jotform',
@@ -2008,15 +1796,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'mongodb',
-    name: 'MongoDB',
-    category: 'databases',
-    description:
-      'Connect to any MongoDB deployment (Community, Enterprise Advanced, local dev container via Atlas CLI or Atlas clusters) through a self-managed MongoDB MCP Server using your connection string.',
-    url: 'https://mcp.mongodb.com/',
-    auth: 'oauth',
-  },
-  {
     id: 'monid',
     name: 'Monid',
     category: 'research',
@@ -2055,14 +1834,6 @@ export const catalog: CatalogEntry[] = [
     category: 'developer',
     description: 'The official MCP Server for the Mux API',
     url: 'https://mcp.mux.com',
-    auth: 'oauth',
-  },
-  {
-    id: 'nansen',
-    name: 'Nansen',
-    category: 'analytics',
-    description: 'Analyze blockchain activity in Nansen.',
-    url: 'https://mcp.nansen.ai/ra/connector-curated/mcp',
     auth: 'oauth',
   },
   {
@@ -2133,13 +1904,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'onedrive',
-    name: 'OneDrive',
-    category: 'productivity',
-    description: 'Browse, download and upload OneDrive files.',
-    service: 'microsoft',
-  },
-  {
     id: 'onesignal',
     name: 'OneSignal',
     category: 'developer',
@@ -2189,15 +1953,6 @@ export const catalog: CatalogEntry[] = [
     description:
       'Read, search, create and edit Padlet boards: posts, sections, comments, settings and sharing.',
     url: 'https://mcp.padlet.com/',
-    auth: 'oauth',
-  },
-  {
-    id: 'pagerduty',
-    name: 'PagerDuty',
-    category: 'observability',
-    description:
-      "PagerDuty's official hosted MCP server: incidents, on-call, services, schedules and more.",
-    url: 'https://mcp.pagerduty.com/mcp',
     auth: 'oauth',
   },
   {
@@ -2252,15 +2007,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'pascal',
-    name: 'Pascal',
-    category: 'design',
-    description:
-      "Create, inspect, validate, and save editable 3D building scenes with Pascal's MCP server.",
-    url: 'https://editor.pascal.app/api/mcp',
-    auth: 'oauth',
-  },
-  {
     id: 'paybox',
     name: 'PayBox',
     category: 'finance',
@@ -2300,15 +2046,6 @@ export const catalog: CatalogEntry[] = [
     category: 'productivity',
     description: 'An AI concierge that turns static forms into adaptive AI conversations.',
     url: 'https://getperspective.ai/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'pga-play-golf',
-    name: 'PGA Play Golf',
-    category: 'lifestyle',
-    description:
-      "PGA's official MCP Server for all things golf-related. Find a coach, play golf, improve your game.",
-    url: 'https://mcp.pga.com/mcp',
     auth: 'oauth',
   },
   {
@@ -2431,14 +2168,6 @@ export const catalog: CatalogEntry[] = [
       'Turn any task into the right API calls: discover, evaluate, and integrate public APIs.',
     url: 'https://mcp.buildwithorbit.ai/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'power-bi',
-    name: 'Power BI',
-    category: 'analytics',
-    description: 'Browse Microsoft Power BI workspaces and render report pages.',
-    url: 'https://api.fabric.microsoft.com/v1/mcp/powerbi',
-    auth: 'registered',
   },
   {
     id: 'premierecopilot',
@@ -2619,14 +2348,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'render',
-    name: 'Render',
-    category: 'infrastructure',
-    description: 'Deploy, debug, and monitor applications on Render.',
-    url: 'https://mcp.render.com/mcp',
-    auth: 'registered',
-  },
-  {
     id: 'replit',
     name: 'Replit',
     category: 'design',
@@ -2680,30 +2401,12 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'rho',
-    name: 'Rho',
-    category: 'finance',
-    description:
-      'Tools for your business banking with Rho, including accounts, transactions, and more',
-    url: 'https://rhoapi.rho.co/mcp/v1',
-    auth: 'registered',
-  },
-  {
     id: 'riverside',
     name: 'Riverside',
     category: 'design',
     description:
       'Riverside podcast and recording platform. Browse recordings, search transcripts, manage content, and publish clips to YouTube, TikTok, and Instagram.',
     url: 'https://mcp.riverside.com/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'roadway',
-    name: 'Roadway',
-    category: 'marketing',
-    description:
-      "Ask Roadway's AI Coworkers about campaign performance, full-funnel metrics, CAC and payback, grounded in your own marketing data",
-    url: 'https://production.api.roadwayai.com/mcp',
     auth: 'oauth',
   },
   {
@@ -2766,23 +2469,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'sabre-mosaic-travel-connector',
-    name: 'Sabre Mosaic Travel Connector',
-    category: 'lifestyle',
-    description:
-      'The Sabre Mosaic Travel Connector lets you shop flights and hotels side by side, see what’s included, then book and manage the full trip in one place.',
-    url: 'https://mcp.partners.sabre.com/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'salesforce',
-    name: 'Salesforce',
-    category: 'sales',
-    description: 'Review deals, prospects and accounts in your Salesforce pipeline.',
-    url: 'https://api.salesforce.com/platform/mcp/v1/platform/headless-360',
-    auth: 'registered',
-  },
-  {
     id: 'sanity',
     name: 'Sanity',
     category: 'infrastructure',
@@ -2834,27 +2520,12 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'sharepoint',
-    name: 'SharePoint',
-    category: 'productivity',
-    description: 'Browse and transfer SharePoint document library files.',
-    service: 'microsoft',
-  },
-  {
     id: 'shipbook',
     name: 'Shipbook',
     category: 'observability',
     description: 'Debug production issues using Shipbook logs and Loglytics error insights.',
     url: 'https://api.shipbook.io/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'shopify',
-    name: 'Shopify',
-    category: 'commerce',
-    description: 'Create and manage your store with Shopify.',
-    url: 'https://setup.shopify.com/mcp',
-    auth: 'registered',
   },
   {
     id: 'shortsintel',
@@ -2874,35 +2545,12 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'similarweb',
-    name: 'Similarweb',
-    category: 'research',
-    description: 'Analyze website traffic, audiences, and competitors.',
-    url: 'https://mcp.similarweb.com',
-    auth: 'oauth',
-  },
-  {
     id: 'simmie',
     name: 'Simmie',
     category: 'sales',
     description:
       'Build sales roleplay simulations with scoring rubrics and shareable practice links.',
     url: 'https://mcp.simmie.ai/mcp',
-    auth: 'oauth',
-  },
-  {
-    id: 'slack',
-    name: 'Slack',
-    category: 'communication',
-    description: 'List public channels, read history and post messages.',
-    service: 'slack',
-  },
-  {
-    id: 'slash',
-    name: 'Slash',
-    category: 'finance',
-    description: 'Manage Slash accounts, transactions, invoices, bills and transfers.',
-    url: 'https://api.slash.com/mcp/v2',
     auth: 'oauth',
   },
   {
@@ -2922,14 +2570,6 @@ export const catalog: CatalogEntry[] = [
       'Manage Smartlead cold email: campaigns, leads, mailboxes, inbox replies and analytics.',
     url: 'https://mcp.smartlead.ai/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'smartsheet',
-    name: 'Smartsheet',
-    category: 'productivity',
-    description: 'Query and update sheets, rows, and workspaces.',
-    url: 'https://mcp.smartsheet.com/mcp',
-    auth: 'registered',
   },
   {
     id: 'sonos',
@@ -3401,15 +3041,6 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
-    id: 'x',
-    name: 'X',
-    category: 'communication',
-    description:
-      'Search posts, read timelines, pull trends, explore Spaces and communities, manage lists and bookmarks, access X Chat, schedule X calls, and manage livestreams.',
-    url: 'https://api.x.com/mcp',
-    auth: 'registered',
-  },
-  {
     id: 'you-com',
     name: 'You.com',
     category: 'research',
@@ -3450,22 +3081,5 @@ export const catalog: CatalogEntry[] = [
       'Marketing infrastructure for agents: posting, inbox, ads, analytics, SMS/WhatsApp/calls, conversions',
     url: 'https://mcp.zernio.com/mcp',
     auth: 'oauth',
-  },
-  {
-    id: 'zoom',
-    name: 'Zoom',
-    category: 'productivity',
-    description:
-      'Zoom Meetings server for creating, searching, and managing meetings, recordings, and assets.',
-    url: 'https://mcp.zoom.us/mcp/meeting/streamable',
-    auth: 'registered',
-  },
-  {
-    id: 'zoominfo',
-    name: 'ZoomInfo',
-    category: 'sales',
-    description: 'Official ZoomInfo MCP server.',
-    url: 'https://mcp.zoominfo.com/mcp',
-    auth: 'registered',
   },
 ]

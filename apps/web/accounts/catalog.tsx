@@ -12,7 +12,7 @@ import {
 import type { Connection } from '../../../packages/contracts/index.ts'
 import { SearchField } from '../SearchField.tsx'
 
-export type Availability = { providers: string[]; registered: string[]; services: string[] }
+export type Availability = { providers: string[]; services: string[] }
 type Category = keyof typeof categories | ''
 export const native = catalog.filter((entry) => entry.service)
 const apps = [...native, ...catalog.filter((entry) => !entry.service)]
@@ -36,10 +36,8 @@ export function status(account: Connection) {
 }
 
 export function needsSetup(entry: CatalogEntry, available?: Availability) {
-  if (!available) return false
-  return entry.service
-    ? !available.providers.includes(entry.service) || !available.services.includes(entry.id)
-    : entry.auth === 'registered' && !available.registered.includes(entry.id)
+  if (!available || !entry.service) return false
+  return !available.providers.includes(entry.service) || !available.services.includes(entry.id)
 }
 
 const Card = memo(function Card({

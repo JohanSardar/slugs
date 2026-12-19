@@ -23,7 +23,6 @@ import {
   clientMetadata,
   exchangeMcp,
   mcpSignIn,
-  operatorClient,
   type McpClient,
 } from '../../packages/connectors/mcp-oauth.ts'
 import { catalog } from '../../packages/connectors/catalog.ts'
@@ -62,9 +61,6 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
     c.json({
       providers: configured(),
       services: configuredServices(),
-      registered: catalog
-        .filter((e) => e.auth === 'registered' && operatorClient(e.id))
-        .map((e) => e.id),
     }),
   )
   // Client ID Metadata Document for authorization servers that identify clients by URL.
@@ -122,13 +118,10 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
       const u = new URL(server)
       if (u.username || u.password || u.search || u.hash)
         throw new Problem('Enter the MCP server URL without credentials, a query or a fragment.')
-      const entry = listed ?? catalog.find((e) => e.url === server)
       const signal = AbortSignal.any([controller.signal, c.req.raw.signal])
       const signIn = await mcpSignIn(server, redirect, {
         service: name,
         state,
-        catalog: entry?.id,
-        approvedOnly: entry?.auth === 'registered',
         answers: (host) => !!addressOf(host),
         signal,
       }).catch(connectorFailure)

@@ -679,7 +679,7 @@ function Setup({
         )}
       </>
     )
-  if ((related.length || listed?.auth === 'registered') && !available)
+  if (related.length && !available)
     return <p role="status">Checking sign-in…</p>
   if (
     (listed && needsSetup(listed, available)) ||
