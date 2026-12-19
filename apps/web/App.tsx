@@ -1098,7 +1098,7 @@ export function App() {
           {appearance.background}
           {!state ? (
             status === 'pair' ? (
-              <Pair pair={pair} refresh={refresh} />
+              <Pair pair={pair} />
             ) : (
               <Welcome>
                 <Mark working={status === 'loading'} size={40} />

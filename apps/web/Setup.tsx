@@ -13,7 +13,6 @@ import {
 import { ArrowRight, ChevronDown, LockKeyhole, Plus } from 'lucide-react'
 import { Models } from './accounts/index.tsx'
 import { Mark } from './Mark.tsx'
-import { AccountPair } from './rinkie-account/Pair.tsx'
 import { Instructions, Templates } from './templates/Templates.tsx'
 import { marks } from './templates/template.ts'
 import { describe, post, type Catalog } from './client.ts'
@@ -184,68 +183,55 @@ export function Welcome({ children }: { children: ReactNode }) {
     </main>
   )
 }
-export function Pair({
-  pair,
-  refresh,
-}: {
-  pair: (code: string) => Promise<void>
-  refresh: () => Promise<unknown>
-}) {
+export function Pair({ pair }: { pair: (code: string) => Promise<void> }) {
   const [code, change] = useState(''),
     [error, fail] = useState(''),
-    [busy, working] = useState(false),
-    // Claiming with an account asks for the pairing code itself.
-    [claiming, claim] = useState(false)
+    [busy, working] = useState(false)
   return (
     <Welcome>
       <Mark size={38} />
       <h1>Connect to Rinkie</h1>
-      <AccountPair done={refresh} claiming={claim} />
-      {!claiming && (
-        <>
-          <p>
-            Use your invitation code or get a one-time code from Settings → Devices &amp; Account on
-            a device you’ve already connected.
-          </p>
-          <form
-            className="rk-stack"
-            onSubmit={async (e) => {
-              e.preventDefault()
-              if (!code.trim() || busy) return
-              working(true)
-              try {
-                await pair(code)
-              } catch (err) {
-                fail(describe(err))
-              } finally {
-                working(false)
-              }
-            }}
-          >
-            <TextField
-              autoFocus
-              label="Pairing code"
-              autoComplete="off"
-              type="password"
-              required
-              value={code}
-              onChange={(e) => {
-                change(e.target.value)
-                fail('')
-              }}
-            />
-            {error && <p role="alert">{error}</p>}
-            <Button disabled={busy || !code.trim()} type="submit">
-              {busy ? 'Connecting…' : 'Connect'}
-              <ArrowRight size={16} />
-            </Button>
-          </form>
-          <Disclosure className="rk-pair-help" summary="Connecting your first device?">
-            Open the pairing file on the computer running Rinkie. The local installer saves it at{' '}
-            <code>~/.rinkie/pairing.txt</code>.
-          </Disclosure>
-        </>
-      )}
+      <p>
+        Use your invitation code or get a one-time code from Settings → Devices on a device you’ve
+        already connected.
+      </p>
+      <form
+        className="rk-stack"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!code.trim() || busy) return
+          working(true)
+          try {
+            await pair(code)
+          } catch (err) {
+            fail(describe(err))
+          } finally {
+            working(false)
+          }
+        }}
+      >
+        <TextField
+          autoFocus
+          label="Pairing code"
+          autoComplete="off"
+          type="password"
+          required
+          value={code}
+          onChange={(e) => {
+            change(e.target.value)
+            fail('')
+          }}
+        />
+        {error && <p role="alert">{error}</p>}
+        <Button disabled={busy || !code.trim()} type="submit">
+          {busy ? 'Connecting…' : 'Connect'}
+          <ArrowRight size={16} />
+        </Button>
+      </form>
+      <Disclosure className="rk-pair-help" summary="Connecting your first device?">
+        Open the pairing file on the computer running Rinkie. The local installer saves it at{' '}
+        <code>~/.rinkie/pairing.txt</code>.
+      </Disclosure>
     </Welcome>
   )
 }

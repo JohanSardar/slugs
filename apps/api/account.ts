@@ -252,8 +252,7 @@ export function accountRoutes(app: App, db: DB) {
   }
 }
 
-// Owner-managed sign-in on this Instance, independent of pairing codes and of
-// any Rinkie account: passkeys, single-use recovery codes and an optional OIDC
+// Owner-managed sign-in on this Instance uses passkeys, single-use recovery codes and an optional OIDC
 // provider the owner runs, such as Authentik, Keycloak or Authelia. Each one
 // only creates a device here, as redeeming a pairing code does. The owner adds
 // and removes them from a device that is already paired.

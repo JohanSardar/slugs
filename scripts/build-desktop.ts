@@ -3,19 +3,17 @@ import ts from 'typescript'
 
 const root = new URL('../apps/desktop/', import.meta.url)
 await mkdir(new URL('dist/', root), { recursive: true })
-for (const name of ['main', 'preload', 'notices', 'folders', 'account', 'supabase', 'identity']) {
+for (const name of ['main', 'preload', 'notices', 'folders', 'identity']) {
   const preload = name === 'preload'
   const extension = preload ? '.cjs' : name === 'main' ? '.mjs' : '.js'
-  // The account client is shared with the web app and the Instance.
   const source =
-    name === 'supabase'
-      ? new URL('../../packages/access/supabase.ts', root)
-      : name === 'identity'
-        ? new URL('../../packages/contracts/identity.ts', root)
-        : new URL(name + '.ts', root)
-  const src = (await readFile(source, 'utf8'))
-    .replace("'../../packages/access/supabase.ts'", "'./supabase.js'")
-    .replace("'../../packages/contracts/identity.ts'", "'./identity.js'")
+    name === 'identity'
+      ? new URL('../../packages/contracts/identity.ts', root)
+      : new URL(name + '.ts', root)
+  const src = (await readFile(source, 'utf8')).replace(
+    "'../../packages/contracts/identity.ts'",
+    "'./identity.js'",
+  )
   const js = ts.transpileModule(src, {
     compilerOptions: {
       module: preload ? ts.ModuleKind.CommonJS : ts.ModuleKind.ESNext,

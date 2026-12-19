@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto'
 import { execFile, fork, type ChildProcess } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { controlLinks, folderPicker, onLinksChanged, quitLinks, setControl } from './folders.js'
@@ -26,14 +26,13 @@ import type { Pin } from '../../packages/machines/connect.ts'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { LaunchState, NoticeTarget, ScreenSelection } from '../web/desktop.ts'
 import { desktopNotices } from './notices.js'
-import { computerName, desktopAccount } from './account.js'
 
 process.umask(0o077)
 app.setName('Rinkie')
 const root = app.isPackaged
   ? join(process.resourcesPath, 'instance')
   : fileURLToPath(new URL('../../../', import.meta.url))
-const launcher = pathToFileURL(join(root, 'apps/web/dist/desktop.html')).href
+const pairingPage = pathToFileURL(join(root, 'apps/web/dist/desktop.html')).href
 const preload = fileURLToPath(new URL('./preload.cjs', import.meta.url))
 const home = resolve(process.env.RINKIE_HOME || join(homedir(), '.rinkie'))
 const storage = app.getPath('userData')
@@ -426,7 +425,7 @@ async function selectInstance(error = '', target?: string) {
     backgroundColor: '#faf3ee',
     show: false,
     ...chrome,
-    webPreferences: { ...isolation, partition: 'launcher' },
+    webPreferences: { ...isolation, partition: 'pairingPage' },
   })
   chooser = win
   harden(win.webContents.session)
@@ -436,14 +435,14 @@ async function selectInstance(error = '', target?: string) {
     if (chooser === win) chooser = undefined
     browseNearby(false)
   })
-  await win.loadURL(launcher)
+  await win.loadURL(pairingPage)
   if (!win.isDestroyed()) focus(win)
 }
 function isChooser(event: IpcMainInvokeEvent) {
   return (
     event.sender === chooser?.webContents &&
     event.senderFrame === event.sender.mainFrame &&
-    event.senderFrame.url === launcher
+    event.senderFrame.url === pairingPage
   )
 }
 ipcMain.handle('desktop:setup', (event): LaunchState => {
@@ -481,69 +480,6 @@ ipcMain.on('desktop:external', (e, href) => {
 })
 function channelsHas(s: Session) {
   return [...channels.values()].includes(s)
-}
-const account = desktopAccount({
-  root,
-  storage,
-  local,
-  write,
-  isChooser,
-  windowOf({ sender, senderFrame }) {
-    const [target, win] =
-      [...browsers].find(([, w]) => !w.isDestroyed() && w.webContents === sender) ?? []
-    const origin = target === 'local' ? local : target
-    if (
-      !target ||
-      !win ||
-      !origin ||
-      senderFrame !== sender.mainFrame ||
-      !inInstance(senderFrame.url, origin) ||
-      channels.get(partition(target)) !== sender.session
-    )
-      return
-    return { target, origin, session: sender.session }
-  },
-  connect: (target, viaAccount) => connect(target, prefs.usePi, viaAccount),
-  forget,
-})
-// Signing out of the account leaves the Instances it opened on this app:
-// the device is revoked when reachable and its saved session is erased.
-async function forget(target: string) {
-  const origin = target === 'local' ? local : target
-  const id = partition(target)
-  const s = channels.get(id) ?? session.fromPartition('persist:rinkie-' + id)
-  try {
-    const state = await s.fetch(origin + '/api/state', {
-      credentials: 'include',
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    })
-    if (state.ok) {
-      const { device } = await state.json()
-      await s.fetch(origin + '/api/devices/' + encodeURIComponent(device), {
-        method: 'DELETE',
-        credentials: 'include',
-        redirect: 'error',
-        signal: AbortSignal.timeout(5000),
-      })
-    }
-  } catch {
-    /* Offline. The saved session is still erased here; revoke it from another device. */
-  }
-  const win = browsers.get(target)
-  if (win && !win.isDestroyed()) win.destroy()
-  await s.clearStorageData()
-  rmSync(join(storage, id + '.session'), { force: true })
-  tunnels.get(target)?.disconnect()
-  const pins = readPins()
-  if (pins[target]) {
-    delete pins[target]
-    write(connectFile, JSON.stringify(pins))
-  }
-  prefs.recent = prefs.recent.filter((t) => t !== target)
-  if (prefs.last === target) prefs.last = undefined
-  write(settings, JSON.stringify(prefs))
 }
 
 // Only a primary Instance window can ask for a region, for its own origin, session
@@ -642,11 +578,6 @@ async function start(usePi: boolean, first: boolean) {
     RINKIE_HOST: '127.0.0.1',
     RINKIE_USE_PI: usePi ? '1' : '0',
     RINKIE_DESKTOP_LAUNCH: first ? 'pair' : 'resume',
-    ...(process.env.RINKIE_INSTANCE_NAME ? {} : { RINKIE_INSTANCE_NAME: computerName() }),
-    // The local Instance redeems account grants with the same public project settings.
-    ...(account.config && !process.env.RINKIE_ACCOUNT_URL
-      ? { RINKIE_ACCOUNT_URL: account.config.url, RINKIE_ACCOUNT_KEY: account.config.key }
-      : {}),
   }
   const child = fork(join(root, 'apps/start.ts'), [], {
     cwd: root,
@@ -805,7 +736,7 @@ async function openSession(target: string, origin: string, usePi: boolean) {
   notices?.register({ session: s, origin, id })
   return s
 }
-async function connect(input: string, pi: boolean, viaAccount = false) {
+async function connect(input: string, pi: boolean) {
   if (opening) return { error: 'An Instance is already opening.' }
   let target: string
   try {
@@ -823,18 +754,6 @@ async function connect(input: string, pi: boolean, viaAccount = false) {
     // An open window keeps the route it has, direct or relayed.
     const open = browsers.get(target)
     if (!open || open.isDestroyed()) await reach(target, origin, s)
-    if (viaAccount && target !== 'local') {
-      // Reuse this app's saved session for the Instance, or sign in with the account.
-      const state = await s.fetch(origin + '/api/state', {
-        credentials: 'include',
-        cache: 'no-store',
-        redirect: 'error',
-      })
-      if (state.status === 401) {
-        const error = await account.signIn(target, origin, s)
-        if (error) return { error }
-      } else if (!state.ok) throw Error('Unknown Instance')
-    }
     const existing = browsers.get(target)
     if (existing && !existing.isDestroyed()) focus(existing)
     else {
@@ -878,7 +797,6 @@ async function connect(input: string, pi: boolean, viaAccount = false) {
     write(settings, JSON.stringify(prefs))
     if (chooser && !chooser.isDestroyed()) chooser.close()
     showNotice(target)
-    if (account.signedIn()) void account.register(target, origin, s).catch(() => {})
     if (target !== 'local' && !tunnels.has(target)) void learnPin(target, origin, s)
     return {}
   } catch {

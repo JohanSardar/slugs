@@ -59,7 +59,7 @@ const sections: Section[] = [
   { view: 'settings', label: 'General', icon: Settings2, member: true },
   { view: 'appearance', label: 'Appearance', icon: Palette, member: true },
   { view: 'models', label: 'Providers & Models', icon: Boxes },
-  { view: 'devices', label: 'Devices & Account', icon: ShieldCheck, member: true },
+  { view: 'devices', label: 'Devices', icon: ShieldCheck, member: true },
   { view: 'workspaces', label: 'Workspaces', icon: Building2, member: true, advanced: true },
   { view: 'diagnostics', label: 'Diagnostics', icon: ChartNoAxesCombined, advanced: true },
 ]
