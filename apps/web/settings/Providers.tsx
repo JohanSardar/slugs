@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, Dialog, Popover, SearchList, TextField } from '@ghoul/ui'
 import { ChevronRight, LogIn, Plus, RefreshCw } from 'lucide-react'
 import {
@@ -476,21 +476,25 @@ function Roles({ slug }: { slug: Slug }) {
   return (
     <>
       <SettingRow title="Default model" description="Answers in new conversations.">
-        <ModelField
+        <ModelPicker
           label="Default model"
           value={slug.model}
           busy={saving === 'model'}
-          onChange={(id) => id && save('model', { model: id })}
-        />
+          onChange={(id) => id && id !== slug.model && save('model', { model: id })}
+        >
+          <Missing value={slug.model} />
+        </ModelPicker>
       </SettingRow>
       <SettingRow title="Helper model" description="Runs delegated background tasks.">
-        <ModelField
+        <ModelPicker
           label="Helper model"
           value={slug.helper_model}
           empty="Same as default"
           busy={saving === 'helper_model'}
-          onChange={(id) => save('helper_model', { helper_model: id })}
-        />
+          onChange={(id) => id !== slug.helper_model && save('helper_model', { helper_model: id })}
+        >
+          <Missing value={slug.helper_model} />
+        </ModelPicker>
       </SettingRow>
       <SettingRow
         title="Fallbacks"
@@ -549,22 +553,25 @@ function Roles({ slug }: { slug: Slug }) {
   )
 }
 
-function ModelField({
+/** A settings row's model choice, from the connected providers' models. */
+export function ModelPicker({
   label,
   value,
   empty,
   busy,
   onChange,
+  children,
 }: {
   label: string
   value: string | null
+  /** Offered first, for a role that can follow the main model. */
   empty?: string
-  busy: boolean
+  busy?: boolean
   onChange: (id: string | null) => void
+  /** Shown in the button after the model's name. */
+  children?: ReactNode
 }) {
   const { models, providers } = useApp()
-  const provider = value ? providers.find((p) => p.id === modelProvider(value)) : undefined
-  const missing = value && !models.some((m) => m.id === value)
   const text = value ? modelName(value, models) : (empty ?? 'Choose a model')
   return (
     <Popover
@@ -579,13 +586,7 @@ function ModelField({
           title={value ?? undefined}
         >
           {text}
-          {missing && (
-            <small className="rk-picker-note">
-              {provider?.connected === false
-                ? ' · ' + provider.name + ' not connected'
-                : ' · Unavailable'}
-            </small>
-          )}
+          {children}
         </PickerButton>
       )}
     >
@@ -598,10 +599,29 @@ function ModelField({
           empty={empty}
           onSelect={(id) => {
             close()
-            if ((id || null) !== value) onChange(id || null)
+            onChange(id || null)
           }}
         />
       )}
     </Popover>
+  )
+}
+
+/** Why a saved model isn't on offer: its provider is disconnected, or it's gone. */
+export function missingModel(value: string | null, models: ModelOption[], providers: Provider[]) {
+  if (!value || models.some((m) => m.id === value)) return
+  const provider = providers.find((p) => p.id === modelProvider(value))
+  return { disconnected: provider?.connected === false ? provider.name : undefined }
+}
+
+function Missing({ value }: { value: string | null }) {
+  const { models, providers } = useApp()
+  const missing = missingModel(value, models, providers)
+  return (
+    missing && (
+      <small className="rk-picker-note">
+        {missing.disconnected ? ' · ' + missing.disconnected + ' not connected' : ' · Unavailable'}
+      </small>
+    )
   )
 }

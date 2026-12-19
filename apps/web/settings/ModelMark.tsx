@@ -23,37 +23,19 @@ const mono = new Set([
   'baseten',
   'xiaomi',
 ])
-// Pi provider IDs, by the longest prefix that names their company.
-const providers: [string, string][] = [
-  ['anthropic', 'anthropic'],
-  ['openai', 'openai'],
-  ['google', 'google'],
-  ['groq', 'groq'],
-  ['xai', 'xai'],
-  ['cerebras', 'cerebras'],
-  ['fireworks', 'fireworks'],
-  ['deepseek', 'deepseek'],
-  ['openrouter', 'openrouter'],
-  ['opencode', 'opencode'],
-  ['mistral', 'mistral'],
+// Pi provider IDs start with their company's mark name, apart from these.
+const aliases: [string, string][] = [
   ['moonshotai', 'moonshot'],
   ['kimi', 'moonshot'],
-  ['minimax', 'minimax'],
-  ['nvidia', 'nvidia'],
-  ['meta', 'meta'],
   ['amazon-bedrock', 'bedrock'],
-  ['azure', 'azure'],
-  ['together', 'together'],
-  ['huggingface', 'huggingface'],
-  ['cloudflare', 'cloudflare'],
-  ['vercel', 'vercel'],
   ['github-copilot', 'copilot'],
-  ['zai', 'zai'],
-  ['baseten', 'baseten'],
-  ['qwen', 'qwen'],
-  ['xiaomi', 'xiaomi'],
   ['ant-ling', 'ant'],
 ]
+const direct = Object.keys(files)
+  .map((file) => file.slice('./marks/'.length, -'.svg'.length))
+  .filter((mark) => !aliases.some(([, alias]) => alias === mark))
+const providerMark = (id: string) =>
+  aliases.find(([prefix]) => id.startsWith(prefix))?.[1] ?? direct.find((m) => id.startsWith(m))
 // A gateway serves other companies' models. Show the maker that its model ID names.
 const makers: [RegExp, string][] = [
   [/(^|[/.])claude/, 'anthropic'],
@@ -85,7 +67,7 @@ function Glyph({ mark, size }: { mark: string; size: number }) {
 
 /** A provider's own mark. Providers without a bundled mark get a plain key. */
 export function ProviderMark({ id, size = 18 }: { id: string; size?: number }) {
-  const mark = providers.find(([prefix]) => id.startsWith(prefix))?.[1]
+  const mark = providerMark(id)
   if (mark) return <Glyph mark={mark} size={size} />
   const Icon = id.startsWith('local') ? Server : KeyRound
   return <Icon size={size} aria-hidden className="rk-setting-icon" />
