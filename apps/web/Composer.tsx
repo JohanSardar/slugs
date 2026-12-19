@@ -874,7 +874,11 @@ export function Composer({
               disabled={busy || !!uploads || dictation.busy || !valid || stale || finished}
               onClick={() => void send()}
             >
-              {busy ? <LoaderCircle size={19} /> : <ArrowUp size={19} strokeWidth={2.2} />}
+              {busy ? (
+                <LoaderCircle className="rk-pending" size={19} />
+              ) : (
+                <ArrowUp size={19} strokeWidth={2.2} />
+              )}
             </IconButton>
           </div>
         </div>

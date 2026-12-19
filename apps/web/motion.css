@@ -85,6 +85,15 @@
   }
 }
 
+[data-motion='on'] .rk-pending {
+  animation: rk-pending calc(3 * var(--motion-view)) linear infinite;
+}
+@keyframes rk-pending {
+  to {
+    rotate: 1turn;
+  }
+}
+
 @keyframes rk-enter {
   from {
     opacity: 0;

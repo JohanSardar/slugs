@@ -1,7 +1,7 @@
 import { slugName } from '../profile/types.ts'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button, IconButton } from '@ghoul/ui'
-import { Activity, ArrowUpRight, Mail, MailOpen } from 'lucide-react'
+import { Activity, ArrowUpRight, LoaderCircle, Mail, MailOpen } from 'lucide-react'
 import type { ChatSetup, Decision, Notice, Run } from '../../../packages/contracts/index.ts'
 import { useApp } from '../client.ts'
 import { ChatSetupAction } from '../accounts/ChatSetup.tsx'
@@ -232,7 +232,14 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
           <Button size="small" variant="quiet" disabled={busy} onClick={() => respond('decline')}>
             Decline
           </Button>
-          {busy && <small role="status">Submitting…</small>}
+          {busy && (
+            <LoaderCircle
+              className="rk-pending"
+              size={15}
+              role="status"
+              aria-label="Submitting decision"
+            />
+          )}
         </div>
       ) : run && !manual && d.action?.target === 'setup' ? (
         <ChatSetupAction

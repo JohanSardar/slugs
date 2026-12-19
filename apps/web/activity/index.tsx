@@ -45,10 +45,7 @@ import './activity.css'
 
 export { Needs, DecisionControl } from './Needs.tsx'
 
-/**
- * Lists work once by name. A Helper's review and follow-up share its title, so they sit
- * under it and say only what they are. A group keeps the place of its first listed run.
- */
+// Group follow-ups with the work they belong to without repeating its title.
 function WorkRows({ runs, scoped }: { runs: Run[]; scoped?: boolean }) {
   const { state } = useApp()
   const groups = Map.groupBy(runs, (r) => r.root + '\n' + runTitle(r, state))
@@ -382,7 +379,7 @@ function Current({ run: r }: { run: Run }) {
             editing={editing}
             redirect={redirect}
             onRedirect={() => edit(true)}
-          ></RunTools>
+          />
         )}
       </div>
       <div className="act-bar act-who">

@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { Button } from '@ghoul/ui'
-import { Monitor, Pause, Play, Reply, RotateCcw, Square } from 'lucide-react'
+import { LoaderCircle, Monitor, Pause, Play, Reply, RotateCcw, Square } from 'lucide-react'
 import type { Run, RunAction } from '../../../packages/contracts/index.ts'
 
 // One labeled row of controls for a piece of work, shared by Activity and the Slug profile.
@@ -38,12 +38,16 @@ export function RunTools({
           Retry
         </Button>
       )}
-      {!editing && (
-        <Button size="small" variant="quiet" ref={redirect} disabled={busy} onClick={onRedirect}>
-          <Reply size={13} aria-hidden />
-          Redirect
-        </Button>
-      )}
+      <Button
+        size="small"
+        variant="quiet"
+        ref={redirect}
+        disabled={busy || editing}
+        onClick={onRedirect}
+      >
+        <Reply size={13} aria-hidden />
+        Redirect
+      </Button>
       <Button
         size="small"
         variant="quiet"
@@ -61,7 +65,9 @@ export function RunTools({
           Computer
         </Button>
       )}
-      {busy && <small role="status">Updating…</small>}
+      {busy && (
+        <LoaderCircle className="rk-pending" size={15} role="status" aria-label="Updating work" />
+      )}
     </div>
   )
 }
