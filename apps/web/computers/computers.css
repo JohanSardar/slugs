@@ -549,9 +549,12 @@ p + .rk-computer-problem {
 }
 @container (max-width: 620px) {
   .rk-screen-footer {
-    display: flex;
+    grid-template-columns: minmax(0, 1fr) auto;
     justify-content: center;
-    flex-wrap: wrap;
+  }
+  .rk-screen-footer .rk-computer-status {
+    grid-column: 1;
+    justify-self: center;
   }
 }
 .rk-computer-entry {
