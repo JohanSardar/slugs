@@ -87,13 +87,14 @@ export async function copyMessages(
     parts: parts[i],
     choice: m.reply && copied.has(m.reply) ? m.choice : null,
     reply: m.reply && copied.has(m.reply) ? copyOf(to.id, m.reply) : m.id === link ? link : null,
+    author_name: m.author_name,
     created: m.created,
     n: i,
   }))
   await tx.all(
-    `insert into messages(id,chat,rink,role,body,parts,choice,reply,created)
-    select x.id,$1,x.rink,x.role,x.body,x.parts,x.choice,x.reply,x.created
-    from jsonb_to_recordset($2) as x(id text,rink text,role text,body text,parts jsonb,choice jsonb,reply text,created timestamptz,n int)
+    `insert into messages(id,chat,rink,role,body,parts,choice,reply,created,author_name)
+    select x.id,$1,x.rink,x.role,x.body,x.parts,x.choice,x.reply,x.created,x.author_name
+    from jsonb_to_recordset($2) as x(id text,rink text,role text,body text,parts jsonb,choice jsonb,reply text,created timestamptz,author_name text,n int)
     order by x.n`,
     [to.id, JSON.stringify(values)],
   )

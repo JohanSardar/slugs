@@ -1,13 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Dialog, IconButton } from '@ghoul/ui'
-import { CircleAlert, ExternalLink, Pencil, Plus, Share2, Trash2 } from 'lucide-react'
+import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { Memory, Rink } from '../../../packages/contracts/index.ts'
 import { api, describe, post, RequestError, useApp } from '../client.ts'
-import { Mark } from '../Mark.tsx'
 import { SearchField } from '../SearchField.tsx'
-import { Segmented } from '../ghoul/index.ts'
-import { formatStamp, rinkName } from './types.ts'
-import { OpenView, ProfileNotice } from './Feedback.tsx'
+import { formatStamp } from './types.ts'
+import { ProfileNotice } from './Feedback.tsx'
 
 export type MemoryViewProps = {
   rink: Rink
@@ -17,8 +15,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
   const app = useApp()
   const filter = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const [scope, setScope] = useState<'own' | 'all' | 'individual'>('all')
-  const [sharingId, setSharingId] = useState<string>()
   const [adding, setAdding] = useState(false)
   const [newBody, setNewBody] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -27,60 +23,25 @@ export function MemoryView({ rink }: MemoryViewProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const rinkMap = useMemo(() => new Map(app.state.rinks.map((r) => [r.id, r])), [app.state.rinks])
   const messageMap = useMemo(
     () => new Map(app.state.messages.map((m) => [m.id, m])),
     [app.state.messages],
   )
   const chatMap = useMemo(() => new Map(app.state.chats.map((c) => [c.id, c])), [app.state.chats])
 
-  const inboundIds = useMemo(
-    () =>
-      new Set(
-        app.state.rinks
-          .filter((other) => other.id !== rink.id && other.shares.includes(rink.id))
-          .map((other) => other.id),
-      ),
-    [app.state.rinks, rink.id],
-  )
-
   const ownMemories = useMemo(
     () => app.state.memories.filter((m) => m.rink === rink.id),
     [app.state.memories, rink.id],
   )
 
-  const sharedMemories = useMemo(
-    () => app.state.memories.filter((m) => inboundIds.has(m.rink) || m.readers.includes(rink.id)),
-    [app.state.memories, inboundIds, rink.id],
+  const visible = useMemo(
+    () => ownMemories.filter((m) => m.body.toLowerCase().includes(query.trim().toLowerCase())),
+    [ownMemories, query],
   )
 
-  const individual = useMemo(() => ownMemories.filter((m) => m.readers.length), [ownMemories])
-  const names = (ids: string[]) =>
-    ids
-      .map((id) => {
-        const peer = rinkMap.get(id)
-        return peer ? rinkName(peer, app.state.rinks) : id
-      })
-      .join(', ')
-
-  const visible = useMemo(() => {
-    const base =
-      scope === 'individual'
-        ? individual
-        : scope === 'own'
-          ? ownMemories
-          : [...ownMemories, ...sharedMemories]
-    const q = query.trim().toLowerCase()
-    if (!q) return base
-    return base.filter((m) => {
-      const ownerName = rinkMap.get(m.rink)?.name.toLowerCase() ?? ''
-      return m.body.toLowerCase().includes(q) || ownerName.includes(q)
-    })
-  }, [scope, individual, ownMemories, sharedMemories, query, rinkMap])
-
   // Let the dialog close before focusing the list. The opener may have gone
-  // away after a revoke, replacement in another window or Forget.
-  const dialogId = sharingId ?? forgetTarget?.id
+  // away after replacement in another window or Forget.
+  const dialogId = forgetTarget?.id
   const previousDialog = useRef<string | undefined>(undefined)
   useEffect(() => {
     const closed = previousDialog.current
@@ -154,22 +115,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
             value={query}
             onChange={setQuery}
           />
-          {(sharedMemories.length > 0 || individual.length > 0 || scope !== 'all') && (
-            <Segmented
-              label="Memory scope"
-              value={scope}
-              onChange={setScope}
-              options={[
-                { value: 'all', label: `All (${ownMemories.length + sharedMemories.length})` },
-                ...(sharedMemories.length > 0 || scope === 'own'
-                  ? [{ value: 'own' as const, label: `Own (${ownMemories.length})` }]
-                  : []),
-                ...(individual.length > 0 || scope === 'individual'
-                  ? [{ value: 'individual' as const, label: `Shared (${individual.length})` }]
-                  : []),
-              ]}
-            />
-          )}
         </div>
 
         <Button
@@ -193,21 +138,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
       )}
 
       <div className="rk-pr-scroll">
-        <div className="rk-pr-section-head">
-          <span className="rk-pr-hint">
-            {rink.shares.length
-              ? `All of ${rink.name}’s memories shared with ${names(rink.shares)}`
-              : individual.length
-                ? 'Only selected memories shared'
-                : sharedMemories.length
-                  ? 'No outgoing shares'
-                  : `Private to ${rink.name}`}
-          </span>
-          <OpenView onClick={() => app.open('rink', rink.id + '/settings/sharing')}>
-            Sharing settings
-          </OpenView>
-        </div>
-
         {editingId && !busy && !ownMemories.some((m) => m.id === editingId) && (
           <div className="rk-pr-form">
             <label className="rk-pr-field">
@@ -264,19 +194,12 @@ export function MemoryView({ rink }: MemoryViewProps) {
           <div className="rk-pr-empty">
             {query.trim()
               ? 'No memories match your filter.'
-              : scope === 'individual'
-                ? 'No individual shares.'
-                : `${rink.name} has no saved memories yet.`}
+              : `${rink.name} has no saved memories yet.`}
           </div>
         ) : (
           <div className="rk-pr-list" role="list" aria-label="Memories">
             {visible.map((mem) => {
-              const isOwn = mem.rink === rink.id
-              const ownerName = names([mem.rink])
-              const sourceMsg =
-                mem.source && (isOwn || inboundIds.has(mem.rink))
-                  ? messageMap.get(mem.source)
-                  : undefined
+              const sourceMsg = mem.source ? messageMap.get(mem.source) : undefined
               const sourceChat = sourceMsg ? chatMap.get(sourceMsg.chat) : undefined
               const isEditing = editingId === mem.id
 
@@ -292,13 +215,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
                           onChange={(e) => setEditBody(e.target.value)}
                           autoFocus
                         />
-                        {mem.readers.length > 0 && (
-                          <span className="rk-pr-hint">
-                            Editing ends individual sharing with {names(mem.readers)}.
-                            {rink.shares.length > 0 &&
-                              ` ${names(rink.shares)} can read all updates.`}
-                          </span>
-                        )}
                         <div className="rk-pr-inline">
                           <Button
                             variant="solid"
@@ -323,20 +239,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
                         <div className="rk-pr-item-body">{mem.body}</div>
                         <div className="rk-pr-inline rk-pr-meta rk-pr-memory-meta">
                           <span>{formatStamp(mem.created)}</span>
-                          {isOwn && mem.readers.length > 0 && (
-                            <span>Shared with {names(mem.readers)}</span>
-                          )}
-                          {!isOwn &&
-                            (rinkMap.has(mem.rink) ? (
-                              <span>
-                                Shared from{' '}
-                                <OpenView onClick={() => app.open('rink', mem.rink + '/settings/memory')}>
-                                  {ownerName}
-                                </OpenView>
-                              </span>
-                            ) : (
-                              <span>Shared from a private Rink</span>
-                            ))}
                           {sourceMsg && (
                             <span>
                               Source{' '}
@@ -359,18 +261,8 @@ export function MemoryView({ rink }: MemoryViewProps) {
                     )}
                   </div>
 
-                  {isOwn && !isEditing && (
+                  {!isEditing && (
                     <div className="rk-pr-item-actions">
-                      <IconButton
-                        label="Share memory"
-                        title="Share memory"
-                        aria-haspopup="dialog"
-                        variant="quiet"
-                        size="small"
-                        onClick={() => setSharingId(mem.id)}
-                      >
-                        <Share2 size={13} aria-hidden="true" />
-                      </IconButton>
                       <IconButton
                         label="Edit memory"
                         variant="quiet"
@@ -402,14 +294,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
         )}
       </div>
 
-      {sharingId && (
-        <MemorySharing
-          rink={rink}
-          memory={ownMemories.find((m) => m.id === sharingId)}
-          onClose={() => setSharingId(undefined)}
-        />
-      )}
-
       <Dialog
         open={forgetTarget !== null}
         initialFocus="content"
@@ -421,15 +305,15 @@ export function MemoryView({ rink }: MemoryViewProps) {
           }
         }}
       >
-        <div className="rk-pr-sharing">
+        <div className="rk-pr-forget">
           {forgetTarget && (
-            <p className="rk-pr-share-text" dir="auto">
+            <p className="rk-pr-forget-text" dir="auto">
               {forgetTarget.body}
             </p>
           )}
-          <p className="rk-pr-share-help">
-            Forgetting removes this fact from {rink.name} and ends access to it in memory. The
-            original conversation and earlier replies remain.
+          <p className="rk-pr-forget-help">
+            Forgetting removes this fact from {rink.name}. The original conversation and earlier
+            replies remain.
           </p>
           {error && <ProfileNotice message={error} />}
         </div>
@@ -450,136 +334,6 @@ export function MemoryView({ rink }: MemoryViewProps) {
           </Button>
         </footer>
       </Dialog>
-    </div>
-  )
-}
-
-function MemorySharing({
-  rink,
-  memory,
-  onClose,
-}: MemoryViewProps & { memory?: Memory; onClose: () => void }) {
-  const { state } = useApp()
-  const peers = state.rinks.filter((r) => r.id !== rink.id)
-  return (
-    <Dialog open initialFocus="content" title="Share this memory" onClose={onClose}>
-      {!memory ? (
-        <div className="rk-pr-sharing">
-          <ProfileNotice message="This memory changed or was forgotten. Check the list before sharing." />
-        </div>
-      ) : (
-        <div className="rk-pr-sharing">
-          <p className="rk-pr-share-text" dir="auto">
-            {memory.body}
-          </p>
-          <div className="rk-pr-readers">
-            {peers.length === 0 && <p>No other Rinks in this Workspace yet.</p>}
-            {peers.map((peer) => (
-              <Reader
-                key={peer.id}
-                memory={memory}
-                peer={peer}
-                all={rink.shares.includes(peer.id)}
-              />
-            ))}
-          </div>
-          <p className="rk-pr-share-help">
-            The chat stays private. Editing or forgetting this memory ends individual shares.
-            Earlier replies remain.
-          </p>
-        </div>
-      )}
-    </Dialog>
-  )
-}
-
-// Each recipient has an independent revision and can be changed while another request is in flight.
-function Reader({ memory, peer, all }: { memory: Memory; peer: Rink; all: boolean }) {
-  const { state, refresh } = useApp()
-  const name = rinkName(peer, state.rinks)
-  const shared = memory.readers.includes(peer.id)
-  const revision = memory.reader_revisions[peer.id] ?? null
-  const [pending, setPending] = useState(false)
-  const [failure, setFailure] = useState<{ wanted: boolean; message: string; retry: boolean }>()
-  const error = !pending && failure?.wanted !== shared ? failure : undefined
-  const note = useId()
-  useEffect(() => {
-    // An intermediate snapshot can show the requested state just before a concurrent reversal.
-    if (!pending && failure?.wanted === shared) setFailure(undefined)
-  }, [pending, failure, shared])
-
-  async function change() {
-    if (pending) return
-    setPending(true)
-    setFailure(undefined)
-    try {
-      await post('memories/' + encodeURIComponent(memory.id) + '/sharing', {
-        rink: memory.rink,
-        recipient: peer.id,
-        shared: !shared,
-        revision,
-      })
-    } catch (cause) {
-      setFailure({
-        wanted: !shared,
-        message:
-          cause instanceof RequestError
-            ? cause.message
-            : shared
-              ? 'Couldn’t confirm that sharing stopped.'
-              : 'Couldn’t confirm sharing.',
-        retry: !(cause instanceof RequestError),
-      })
-    } finally {
-      await refresh()
-      setPending(false)
-    }
-  }
-
-  const action = all
-    ? shared
-      ? 'Remove individual share'
-      : 'Share separately'
-    : shared
-      ? 'Stop sharing'
-      : 'Share'
-  const status = all
-    ? shared
-      ? 'Has access individually and through all memories'
-      : 'Has access to all memories'
-    : shared
-      ? 'Shared'
-      : ''
-  return (
-    <div className="rk-pr-reader">
-      <Mark rink={peer} size={19} decorative />
-      <div className="rk-pr-reader-info">
-        <span>{peer.name}</span>
-        {name !== peer.name && (
-          <span dir="ltr" className="rk-pr-peer-id">
-            {peer.id}
-          </span>
-        )}
-        <span id={note} role="status">
-          {status}
-        </span>
-        {error && (
-          <span role="alert" id={note + '-error'}>
-            <CircleAlert size={14} aria-hidden />
-            {error.message}
-          </span>
-        )}
-      </div>
-      <Button
-        variant="quiet"
-        size="small"
-        aria-label={(error?.retry ? 'Retry · ' : '') + action + ' · ' + name}
-        aria-describedby={error ? note + ' ' + note + '-error' : note}
-        aria-disabled={pending}
-        onClick={() => void change()}
-      >
-        {pending ? 'Updating…' : error?.retry ? 'Retry' : action}
-      </Button>
     </div>
   )
 }

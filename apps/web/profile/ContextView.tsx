@@ -110,17 +110,9 @@ export function ContextView({ rink }: ContextViewProps) {
 
   const memoryInfo = useMemo(() => {
     const localOnly = chatKind !== 'main' && chatKind !== 'chat'
-    const inbound = new Set(
-      app.state.rinks
-        .filter((other) => other.id !== rink.id && other.shares.includes(rink.id))
-        .map((other) => other.id),
-    )
     const own = app.state.memories.filter((m) => m.rink === rink.id).length
-    const shared = app.state.memories.filter(
-      (m) => m.rink !== rink.id && (inbound.has(m.rink) || m.readers.includes(rink.id)),
-    ).length
-    return { localOnly, own, shared }
-  }, [chatKind, app.state.rinks, app.state.memories, rink.id])
+    return { localOnly, own }
+  }, [chatKind, app.state.memories, rink.id])
 
   const grantedConnections = useMemo(
     () => app.state.connections.filter((c) => Boolean(c.grants[rink.id])),
@@ -287,7 +279,7 @@ export function ContextView({ rink }: ContextViewProps) {
                   'Saved memories are unavailable in this conversation.'
                 ) : (
                   <>
-                    {memoryInfo.own} own · {memoryInfo.shared} shared
+                    {memoryInfo.own}
                     <br />
                     {runKind === 'chat'
                       ? 'Searchable and included automatically when they fit.'

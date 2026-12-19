@@ -7,7 +7,6 @@ import {
   Bookmark,
   CalendarClock,
   BookOpen,
-  Building2,
   Boxes,
   Brain,
   Ghost,
@@ -60,8 +59,6 @@ function TopicIcon({ chat }: { chat: Chat }) {
 }
 import { profileDetail } from './profile/navigation.ts'
 import { rinkName } from './profile/types.ts'
-import { usePlace } from './workspaces/place.tsx'
-import { WorkspaceSwitch } from './workspaces/index.tsx'
 import { Select } from './Select.tsx'
 import type { RefObject } from 'react'
 
@@ -77,7 +74,6 @@ export const views: Record<View, [string, LucideIcon]> = {
   diagnostics: ['Diagnostics', ChartNoAxesCombined],
   appearance: ['Appearance', Palette],
   devices: ['Devices', ShieldCheck],
-  workspaces: ['Workspaces', Building2],
   models: ['Models', Boxes],
   mind: ['Mind', FileText],
   memory: ['Memory', Brain],
@@ -91,15 +87,12 @@ export const views: Record<View, [string, LucideIcon]> = {
 }
 export const profileViews: View[] = ['mind', 'context', 'memory', 'routines', 'setup']
 export const settingsViews: View[] = [
-  'workspaces',
   'appearance',
   'models',
   'devices',
   'connections',
   'diagnostics',
 ]
-/** Views a Workspace member can use. The rest manage the Instance itself. */
-export const memberViews = new Set<View>(['workspaces', 'appearance', 'devices'])
 export const startupScreens: View[] = [
   'needs',
   'activity',
@@ -207,7 +200,6 @@ export function Sidebar({ current, view, rename }: NavProps) {
         : view
       : undefined
   const { state, goChat, open } = useApp()
-  const place = usePlace()
   const pending = state.decisions.filter((d) => !d.resolved).length
   const live = state.runs.filter(running)
   const scroll = useRef<HTMLDivElement>(null)
@@ -321,7 +313,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
     )
   }
   return (
-    <nav className="rk-rail" aria-label="Workspace">
+    <nav className="rk-rail" aria-label="Navigation">
       <div className="rk-brand" />
       <div
         className="rk-rail-scroll"
@@ -330,11 +322,6 @@ export function Sidebar({ current, view, rename }: NavProps) {
           currentTarget.toggleAttribute('data-scrolled', currentTarget.scrollTop > 0)
         }
       >
-        {place.workspaces.length > 1 && (
-          <div className="rk-workspace-switch">
-            <WorkspaceSwitch />
-          </div>
-        )}
         <div className="rk-rail-main">
           <ViewLink
             view="search"
@@ -422,9 +409,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
         )}
       </div>
       <div className="rk-rail-end">
-        {place.instanceOwner && (
-          <ViewLink view="connections" active={destination === 'connections'} />
-        )}
+        <ViewLink view="connections" active={destination === 'connections'} />
         <ViewLink view="bookmarks" active={destination === 'bookmarks'} />
         <ViewLink view="settings" active={destination === 'settings'} />
       </div>

@@ -47,7 +47,6 @@ import {
 import { KindIcon } from './KindIcon.tsx'
 import { useLibraryAttachment } from './CopyDialog.tsx'
 import { emptyFilters, SearchFilters, useSearch } from './Search.tsx'
-import { usePlace } from '../workspaces/place.tsx'
 import { SearchField } from '../SearchField.tsx'
 import './library.css'
 
@@ -94,8 +93,7 @@ type LibraryProps = {
   onSelect?(detail?: string): void
 }
 export function Library(props: LibraryProps) {
-  const { person, current, all } = usePlace()
-  const scope = JSON.stringify([all.device, person, current.id, props.rink])
+  const scope = JSON.stringify([useApp().state.device, props.rink])
   return <LibraryPanel key={scope + (props.id ?? '')} {...props} scope={scope} />
 }
 
@@ -953,8 +951,8 @@ function DeleteDialog({
             </p>
           )}
           <p className="rk-lib-copy">
-            Copies and downloads stay intact. Chats, Activity and saved memories
-            may still contain the contents.
+            Copies and downloads stay intact. Chats, Activity and saved memories may still contain
+            the contents.
           </p>
           {error && (
             <p className="rk-lib-copy" role="alert">

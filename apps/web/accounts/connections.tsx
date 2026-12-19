@@ -13,7 +13,6 @@ import type { Connection, InstanceState } from '../../../packages/contracts/inde
 import { catalog } from '../../../packages/connectors/catalog.ts'
 import type { CatalogEntry } from '../../../packages/connectors/catalog-types.ts'
 import { api, describe, post, RequestError, useApp } from '../client.ts'
-import { usePlace } from '../workspaces/place.tsx'
 import { rinkName } from '../profile/types.ts'
 import { Disclosure } from '../ghoul/index.ts'
 import { Problem, Remove, useRequest } from './common.tsx'
@@ -456,11 +455,9 @@ function AccountDetail({
 }
 
 function PersonalAccess({ account, path }: { account: Connection; path: string }) {
-  const { all, workspaces } = usePlace()
-  const { refresh } = useApp()
+  const { refresh, state } = useApp()
   const { run, error, busy } = useRequest()
-  const personal = workspaces.find((w) => w.personal)?.id ?? 'personal'
-  const rinks = all.rinks.filter((r) => (r.workspace ?? 'personal') === personal && !r.shared_from)
+  const rinks = state.rinks.filter((r) => r.personal_access)
   const value = account.personalAccess ?? ''
   const mixed = !account.error && rinks.some((r) => (account.grants[r.id] ?? '') !== value)
   return (
@@ -647,8 +644,7 @@ function Setup({
         )}
       </>
     )
-  if (related.length && !available)
-    return <p role="status">Checking sign-in…</p>
+  if (related.length && !available) return <p role="status">Checking sign-in…</p>
   if (
     (listed && needsSetup(listed, available)) ||
     (related.length && !related.some((e) => !needsSetup(e, available)))

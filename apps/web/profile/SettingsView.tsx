@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
-import { Button, IconButton, Popover, Switch } from '@ghoul/ui'
+import { Button, IconButton, Popover } from '@ghoul/ui'
 import { ArrowDown, ArrowUp, ChevronRight, Plus, X } from 'lucide-react'
 import {
   modelProvider,
@@ -25,7 +25,7 @@ import { PanelPage } from './PanelPage.tsx'
 import { UsageView } from './UsageView.tsx'
 import { leaveFrom, LinkRow, useReturn } from './Rows.tsx'
 import { fileAbout, fileTitle, useMind } from './mind.ts'
-import { markNames, rinkName } from './types.ts'
+import { markNames } from './types.ts'
 
 const modes: SelectOption<Mode>[] = [
   {
@@ -45,7 +45,6 @@ const modes: SelectOption<Mode>[] = [
 const pages = {
   memory: 'Memory',
   models: 'More models',
-  sharing: 'Memory sharing',
   capabilities: 'What it can do now',
   usage: 'Usage',
   context: 'Current context',
@@ -63,7 +62,6 @@ function setup(rink: Rink) {
     helper_model: rink.helper_model?.trim() || null,
     fallbacks: rink.fallbacks,
     auto_models: rink.auto_models,
-    shares: rink.shares,
   }
 }
 const sameSetup = (a: Rink, b: Rink) => JSON.stringify(setup(a)) === JSON.stringify(setup(b))
@@ -129,7 +127,6 @@ export function SettingsView({ rink, page: name }: { rink: Rink; page?: string }
       >
         {!page && <Home rink={rink} draft={draft} edit={edit} />}
         {page === 'models' && <MoreModels draft={draft} edit={edit} />}
-        {page === 'sharing' && <Sharing rink={rink} draft={draft} edit={edit} />}
         {page === 'capabilities' && <CapabilitiesView rink={rink} />}
         {page === 'usage' && (
           <div className="rk-rink-settings">
@@ -177,8 +174,6 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
     ? [...new Set([...model.efforts, ...(draft.effort ? [draft.effort] : [])])]
     : [...new Set(['low', 'medium', 'high', ...(draft.effort ? [draft.effort] : [])])]
   const memories = app.state.memories.filter((m) => m.rink === rink.id).length
-  const peers = app.state.rinks.length - 1
-  const some = (n: number) => (n ? n + (n === 1 ? ' Rink' : ' Rinks') : 'None')
   const open = (row: string, view: string) => () => {
     leaveFrom(rink.id, row)
     app.open('rink', rink.id + '/' + view)
@@ -317,15 +312,6 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
               description="Helpers, automatic choice and fallbacks"
               onOpen={open('models', 'settings/models')}
             />
-            {peers > 0 && (
-              <LinkRow
-                id="sharing"
-                title={pages.sharing}
-                description="Who can read all its memories"
-                value={some(draft.shares.length)}
-                onOpen={open('sharing', 'settings/sharing')}
-              />
-            )}
             <LinkRow
               id="capabilities"
               title={pages.capabilities}
@@ -574,87 +560,6 @@ function MoreModels({ draft, edit }: Editing) {
           <p className="rk-setting-empty">None yet.</p>
         )}
       </SettingGroup>
-    </div>
-  )
-}
-
-/** Every other Rink with one switch. */
-function Peers({
-  rink,
-  chosen,
-  label,
-  detail,
-  onChange,
-}: {
-  rink: Rink
-  chosen: string[]
-  label: (name: string) => string
-  detail?: (peer: Rink) => string | undefined
-  onChange: (next: string[]) => void
-}) {
-  const { state } = useApp()
-  return (
-    <div className="rk-setting-list">
-      {state.rinks
-        .filter((r) => r.id !== rink.id)
-        .map((peer) => (
-          <div key={peer.id} className="rk-setting">
-            <Mark rink={peer} size={18} decorative />
-            <div className="rk-setting-text">
-              <strong>{rinkName(peer, state.rinks)}</strong>
-              {detail?.(peer) && <small>{detail(peer)}</small>}
-            </div>
-            <Switch
-              label=""
-              aria-label={label(rinkName(peer, state.rinks))}
-              checked={chosen.includes(peer.id)}
-              onChange={(e) =>
-                onChange(
-                  e.target.checked ? [...chosen, peer.id] : chosen.filter((id) => id !== peer.id),
-                )
-              }
-            />
-          </div>
-        ))}
-    </div>
-  )
-}
-
-function Sharing({ rink, draft, edit }: Editing & { rink: Rink }) {
-  const { state } = useApp()
-  const inbound = state.rinks.filter(
-    (r) =>
-      r.id !== rink.id &&
-      (r.shares.includes(rink.id) ||
-        state.memories.some((m) => m.rink === r.id && m.readers.includes(rink.id))),
-  )
-  return (
-    <div className="rk-rink-settings">
-      <p className="rk-pr-hint">
-        Shares all of {rink.name}’s current and future memories. Chats and credentials stay
-        separate. Turning one off keeps memories you shared individually.
-      </p>
-      <Peers
-        rink={rink}
-        chosen={draft.shares}
-        label={(name) => `Share all ${rink.name} memories with ${name}`}
-        detail={(peer) => {
-          const count = state.memories.filter(
-            (m) => m.rink === rink.id && m.readers.includes(peer.id),
-          ).length
-          return count ? count + ' shared individually' : undefined
-        }}
-        onChange={(shares) => edit({ shares })}
-      />
-      {inbound.length > 0 && (
-        <p className="rk-pr-hint">
-          {rink.name} can also read memories from{' '}
-          {new Intl.ListFormat(undefined, { type: 'conjunction' }).format(
-            inbound.map((r) => rinkName(r, state.rinks)),
-          )}
-          .
-        </p>
-      )}
     </div>
   )
 }

@@ -520,15 +520,6 @@ button.rk-setting-link > svg:last-child {
   display: none;
 }
 
-.rk-settings-content .rk-workspaces .oa-item {
-  border: 0;
-}
-.rk-workspaces .oa-item > form.oa-line {
-  align-items: flex-end;
-}
-.rk-workspaces .oa-item > form.oa-line > label {
-  flex: 1;
-}
 .rk-connection .rk-setting-text {
   flex-basis: 104px;
 }

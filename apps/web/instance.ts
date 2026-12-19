@@ -231,11 +231,7 @@ export function useInstance() {
     }
   }, [device, refresh, refreshModels])
   async function pair(code: string) {
-    const joined = await post<{ device: string; workspace?: string }>('redeem', {
-      code: code.trim(),
-    })
-    // An invitation opens the Workspace it was for.
-    if (joined.workspace) writeLocal('rk:' + joined.device + ':workspace', joined.workspace)
+    await post('redeem', { code: code.trim() })
     await refresh()
   }
   return { state, status, error, refresh, pair, refreshModels, ...catalog }

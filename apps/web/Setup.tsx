@@ -1,6 +1,5 @@
-import { useContext, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Disclosure } from './ghoul/index.ts'
-import { PlaceContext } from './workspaces/place.tsx'
 import {
   Button,
   Dialog,
@@ -191,10 +190,7 @@ export function Pair({ pair }: { pair: (code: string) => Promise<void> }) {
     <Welcome>
       <Mark size={38} />
       <h1>Connect to Rinkie</h1>
-      <p>
-        Use your invitation code or get a one-time code from Settings → Devices on a device you’ve
-        already connected.
-      </p>
+      <p>Get a one-time code from Settings → Devices on a device you’ve already connected.</p>
       <form
         className="rk-stack"
         onSubmit={async (e) => {
@@ -246,7 +242,6 @@ export function CreateRink({
   previous: Rink[]
   refreshModels: () => Promise<void>
 } & Catalog) {
-  const workspace = useContext(PlaceContext)?.current.id
   const [name, setName] = useState('')
   const displayName = name.trim() || (previous.length ? '' : 'Atlas')
   const [mark, choose] = useState(previous.length % marks.length)
@@ -299,7 +294,6 @@ export function CreateRink({
               working(true)
               try {
                 const { chat, rink } = await post<{ chat: string; rink: Rink }>('rinks', {
-                  workspace,
                   name: displayName,
                   model,
                   mark,
@@ -398,7 +392,7 @@ export function CreateRink({
       {!previous.length && (
         <div className="rk-privacy">
           <LockKeyhole size={13} />
-          Memory is private to this Rink unless you share it.
+          Memory is private to this Rink.
         </div>
       )}
     </div>

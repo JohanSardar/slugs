@@ -11,7 +11,6 @@ Server-side versioned files. Rows live in `files` and `versions`. Contents live 
 - From `temporary`, `isolated`, `group` and `thread` conversations, it sees exactly the files saved in that chat, including other members' files in a group.
 - Files from another Rink's private conversations are never visible. A file outside scope reads as 404 so its existence does not leak.
 - `updateFile` has no scope. It is Owner authority. A tool that exposes it must first confirm the file is in scope with `listFiles` or `readFileVersion`.
-- `rinks.shares` is not consulted. Cross-Rink file sharing is not modelled yet.
 
 ## Versions
 

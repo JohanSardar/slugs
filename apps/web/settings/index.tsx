@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
   Boxes,
   ChevronDown,
-  Building2,
   ChartNoAxesCombined,
   ChevronRight,
   History,
@@ -28,9 +27,6 @@ import {
 import { useApp, type View } from '../client.ts'
 import { readLocal, writeLocal } from '../instance.ts'
 import { startupScreens, views } from '../navigation.tsx'
-import { Disclosure } from '../ghoul/index.ts'
-import { usePlace } from '../workspaces/place.tsx'
-import { Workspaces } from '../workspaces/index.tsx'
 import { Appearance, type UseAppearanceResult } from '../appearance/index.tsx'
 import { Devices } from '../accounts/index.tsx'
 import { DesktopAlerts } from '../activity/DesktopAlerts.tsx'
@@ -49,18 +45,15 @@ type Section = {
   view: View
   label: string
   icon: LucideIcon
-  /** Workspace members can use it. The rest manage the Instance itself. */
-  member?: boolean
   /** Rarely needed, so it waits at the bottom of the list. */
   advanced?: boolean
 }
 
 const sections: Section[] = [
-  { view: 'settings', label: 'General', icon: Settings2, member: true },
-  { view: 'appearance', label: 'Appearance', icon: Palette, member: true },
+  { view: 'settings', label: 'General', icon: Settings2 },
+  { view: 'appearance', label: 'Appearance', icon: Palette },
   { view: 'models', label: 'Providers & Models', icon: Boxes },
-  { view: 'devices', label: 'Devices', icon: ShieldCheck, member: true },
-  { view: 'workspaces', label: 'Workspaces', icon: Building2, member: true, advanced: true },
+  { view: 'devices', label: 'Devices', icon: ShieldCheck },
   { view: 'diagnostics', label: 'Diagnostics', icon: ChartNoAxesCombined, advanced: true },
 ]
 
@@ -84,13 +77,11 @@ export function SettingsPage({
   appearance: UseAppearanceResult
 }) {
   const { close, state } = useApp()
-  const { instanceOwner, current: workspace, person } = usePlace()
-  const scope = JSON.stringify([state.device, person, workspace.id])
-  const available = sections.filter((s) => instanceOwner || s.member)
+  const scope = state.device
   const initial = view === 'settings' ? (preferences.get(scope) ?? view) : view
   const [current, setCurrent] = useState<View>(initial)
   useLayoutEffect(() => setCurrent(initial), [scope, view])
-  const section = available.find((s) => s.view === current) ?? available[0]
+  const section = sections.find((s) => s.view === current) ?? sections[0]
   const heading = useId()
   const scroller = useRef<HTMLDivElement>(null)
   const position = scope + section.view
@@ -132,7 +123,7 @@ export function SettingsPage({
         <nav ref={nav} className="rk-settings-nav" aria-label="Settings sections" data-glide>
           <h2>Settings</h2>
           <ul>
-            {available.filter((s) => !s.advanced).map(item)}
+            {sections.filter((s) => !s.advanced).map(item)}
             <li>
               <button
                 type="button"
@@ -146,7 +137,7 @@ export function SettingsPage({
             </li>
           </ul>
           <ul id={heading + '-advanced'} hidden={!more}>
-            {available.filter((s) => s.advanced).map(item)}
+            {sections.filter((s) => s.advanced).map(item)}
           </ul>
         </nav>
         <section className="rk-settings-pane" aria-label={section.label}>
@@ -163,7 +154,7 @@ export function SettingsPage({
                     <ChevronDown size={14} aria-hidden />
                   </>
                 }
-                items={available.map(({ view: id, label, icon: Icon }) => ({
+                items={sections.map(({ view: id, label, icon: Icon }) => ({
                   label,
                   icon: <Icon size={15} />,
                   selected: id === section.view,
@@ -199,7 +190,6 @@ export function SettingsPage({
                 )}
                 {section.view === 'models' && <Providers />}
                 {section.view === 'devices' && <Devices />}
-                {section.view === 'workspaces' && <Workspaces />}
                 {section.view === 'diagnostics' && <Diagnostics />}
               </Suspense>
             </div>
@@ -212,7 +202,6 @@ export function SettingsPage({
 
 function General() {
   const { state, open } = useApp()
-  const { current } = usePlace()
   const desktop = !!window.rinkieDesktop?.alerts
   return (
     <>
@@ -242,8 +231,8 @@ function General() {
           </button>
         ))}
       </SettingGroup>
-      <SettingGroup title="Workspace">
-        <SettingRow title={current.name}>
+      <SettingGroup title="Instance">
+        <SettingRow title="Server address" description={location.host}>
           {window.rinkieDesktop && (
             <button
               type="button"
@@ -254,9 +243,6 @@ function General() {
             </button>
           )}
         </SettingRow>
-        <Disclosure summary="Advanced connection details">
-          <SettingRow title="Server address" description={location.host} />
-        </Disclosure>
       </SettingGroup>
     </>
   )

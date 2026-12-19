@@ -18,7 +18,6 @@ import { authorizationRoutes } from './authorization.ts'
 import { closeFolders, desktopFolders } from './folders.ts'
 import { acceptLinks, closeLinks, remoteFolders, revokeLinks } from './links.ts'
 import { workspaceRoutes } from './workspace.ts'
-import { inviteRedemption, memberGuard, workspaceAdmin } from './people.ts'
 import { feed } from './stream.ts'
 import { frameRoute } from './frame.ts'
 import { fileURLToPath } from 'node:url'
@@ -75,7 +74,6 @@ app.use('*', async (c, next) => {
 })
 app.get('/health', (c) => c.json({ ok: true }))
 frameRoute(app)
-inviteRedemption(app, db)
 app.post('/api/redeem', async (c) => {
   const { code } = z.object({ code: z.string() }).parse(await c.req.json())
   const { token, device } = await redeem(db, code)
@@ -95,8 +93,6 @@ app.use('/api/*', async (c, next) => {
   c.set('token', token)
   await next()
 })
-memberGuard(app, db)
-workspaceAdmin(app, db)
 app.post('/api/devices', async (c) => {
   const { name } = z.object({ name: z.string().trim().min(1) }).parse(await c.req.json())
   return c.json({ code: await pair(db, name) })

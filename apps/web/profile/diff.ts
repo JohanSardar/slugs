@@ -37,14 +37,8 @@ function sameList(a: string[], b: string[]): boolean {
  * Rink and `target` the selected revision. For the changes a revision made, `current` is the
  * revision before it. A file missing on one side is added or removed, even when it is empty.
  */
-export function compareSnapshots(
-  current: RinkSnapshot,
-  target: RinkSnapshot,
-  rinkNames: Map<string, string>,
-): SnapshotComparison {
+export function compareSnapshots(current: RinkSnapshot, target: RinkSnapshot): SnapshotComparison {
   const fields: SnapshotFieldDiff[] = []
-  const formatShares = (ids: string[]) =>
-    ids.length ? ids.map((id) => rinkNames.get(id) ?? id).join(', ') : 'None'
 
   if (current.name !== target.name) {
     fields.push({ field: 'Name', before: current.name, after: target.name })
@@ -96,13 +90,6 @@ export function compareSnapshots(
       field: 'Automatic choice',
       before: current.auto_models?.join(', ') || 'Off',
       after: target.auto_models?.join(', ') || 'Off',
-    })
-  }
-  if (!sameList(current.shares, target.shares)) {
-    fields.push({
-      field: 'Memory sharing',
-      before: formatShares(current.shares),
-      after: formatShares(target.shares),
     })
   }
 
@@ -158,7 +145,6 @@ export function summarizeDelta(prev: RinkSnapshot | undefined, next: RinkSnapsho
   ) {
     changed.push('models')
   }
-  if (!sameList(prev.shares, next.shares)) changed.push('sharing')
 
   const byChange: Record<FileChange, string[]> = { changed: [], added: [], removed: [] }
   for (const file of changedFiles(prev, next)) byChange[fileChange(prev, next, file)].push(file)

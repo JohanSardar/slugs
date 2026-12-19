@@ -56,7 +56,6 @@ const snapshot = z.object({
       id: z.string(),
       name: z.string(),
       mark: z.number().default(0),
-      workspace: z.string().nullish(),
     }),
   ),
 })
@@ -236,12 +235,7 @@ export function desktopNotices(wiring: Wiring) {
               !live.has(identifier)
             ) {
               const sender = data.rinks.find((r) => r.id === rink)
-              const name =
-                sender &&
-                rinkName(
-                  sender,
-                  data.rinks.filter((r) => r.workspace === sender.workspace),
-                )
+              const name = sender && rinkName(sender, data.rinks)
               const n = new Notification({
                 id: identifier,
                 title: preview ? name || item.title : 'New notice',

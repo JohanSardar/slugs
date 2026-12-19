@@ -106,12 +106,12 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
   const currentSnapshot = useMemo(() => rinkToSnapshot(rink), [rink])
 
   const restoreEffects = useMemo(
-    () => (selected ? compareSnapshots(currentSnapshot, selected.data, rinkNames) : null),
-    [currentSnapshot, selected, rinkNames],
+    () => (selected ? compareSnapshots(currentSnapshot, selected.data) : null),
+    [currentSnapshot, selected],
   )
   const madeChanges = useMemo(
-    () => (selected && previous ? compareSnapshots(previous.data, selected.data, rinkNames) : null),
-    [previous, selected, rinkNames],
+    () => (selected && previous ? compareSnapshots(previous.data, selected.data) : null),
+    [previous, selected],
   )
 
   const view: View = isCurrent
@@ -173,7 +173,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
         file ? { mind: next.mind } : next,
         (current) => {
           if (current.revision !== base.revision + 1) return false
-          const diff = compareSnapshots(rinkToSnapshot(current), next, rinkNames)
+          const diff = compareSnapshots(rinkToSnapshot(current), next)
           return !diff.files.length && !diff.fields.length
         },
         'Couldn’t confirm the restore. Check the latest revision before trying again.',

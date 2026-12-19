@@ -41,7 +41,7 @@ export function RinkReview({ decision, label }: { decision: Decision; label: str
           <p>
             Model · {model ? model.name + ' (' + model.provider + ')' : subject.model} · Auto mode
           </p>
-          <p className="act-note">Starts without accounts, connected Computers or shared memory.</p>
+          <p className="act-note">Starts without accounts or connected Computers.</p>
         </>
       )}
       {rename && (

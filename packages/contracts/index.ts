@@ -10,6 +10,7 @@ export const mindFiles = [
 ] as const
 export type Mind = Record<string, string>
 export type Rink = {
+  personal_access?: boolean
   id: string
   name: string
   group_description: string
@@ -21,7 +22,6 @@ export type Rink = {
   fallbacks: string[]
   auto_models: string[]
   mind: Mind
-  shares: string[]
   revision: number
 }
 export type Chat = {
@@ -63,6 +63,7 @@ export type Mention = { type: 'mention'; rink: string; at: number; label: string
 export type Part = Citation | Card | Mention
 export type Choice = { part: number; option: number }
 export type Message = {
+  author_name?: string | null
   id: string
   chat: string
   rink: string | null
@@ -161,8 +162,6 @@ export type Decision = {
 export type Memory = {
   id: string
   rink: string
-  readers: string[]
-  reader_revisions: Record<string, string>
   body: string
   source: string | null
   created: string

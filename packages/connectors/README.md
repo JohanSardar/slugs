@@ -74,7 +74,7 @@ The callback only records the code for the matching state. The device that
 started sign-in completes it. Cancelling invalidates the link. Provider codes
 expire according to the provider. Restarting the API clears outstanding sign-ins.
 New app connections provide read access to the owner’s current and future
-personal Rinks. Shared copies, other workspaces, isolated chats and folders
+personal Rinks. Previously shared Rinks, isolated chats and folders
 receive no inherited access. Explicit grants and earlier revocations retain
 their scope. A personal access change applies the owner’s new choice to all
 personal Rinks. Writes require permission.
