@@ -452,7 +452,7 @@ export function makeTools(
         account,
         tool: text,
         args: z.record(z.string(), z.unknown()),
-        review: z.boolean().optional(),
+        review: z.boolean().optional().describe('Ask the owner to approve this call first.'),
       }),
       async (tx, v, call) => {
         const { a, cap } = await inspect(tx, j, v.account, v.tool)

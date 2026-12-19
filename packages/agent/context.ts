@@ -280,6 +280,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
   const conversation =
     chat.temporary && (chat.kind === 'main' || chat.kind === 'chat') ? 'temporary' : chat.kind
   const data = {
+    job: j.kind,
     machines: machines.map(({ stopped, offline, ...machine }) =>
       stopped || offline ? { ...machine, sharing: stopped ? 'stopped' : 'offline' } : machine,
     ),
@@ -374,14 +375,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
   }
   const current = user([{ type: 'text', text: body }, ...attachments])
   return {
-    system: instructions(
-      r,
-      conversation,
-      j.kind,
-      j.payload.followup,
-      directResponders.length > 0,
-      questions.some((q) => q.kind === 'answer'),
-    ).prompt,
+    system: instructions(r),
     data,
     prior,
     current,
