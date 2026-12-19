@@ -517,49 +517,35 @@ button.rk-lib-open {
   cursor: pointer;
   text-align: start;
 }
-.rk-att-media {
+/* Library references have no intrinsic dimensions until the bytes arrive. */
+.rk-att-media,
+.rk-att-run {
   display: block;
-  max-width: min(100%, 440px);
-  border-radius: 10px;
-  line-height: 0;
+  width: min(100%, 440px);
 }
-.rk-att-media img,
-.rk-att-media video {
+.rk-att-media :is(img, video) {
   display: block;
-  max-width: 100%;
-  max-height: 320px;
-  width: auto;
-  height: auto;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
   border-radius: 10px;
+  background: var(--gh-soft);
   transition: filter var(--motion);
 }
 .rk-att-media:hover :is(img, video) {
   filter: brightness(0.94);
 }
-/* An SVG with only a viewBox has no width of its own, so size it from the decoded image. */
-.rk-att-media[data-vector] {
-  width: min(100%, 440px, calc(var(--w, 440) * 1px), calc(var(--r, 1.5) * 320px));
-}
-/* Adjacent photos share justified rows instead of stacking at full size. */
 .rk-att-run {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  width: min(100%, 440px);
 }
 .rk-att-run > .rk-att-media {
-  flex: var(--r, 1.5) 1 calc(var(--r, 1.5) * 100px);
-  max-width: min(100%, calc(var(--r, 1.5) * 150px));
-}
-.rk-att-run > .rk-att-media img {
-  width: 100%;
-  max-height: none;
+  flex: 1 1 150px;
+  max-width: 225px;
 }
 .rk-att-run > .rk-att-row {
   flex-basis: 100%;
-}
-.rk-att-video {
-  line-height: 1.45;
 }
 .rk-att-caption {
   display: flex;
@@ -1219,6 +1205,9 @@ button.rk-att-row:hover {
   height: 188px;
   overflow: hidden;
   mask-image: linear-gradient(#000 55%, transparent);
+}
+.rk-att-page-view > p {
+  padding: 16px;
 }
 .rk-att-page-view > div {
   width: 166.667%;

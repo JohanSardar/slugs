@@ -74,7 +74,6 @@
 }
 .rk-rich-row:hover > .rk-cite,
 .rk-rich-row:focus-within .rk-cite,
-.rk-rich-row:hover .rk-story-head .rk-cite,
 .rk-rich-row:hover .rk-compare-cite .rk-cite {
   opacity: 1;
 }
@@ -257,11 +256,6 @@
 }
 .rk-chart > li:hover {
   background: var(--hover);
-}
-.rk-chart-caption {
-  margin: -6px 0 var(--gh-s, 8px);
-  color: var(--muted);
-  font-size: var(--gh-sm, 12px);
 }
 .rk-chart-label {
   flex: 1 1 9em;
@@ -556,35 +550,18 @@
   align-items: center;
   gap: 6px;
 }
-.rk-audio button {
-  flex: none;
-  display: grid;
-  place-items: center;
-  height: 34px;
-  min-width: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: calc(var(--size) - 1px);
-  cursor: pointer;
-}
-.rk-audio button:hover {
-  background: var(--hover);
-}
-.rk-audio .rk-audio-speed {
-  min-width: 38px;
+.rk-audio-row > .gh-button:not([data-icon]) {
+  width: 38px;
+  padding-inline: 0;
   font-variant-numeric: tabular-nums;
 }
-.rk-audio .rk-audio-more {
+.rk-audio-row > .gh-button[aria-expanded] {
   color: var(--muted);
 }
-.rk-audio-more svg {
+.rk-audio-row > [aria-expanded] svg {
   transition: rotate var(--motion-base) var(--ease-in-out);
 }
-.rk-audio-more[aria-expanded='true'] svg {
+.rk-audio-row > [aria-expanded='true'] svg {
   rotate: 180deg;
 }
 .rk-audio-track {
