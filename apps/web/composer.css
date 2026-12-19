@@ -683,21 +683,3 @@
   margin-top: var(--gh-xs);
   white-space: pre-wrap;
 }
-.rk-topic-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-inline-start: 4px;
-  max-width: 25cqw;
-  min-width: 0;
-  font-size: var(--gh-sm);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.rk-topic-label > svg {
-  flex: none;
-}
-.rk-topic-label span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}

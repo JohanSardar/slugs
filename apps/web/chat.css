@@ -909,71 +909,12 @@
   width: 100%;
   gap: 8px;
 }
-.rk-live-step > .gh-button {
-  margin-block: -2px;
-  margin-inline-start: auto;
-  color: var(--muted);
-  flex: none;
-}
 .rk-live-step .rk-progress {
   min-width: 0;
 }
 .rk-background {
   align-self: flex-start;
 }
-.rk-cite-topic {
-  margin-inline-start: var(--speaker);
-  margin-block: 0 -11px;
-}
-.rk-cite-topic > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: calc(var(--size) - 1.5px);
-  min-height: 34px;
-  color: var(--muted);
-}
-.rk-cite-topic > button:hover {
-  color: var(--accent);
-}
-.rk-quote-review {
-  white-space: pre-wrap;
-  max-height: 45dvh;
-  margin: 16px 0;
-  border-inline-start: 2px solid var(--line);
-  padding-inline-start: 12px;
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
-.rk-chat[data-topic] .rk-md table {
-  font-size: calc(var(--size) - 0.5px);
-  line-height: 1.45;
-}
-.rk-chat[data-topic] .rk-md :is(td, th) {
-  text-wrap: pretty;
-  overflow-wrap: normal;
-  min-width: 0;
-  padding-block: 5px;
-}
-.rk-chat[data-topic] .rk-md :is(td, th):not(:last-child) {
-  padding-inline-end: 8px;
-}
-.rk-chat[data-topic] .rk-md th {
-  white-space: nowrap;
-}
-.rk-chat[data-topic] .rk-journal {
-  padding-top: 20px;
-}
-@container (width < 430px) {
-  .rk-chat[data-topic] .rk-journal {
-    padding-top: 18px;
-  }
-  .rk-chat[data-topic] .rk-journal,
-  .rk-chat[data-topic] .rk-compose-area {
-    width: min(92cqw, 100%);
-  }
-}
-
 .rk-forget {
   display: grid;
   margin: 0;

@@ -10,13 +10,14 @@ import {
   Building2,
   Boxes,
   Brain,
-  Columns2,
+  Ghost,
+  GitBranch,
+  LockKeyhole,
   Ellipsis,
   Clock3,
   Command,
   ChartNoAxesCombined,
   PenLine,
-  MessagesSquare,
   FileText,
   FolderOpen,
   Inbox,
@@ -25,7 +26,6 @@ import {
   MessageSquare,
   Monitor,
   Palette,
-  PanelRight,
   Plus,
   Search,
   Settings2,
@@ -46,7 +46,18 @@ import { liveLine, WorkIcon, WorkLine } from './Runs.tsx'
 import { relatedQuestions, running } from './instance.ts'
 import { CreateRink } from './Setup.tsx'
 import type { ComposerPort } from './editor.ts'
-import { TopicIcon, type Placement } from './Parallel.tsx'
+function TopicIcon({ chat }: { chat: Chat }) {
+  const Icon = chat.temporary
+    ? Ghost
+    : chat.kind === 'isolated'
+      ? LockKeyhole
+      : chat.kind === 'thread'
+        ? GitBranch
+        : chat.members.length > 1
+          ? UsersRound
+          : MessageSquare
+  return <Icon size={15} />
+}
 import { profileDetail } from './profile/navigation.ts'
 import { rinkName } from './profile/types.ts'
 import { usePlace } from './workspaces/place.tsx'
@@ -186,13 +197,9 @@ export function Toast({
 type NavProps = {
   current: string
   view?: View
-  tab: (id: string) => void
   rename: (chat: Chat) => void
-  side: (id: string, mode: 'side' | 'split') => void
-  pick: (mode: Placement) => void
-  returnToTabs?: () => void
 }
-export function Sidebar({ current, view, tab, rename, side, pick, returnToTabs }: NavProps) {
+export function Sidebar({ current, view, rename }: NavProps) {
   const destination =
     view && startupScreens.includes(view)
       ? settingsViews.includes(view) && view !== 'connections'
@@ -251,7 +258,6 @@ export function Sidebar({ current, view, tab, rename, side, pick, returnToTabs }
           },
         ]
       : [{ label: 'Rename', icon: <PenLine />, onSelect: () => rename(chat) }]
-    const here = chat.id === current
     return (
       <div key={chat.id}>
         <div className="rk-focus" data-active={highlighted || undefined}>
@@ -261,7 +267,7 @@ export function Sidebar({ current, view, tab, rename, side, pick, returnToTabs }
             title={label}
             aria-label={label}
             aria-current={highlighted ? 'page' : undefined}
-            onClick={(e) => (e.metaKey || e.ctrlKey ? tab(chat.id) : goChat(chat.id))}
+            onClick={() => goChat(chat.id)}
           >
             <span className="rk-row-head">
               {owner ? <Mark rink={owner} size={23} decorative /> : <TopicIcon chat={chat} />}
@@ -280,24 +286,6 @@ export function Sidebar({ current, view, tab, rename, side, pick, returnToTabs }
             trigger={<Ellipsis size={16} />}
             items={[
               ...actions,
-              {
-                label: here ? 'New tab' : 'Open in new tab',
-                icon: <Plus />,
-                onSelect: () => (here ? pick('tab') : tab(chat.id)),
-              },
-              {
-                label: 'Open to the side',
-                icon: <PanelRight />,
-                onSelect: () => (here ? pick('side') : side(chat.id, 'side')),
-              },
-              {
-                label: 'Split view',
-                icon: <Columns2 />,
-                onSelect: () => (here ? pick('split') : side(chat.id, 'split')),
-              },
-              ...(here && returnToTabs
-                ? [{ label: 'Return to tabs', icon: <MessagesSquare />, onSelect: returnToTabs }]
-                : []),
               {
                 label: 'Open in new window',
                 icon: <ArrowUpRight />,
@@ -644,13 +632,7 @@ function Snippet({ message: m, query }: { message: Message; query: string }) {
 export const messageAction = (message: string, action: 'follow') =>
   window.dispatchEvent(new CustomEvent('rinkie:message-action', { detail: { message, action } }))
 
-export function CommandBar({
-  port,
-  pick,
-}: {
-  port: RefObject<ComposerPort | null>
-  pick: NavProps['pick']
-}) {
+export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
   const { state, close, open, goChat, active, rink: current, toast, refresh } = useApp()
   const [query, set] = useState('')
   const q = query.trim().toLowerCase()
@@ -730,23 +712,6 @@ export function CommandBar({
     })),
   ]
   const items = [
-    ...(
-      [
-        ['New tab', 'tab', Plus],
-        ['Open to the side', 'side', PanelRight],
-        ['Split view', 'split', Columns2],
-      ] as const
-    )
-      .filter(([label]) => has(label))
-      .map(([label, placement, Icon]) => ({
-        id: 'command:' + placement,
-        label,
-        icon: <Icon size={16} />,
-        onSelect: () => {
-          close()
-          pick(placement)
-        },
-      })),
     ...(
       [
         'new',

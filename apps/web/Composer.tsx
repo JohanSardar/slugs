@@ -27,7 +27,6 @@ import {
   ChevronDown,
   FileAudio,
   Clock3,
-  Cpu,
   Library,
   Maximize2,
   Mic,
@@ -70,14 +69,13 @@ import { useAttachments } from './composer/Attachments.tsx'
 import { useStopResponse } from './composer/StopResponse.tsx'
 import { readLocal, useLocal } from './instance.ts'
 import { EditRef, focusReference, References, ReferenceIcon } from './References.tsx'
-import { TopicIcon } from './Parallel.tsx'
 import { Voice } from './voice/index.tsx'
 import { useDictation } from './voice/dictation.tsx'
 import { canUseComputer, ComputerPicker } from './composer/ComputerPicker.tsx'
 import { Suggestions } from './composer/Suggestions.tsx'
 import { attachRegions, pickRegion, PointAndChat } from './composer/PointAndChat.tsx'
 import { effortLabel } from './Setup.tsx'
-import { ModelButton, ModelMenu } from './composer/ModelMenu.tsx'
+import { ModelButton } from './composer/ModelMenu.tsx'
 import { Select } from './Select.tsx'
 import { DateTimeField, Field } from './ghoul/index.ts'
 import './composer.css'
@@ -95,9 +93,7 @@ export function Composer({
   rink,
   onSent,
   correction,
-  topic,
 }: {
-  topic?: boolean
   ref?: Ref<ComposerPort>
   correction?: { run: Run; close: () => void }
   chat: Chat
@@ -129,7 +125,6 @@ export function Composer({
   const [index, move] = useState(0)
   const dismissed = useRef<number>(undefined)
   const [wide, expand] = useState(false)
-  const compact = topic && !wide
   const listId = useId()
   const pending = useRef(false)
   const origin = state.messages.find((m) => m.id === draft.reply)
@@ -332,8 +327,7 @@ export function Composer({
     : 'Message ' +
       (chat.members.length > 1 || chat.kind === 'group'
         ? chat.title
-        : rinkName(rink, state.rinks) +
-          (topic && chat.kind !== 'main' ? ' about ' + chat.title : '')) +
+        : rinkName(rink, state.rinks)) +
       '…'
   const listing = !!mention && options.length > 0
   const aria: Record<string, string> = {
@@ -650,16 +644,6 @@ export function Composer({
             panel: access,
           },
         ]),
-    ...(compact
-      ? [
-          {
-            label: 'Model',
-            icon: <Cpu />,
-            detail: model?.name || modelId.split('/').at(-1),
-            panel: (close: () => void) => <ModelMenu {...modelOptions} close={close} />,
-          },
-        ]
-      : []),
   ]
   const plus: ActionMenuProps['items'] = target
     ? [...inserts, dictate, voice]
@@ -694,7 +678,6 @@ export function Composer({
       className="rk-draft"
       data-correction={target?.id}
       data-rail={rail || undefined}
-      data-topic={compact || undefined}
       data-expanded={wide || undefined}
       onKeyDown={(e) => {
         if (e.code === 'Space' && e.shiftKey && (e.metaKey || e.ctrlKey) && !e.altKey) {
@@ -894,11 +877,6 @@ export function Composer({
               >
                 <X size={18} />
               </IconButton>
-            ) : compact ? (
-              <span className="rk-topic-label" title={chat.title}>
-                <TopicIcon chat={chat} />
-                <span>{chat.title}</span>
-              </span>
             ) : (
               <ModelButton {...modelOptions} />
             )}
