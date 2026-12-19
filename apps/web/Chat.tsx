@@ -111,7 +111,7 @@ function Question({
             </>
           )}
         </header>
-        {group ? <div className="rk-bubble">{text}</div> : text}
+        {text}
         {!d.resolved && <DecisionControl compact decision={d} heading={label} />}
         {d.answerSource === 'setup' && (
           <small className="rk-muted" role="status">
@@ -137,7 +137,6 @@ const liveStep = (run: Run, state: InstanceState) =>
 function Live({ run, slug, port }: { run: Run; slug: Slug; port: Props['port'] }) {
   const { state, open, active } = useApp()
   const status = run.state
-  const group = active.kind === 'group' || active.members.length > 1
   const step = liveStep(run, state) ?? run.title
   const label =
     (active.members.length > 1 && !run.routing ? slugName(slug, state.slugs) + ' · ' : '') + step
@@ -159,14 +158,14 @@ function Live({ run, slug, port }: { run: Run; slug: Slug; port: Props['port'] }
           !writing && <Mark slug={slug} working={status === 'running'} size={26} />
         )}
         <span role="status">
-          <LiveText key={step} text={step} live={['running', 'queued'].includes(status)} />
+          <LiveText text={step} live={['running', 'queued'].includes(status)} />
         </span>
         <ChevronRight size={13} aria-hidden />
       </button>
     </div>
   )
   if (writing) {
-    const worked = !group && !!run.lookups?.length
+    const worked = !!run.lookups?.length && active.kind !== 'group' && active.members.length < 2
     const answer = <Answer body={partial} />
     const parts = <Parts parts={run.pendingParts ?? []} port={port} />
     return (
@@ -176,20 +175,15 @@ function Live({ run, slug, port }: { run: Run; slug: Slug; port: Props['port'] }
             {!run.routing && <Author slug={slug} />}
             {worked && progressLine}
           </header>
-          {group ? <div className="rk-bubble">{answer}</div> : answer}
-          {group && parts}
+          {answer}
         </div>
-        {!group && parts}
+        {parts}
         {!worked && <div className="rk-foot">{progressLine}</div>}
       </div>
     )
   }
   return (
-    <div
-      className="rk-live"
-      data-face={run.routing ? undefined : slug.mark % 5}
-      data-routing={run.routing || undefined}
-    >
+    <div className="rk-live">
       {progressLine}
       <Parts parts={run.pendingParts ?? []} port={port} />
     </div>
@@ -232,8 +226,7 @@ function readingPosition(log: HTMLElement, journal: HTMLElement) {
     }
 }
 
-// Panes remount when changing chats or moving between split and tabs. Keep
-// only coordinates, never an old DOM, message text or composer selection.
+// Switching chats remounts the pane. Keep coordinates without retaining the DOM.
 type Bookmark = { top: number; message?: string; inset?: number }
 const positions = new Map<string, Bookmark | 'latest'>()
 
@@ -265,26 +258,6 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
   const messages = state.messages.filter((m) => m.chat === chat.id)
   const runs = state.runs.filter((r) => r.chat === chat.id)
   const ongoing = runs.filter(running)
-  // Messages that arrive while the conversation is open rise in. History stays still, and
-  // so does a reply that takes the place of its own live row: it is already on screen.
-  const known = useRef<Set<string>>(null)
-  const live = useRef(new Set<string>())
-  useLayoutEffect(() => {
-    const shown = live.current
-    live.current = new Set([...shown, ...ongoing.map((r) => r.id)])
-    if (!known.current) {
-      known.current = new Set(messages.map((m) => m.id))
-      return
-    }
-    for (const { id, run, role } of messages) {
-      if (known.current.has(id)) continue
-      known.current.add(id)
-      if (role === 'assistant' && run && shown.has(run)) continue
-      content.current
-        ?.querySelector(`[data-message="${CSS.escape(id)}"]`)
-        ?.setAttribute('data-enter', '')
-    }
-  })
   // Threads put the route back on the copied message. Branches and
   // conversations without that copy still need a separate source link.
   const origin =
@@ -555,11 +528,6 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
     if (anchor.current) observer.observe(anchor.current)
     return () => observer.disconnect()
   }, [link, positionKey, messages.length])
-  useLayoutEffect(() => {
-    // Removing the narrow pane's jump control changes the space left for
-    // the log. Re-pin it before the browser delivers that layout's scroll.
-    if (!away && following.current && !gliding.current && scroller.current?.clientWidth) bottom()
-  }, [away])
   return (
     <WorkspaceContext.Provider value={{ ...app, active: chat, slug }}>
       <section
@@ -669,15 +637,11 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
                   {dayOf(m.at)}
                   <Question entry={m} port={port} run={jobs.get(m.decision.run)!} group={group} />
                 </Fragment>
-              ) : answered.has(m.id) || isDeleted(m) ? (
-                !answered.has(m.id) && (
-                  <Entry key={m.id} chat={chat} message={m} port={port} openThread={openThread} />
-                )
-              ) : (
+              ) : answered.has(m.id) ? null : (
                 <Fragment key={m.id}>
-                  {dayOf(m.created)}
+                  {!isDeleted(m) && dayOf(m.created)}
                   <Entry chat={chat} message={m} port={port} openThread={openThread} />
-                  {roots.get(m.id)?.map(workRow)}
+                  {!isDeleted(m) && roots.get(m.id)?.map(workRow)}
                 </Fragment>
               ),
             )}
@@ -721,7 +685,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
                   size={26}
                 />
                 <span role="status">
-                  <LiveText key={status} text={status} live />
+                  <LiveText text={status} live />
                 </span>
                 <ChevronRight size={13} aria-hidden />
               </button>

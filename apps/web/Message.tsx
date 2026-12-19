@@ -13,6 +13,12 @@ import {
 } from '@ghoul/ui'
 import {
   Activity,
+  Eye,
+  Brain,
+  PartyPopper,
+  Laugh,
+  Heart,
+  ThumbsUp,
   ArrowUpRight,
   Bookmark,
   BookOpen,
@@ -100,13 +106,9 @@ class CardBoundary extends Component<{ card: Part; children: ReactNode }, { fail
     return (
       <section className="rk-card-error" role="alert">
         <span>Couldn’t display this card.</span>
-        <button
-          className="rk-command"
-          type="button"
-          onClick={() => this.setState({ failed: false })}
-        >
+        <Button size="small" variant="quiet" onClick={() => this.setState({ failed: false })}>
           Try again
-        </button>
+        </Button>
         <Disclosure summary="View card data">
           <pre>{JSON.stringify(this.props.card, null, 2)}</pre>
         </Disclosure>
@@ -217,12 +219,12 @@ export const followUps = (routines: Rule[], message: string) =>
     (r) => (r as Rule & { source?: string | null }).source === message && r.enabled && r.next_at,
   )
 const reactions = [
-  ['👍', 'Thumbs up'],
-  ['❤️', 'Heart'],
-  ['😂', 'Laughing'],
-  ['🎉', 'Celebrate'],
-  ['🤔', 'Thinking'],
-  ['👀', 'Looking'],
+  ['👍', 'Thumbs up', ThumbsUp],
+  ['❤️', 'Heart', Heart],
+  ['😂', 'Laughing', Laugh],
+  ['🎉', 'Celebrate', PartyPopper],
+  ['🤔', 'Thinking', Brain],
+  ['👀', 'Looking', Eye],
 ] as const
 /** The earliest value a datetime-local input accepts: the next minute on this device. */
 function nextMinute() {
@@ -388,8 +390,9 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
   function react(emoji: string, on = !mine.includes(emoji)) {
     void mutate(() => api('messages/' + m.id, 'PATCH', { reaction: { emoji, on } }))
   }
-  const reactItems: ActionMenuItem[] = reactions.map(([emoji, name]) => ({
-    label: emoji + '  ' + name,
+  const reactItems: ActionMenuItem[] = reactions.map(([emoji, name, Icon]) => ({
+    label: name,
+    icon: <Icon />,
     selected: mine.includes(emoji),
     onSelect: () => react(emoji),
   }))
@@ -600,7 +603,6 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
     ...reactItems.map((i) => ({
       ...i,
       label: (i.selected ? 'Remove reaction ' : 'React with ') + i.label,
-      icon: <SmilePlus />,
     })),
   ]
   const matches = searchable.filter((i) => i.label.toLowerCase().includes(value.toLowerCase()))
@@ -619,28 +621,26 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
       ? 'Deleted message'
       : (linked.role === 'assistant' ? summaryText(linked.body) : linked.body) || 'Attachment')
   const sourceName = linked && (slugNameById(linked.slug, state.slugs) ?? 'you')
-  const reacted = mine.map((emoji) => (
-    <button
-      key={emoji}
-      type="button"
-      className="rk-reaction"
-      aria-label={'Remove your ' + emoji + ' reaction'}
-      title={'Remove your ' + emoji + ' reaction'}
-      onClick={() => react(emoji, false)}
-    >
-      {emoji}
-    </button>
-  ))
-  // In a Group, the thread and your reaction sit beside the answer they belong to.
-  const besideBubble =
-    group && m.role === 'assistant' && !!m.body && (!!threadButton || mine.length > 0)
+  const reacted = mine.map((emoji) => {
+    const [, name, Icon] = reactions.find(([value]) => value === emoji) ?? [emoji, emoji]
+    const label = 'Remove your ' + name + ' reaction'
+    return (
+      <IconButton
+        key={emoji}
+        size="small"
+        variant="quiet"
+        label={label}
+        title={label}
+        onClick={() => react(emoji, false)}
+      >
+        {Icon ? <Icon size={15} /> : emoji}
+      </IconButton>
+    )
+  })
   const inline = user || origin?.role === 'user'
   const content = inline
     ? m.body && <MessageBody message={m} />
     : m.body && <Answer body={m.body} />
-  // In a Group, cards and files belong to the speaker's turn, beside its avatar. Yours
-  // line up under your bubble.
-  const turnParts = group || user
   const parts = <Parts parts={m.parts} message={m} port={port} inline={inline && !!m.body} />
   // A deleted message leaves the conversation. Its threads stay reachable.
   if (isDeleted(m))
@@ -700,7 +700,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
           ) : user ? (
             m.author_name && <strong>{m.author_name}</strong>
           ) : copiedReply ? (
-            <strong>{displayName}</strong>
+            <Author slug={slug} />
           ) : m.role === 'event' ? (
             <span className="rk-muted">From a conversation</span>
           ) : (
@@ -743,14 +743,6 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
               <ChevronRight size={13} aria-hidden />
             </button>
           )}
-          {!user && (
-            <>
-              {!besideBubble && threadButton}
-              {m.pinned && <Pin aria-label="Pinned" size={13} />}
-              {m.bookmarked && <Bookmark size={13} aria-label="Bookmarked" />}
-              {!besideBubble && reacted}
-            </>
-          )}
         </header>
         {worked && steps && <Lookups run={worked} />}
         {!group && !copiedReply && linked && (
@@ -763,29 +755,17 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
             <span>{sourceText}</span>
           </button>
         )}
-        {besideBubble ? (
-          <div className="rk-thread-reply">
-            <div className="rk-bubble">{content}</div>
-            {reacted}
-            {threadButton}
-          </div>
-        ) : group && m.role !== 'event' && m.body ? (
-          <div className="rk-bubble">{content}</div>
-        ) : (
-          content
-        )}
-        {turnParts && parts}
+        {content}
+        {user && parts}
       </div>
-      {!turnParts && parts}
+      {!user && parts}
       <div className="rk-foot">
-        {user && (
-          <div className="rk-foot-marks">
-            {reacted}
-            {m.pinned && <Pin aria-label="Pinned" size={13} />}
-            {m.bookmarked && <Bookmark size={13} aria-label="Bookmarked" />}
-            {threadButton}
-          </div>
-        )}
+        <div className="rk-foot-marks">
+          {reacted}
+          {m.pinned && <Pin aria-label="Pinned" size={13} />}
+          {m.bookmarked && <Bookmark size={13} aria-label="Bookmarked" />}
+          {threadButton}
+        </div>
         <div className="rk-msg-actions">
           <IconButton
             size="small"
