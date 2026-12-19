@@ -73,7 +73,6 @@ import { EditRef, focusReference, References, ReferenceIcon } from './References
 import { TopicIcon } from './Parallel.tsx'
 import { Voice } from './voice/index.tsx'
 import { useDictation } from './voice/dictation.tsx'
-import { useLiveVoiceMenu } from './voice/LiveVoice.tsx'
 import { canUseComputer, ComputerPicker } from './composer/ComputerPicker.tsx'
 import { Suggestions } from './composer/Suggestions.tsx'
 import { attachRegions, pickRegion, PointAndChat } from './composer/PointAndChat.tsx'
@@ -629,7 +628,6 @@ export function Composer({
     disabled: dictation.busy,
     onSelect: () => show('voice'),
   }
-  const liveVoice = useLiveVoiceMenu(chat, choices())
   const settings: ActionMenuProps['items'] = [
     ...(pins.computer || selectedComputer
       ? []
@@ -669,7 +667,6 @@ export function Composer({
         ...inserts,
         dictate,
         voice,
-        ...liveVoice,
         { label: 'Schedule message', icon: <Clock3 />, onSelect: () => show('schedule') },
         ...(!wide ? [{ label: 'Expand editor', icon: <Maximize2 />, onSelect: toggleWide }] : []),
         ...settings.map((item, i) => ({ ...item, separator: i === 0 })),

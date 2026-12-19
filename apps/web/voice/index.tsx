@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Dialog, Switch, TextField } from '@ghoul/ui'
 import { Mic, Paperclip, Square, TextCursorInput } from 'lucide-react'
@@ -48,12 +48,7 @@ export function microphoneError(error: unknown) {
   return describe(error)
 }
 
-// Only a user's explicit switch can hand the microphone to a separate voice note.
-export type LiveMicrophone = { requesting: boolean; stop(): void }
-export const LiveInput = createContext<LiveMicrophone | undefined>(undefined)
-
 export function Voice(props: Props) {
-  const live = useContext(LiveInput)
   const [capture, set] = useState<Capture>({ phase: 'ready' })
   const [error, fail] = useState('')
   const active = useRef<AbortController>(null)
@@ -72,7 +67,6 @@ export function Voice(props: Props) {
   }, [])
 
   async function start() {
-    live?.stop()
     const controller = new AbortController()
     active.current = controller
     fail('')
@@ -99,11 +93,7 @@ export function Voice(props: Props) {
           ) : (
             <p role="status" className="rk-voice-status">
               {capture.phase === 'ready' &&
-                (live?.requesting
-                  ? 'Switching cancels the live microphone request and starts a separate voice note.'
-                  : live
-                    ? 'Switching stops live recording and keeps the clip for review. Record a separate note here.'
-                    : 'Record on this device. Listen back before adding audio or text to your draft.')}
+                'Record on this device. Listen back before adding audio or text to your draft.'}
               {capture.phase === 'requesting' && 'Waiting for microphone access…'}
               {capture.phase === 'recording' && (
                 <>
@@ -120,7 +110,7 @@ export function Voice(props: Props) {
             {capture.phase === 'ready' && (
               <Button onClick={start}>
                 <Mic size={16} />
-                {live ? 'Switch and record' : error ? 'Try again' : 'Record'}
+                {error ? 'Try again' : 'Record'}
               </Button>
             )}
             {capture.phase === 'recording' && (

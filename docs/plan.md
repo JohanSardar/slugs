@@ -92,7 +92,7 @@ The owner requested all capabilities from the [Grok comparison](grok-bot.md). Th
 4. Support Story, Compare and Explore as rich response formats. Use standard Ghoul components for interactive replies such as forms, comparisons, maps, documents, charts and live previews. Sandbox custom interactive content.
 5. Combine quick actions on hover or keyboard focus, a full menu beside the message and searchable commands for that same message. Keep the menu reachable by touch. Offer applicable message actions including edit, copy, reply, forward, share, pin, bookmark, react, regenerate, branch, schedule a follow-up, save to memory, forget, read aloud, inspect sources and execution, and delete. Preserve relevant history across edits and regeneration. Show which external actions already happened.
 6. Groups support individual and multiple mentions, collaboration, independent answers, debate, critique, threads and delegation. Support inviting people and Rinks with history controls. Rinks may temporarily invite authorized peers when useful within existing sharing permissions.
-7. Support dictation, recorded voice messages and interruptible live conversations during navigation and tool use. Screen sharing requires permission.
+7. Support dictation and recorded voice messages. Screen sharing requires permission.
 8. Unify accessible channel history while preserving separate identities and audiences. Continue across devices, reply to the originating channel, access voice transcripts and sync drafts and read positions where supported.
 9. Let personality instructions and model judgment guide message length and grouping, reactions, follow-ups, initiative, discoveries and tone for different people. Support distinct avatars and voices. Avoid artificial typing delays and forced mannerisms.
 
@@ -127,7 +127,7 @@ The owner requested all capabilities from the [Grok comparison](grok-bot.md). Th
 1. Let context, personality and model judgment guide outreach about results, questions, blockers, discoveries, events, follow-ups and automation opportunities. No fixed general notification frequency or default daily brief. The existing single nudge for unanswered approvals remains separate.
 2. Support conversation, cron schedules, events and heartbeats. Rinks can schedule follow-ups within authorized responsibilities. Make scheduled activity visible, editable and cancellable.
 3. Support silent chat updates, normal and important alerts, and explicitly authorized direct contact. Combine natural-language preferences with enforceable channel permissions.
-4. Support desktop, mobile, browser push, email, connected messaging services, SMS and calls where available. Sync read state, avoid duplicate alerts across devices and offer quiet hours and per-Rink settings.
+4. Support desktop, mobile, browser push, email, connected messaging services, and SMS where available. Sync read state, avoid duplicate alerts across devices and offer quiet hours and per-Rink settings.
 5. Where supported and authorized, allow replies, approvals, declines, answers, opening results, Computer takeover, stopping work and snoozing from notifications. Keep requests for human input in Needs you.
 6. Rinks can suggest automations. People can accept, modify or dismiss suggestions. Obtain authorization before taking on a new ongoing responsibility.
 7. Each peer Rink can take initiative within its responsibilities. A favorite or default Rink is optional. People can request coordination without a permanent supervisor.
@@ -189,8 +189,8 @@ See the [seven confirmed Computer choices](computers.md#confirmed-choices) for s
 ### Tools and real-world actions
 
 - Native-first connectors, multiple accounts, custom remote and local MCP servers, interactive MCP Apps, connector-specific skills, conversational discovery, sign-in and repair. Coding Helpers can build and test missing connectors from provider APIs and support publishing when requested.
-- Encrypted credential vault, secure forms, password manager integration including 1Password, payment methods and approval previews. Shopping, structured comparisons, hotel reservations, checkout, order status and shipment tracking.
-- Messaging channels including Slack, Telegram, WhatsApp, iMessage and Discord, individual Rink email addresses, shared-channel identity and replies back to the originating thread. Voice conversations, outbound calls, live call takeover, recordings and transcripts.
-- Scheduled meeting attendance, listening, participation, notes and follow-up work. Generate images and video, and build private Pages and dashboards.
+- Encrypted credential vault, secure forms, password manager integration including 1Password, payment methods and approval previews.
+- Messaging channels including Slack, Telegram, WhatsApp, iMessage and Discord, individual Rink email addresses, shared-channel identity and replies back to the originating thread.
+- Generate images and video, and build private Pages and dashboards.
 
 See [architecture and security](architecture.md) for the proposed implementation and the [earlier review](review.md) for unresolved tradeoffs. Customer hosting infrastructure remains deferred.
