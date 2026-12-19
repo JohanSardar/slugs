@@ -4,7 +4,6 @@ import { setupRequest } from './setup.ts'
 import { registerFind } from './find.ts'
 import { registerTeach } from './teach.ts'
 import { registerMemory } from './memory.ts'
-import { canWait } from './joins.ts'
 import { remote, remoteAction } from '../tools/remote.ts'
 import { macArgs, prepareMac } from '../tools/mac.ts'
 import { z } from 'zod'
@@ -79,8 +78,7 @@ export function makeTools(
   registerWorkspace(add, j.rink, local ? j.chat : undefined)
   add(
     'save_file',
-    'Save UTF-8 text to the Library. Rinkie attaches it automatically. Supply base only to revise that exact version. For a Page, save self-contained .html. Preview supports inline CSS, SVG, native controls (:has, :checked), Ghoul variables (--gh-ink, --gh-bg, --gh-surface, --gh-muted, --gh-edge, --gh-accent) with fallbacks and label.gh-switch around a checkbox. No scripts, links, network or submissions in Preview.' +
-      (j.payload.joinRevision ? ' Give the ID and version in plain text.' : ''),
+    'Save UTF-8 text to the Library. Rinkie attaches it automatically. Supply base only to revise that exact version. For a Page, save self-contained .html. Preview supports inline CSS, SVG, native controls (:has, :checked), Ghoul variables (--gh-ink, --gh-bg, --gh-surface, --gh-muted, --gh-edge, --gh-accent) with fallbacks and label.gh-switch around a checkbox. No scripts, links, network or submissions in Preview.',
     z.object({
       name: text,
       content: z.string(),
@@ -113,16 +111,6 @@ export function makeTools(
       brief: text,
       fork: z.boolean().optional(),
       messages: z.array(text).optional(),
-      ...(canWait(j)
-        ? {
-            wait: z
-              .boolean()
-              .optional()
-              .describe(
-                'Resume here after all jobs marked wait in this turn finish. Other jobs follow up in chat.',
-              ),
-          }
-        : {}),
     }),
     async (tx, v) => {
       const child = await enqueue(
@@ -135,34 +123,15 @@ export function makeTools(
           model: rink.helper_model,
           payload: {
             delegatedBy: j.rink,
-            joinRevision: v.wait ? j.revision : undefined,
             fork: v.fork,
             refs: v.messages,
           },
         },
         j,
       )
-      return v.wait
-        ? { waitFor: [child.id], value: { run: child.id, returns: 'here in joined' } }
-        : { value: { run: child.id, submitted: true, returns: 'automatically' } }
+      return { value: { run: child.id, submitted: true, returns: 'automatically' } }
     },
   )
-  if (canWait(j) && j.revision > 1 && j.joined?.length)
-    add(
-      'wait_for',
-      'Select earlier jobs from joined for their reports, including paused or finished jobs.',
-      z.object({ runs: z.array(text).min(1) }),
-      async (tx, { runs }) => {
-        if (runs.some((id) => !j.joined?.some((c) => c.id === id)))
-          throw new Problem('Select runs from joined.')
-        await tx.all(
-          `update runs set payload=jsonb_set(payload,'{joinRevision}',to_jsonb($2::integer))
-           where parent=$1 and id=any($3) and payload ? 'joinRevision'`,
-          [j.id, j.revision, runs],
-        )
-        return { waitFor: runs, value: { runs, returns: 'here in joined' } }
-      },
-    )
   const canSetup = !local && j.kind === 'chat' && !j.parent
   const ownerAnswer = available.questions?.some((q) => q.kind === 'answer')
   add(
@@ -287,9 +256,6 @@ export function makeTools(
       'Redirect, pause, resume or stop work by work[].id. A reply identifies its work. Steering supersedes pending questions and approvals.' +
         (activeChat
           ? ' Chat jobs are your own earlier turns, still working. Use steer for changes so that turn continues with its results. Do unrelated work here.'
-          : '') +
-        (j.joined?.length
-          ? ' Preserve pauses while waiting unless the owner explicitly asks to resume.'
           : ''),
       z.object({
         run: text,

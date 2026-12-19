@@ -2,7 +2,6 @@ import type { Chat, Message, Part, Run, Submission, RunAction } from '../contrac
 import { ReviewRequired } from '../access/handoff.ts'
 import { canLinkQuote } from '../contracts/quotes.ts'
 import { requireComputer } from '../db/workspace.ts'
-import { joinedReady, type JoinedWork } from './joins.ts'
 import { id, digest, Problem, type DB, type Tx } from '../db/index.ts'
 
 export type Job = Run & {
@@ -11,7 +10,6 @@ export type Job = Run & {
   input: string
   generation: number
   consumed: number
-  joined?: JoinedWork[]
   request_digest: string | null
   payload: {
     routing?: boolean
@@ -26,9 +24,7 @@ export type Job = Run & {
     routineTrigger?: string
     routine?: string
     followup?: boolean
-    joinedQuestion?: string
     delegatedBy?: string
-    joinRevision?: number
     fork?: boolean
     files?: { file: string; version: number }[]
     refs?: string[]
@@ -259,10 +255,10 @@ export async function claim(db: DB) {
     const j = await tx.first<Job & { occupied: string | null }>(`
       select r.*,busy.id occupied from runs r left join runs busy on
         busy.lane=r.lane and busy.id<>r.id and (busy.state='running' or
-          -- A Routine's next occurrence waits for the previous one's delegated work.
+          -- A Routine's next occurrence waits for the previous one to finish.
           (r.kind='routine' and r.state='queued' and busy.state='waiting' and busy.seq<r.seq))
       where (r.state='running' and r.lease<clock_timestamp()) or
-        ((r.state='queued' or (${joinedReady})) and (busy.id is null or
+        (r.state='queued' and (busy.id is null or
           (${freshMessage} and exists (select from effects e where e.run=busy.id
             and e.revision=busy.revision and e.state='sending'))))
       order by case when ${freshMessage} then 0 when r.kind='chat' and r.parent is null then 1 when r.kind='chat' then 2 else 3 end,r.seq
@@ -493,10 +489,6 @@ export async function returnToRink(tx: Tx, j: Job, message: string, tag: string)
         source: j.id,
         revision: j.revision,
         followup: true,
-        joinedQuestion:
-          j.payload.joinRevision && tag.startsWith('question/')
-            ? tag.slice('question/'.length)
-            : undefined,
       },
       delivery: [j.id, j.revision, tag].join('/'),
     },
@@ -507,8 +499,7 @@ export async function complete(tx: Tx, j: Job, answer: string, parts: Part[]) {
   await guard(tx, j)
   if (j.kind === 'helper') {
     await transition(tx, j, 'done', { result: answer })
-    if (!j.payload.joinRevision)
-      await returnToRink(tx, j, JSON.stringify({ report: answer }), 'result')
+    await returnToRink(tx, j, JSON.stringify({ report: answer }), 'result')
   } else {
     await publish(tx, j, answer, parts)
     await transition(tx, j, 'done', { result: answer })

@@ -26,14 +26,7 @@ import { budgetOf, inputLimit, fitHistory } from './checkpoints.ts'
 import { closedEnds, fitWork, type Work } from './working.ts'
 import { estimateMessageTokens, estimateTextTokens } from './estimate.ts'
 import { makeTools } from './tools.ts'
-import {
-  append,
-  publicTurn,
-  resume,
-  finishQuiet,
-  finishQuestion,
-  saveToolError,
-} from './recovery.ts'
+import { append, publicTurn, resume, finishQuiet, saveToolError } from './recovery.ts'
 import {
   guard,
   lockRun,
@@ -137,7 +130,6 @@ async function finish(db: DB, j: Job, text: string) {
       ],
     )
     const parts = items.map((i) => i.part)
-    for (const child of j.joined ?? []) if (child.attachedFiles) parts.push(...child.attachedFiles)
     const answer = [text, ...items.map((i) => i.lead)].filter(Boolean).join('\n\n')
     await complete(tx, j, answer, parts)
   })
@@ -170,7 +162,7 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
         : makeTools(db, j, r, chat, input.data, access.options, () => memoryRoom())
     const restored: Message[] | undefined = assign
       ? [current]
-      : await resume(db, j, current, signal, tools)
+      : await resume(db, j, current, signal)
     if (!restored) return
     const active = restored
     if (!assign && j.generation > 1 && (await yieldToOwner(db, j))) return
@@ -666,23 +658,10 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
               if (!toolResults.length) return
               if (finalReply(message, toolResults)) return { action: 'end' as const }
               const park = toolResults.some((t) => (t.details as { waiting?: string })?.waiting)
-              const join = toolResults.some((t) => (t.details as { waitFor?: string[] })?.waitFor)
-              if (
-                park ||
-                join ||
-                j.payload.joinedQuestion ||
-                toolResults.some((t) => t.toolName === 'stay_quiet' && !t.isError)
-              ) {
+              if (park || toolResults.some((t) => t.toolName === 'stay_quiet' && !t.isError)) {
                 waiting = await db.tx(async (tx) => {
                   await guard(tx, j)
-                  if (join && !park) {
-                    await transition(tx, j, 'waiting', { progress: 'Waiting for delegated work' })
-                    return true
-                  }
-                  if (!park)
-                    return j.payload.joinedQuestion
-                      ? finishQuestion(tx, j)
-                      : finishQuiet(tx, j, message)
+                  if (!park) return finishQuiet(tx, j, message)
                   await transition(tx, j, (await pending(tx, j)) ? 'waiting' : 'queued')
                   return true
                 })

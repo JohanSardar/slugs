@@ -1,5 +1,4 @@
-import { runToolCall, type AgentTool, type AgentToolCall } from '@earendil-works/pi-agent-core'
-import { canWait } from './joins.ts'
+import type { AgentToolCall } from '@earendil-works/pi-agent-core'
 import type { Message, ToolResultMessage, AssistantMessage } from '@earendil-works/pi-ai'
 import { type DB, type Tx } from '../db/index.ts'
 import { guard, type Job, returnedResult, transition } from './work.ts'
@@ -47,8 +46,6 @@ export async function finishQuiet(tx: Tx, j: Job, turn: AssistantMessage) {
     `select args->>'reason' reason from effects
        where run=$1 and revision=$2 and call=any($3) and tool='stay_quiet' and state='done'
        and not exists (select from decisions where run=$1 and revision=$2 and call=any($3))
-       and not exists (select from effects where run=$1 and revision=$2 and call=any($3)
-         and receipt->'details' ? 'waitFor')
        and not exists (select from unnest($3::text[]) as t(id) where not exists (
          select from effects e where e.run=$1 and e.revision=$2 and e.call=t.id and e.receipt is not null
        ))
@@ -57,21 +54,6 @@ export async function finishQuiet(tx: Tx, j: Job, turn: AssistantMessage) {
   )
   if (!row) return false
   await transition(tx, j, 'done', { result: row.reason })
-  return true
-}
-
-// A question is an internal exchange. Once answered, the joined job itself
-// supplies the report. Do not spin up another model turn for an acknowledgement.
-export async function finishQuestion(tx: Tx, j: Job) {
-  if (
-    !j.payload.joinedQuestion ||
-    !(await tx.first(
-      `select from decisions where id=$1 and run=$2 and revision=$3 and kind='internal' and resolved is not null`,
-      [j.payload.joinedQuestion, j.parent, j.payload.revision],
-    ))
-  )
-    return false
-  await transition(tx, j, 'done')
   return true
 }
 
@@ -99,66 +81,7 @@ export async function saveToolError(
   )
 }
 
-// A crash can split one turn's independent calls. These two local tools
-// commit their work and receipt together. A missing row means no dispatch.
-async function resumeDelegation(db: DB, j: Job, signal: AbortSignal, tools: AgentTool[]) {
-  if (j.generation === 1 || !canWait(j)) return false
-  const tail = await db.first<{ message: Message }>(
-    'select message from transcript where run=$1 and revision=$2 order by seq desc limit 1',
-    [j.id, j.revision],
-  )
-  const turn = tail?.message
-  if (turn?.role !== 'assistant') return false
-  let dispatched = false
-  for (const call of turn.content) {
-    if (call.type !== 'toolCall' || (call.name !== 'delegate' && call.name !== 'wait_for')) continue
-    if (
-      await db.first('select from effects where run=$1 and revision=$2 and call=$3', [
-        j.id,
-        j.revision,
-        call.id,
-      ])
-    )
-      continue
-    const { result, isError, durationMs } = await runToolCall(call, {
-      tools,
-      signal,
-      assistantMessage: turn,
-      context: { messages: [turn], tools },
-    })
-    signal.throwIfAborted()
-    if (isError) {
-      await db.tx(async (tx) => {
-        await guard(tx, j)
-        await saveToolError(tx, j, call, { ...result, timestamp: Date.now(), durationMs })
-        tx.emit('tool.error', j, {
-          generation: j.generation,
-          revision: j.revision,
-          tool: call.name,
-          call: call.id,
-          ms: durationMs,
-        })
-      })
-    } else dispatched = true
-  }
-  return dispatched
-}
-
-export async function resume(
-  db: DB,
-  j: Job,
-  current: Message,
-  signal: AbortSignal,
-  tools: AgentTool[],
-) {
-  if (await resumeDelegation(db, j, signal, tools)) {
-    // Rebuild joined context from the recovered child edges before deciding to wait.
-    await db.tx(async (tx) => {
-      await guard(tx, j)
-      await transition(tx, j, 'queued')
-    })
-    return
-  }
+export async function resume(db: DB, j: Job, current: Message, signal: AbortSignal) {
   // A waiting call can be approved once only. Claim before sending, never replay an uncertain send.
   const ready = await db.tx(async (tx) => {
     await guard(tx, j)
@@ -181,11 +104,6 @@ export async function resume(
   const change = await corrections(db, j)
   return db.tx(async (tx) => {
     await guard(tx, j)
-    // An approved action can proceed even if a separate Helper is paused.
-    if (j.joined?.some((c) => c.pending)) {
-      await transition(tx, j, 'waiting', { progress: 'Waiting for delegated work' })
-      return
-    }
     const saved = await tx.all<{ message: Message; revision: number }>(
       'select message,revision from transcript where run=$1 order by seq',
       [j.id],
@@ -228,7 +146,6 @@ export async function resume(
       )
         return
     }
-    if (await finishQuestion(tx, j)) return
     if (!history.length) {
       history.push(current)
       await append(tx, j, current)
