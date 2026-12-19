@@ -6,7 +6,6 @@ import type { Ref, Stop } from '../../../packages/contracts/index.ts'
 import { filePath } from '../client.ts'
 import { InlineMarkdown, Markdown } from './markdown.tsx'
 import { CiteButton, citable, empty, Frame, Photo, type Cite, type Of } from './parts.tsx'
-import { Scene } from './scene.tsx'
 
 function safeUrl(url?: string) {
   if (!url) return null
@@ -133,19 +132,17 @@ function Cover({
   children: React.ReactNode
 }) {
   const [failed, setFailed] = useState<Ref>()
-  // A photo that can't be opened gives way to the illustration, with nothing to enlarge.
+  // A photo that can't be opened gives way to the plain cover, with nothing to enlarge.
   const photo = image && failed !== image ? image : undefined
   return (
-    <div className="rk-cover" data-art={photo ? 'photo' : 'scene'}>
-      {photo ? (
+    <div className="rk-cover" data-art={photo ? 'photo' : 'plain'}>
+      {photo && (
         <Enlarge
           className="rk-cover-media"
           image={photo}
           title={title}
           onFail={() => setFailed(photo)}
         />
-      ) : (
-        <Scene seed={title} />
       )}
       <div className="rk-cover-text">
         {children}
@@ -413,21 +410,7 @@ function Postcard({ card, onReference }: { card: Of<'explore'>; onReference: Cit
         {card.title}
       </h3>
       <div className="rk-postcard" {...citable(() => onReference(text, item.name))}>
-        {item.image ? (
-          <Photo
-            key={at}
-            image={item.image}
-            alt={item.name}
-            fallback={
-              <>
-                <Scene seed={item.name} />
-                {missing}
-              </>
-            }
-          />
-        ) : (
-          <Scene seed={item.name} />
-        )}
+        {item.image && <Photo key={at} image={item.image} alt={item.name} fallback={missing} />}
         <div className="rk-postcard-text" aria-live="polite">
           {item.when && <small>{item.when}</small>}
           <h4>{item.name}</h4>
