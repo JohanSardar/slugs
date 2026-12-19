@@ -734,13 +734,9 @@ function AskFirst({ account, path }: { account: Connection; path: string }) {
       : 'Slugs always ask before anything the app marks as destructive.'
   async function change(askFirst: boolean) {
     try {
-      await api(path + '/approval', 'PATCH', {
-        askFirst,
-        approvalRevision: account.approvalRevision,
-      })
+      await api(path + '/approval', 'PATCH', { askFirst })
     } catch (cause) {
       if (!(cause instanceof RequestError)) return setUnverified(account)
-      if (cause.status === 409) await refresh()
       throw cause
     }
     if (!(await refresh())) setUnverified(account)

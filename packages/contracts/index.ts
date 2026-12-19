@@ -223,7 +223,6 @@ export type Connection = {
   grants: Record<string, 'read' | 'write'>
   personalAccess?: 'read' | 'write' | null
   askFirst: boolean
-  approvalRevision: number
   capabilities: { name: string; title?: string; description: string; readOnly: boolean }[]
   error: string | null
   version: number

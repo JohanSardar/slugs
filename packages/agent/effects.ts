@@ -108,14 +108,6 @@ export async function perform(
     return result
   })
 }
-export async function reserveWrite(tx: Tx, j: Job, call: string, grant: number) {
-  await tx.all('update effects set write_grant=$4 where run=$1 and revision=$2 and call=$3', [
-    j.id,
-    j.revision,
-    call,
-    grant,
-  ])
-}
 
 export function registry(db: DB, j: Job) {
   const tools: AgentTool[] = []
@@ -162,8 +154,7 @@ export function registry(db: DB, j: Job) {
               (name === 'read_file' ||
                 librarySearch ||
                 name === 'compare_read' ||
-                name === 'compare_import' ||
-                (name === 'find' && input.where === 'receipts'))
+                name === 'compare_import')
             )
               return { result: reply(await execute(tx, input, call, prepared)) }
             if (existing)

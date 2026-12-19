@@ -27,16 +27,13 @@ export function accountRoutes(app: App, db: DB) {
   localSignIn(app, db)
   app.patch('/api/connections/:id/approval', async (c) => {
     const account = c.req.param('id')
-    const { askFirst, approvalRevision } = z
-      .strictObject({ askFirst: z.boolean(), approvalRevision: z.int32() })
-      .parse(await c.req.json())
+    const { askFirst } = z.strictObject({ askFirst: z.boolean() }).parse(await c.req.json())
     await db.tx(async (tx) => {
       const updated = await tx.first(
-        `update connections set ask_first=$2,approval_revision=approval_revision+1
-         where id=$1 and approval_revision=$3 returning id`,
-        [account, askFirst, approvalRevision],
+        'update connections set ask_first=$2 where id=$1 returning id',
+        [account, askFirst],
       )
-      if (!updated) throw new Problem('This connection changed. Review Ask first.', 409)
+      if (!updated) throw new Problem('This connection was removed.', 404)
       tx.emit('connection.changed', {}, { account, askFirst })
     })
     return c.json({ ok: true })

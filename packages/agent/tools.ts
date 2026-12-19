@@ -16,7 +16,7 @@ import { cardRefs } from '../contracts/cards.ts'
 import { actionName } from '../contracts/connections.ts'
 import { catalog } from '../connectors/catalog.ts'
 import { card, ref } from '../tools/cards.ts'
-import { registry, reserveWrite } from './effects.ts'
+import { registry } from './effects.ts'
 import { enqueue, redirect, type Job } from './work.ts'
 import { ask, requestApproval } from './decisions.ts'
 
@@ -316,7 +316,6 @@ export function makeTools(
           title: actionName(cap, catalog.find((e) => e.url === a.url)?.id ?? a.name),
           args: v.args,
         }
-        if (!cap.readOnly) await reserveWrite(tx, j, call, a.grant_version)
         // Reads run. A change asks unless the owner turned asking off for this app,
         // and a tool the server marks destructive (or one saved before Slugs read that) always asks.
         if (!cap.readOnly && (a.ask_first || cap.destructive !== false))

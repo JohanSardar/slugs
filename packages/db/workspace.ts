@@ -281,7 +281,7 @@ export function snapshot(db: DB, device: string) {
           version,
           coalesce((select jsonb_object_agg(r.id,c.personal_access) from owner_personal_rinks r
             where inherits_connection(c,r.id)),'{}') || grants as grants,
-          ask_first "askFirst",approval_revision "approvalRevision" from connections c order by name`,
+          ask_first "askFirst" from connections c order by name`,
       ),
       computers: await rows<'computers'>(
         `select c.id,c.name,c.location,c.owner,c.members,c.mode,c.state,c.control,c.control_revision "controlRevision",c.updated,c.settings_version "settingsVersion",c.idle_seconds "idleSeconds"
