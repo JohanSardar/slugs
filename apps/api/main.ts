@@ -1,7 +1,7 @@
 import { voiceRoutes } from './voice.ts'
 import { diagnosticRoutes } from './diagnostics.ts'
 import { computerRoutes } from './computers.ts'
-import { capabilityHooks, capabilityRoutes } from './capabilities.ts'
+import { capabilityRoutes } from './capabilities.ts'
 import { closeRelays } from '../../packages/computers/relay.ts'
 import { Hono } from 'hono'
 import { serve } from '@hono/node-server'
@@ -95,8 +95,6 @@ app.post('/api/redeem', async (c) => {
   return c.json({ device })
 })
 accountSignIn(app, db, addressOf)
-// Provider webhooks check their own signatures and carry no device session.
-capabilityHooks(app, db)
 app.use('/api/*', async (c, next) => {
   const bearer = c.req.header('Authorization')
   const token = (bearer?.startsWith('Bearer ') ? bearer.slice(7) : getCookie(c, 'rinkie')) ?? ''

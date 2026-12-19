@@ -1,6 +1,3 @@
-// Owner settings for Rink capabilities, and the signed webhooks providers call.
-// Owner routes sit behind device sign-in and the Instance-owner guard. Webhooks
-// carry no session, so each one checks its provider's signature first.
 import { z } from 'zod'
 import { Problem, type DB } from '../../packages/db/index.ts'
 import { capabilities } from '../../packages/machines/control.ts'
@@ -21,80 +18,7 @@ import {
   recordings,
   recordingSettings,
 } from '../../packages/computers/recording.ts'
-import {
-  addAddress,
-  approveSender,
-  blockSender,
-  readThread,
-  receive,
-  threads,
-} from '../../packages/tools/channels.ts'
-import { parseWhatsApp, verifySubscription, verifyWhatsApp } from '../../packages/tools/whatsapp.ts'
-import { hubSignature, setting } from '../../packages/tools/hooks.ts'
 import type { App } from './models.ts'
-
-const raw = async (c: { req: { arrayBuffer(): Promise<ArrayBuffer> } }) =>
-  Buffer.from(await c.req.arrayBuffer())
-const refuse = () => new Problem('Signature check failed.', 401)
-const channel = z.enum(['email', 'whatsapp'])
-
-/** Mount before device sign-in. */
-export function capabilityHooks(app: App, db: DB) {
-  // A signed JSON relay for inbound mail, such as an Email Worker or a provider's route.
-  app.post('/hooks/email', async (c) => {
-    const body = await raw(c)
-    const secret = setting('RINKIE_EMAIL_WEBHOOK_SECRET', 'accept inbound email')
-    if (!hubSignature(secret, body, c.req.header('x-rinkie-signature'))) throw refuse()
-    const m = z
-      .object({
-        from: z.string(),
-        to: z.array(z.string()).min(1),
-        subject: z.string().optional(),
-        text: z.string(),
-        messageId: z.string().min(1),
-        inReplyTo: z.string().optional(),
-        references: z.array(z.string()).optional(),
-      })
-      .parse(JSON.parse(body.toString('utf8')))
-    const results = []
-    for (const to of m.to)
-      results.push(
-        await receive(db, {
-          channel: 'email',
-          to,
-          from: m.from,
-          subject: m.subject,
-          body: m.text,
-          external: m.messageId,
-          inReplyTo: m.inReplyTo,
-          references: m.references,
-        }),
-      )
-    return c.json({ results })
-  })
-  app.get('/hooks/whatsapp', (c) => {
-    const challenge = verifySubscription(c.req.query())
-    if (challenge === null) throw new Problem('Verification failed.', 403)
-    return c.text(challenge)
-  })
-  app.post('/hooks/whatsapp', async (c) => {
-    const body = await raw(c)
-    if (!verifyWhatsApp(body, c.req.header('x-hub-signature-256'))) throw refuse()
-    const results = []
-    for (const m of parseWhatsApp(JSON.parse(body.toString('utf8'))))
-      results.push(
-        await receive(db, {
-          channel: 'whatsapp',
-          to: m.display,
-          from: m.from,
-          name: m.name,
-          body: m.body,
-          external: m.id,
-        }),
-      )
-    return c.json({ results })
-  })
-}
 
 /** Mount after device sign-in. The member guard keeps these to the Instance owner. */
 export function capabilityRoutes(app: App, db: DB) {
@@ -149,30 +73,6 @@ export function capabilityRoutes(app: App, db: DB) {
   })
   app.delete('/api/capabilities/computers/:id/recordings/:rec', async (c) => {
     await deleteRecording(db, c.req.param('id'), c.req.param('rec'))
-    return c.json({ ok: true })
-  })
-
-  app.post('/api/capabilities/addresses', async (c) =>
-    c.json(await addAddress(db, await c.req.json())),
-  )
-  app.delete('/api/capabilities/addresses/:id', async (c) => {
-    await db.all('delete from rink_addresses where id=$1', [c.req.param('id')])
-    return c.json({ ok: true })
-  })
-  app.get('/api/capabilities/rinks/:rink/threads', async (c) =>
-    c.json(await threads(db, c.req.param('rink'))),
-  )
-  app.get('/api/capabilities/rinks/:rink/threads/:id', async (c) =>
-    c.json(await readThread(db, c.req.param('rink'), c.req.param('id'), true)),
-  )
-  const contact = z.object({ rink: z.string(), channel, address: z.string().min(1) })
-  app.post('/api/capabilities/contacts/approve', async (c) => {
-    const v = contact.parse(await c.req.json())
-    return c.json(await approveSender(db, v.rink, v.channel, v.address))
-  })
-  app.post('/api/capabilities/contacts/block', async (c) => {
-    const v = contact.parse(await c.req.json())
-    await blockSender(db, v.rink, v.channel, v.address)
     return c.json({ ok: true })
   })
 }
