@@ -285,19 +285,6 @@ export function relayDesktop(key: string, open: Open) {
         return watch(next.target, signal, send)
       }
     },
-    // The owner chooses one direction at a time. A write is never retried.
-    async clipboard(text: string | undefined, authorize: () => Promise<void>, signal: AbortSignal) {
-      const { target } = await capabilities(signal)
-      await authorize()
-      const bytes = text === undefined ? undefined : Buffer.from(text)
-      const response = await request(target, '/clipboard', signal, bytes)
-      const result = await response.json()
-      if (bytes === undefined) {
-        if (typeof result.text !== 'string') throw new Error('Invalid clipboard response.')
-        return result.text as string
-      }
-      if (result.length !== bytes.length) throw new Error('Incomplete clipboard write.')
-    },
     async prepare(action: Control, signal?: AbortSignal) {
       const { target, size } = await capabilities(signal)
       const payloads = batches(events(action, size), size.max_input_batch).map((group) => ({

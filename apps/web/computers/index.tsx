@@ -8,9 +8,7 @@ import {
   Monitor,
   Moon,
   Eye,
-  Folder,
   MousePointer2,
-  Terminal,
   Settings2,
   Trash2,
   X,
@@ -19,17 +17,14 @@ import { Activity, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DockerHost } from './DockerHost.tsx'
 import { post, useApp } from '../client.ts'
 import { openScreenWindow, singleScreen } from '../navigation.tsx'
-import { Files } from './Files.tsx'
 import { explain, type Computer, endpoint, useAttach } from './io.ts'
 import { Screen, inputQueue } from './Screen.tsx'
 import { LocalRecordings } from './Recording.tsx'
 import { slugName } from '../profile/types.ts'
 import { Settings } from './Settings.tsx'
-import { Shell } from './Shell.tsx'
 import './computers.css'
 
 type Action = 'wake' | 'sleep' | 'take' | 'release' | 'destroy'
-type Tab = 'Screen' | 'Files' | 'Shell'
 const status: Record<string, string> = {
   unconfigured: 'Not set up',
   sleeping: 'Sleeping',
@@ -147,17 +142,6 @@ function Details({
 }) {
   const { attach, failed, retry, dismiss } = useAttach()
   const { state, refresh, toast, active } = useApp()
-  const [view, setTab] = useState<Tab>('Screen')
-  const details = useRef<HTMLDivElement>(null)
-  const lastView = useRef(view)
-  useLayoutEffect(() => {
-    if (lastView.current !== view) {
-      details.current
-        ?.querySelector<HTMLButtonElement>('button[aria-label="Computer actions"]')
-        ?.focus({ preventScroll: true })
-      lastView.current = view
-    }
-  }, [view])
   const [dialog, setDialog] = useState<'setup' | 'edit' | 'destroy'>()
   const [busy, setBusy] = useState<Action>()
   const [error, setError] = useState('')
@@ -203,13 +187,6 @@ function Details({
         </Ellipsis>
       }
       items={[
-        ...(running
-          ? [
-              { label: 'Screen', icon: <Monitor />, onSelect: () => setTab('Screen') },
-              { label: 'Files', icon: <Folder />, onSelect: () => setTab('Files') },
-              { label: 'Shell', icon: <Terminal />, onSelect: () => setTab('Shell') },
-            ].filter((item) => item.label !== view)
-          : []),
         ...more,
         ...(!setup
           ? [
@@ -251,7 +228,7 @@ function Details({
       ]}
     />
   )
-  function controls(preview?: string) {
+  function controls(preview: string | undefined) {
     const label =
       busy === 'release'
         ? 'Returning…'
@@ -300,7 +277,7 @@ function Details({
     )
   }
   return (
-    <div className="rk-computer-details" ref={details}>
+    <div className="rk-computer-details">
       {setup ? (
         <DockerStart computer={c} customize={() => setDialog('setup')} />
       ) : (
@@ -352,7 +329,7 @@ function Details({
         </div>
       ))}
       {!running && <LocalRecordings computer={c} />}
-      {running && view === 'Screen' && (
+      {running && (
         <Screen
           computer={c}
           queue={queue}
@@ -364,23 +341,6 @@ function Details({
           setUnavailable={setUnavailable}
         />
       )}
-      {running && view !== 'Screen' && (
-        <div className="rk-computer-bar">
-          <Button size="small" variant="quiet" onClick={() => setTab('Screen')}>
-            <Monitor size={15} />
-            Screen
-          </Button>
-          <strong>{view}</strong>
-          {controls()}
-          {actions}
-        </div>
-      )}
-      <Activity mode={running && view === 'Files' ? 'visible' : 'hidden'}>
-        <Files computer={c} attach={attach} />
-      </Activity>
-      <Activity mode={running && view === 'Shell' ? 'visible' : 'hidden'}>
-        <Shell id={c.id} />
-      </Activity>
       {(dialog === 'setup' || dialog === 'edit') && (
         <Settings computer={c} edit={dialog === 'edit'} onClose={close} select={select} />
       )}

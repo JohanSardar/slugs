@@ -3,7 +3,6 @@ import { promisify } from 'node:util'
 import { dockerEnv, dockerHost, saveDockerHost } from '../../packages/computers/docker.ts'
 import { z } from 'zod'
 import { streamSSE } from 'hono/streaming'
-import { MAX_CLIPBOARD_BYTES } from 'screen-relay/protocol'
 import type { App } from './models.ts'
 import { type DB, Problem } from '../../packages/db/index.ts'
 import {
@@ -12,7 +11,6 @@ import {
   operation,
   lifecycle,
   openPreview,
-  clipboard,
 } from '../../packages/computers/service.ts'
 
 const run = promisify(execFile)
@@ -180,31 +178,6 @@ export function computerRoutes(app: App, db: DB) {
   app.get('/api/computers/:id/screen', async (c) => {
     const { read } = await openPreview(db, c.req.param('id'), c.get('device'), c.req.raw.signal)
     return c.json({ base64: await read() })
-  })
-  app.post('/api/computers/:id/clipboard', async (c) => {
-    const { controlRevision, text } = z
-      .object({ controlRevision: z.uuid(), text: z.string().optional() })
-      .strict()
-      .parse(await c.req.json())
-    if (text !== undefined) {
-      if (!text.isWellFormed() || text.includes('\0'))
-        throw new Problem('Screen Relay needs UTF-8 text without null characters.')
-      if (Buffer.byteLength(text) > MAX_CLIPBOARD_BYTES)
-        throw new Problem(
-          `Screen Relay accepts up to ${MAX_CLIPBOARD_BYTES / 1024} KiB of clipboard text. Transfer a file for longer text.`,
-          413,
-        )
-    }
-    c.header('Cache-Control', 'no-store')
-    return c.json(
-      await clipboard(
-        db,
-        c.req.param('id'),
-        { device: c.get('device'), controlRevision },
-        text,
-        c.req.raw.signal,
-      ),
-    )
   })
   app.post('/api/computers/:id/operate', async (c) => {
     const body = await c.req.json()
