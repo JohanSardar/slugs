@@ -107,7 +107,7 @@ export async function requireRun(db: Query, s: Scope, run: string) {
   const r = await db.first<{ chat: string }>('select chat from runs where id=$1', [run])
   if (!r || !s.chats.has(r.chat)) throw hidden()
 }
-/** Rinks in one conversation, its peers or its shared memory stay in one Workspace. */
+/** Rinks in one conversation or its shared memory stay in one Workspace. */
 export function sameWorkspace(s: Scope, rinks: string[]) {
   const places = new Set(rinks.map((r) => s.rinks.get(r) ?? '?'))
   if (places.size > 1 || places.has('?'))

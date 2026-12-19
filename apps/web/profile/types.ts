@@ -13,7 +13,6 @@ export type RinkSnapshot = {
   mode: Mode
   mind: Mind
   shares: string[]
-  contacts?: string[]
 }
 
 export type ConfigHistoryEntry = {
@@ -84,7 +83,6 @@ export function rinkToSnapshot(rink: Rink): RinkSnapshot {
     mode: rink.mode,
     mind: { ...rink.mind },
     shares: [...rink.shares],
-    contacts: [...rink.contacts],
   }
 }
 

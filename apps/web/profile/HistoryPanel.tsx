@@ -160,7 +160,6 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
         : {
             ...data,
             group_description: data.group_description ?? '',
-            contacts: data.contacts ?? [],
             auto_models: data.auto_models ?? [],
           }
       if (file) {

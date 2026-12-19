@@ -4,12 +4,11 @@ import { setupRequest } from './setup.ts'
 import { registerFind } from './find.ts'
 import { registerTeach } from './teach.ts'
 import { registerMemory } from './memory.ts'
-import { peerChat, requireExchange } from './peers.ts'
 import { canWait } from './joins.ts'
 import { remote, remoteAction } from '../tools/remote.ts'
 import { macArgs, prepareMac } from '../tools/mac.ts'
 import { z } from 'zod'
-import { type DB, id, Problem } from '../db/index.ts'
+import { type DB, Problem } from '../db/index.ts'
 import type { Chat, ModelOption, Rink, Rule } from '../contracts/index.ts'
 import { readFileVersion, saveFile } from '../library/index.ts'
 import { saveRule } from '../routines/index.ts'
@@ -41,7 +40,7 @@ export function makeTools(
 ) {
   const { tools, add } = registry(db, j)
   const local = chat.temporary || (chat.kind !== 'main' && chat.kind !== 'chat')
-  const delegated = j.kind === 'helper' || j.kind === 'peer'
+  const delegated = j.kind === 'helper'
   const scope = { chat: j.chat, rink: j.rink }
   const canSchedule = !local && (j.kind === 'chat' || j.kind === 'routine')
   registerFind(add, j, rink, local, memoryRoom, canSchedule ? modelOptions : undefined)
@@ -102,7 +101,7 @@ export function makeTools(
   )
   add(
     'delegate',
-    'Start independent work while we chat. Keep the owner’s scope and requested deliverables. Include needed evidence and file references. Helpers can ask for missing details. Peers receive only the title and brief. Their private files stay in their chat.',
+    'Start independent work while we chat. Keep the owner’s scope and requested deliverables. Include needed evidence and file references. Helpers can ask for missing details.',
     z.object({
       title: text
         .trim()
@@ -111,10 +110,6 @@ export function makeTools(
           'First live activity, starting with an -ing verb, e.g. “Building the comparison chart”. Put the assignment in brief.',
         ),
       brief: text,
-      peer: z
-        .string()
-        .optional()
-        .describe('Omit for a local Helper. Use a listed peers[].id for a peer Rink.'),
       fork: z.boolean().optional(),
       messages: z.array(text).optional(),
       ...(canWait(j)
@@ -129,34 +124,19 @@ export function makeTools(
         : {}),
     }),
     async (tx, v) => {
-      let target = scope,
-        kind: 'helper' | 'peer' = 'helper'
-      if (v.peer && v.peer !== j.rink) {
-        target = { chat: await peerChat(tx, j, v.peer), rink: v.peer }
-        kind = 'peer'
-        if (!v.wait || target.chat !== j.chat) {
-          await tx.all("insert into messages(id,chat,role,body,run) values($1,$2,'event',$3,$4)", [
-            id(),
-            target.chat,
-            rink.name + ' asked for ' + v.title + '\n' + v.brief,
-            j.id,
-          ])
-          tx.emit('message.created', { chat: target.chat })
-        }
-      }
       const child = await enqueue(
         tx,
         {
-          ...target,
-          kind,
+          ...scope,
+          kind: 'helper',
           title: v.title,
           input: v.brief,
-          model: kind === 'peer' ? null : rink.helper_model,
+          model: rink.helper_model,
           payload: {
             delegatedBy: j.rink,
             joinRevision: v.wait ? j.revision : undefined,
-            fork: kind === 'helper' && v.fork,
-            refs: kind === 'helper' ? v.messages : undefined,
+            fork: v.fork,
+            refs: v.messages,
           },
         },
         j,
@@ -172,11 +152,8 @@ export function makeTools(
       'Select earlier jobs from joined for their reports, including paused or finished jobs.',
       z.object({ runs: z.array(text).min(1) }),
       async (tx, { runs }) => {
-        for (const id of runs) {
-          const child = j.joined?.find((c) => c.id === id)
-          if (!child) throw new Problem('Select runs from joined.')
-          if (child.kind === 'peer') await requireExchange(tx, j, child)
-        }
+        if (runs.some((id) => !j.joined?.some((c) => c.id === id)))
+          throw new Problem('Select runs from joined.')
         await tx.all(
           `update runs set payload=jsonb_set(payload,'{joinRevision}',to_jsonb($2::integer))
            where parent=$1 and id=any($3) and payload ? 'joinRevision'`,
@@ -241,8 +218,8 @@ export function makeTools(
         ownerAnswer
           ? 'Apply the owner’s chat answer to the matching Needs you question' +
               (batch ? 's in one call.' : '.') +
-              ' Keep combined replies together. Needs you saves the exact message with this Rink here without forwarding it to Helpers or peers. Cannot approve actions.'
-          : 'Send only the relevant answer to the waiting Helper or peer. Keep unrelated details private. Call ask if you need the owner’s answer first.',
+              ' Keep combined replies together. Needs you saves the exact message with this Rink here without forwarding it to Helpers. Cannot approve actions.'
+          : 'Send only the relevant answer to the waiting Helper. Keep unrelated details private. Call ask if you need the owner’s answer first.',
         z.object({
           decision: batch
             ? z.array(z.enum(ids)).min(1).describe('All matching questions[].id')

@@ -118,7 +118,7 @@ export function workspaceRoutes(app: App, db: DB) {
     const s = await scope(c, db)
     const place = workspace ?? s.personal
     requireWorkspace(s, place, 'owner')
-    if (input.shares?.length || input.contacts?.length)
+    if (input.shares?.length)
       throw new Problem('Create the Rink first, then choose who it shares with.')
     return c.json(
       await db.tx(async (tx) => {
@@ -134,9 +134,8 @@ export function workspaceRoutes(app: App, db: DB) {
       .parse(await c.req.json())
     const s = await scope(c, db)
     requireRink(s, c.req.param('id'), 'owner')
-    // Peers and shared memory never cross a Workspace boundary.
-    for (const list of [input.shares, input.contacts])
-      if (list?.length) sameWorkspace(s, [c.req.param('id'), ...list])
+    // Shared memory never crosses a Workspace boundary.
+    if (input.shares?.length) sameWorkspace(s, [c.req.param('id'), ...input.shares])
     return c.json(
       await db.tx(async (tx) => {
         const r = await tx.one('select revision from rinks where id=$1 for update', [

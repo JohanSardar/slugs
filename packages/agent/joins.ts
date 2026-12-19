@@ -23,9 +23,9 @@ export type JoinedWork = Pick<Run, 'id' | 'chat' | 'rink' | 'kind'> & {
 // Rebuild from the direct edges on each claim. Use the same snapshot for
 // readiness and context, even if a child returns during worker recovery.
 // Show earlier jobs for reselection, but only load the selected reports.
-export async function joinedWork(db: Query, j: Job, peers: Set<string>) {
+export async function joinedWork(db: Query, j: Job) {
   if (!canWait(j)) return
-  const rows = await db.all<JoinedWork>(
+  return db.all<JoinedWork>(
     `select c.id,c.title,c.chat,c.rink,c.kind,c.revision,c.payload->'joinRevision' "requestedByRevision",
       c.payload->>'joinRevision'=$2::text and not (${settled}) pending,c.state,
       case when c.state='done' and c.payload->>'joinRevision'=$2::text then c.result end report,
@@ -43,10 +43,5 @@ export async function joinedWork(db: Query, j: Job, peers: Set<string>) {
       from runs c
       where c.parent=$1 and c.payload ? 'joinRevision' order by c.seq`,
     [j.id, j.revision, j.chat],
-  )
-  // A correction can drop a revoked peer. Current returns still require the
-  // original exchange grant on every use, including retries and publication.
-  return rows.filter(
-    (c) => c.kind !== 'peer' || c.requestedByRevision === j.revision || peers.has(c.rink),
   )
 }
