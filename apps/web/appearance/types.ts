@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 export type PresetId = 'apricot' | 'graphite' | 'alpine'
 
-export type ColorMode = 'auto' | 'light' | 'dark' | 'system'
+export type ColorMode = 'light' | 'dark' | 'system'
 
 export type Density = 'tight' | 'compact' | 'relaxed'
 
@@ -127,7 +127,7 @@ export const DEFAULT_THEME: Theme = {
   scene: null,
   artwork: {},
   trip: 'original',
-  mode: 'auto',
+  mode: 'light',
   accent: null,
   density: 'compact',
   font: 'system',

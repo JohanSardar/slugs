@@ -1,6 +1,6 @@
 import '@ghoul/ui/style.css'
 import './appearance.css'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Surface } from './Surface.tsx'
 import { Background } from './Background.tsx'
 import { useMediaUrl } from './media.ts'
@@ -9,38 +9,23 @@ import { loadStoredTheme, sanitizeTheme, saveStoredTheme, STORAGE_KEY } from './
 import type { Theme, UseAppearanceResult } from './types.ts'
 
 export { Appearance } from './Appearance.tsx'
-export type { AppearanceProps } from './Appearance.tsx'
-export { DEFAULT_THEME } from './types.ts'
-export type {
-  ColorMode,
-  Density,
-  FontChoice,
-  ImportedTheme,
-  MotionMode,
-  PresetId,
-  ResolvedAppearance,
-  ResolvedTokens,
-  Theme,
-  UseAppearanceResult,
-  WallpaperRef,
-} from './types.ts'
-export { PRESETS, PRESET_LIST, resolveAppearance } from './palette.ts'
-export { parseVsCodeTheme } from './vscode.ts'
-export type { VsCodeImportResult } from './vscode.ts'
+export type { UseAppearanceResult } from './types.ts'
 
-function readMediaMatch(query: string): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia(query).matches
+function useMedia(query: string) {
+  const list = useMemo(() => matchMedia(query), [query])
+  return useSyncExternalStore(
+    (notify) => {
+      list.addEventListener('change', notify)
+      return () => list.removeEventListener('change', notify)
+    },
+    () => list.matches,
+  )
 }
 
 export function useAppearance(): UseAppearanceResult {
   const [theme, setThemeState] = useState<Theme>(() => loadStoredTheme())
-  const [systemDark, setSystemDark] = useState(() => readMediaMatch('(prefers-color-scheme: dark)'))
-  const [systemReducedMotion, setSystemReducedMotion] = useState(() =>
-    readMediaMatch('(prefers-reduced-motion: reduce)'),
-  )
+  const systemDark = useMedia('(prefers-color-scheme: dark)')
+  const systemReducedMotion = useMedia('(prefers-reduced-motion: reduce)')
 
   const setTheme = useCallback((next: Theme | ((prev: Theme) => Theme)) => {
     setThemeState((prev) => {
@@ -49,22 +34,6 @@ export function useAppearance(): UseAppearanceResult {
       saveStoredTheme(sanitized)
       return sanitized
     })
-  }, [])
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return
-    }
-    const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onDarkChange = () => setSystemDark(darkMq.matches)
-    const onMotionChange = () => setSystemReducedMotion(motionMq.matches)
-    darkMq.addEventListener('change', onDarkChange)
-    motionMq.addEventListener('change', onMotionChange)
-    return () => {
-      darkMq.removeEventListener('change', onDarkChange)
-      motionMq.removeEventListener('change', onMotionChange)
-    }
   }, [])
 
   useEffect(() => {
