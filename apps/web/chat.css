@@ -274,12 +274,19 @@
   max-width: 100%;
   padding: 8px 13px;
   border-radius: 14px;
-  background: var(--gh-soft);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   line-height: inherit;
   letter-spacing: normal;
 }
 .rk-message.user .rk-turn > .rk-plain .rk-token-link:is([data-type='file'], [data-type='quote']) {
   color: inherit;
+}
+.rk-message .rk-att-page-view {
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.rk-message .rk-att-page-open .rk-att-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rk-message .rk-token-link img {
   object-fit: cover;
@@ -379,6 +386,15 @@
 }
 /* Touch has no hover. The menu holds every action, so it is the only button shown. */
 @media (hover: none) {
+  .rk-msg-actions {
+    flex-direction: row-reverse;
+  }
+  .rk-msg-actions time {
+    margin-inline: 0;
+  }
+  .rk-message.user .rk-msg-actions {
+    margin-inline-start: 13px;
+  }
   .rk-msg-actions > .gh-button:not([aria-haspopup]) {
     display: none;
   }
