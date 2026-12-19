@@ -7,7 +7,7 @@ import { registerMemory } from './memory.ts'
 import { peerChat, requireExchange } from './peers.ts'
 import { canWait } from './joins.ts'
 import { remote, remoteAction } from '../tools/remote.ts'
-import { registerCapabilities, type CapabilityContext } from '../tools/capabilities.ts'
+import { macArgs, prepareMac } from '../tools/mac.ts'
 import { z } from 'zod'
 import { type DB, id, Problem } from '../db/index.ts'
 import type { Chat, ModelOption, Rink, Rule } from '../contracts/index.ts'
@@ -34,7 +34,7 @@ export function makeTools(
     screens: { id: string }[]
     receipts?: { receipt?: number; importReceipt?: number }[]
     questions?: { id: string; kind: string }[]
-    capabilities?: CapabilityContext
+    capabilities?: { mac: unknown[] }
   },
   modelOptions: () => Promise<ModelOption[]>,
   memoryRoom: () => number,
@@ -514,6 +514,12 @@ export function makeTools(
         return { action }
       },
     )
-  registerCapabilities(add, j, available.capabilities, requestApproval)
+  if (available.capabilities?.mac.length)
+    add(
+      'mac',
+      'Ask a linked Mac in mac[] for a screenshot (whole screen or region), what the owner points at, the clipboard, to open an app or to run a shell command in its shared folder. The owner approves each request on the Mac.',
+      macArgs,
+      async (tx, v) => ({ action: await prepareMac(tx, j, v) }),
+    )
   return tools
 }

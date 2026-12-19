@@ -1,16 +1,7 @@
 import { z } from 'zod'
-import { Problem, type DB } from '../../packages/db/index.ts'
+import type { DB } from '../../packages/db/index.ts'
 import { capabilities } from '../../packages/machines/control.ts'
 import { grantControl } from '../../packages/tools/mac.ts'
-import {
-  deleteItem,
-  grantItem,
-  item,
-  listItems,
-  onePasswordFields,
-  onePasswordItems,
-  saveItem,
-} from '../../packages/tools/vault.ts'
 import {
   deleteRecording,
   frame,
@@ -30,30 +21,6 @@ export function capabilityRoutes(app: App, db: DB) {
       control: await grantControl(db, c.req.param('machine'), c.req.param('rink'), control),
     })
   })
-
-  app.get('/api/capabilities/vault', async (c) => c.json(await listItems(db)))
-  app.post('/api/capabilities/vault', async (c) =>
-    c.json(await saveItem(db, item.parse(await c.req.json()))),
-  )
-  app.put('/api/capabilities/vault/:id', async (c) => {
-    if (!(await db.first('select from vault_items where id=$1', [c.req.param('id')])))
-      throw new Problem('Vault item not found.', 404)
-    return c.json(await saveItem(db, item.parse(await c.req.json()), c.req.param('id')))
-  })
-  app.put('/api/capabilities/vault/:id/grants', async (c) => {
-    const { grants } = z.object({ grants: z.array(z.string()) }).parse(await c.req.json())
-    return c.json(await grantItem(db, c.req.param('id'), grants))
-  })
-  app.delete('/api/capabilities/vault/:id', async (c) => {
-    await deleteItem(db, c.req.param('id'))
-    return c.json({ ok: true })
-  })
-  app.get('/api/capabilities/1password/items', async (c) =>
-    c.json(await onePasswordItems(c.req.query('vault'))),
-  )
-  app.get('/api/capabilities/1password/items/:id', async (c) =>
-    c.json(await onePasswordFields(c.req.param('id'))),
-  )
 
   app.put('/api/capabilities/computers/:id/recording', async (c) => {
     const v = z

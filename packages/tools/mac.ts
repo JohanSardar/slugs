@@ -6,23 +6,28 @@ import { unseal } from '../access/index.ts'
 import { NotSent, Problem, type DB, type Query } from '../db/index.ts'
 import { MachineBridgeError, machineControl } from '../machines/client.ts'
 import {
-  capabilities,
   capabilityLabel,
   capabilityOf,
   controlAction,
-  describe,
   type Capability,
 } from '../machines/control.ts'
 import { guard, type Job } from '../agent/work.ts'
 import type { Output } from '../agent/effects.ts'
-import type { CapabilityAction } from './capabilities.ts'
 
 export const macArgs = z.object({
   machine: z.string().describe('A mac[].id from context.'),
   action: controlAction,
 })
 
-export const controlGrants = z.array(z.enum(capabilities))
+export type MacAction = {
+  target: 'capability'
+  kind: 'mac'
+  account: string
+  label: string
+  tool: string
+  version: number
+  args: z.output<typeof macArgs>
+}
 
 /** The owner chooses which capabilities a Rink may ask this Mac for. An empty list removes them. */
 export async function grantControl(db: DB, machine: string, rink: string, granted: Capability[]) {
@@ -52,7 +57,7 @@ export async function prepareMac(
   tx: Query,
   j: Job,
   v: z.output<typeof macArgs>,
-): Promise<CapabilityAction> {
+): Promise<MacAction> {
   const m = await granted(tx, v.machine, j.rink)
   const capability = capabilityOf[v.action.kind]
   if (!m?.granted?.length)
@@ -65,7 +70,6 @@ export async function prepareMac(
         '. The owner can grant it in Connections.',
       403,
     )
-  const { message, detail } = describe(v.action)
   return {
     target: 'capability',
     kind: 'mac',
@@ -74,16 +78,11 @@ export async function prepareMac(
     tool: v.action.kind,
     version: 0,
     args: v,
-    preview: m.name + ': ' + message + (detail ? ' ' + detail : ''),
   }
 }
 
-export async function macCall(
-  db: DB,
-  j: Job,
-  a: CapabilityAction,
-  signal?: AbortSignal,
-): Promise<Output> {
+export async function macCall(db: DB, j: Job, a: MacAction, signal?: AbortSignal): Promise<Output> {
+  if (a.kind !== 'mac') throw new NotSent('This action is no longer available.', 410)
   const v = macArgs.parse(a.args)
   const capability = capabilityOf[v.action.kind]
   const rink = await db.one<{ name: string }>('select name from rinks where id=$1', [j.rink])

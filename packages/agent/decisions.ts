@@ -9,7 +9,6 @@ import type { RinkProposal } from '../contracts/teach.ts'
 import type { Action } from '../tools/connections.ts'
 
 export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
-  if (action.target === 'capability') return ask(tx, j, call, action.preview, action)
   if ('google' in action && action.google) {
     const question =
       'folder' in action.google
