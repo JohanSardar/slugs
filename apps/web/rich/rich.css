@@ -471,21 +471,9 @@
   background: none;
   transition: opacity var(--motion-view) var(--ease-out);
 }
-/* A preview is scaled, so its edges land between pixels and the frame's own white shows
-   as a hairline. Trim that edge and draw one quiet rim. */
-.rk-html-body:has(> iframe[inert]) {
-  border-radius: 12px;
-}
+/* Trim the iframe edge that can show through a scaled page thumbnail. */
 .rk-html-body > iframe[inert] {
-  clip-path: inset(2px round 12px);
-}
-.rk-html-body:has(> iframe[inert])::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1.7px color-mix(in srgb, var(--ink) 10%, transparent);
-  pointer-events: none;
+  clip-path: inset(2px);
 }
 .rk-html-body[data-waiting] > iframe {
   opacity: 0;

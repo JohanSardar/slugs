@@ -169,7 +169,7 @@ export function InlineHtml({
     frame.current?.contentWindow?.postMessage({ pick: picking }, '*')
   }, [picking])
 
-  const height = size.fills ? fill : size.height
+  const height = inert || size.fills ? fill : size.height
   return (
     <div
       className="rk-html-body"
