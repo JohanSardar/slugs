@@ -24,7 +24,7 @@ Pick one. Both keep the port private.
 ssh -N -L 7465:127.0.0.1:7465 you@your-server
 ```
 
-Open <http://127.0.0.1:7465>, or enter that address in the desktop app, and paste the pairing code. Stop your own local Rinkie first, or pick another local port with `-L 7466:…` and open that one.
+Open <http://127.0.0.1:7465>, or enter that address in the desktop app, and paste the pairing code. If something on your computer already uses port 7465 (such as a local Rinkie), forward another port, for example `-L 17465:127.0.0.1:7465`, add `RINKIE_ORIGIN=http://127.0.0.1:17465` to the server's `.env`, run `docker compose up -d` and open that address.
 
 **Tailscale.** Gives every device on your tailnet an HTTPS address, including your phone. Install Tailscale on the server, sign in, and enable MagicDNS and HTTPS in the admin console. Then:
 
