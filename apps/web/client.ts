@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useReducer, useState, type ReactNode } from 'react'
 import type {
   Chat,
   InstanceState,
@@ -75,6 +75,33 @@ export const filePath = (ref: Ref) =>
   '/api/files/' + encodeURIComponent(ref.file) + '/' + ref.version
 export const describe = (cause: unknown) =>
   cause instanceof Error ? cause.message : 'Something went wrong.'
+
+/** GETs `path` again when `key` changes and on `retry`, keeping the last answer meanwhile. */
+export function useRead<T>(path: string | null, key?: unknown) {
+  const [attempt, again] = useReducer((n: number) => n + 1, 0)
+  const [read, set] = useState<{ path: string; data?: T; error?: string }>()
+  useEffect(() => {
+    if (!path) return
+    const abort = new AbortController()
+    api<T>(path, 'GET', undefined, abort.signal).then(
+      (data) => set({ path, data }),
+      (cause) => {
+        if (!abort.signal.aborted)
+          set((last) => ({ ...(last?.path === path && last), path, error: describe(cause) }))
+      },
+    )
+    return () => abort.abort()
+  }, [path, key, attempt])
+  const current = read?.path === path ? read : undefined
+  return {
+    data: current?.data,
+    error: current?.error,
+    retry() {
+      set((last) => last && { ...last, error: undefined })
+      again()
+    },
+  }
+}
 
 export type View =
   | 'activity'

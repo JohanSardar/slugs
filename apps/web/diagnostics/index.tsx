@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@ghoul/ui'
 import { ChevronRight, Download } from 'lucide-react'
 import type {
@@ -10,12 +10,11 @@ import type {
   Summary,
   ToolStats,
 } from '../../../packages/diagnostics/index.ts'
-import type { Run } from '../../../packages/contracts/index.ts'
-import { api, describe, useApp } from '../client.ts'
+import { describe, deviceZone, useApp, useRead } from '../client.ts'
 import { Disclosure } from '../ghoul/index.ts'
 import { Mark } from '../Mark.tsx'
-import { kindLabels, runContext, runTitle, Stamp } from '../activity/shared.tsx'
-import { calls, cost, costNote, duration, money, n } from '../spend.ts'
+import { runContext, runTitle, Stamp } from '../activity/shared.tsx'
+import { calls, cost, costNote, dayLabel, duration, kindLabel, money, n } from '../spend.ts'
 import './diagnostics.css'
 
 const causeLabels: Record<CauseKind, string> = {
@@ -41,9 +40,6 @@ const stopLabels: Record<string, string> = {
   aborted: 'aborted',
   length: 'output limit',
 }
-const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
-
 const failed = (stops: Record<string, number>) =>
   (stops.error ?? 0) + (stops.aborted ?? 0) + (stops.length ?? 0)
 
@@ -113,7 +109,7 @@ function Overview({ totals }: { totals: Summary['totals'] }) {
 
 function RunLink({ id, at, times }: { id: string; at: string; times: number }) {
   const { state, open } = useApp()
-  const run = state.runs.find((r) => r.id === id) as Run | undefined
+  const run = state.runs.find((r) => r.id === id)
   const context = run && runContext(run, state)
   return (
     <li>
@@ -142,17 +138,13 @@ function Causes({ causes }: { causes: Cause[] }) {
                 className="dg-cause"
                 summary={
                   <span className="dg-cause-name">
-                    <strong>{causeLabels[c.kind] ?? c.kind}</strong>
-                    {c.subject ? (
-                      c.kind === 'run.failed' ? (
-                        <small>{c.subject}</small>
-                      ) : (
-                        <code>{c.subject}</code>
-                      )
+                    <strong>{causeLabels[c.kind]}</strong>
+                    {c.kind === 'run.failed' ? (
+                      <small>
+                        {c.subject ?? 'Failed before a retry or change. The event keeps no cause.'}
+                      </small>
                     ) : (
-                      c.kind === 'run.failed' && (
-                        <small>Failed before a retry or change. The event keeps no cause.</small>
-                      )
+                      c.subject && <code>{c.subject}</code>
                     )}
                   </span>
                 }
@@ -339,33 +331,12 @@ async function downloadTrace() {
 
 export function Diagnostics() {
   const { state, toast } = useApp()
-  const [data, setData] = useState<Summary>()
-  const [error, setError] = useState<string>()
-  const [attempt, setAttempt] = useState(0)
   const [saving, setSaving] = useState(false)
-  function retry() {
-    setError(undefined)
-    setAttempt((a) => a + 1)
-  }
   // Read again whenever work starts, changes state or finishes.
-  const changed = state.runs.map((r) => r.id + r.state + r.updated).join()
-  useEffect(() => {
-    const abort = new AbortController()
-    api<Summary>(
-      'diagnostics/summary?' + new URLSearchParams({ zone }),
-      'GET',
-      undefined,
-      abort.signal,
-    )
-      .then((summary) => {
-        setData(summary)
-        setError(undefined)
-      })
-      .catch((cause) => {
-        if (!abort.signal.aborted) setError(describe(cause))
-      })
-    return () => abort.abort()
-  }, [changed, attempt])
+  const { data, error, retry } = useRead<Summary>(
+    'diagnostics/summary?' + new URLSearchParams({ zone: deviceZone() }),
+    state.runs.map((r) => r.id + r.state + r.updated).join(),
+  )
   const slugName = (key: string | null) =>
     state.slugs.find((r) => r.id === key)?.name ?? 'Unknown Slug'
   return (
@@ -418,16 +389,8 @@ export function Diagnostics() {
           {data.totals.calls > 0 && (
             <section aria-labelledby="dg-usage">
               <h3 id="dg-usage">Usage</h3>
-              <Usages
-                title="By day"
-                rows={data.days}
-                name={(key) => (key ? day.format(new Date(key + 'T00:00:00Z')) : 'Unknown day')}
-              />
-              <Usages
-                title="By work type"
-                rows={data.kinds}
-                name={(key) => (key && kindLabels[key as Run['kind']]) || 'Unknown'}
-              />
+              <Usages title="By day" rows={data.days} name={dayLabel} />
+              <Usages title="By work type" rows={data.kinds} name={kindLabel} />
               <Usages title="By Slug" rows={data.slugs} name={slugName} />
             </section>
           )}

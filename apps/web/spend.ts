@@ -1,8 +1,15 @@
 import type { Spend } from '../../packages/diagnostics/index.ts'
+import type { Run } from '../../packages/contracts/index.ts'
+import { kindLabels } from './activity/shared.tsx'
 
 const count = new Intl.NumberFormat()
 export const n = (v: number) => count.format(v)
 export const calls = (v: number) => n(v) + (v === 1 ? ' call' : ' calls')
+const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+export const dayLabel = (key: string | null) =>
+  key ? day.format(new Date(key + 'T00:00:00Z')) : 'Unknown day'
+export const kindLabel = (key: string | null) =>
+  (key && kindLabels[key as Run['kind']]) || 'Unknown'
 export function duration(ms: number | null) {
   if (ms === null) return '—'
   if (ms < 10) return `${Number(ms.toFixed(1))} ms`
