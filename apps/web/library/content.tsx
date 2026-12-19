@@ -17,7 +17,7 @@ export async function fetchBytes(ref: Ref) {
   return response.arrayBuffer()
 }
 
-export function loadText(ref: Ref) {
+function loadText(ref: Ref) {
   let pending = texts.get(ref)
   if (!pending) {
     pending = fetchBytes(ref).then((bytes) => new TextDecoder().decode(bytes))
@@ -29,14 +29,18 @@ export function loadText(ref: Ref) {
 
 type Loaded<T> = { value?: T; error?: string; retry(): void }
 
-export function useText(ref: Ref | undefined): Loaded<string> {
-  const [state, setState] = useState<{ id: string; value?: string; error?: string }>()
+export function useFile<R extends Ref, T>(
+  ref: R | undefined,
+  load: (row: R) => Promise<T>,
+): Loaded<T> {
+  const [state, setState] = useState<{ id: string; value?: T; error?: string }>()
   const [attempt, setAttempt] = useState(0)
   const id = ref ? key(ref) : ''
   useEffect(() => {
     if (!ref) return
+    setState(undefined)
     let live = true
-    loadText(ref).then(
+    load(ref).then(
       (value) => live && setState({ id, value }),
       (cause) => live && setState({ id, error: describe(cause) }),
     )
@@ -48,29 +52,8 @@ export function useText(ref: Ref | undefined): Loaded<string> {
   return { value: current?.value, error: current?.error, retry: () => setAttempt((n) => n + 1) }
 }
 
-/** An object URL for content the browser must render from memory, such as a PDF. */
-export function useObjectUrl(ref: Ref, type: string): Loaded<string> {
-  const [state, setState] = useState<{ value?: string; error?: string }>({})
-  const [attempt, setAttempt] = useState(0)
-  const id = key(ref)
-  useEffect(() => {
-    let live = true
-    let url = ''
-    setState({})
-    fetchBytes(ref).then(
-      (bytes) => {
-        if (!live) return
-        url = URL.createObjectURL(new Blob([bytes], { type }))
-        setState({ value: url })
-      },
-      (cause) => live && setState({ error: describe(cause) }),
-    )
-    return () => {
-      live = false
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [id, type, attempt])
-  return { ...state, retry: () => setAttempt((n) => n + 1) }
+export function useText(ref?: Ref) {
+  return useFile(ref, loadText)
 }
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: true })
@@ -186,28 +169,38 @@ function parseTable(text: string, separator: string) {
 
 export function Table({ text, tab }: { text: string; tab: boolean }) {
   const rows = useMemo(() => parseTable(text, tab ? '\t' : ','), [text, tab])
-  if (!rows.length) return <p className="rk-lib-note">This table is empty.</p>
-  const [head, ...body] = rows
+  return <Grid rows={rows} header />
+}
+
+export function Grid({ rows, header = false }: { rows: string[][]; header?: boolean }) {
+  const width = rows.reduce((w, row) => Math.max(w, row.length), 0)
+  if (!width)
+    return <p className="rk-lib-note">{header ? 'This table is empty.' : 'This sheet is empty.'}</p>
+  const columns = Array.from({ length: width }, (_, i) => i)
   return (
-    <div className="rk-lib-table">
+    <div className="rk-lib-table" role="region" aria-label="Table" tabIndex={0}>
       <table>
-        <thead>
-          <tr>
-            {head.map((cell, i) => (
-              <th key={i} scope="col">
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {body.map((row, r) => (
-            <tr key={r}>
-              {head.map((_, i) => (
-                <td key={i}>{row[i] ?? ''}</td>
+        {header && (
+          <thead>
+            <tr>
+              {columns.map((i) => (
+                <th key={i} scope="col">
+                  {rows[0][i]}
+                </th>
               ))}
             </tr>
-          ))}
+          </thead>
+        )}
+        <tbody>
+          {rows.map((row, r) =>
+            header && r === 0 ? null : (
+              <tr key={r}>
+                {columns.map((i) => (
+                  <td key={i}>{row[i]}</td>
+                ))}
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>

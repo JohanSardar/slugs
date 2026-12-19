@@ -363,6 +363,7 @@ button.rk-lib-open {
 }
 .rk-lib-md table,
 .rk-lib-table table {
+  font-variant-numeric: tabular-nums;
   border-collapse: collapse;
   font-size: var(--gh-sm);
 }
@@ -380,6 +381,9 @@ button.rk-lib-open {
 .rk-lib-table {
   overflow-x: auto;
   margin-top: 4px;
+}
+.rk-lib-table :is(th, td):first-child {
+  padding-inline-start: 0;
 }
 .rk-lib-table td {
   white-space: nowrap;
@@ -796,7 +800,9 @@ button.rk-att-row:hover {
 }
 
 /* Word, Excel and PowerPoint previews */
-.rk-lib-office-tabs {
+.rk-lib-office > .rk-segmented {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   margin-bottom: var(--gh-s);
 }
 .rk-lib-office .rk-lib-table + p,
