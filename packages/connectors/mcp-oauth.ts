@@ -161,6 +161,8 @@ export async function mcpSignIn(
     // Whether this Instance receives requests for a host.
     answers: (host: string) => boolean
     shipped?: ShippedClient
+    // The scopes the server's tools need, when its metadata lists more.
+    scopes?: string[]
     signal?: AbortSignal
   },
 ): Promise<McpSignIn> {
@@ -197,7 +199,7 @@ export async function mcpSignIn(
   }
   const issuer = info.authorizationServerUrl
   let metadata = info.authorizationServerMetadata!
-  const scopes = info.resourceMetadata?.scopes_supported ?? []
+  const scopes = options.scopes ?? info.resourceMetadata?.scopes_supported ?? []
   const scope = scopes.join(' ') || undefined
   const origin = new URL(redirect).origin
   let client: OAuthClientInformationMixed | undefined

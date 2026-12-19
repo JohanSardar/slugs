@@ -9,6 +9,11 @@ const google: ShippedClient = {
   secret: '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',
   authorize: { access_type: 'offline', prompt: 'consent' },
 }
+// Each Google tool accepts any one of the scopes listed on its reference page, such as
+// developers.google.com/workspace/gmail/api/reference/mcp/tools_list/forward. These sets
+// cover every tool with the narrowest scopes that do. drive.file reaches only files Slugs
+// made or opened, so changing the owner's other files needs drive.
+const auth = (scope: string) => 'https://www.googleapis.com/auth/' + scope
 
 export const catalog: CatalogEntry[] = [
   {
@@ -1219,6 +1224,7 @@ export const catalog: CatalogEntry[] = [
     url: 'https://gmailmcp.googleapis.com/mcp/v1',
     auth: 'oauth',
     client: google,
+    scopes: [auth('gmail.modify'), auth('gmail.settings.filters')],
   },
   {
     id: 'gojiberry-ai',
@@ -1244,6 +1250,7 @@ export const catalog: CatalogEntry[] = [
     url: 'https://calendarmcp.googleapis.com/mcp/v1',
     auth: 'oauth',
     client: google,
+    scopes: [auth('calendar.events'), auth('calendar.calendarlist.readonly')],
   },
   {
     id: 'google-drive',
@@ -1253,6 +1260,7 @@ export const catalog: CatalogEntry[] = [
     url: 'https://drivemcp.googleapis.com/mcp/v1',
     auth: 'oauth',
     client: google,
+    scopes: [auth('drive')],
   },
   {
     id: 'grafana-cloud',
