@@ -22,6 +22,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -36,21 +37,27 @@ import { desktopNotices } from './notices.js'
 
 process.umask(0o077)
 app.setName('Slugs')
-// Rinkie is this app's former name. Move its settings once so recent Instances and alerts stay.
+// Rinkie is this app's former name. Electron has already made the new folder, so move this
+// app's own files from the former one once: recent Instances, alerts, device keys and sessions.
 const formerStorage = join(app.getPath('appData'), 'Rinkie')
-if (!existsSync(app.getPath('userData')) && existsSync(formerStorage)) {
-  renameSync(formerStorage, app.getPath('userData'))
-  const partitions = join(app.getPath('userData'), 'Partitions')
-  const formerPartition = 'rinkie-'
-  for (const name of existsSync(partitions) ? readdirSync(partitions) : [])
-    if (name.startsWith(formerPartition))
-      renameSync(join(partitions, name), join(partitions, 'slugs-' + name.slice(7)))
+if (existsSync(formerStorage)) {
+  const storage = app.getPath('userData')
   const formerKey = '"rinks":'
-  for (const name of readdirSync(app.getPath('userData')))
-    if (name.endsWith('.alerts')) {
-      const path = join(app.getPath('userData'), name)
-      writeFileSync(path, readFileSync(path, 'utf8').replace(formerKey, '"slugs":'))
-    }
+  for (const name of readdirSync(formerStorage)) {
+    const [from, to] = [join(formerStorage, name), join(storage, name)]
+    if (existsSync(to)) continue
+    if (name === 'instances.json' || name.endsWith('.session')) renameSync(from, to)
+    if (name.endsWith('.alerts'))
+      writeFileSync(to, readFileSync(from, 'utf8').replace(formerKey, '"slugs":'))
+  }
+  const [formerPartitions, partitions] = [formerStorage, storage].map((d) => join(d, 'Partitions'))
+  const formerPartition = /^rinkie-/
+  mkdirSync(partitions, { recursive: true })
+  for (const name of existsSync(formerPartitions) ? readdirSync(formerPartitions) : []) {
+    const to = join(partitions, name.replace(formerPartition, 'slugs-'))
+    if (!existsSync(to)) renameSync(join(formerPartitions, name), to)
+  }
+  rmSync(formerStorage, { recursive: true, force: true })
 }
 const root = app.isPackaged
   ? join(process.resourcesPath, 'instance')
