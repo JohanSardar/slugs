@@ -1,13 +1,13 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Node as Doc } from 'prosemirror-model'
 import { TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { Button, IconButton } from '@ghoul/ui'
 import { Square, X } from 'lucide-react'
 import { api, describe, post, RequestError } from '../client.ts'
-import { microphoneError, Timer } from './index.tsx'
 import { stopReading } from './readAloud.ts'
 import { record } from './record.ts'
+import './voice.css'
 
 type State =
   | { phase: 'idle' | 'checking' | 'requesting' | 'finishing' }
@@ -18,6 +18,34 @@ type State =
 // Where the transcript belongs: the caret or selection when dictation began,
 // carried through every edit made while the owner keeps typing.
 type Place = { from: number; to: number; selected: string; doc: Doc }
+
+function Timer() {
+  const [elapsed, set] = useState(0)
+  useEffect(() => {
+    const start = performance.now()
+    const id = setInterval(() => set(Math.floor((performance.now() - start) / 1000)), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <span role="timer" className="rk-voice-time">
+      {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
+    </span>
+  )
+}
+
+function microphoneError(error: unknown) {
+  if (error instanceof DOMException) {
+    if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
+      return window.slugsDesktop?.platform === 'darwin'
+        ? 'Allow Slugs in System Settings → Privacy & Security → Microphone. If needed, quit and reopen Slugs.'
+        : 'Allow microphone access in your privacy settings, then try again.'
+    if (error.name === 'NotFoundError') return 'Connect a microphone, then try again.'
+    if (error.name === 'NotReadableError')
+      return 'Your microphone is unavailable. Check the input device and try again.'
+    return 'Could not read the recording. Check your microphone and try again.'
+  }
+  return describe(error)
+}
 
 const setupHelp = 'Dictation needs whisper.cpp and a model on this Instance.'
 
@@ -67,13 +95,10 @@ export function useDictation({
   view,
   empty,
   attach,
-  note,
 }: {
   view: RefObject<EditorView | null>
   empty: boolean
   attach(file: File): Promise<boolean>
-  /** Opens Voice, which records and attaches audio without a speech model. */
-  note(): void
 }) {
   const [state, set] = useState<State>({ phase: 'idle' })
   const active = useRef<AbortController>(null)
@@ -244,18 +269,6 @@ export function useDictation({
           {state.again && (
             <Button size="small" variant="quiet" onClick={() => void start()}>
               {state.setup ? 'Check again' : 'Try again'}
-            </Button>
-          )}
-          {state.setup && !state.clip && (
-            <Button
-              size="small"
-              variant="quiet"
-              onClick={() => {
-                cancel()
-                note()
-              }}
-            >
-              Record a voice note
             </Button>
           )}
           <IconButton size="small" variant="quiet" label="Dismiss" title="Dismiss" onClick={cancel}>

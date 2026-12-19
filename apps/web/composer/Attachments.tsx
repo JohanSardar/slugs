@@ -16,7 +16,7 @@ export function useAttachments(view: RefObject<EditorView | null>, chat: string,
   const [uploads, uploading] = useState(0)
   const [failed, setFailed] = useState<(Attachment & { error: string })[]>([])
   const remove = (item: Attachment) => setFailed((list) => list.filter((f) => f.id !== item.id))
-  async function attach(item: Attachment, voice = false) {
+  async function attach(item: Attachment) {
     const { file, id, place } = item
     uploading((n) => n + 1)
     try {
@@ -32,29 +32,22 @@ export function useAttachments(view: RefObject<EditorView | null>, chat: string,
       return true
     } catch (e) {
       const error = e instanceof TypeError ? 'Upload not confirmed' : describe(e)
-      if (voice || !view.current) {
+      if (!view.current) {
         place.release()
-        if (!view.current) toast(file.name + ' · ' + error)
+        toast(file.name + ' · ' + error)
       } else setFailed((list) => [...list, { ...item, error }])
       return false
     } finally {
       uploading((n) => n - 1)
     }
   }
-  async function files(items: File[], voiceUpload?: string) {
+  async function files(items: File[]) {
     const v = view.current
     if (!v || !items.length) return !items.length
     v.focus()
     const saved = await Promise.all(
       items.map((file) =>
-        attach(
-          {
-            file,
-            id: voiceUpload ?? crypto.randomUUID(),
-            place: filePosition(v),
-          },
-          !!voiceUpload,
-        ),
+        attach({ file, id: crypto.randomUUID(), place: filePosition(v) }),
       ),
     )
     void refresh()
