@@ -23,13 +23,19 @@ export type AppearanceProps = {
   onChange: (next: Theme) => void
 }
 
-type StatusNote = {
-  tone: 'info' | 'error'
-  text: string
+type StatusNote = { tone: 'info' | 'error'; text: string }
+
+function Note({ note }: { note: StatusNote | null }) {
+  if (!note) return null
+  const error = note.tone === 'error'
+  return (
+    <p className={error ? 'rk-ap-error' : 'rk-ap-note'} role={error ? 'alert' : 'status'}>
+      {note.text}
+    </p>
+  )
 }
 
 const MODE_OPTIONS: ReadonlyArray<{ value: ColorMode; label: string }> = [
-  { value: 'auto', label: 'Auto' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
   { value: 'system', label: 'System' },
@@ -138,9 +144,7 @@ export function Appearance({
 
     try {
       await saveWallpaperBlob(id, file)
-      if (previousId) {
-        deleteWallpaperBlob(previousId).catch(() => {})
-      }
+      if (previousId) deleteWallpaperBlob(previousId).catch(() => {})
       const scene = current.current.scene ?? blankScene
       const media = {
         kind: 'media',
@@ -170,15 +174,9 @@ export function Appearance({
   }
 
   function removeCustomWallpaper() {
-    const previousId = value.wallpaper.kind === 'media' ? value.wallpaper.id : null
-    onChange({
-      ...value,
-      wallpaper: { kind: 'preset' },
-    })
+    if (value.wallpaper.kind === 'media') deleteWallpaperBlob(value.wallpaper.id).catch(() => {})
+    onChange({ ...value, wallpaper: { kind: 'preset' } })
     setWallpaperNote({ tone: 'info', text: 'Custom wallpaper removed.' })
-    if (previousId) {
-      deleteWallpaperBlob(previousId).catch(() => {})
-    }
   }
 
   function stopImport() {
@@ -266,20 +264,8 @@ export function Appearance({
     clearAllWallpaperBlobs().catch(() => {})
   }
 
-  const isDefault =
-    !Object.keys(value.artwork).length &&
-    !value.scene &&
-    value.preset === DEFAULT_THEME.preset &&
-    value.trip === DEFAULT_THEME.trip &&
-    value.mode === DEFAULT_THEME.mode &&
-    value.accent === DEFAULT_THEME.accent &&
-    value.density === DEFAULT_THEME.density &&
-    value.font === DEFAULT_THEME.font &&
-    value.scale === DEFAULT_THEME.scale &&
-    value.motion === DEFAULT_THEME.motion &&
-    value.wallpaper.kind === DEFAULT_THEME.wallpaper.kind &&
-    value.wallpaperMotion === DEFAULT_THEME.wallpaperMotion &&
-    value.imported === null
+  // Both come from sanitizeTheme's key order.
+  const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_THEME)
 
   return (
     <div className="rk-ap" aria-label="Appearance settings">
@@ -362,7 +348,6 @@ export function Appearance({
               <h3 id={`${idPrefix}-mode`} className="rk-ap-title">
                 Color mode
               </h3>
-              <span className="rk-ap-hint">Auto uses the original theme</span>
             </div>
             <Segmented
               label="Color mode"
@@ -427,14 +412,7 @@ export function Appearance({
           </p>
         ) : null}
 
-        {accentNote ? (
-          <p
-            className={accentNote.tone === 'error' ? 'rk-ap-error' : 'rk-ap-note'}
-            role={accentNote.tone === 'error' ? 'alert' : 'status'}
-          >
-            {accentNote.text}
-          </p>
-        ) : null}
+        <Note note={accentNote} />
       </section>
 
       <ScenePicker
@@ -500,14 +478,7 @@ export function Appearance({
         </div>
       ) : null}
 
-      {wallpaperNote ? (
-        <p
-          className={wallpaperNote.tone === 'error' ? 'rk-ap-error' : 'rk-ap-note'}
-          role={wallpaperNote.tone === 'error' ? 'alert' : 'status'}
-        >
-          {wallpaperNote.text}
-        </p>
-      ) : null}
+      <Note note={wallpaperNote} />
 
       <section className="rk-ap-section" aria-labelledby={`${idPrefix}-vscode`}>
         <div className="rk-ap-heading">
@@ -555,20 +526,18 @@ export function Appearance({
 
         {labels.length > 0 || reading ? (
           <div className="rk-ap-paste">
-            {labels.length > 0 ? (
-              <>
-                <div className="rk-ap-row">
-                  <span className="rk-ap-paste-label">Theme variant</span>
-                  <Select
-                    size="small"
-                    label="Theme variant"
-                    value={variantIndex}
-                    options={labels.map((label, index) => ({ value: String(index), label }))}
-                    onChange={setVariantIndex}
-                  />
-                </div>
-              </>
-            ) : null}
+            {labels.length > 0 && (
+              <div className="rk-ap-row">
+                <span className="rk-ap-paste-label">Theme variant</span>
+                <Select
+                  size="small"
+                  label="Theme variant"
+                  value={variantIndex}
+                  options={labels.map((label, index) => ({ value: String(index), label }))}
+                  onChange={setVariantIndex}
+                />
+              </div>
+            )}
             <div className="rk-ap-actions">
               {labels.length > 0 ? (
                 <Button size="small" disabled={reading} onClick={applyVariant}>
@@ -627,14 +596,7 @@ export function Appearance({
           </div>
         ) : null}
 
-        {vscodeNote ? (
-          <p
-            className={vscodeNote.tone === 'error' ? 'rk-ap-error' : 'rk-ap-note'}
-            role={vscodeNote.tone === 'error' ? 'alert' : 'status'}
-          >
-            {vscodeNote.text}
-          </p>
-        ) : null}
+        <Note note={vscodeNote} />
       </section>
       <section className="rk-ap-section" aria-labelledby={`${idPrefix}-motion`}>
         <div className="rk-ap-row">

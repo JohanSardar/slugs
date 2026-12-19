@@ -25,60 +25,52 @@ try {
   // Storage is unavailable in this window.
 }
 
-const PRESETS = new Set<PresetId>(['apricot', 'graphite', 'alpine'])
-const MODES = new Set<ColorMode>(['auto', 'light', 'dark', 'system'])
-const DENSITIES = new Set<Density>(['tight', 'compact', 'relaxed'])
-const FONTS = new Set<FontChoice>(['system', 'sans', 'serif', 'mono'])
-const MOTIONS = new Set<MotionMode>(['system', 'reduce', 'full'])
+const presets: PresetId[] = ['apricot', 'graphite', 'alpine']
+const modes: ColorMode[] = ['light', 'dark', 'system']
+const densities: Density[] = ['tight', 'compact', 'relaxed']
+const fonts: FontChoice[] = ['system', 'sans', 'serif', 'mono']
+const motions: MotionMode[] = ['system', 'reduce', 'full']
+const colors = [
+  'rail',
+  'ink',
+  'accent',
+  'link',
+  'danger',
+  'railInk',
+  'input',
+  'inputInk',
+  'placeholder',
+  'inputBorder',
+  'selection',
+  'selectionInk',
+  'hover',
+  'button',
+  'buttonInk',
+  'focus',
+  'raised',
+  'muted',
+  'border',
+  'quote',
+] as const
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isHexColor(value: unknown): value is string {
-  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
-}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const isHexColor = (value: unknown): value is string =>
+  typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+const oneOf = <T extends string>(choices: T[], value: unknown, fallback: T) =>
+  choices.includes(value as T) ? (value as T) : fallback
 
 function sanitizeImported(raw: unknown): ImportedTheme | null {
-  if (!isRecord(raw)) return null
-  if (typeof raw.name !== 'string' || !raw.name.trim()) return null
-  if (!isHexColor(raw.bg)) return null
-  const result: ImportedTheme = {
-    name: raw.name.trim(),
-    bg: raw.bg,
-  }
-  for (const key of [
-    'railInk',
-    'input',
-    'inputInk',
-    'placeholder',
-    'inputBorder',
-    'selection',
-    'selectionInk',
-    'hover',
-    'button',
-    'buttonInk',
-    'focus',
-    'raised',
-    'muted',
-    'border',
-    'quote',
-  ] as const) {
-    const color = raw[key]
-    if (isHexColor(color)) result[key] = color
-  }
-  if (isHexColor(raw.rail)) result.rail = raw.rail
-  if (isHexColor(raw.ink)) result.ink = raw.ink
-  if (isHexColor(raw.accent)) result.accent = raw.accent
-  if (isHexColor(raw.link)) result.link = raw.link
-  if (isHexColor(raw.danger)) result.danger = raw.danger
+  if (!isRecord(raw) || typeof raw.name !== 'string' || !raw.name.trim() || !isHexColor(raw.bg))
+    return null
+  const result: ImportedTheme = { name: raw.name.trim(), bg: raw.bg }
+  for (const key of colors) if (isHexColor(raw[key])) result[key] = raw[key]
   return result
 }
 
 function sanitizeWallpaper(raw: unknown): WallpaperRef {
   if (!isRecord(raw)) return DEFAULT_THEME.wallpaper
-  if (raw.kind === 'preset') return { kind: 'preset' }
-  if (raw.kind === 'none') return { kind: 'none' }
+  if (raw.kind === 'preset' || raw.kind === 'none') return { kind: raw.kind }
   if (
     raw.kind === 'media' &&
     typeof raw.id === 'string' &&
@@ -86,55 +78,15 @@ function sanitizeWallpaper(raw: unknown): WallpaperRef {
     (raw.mediaKind === 'image' || raw.mediaKind === 'video') &&
     typeof raw.name === 'string' &&
     typeof raw.mime === 'string'
-  ) {
-    return {
-      kind: 'media',
-      id: raw.id,
-      mediaKind: raw.mediaKind,
-      name: raw.name,
-      mime: raw.mime,
-    }
-  }
+  )
+    return { kind: 'media', id: raw.id, mediaKind: raw.mediaKind, name: raw.name, mime: raw.mime }
   return DEFAULT_THEME.wallpaper
 }
 
 export function sanitizeTheme(raw: unknown): Theme {
   if (!isRecord(raw)) return DEFAULT_THEME
-
-  const preset =
-    typeof raw.preset === 'string' && PRESETS.has(raw.preset as PresetId)
-      ? (raw.preset as PresetId)
-      : DEFAULT_THEME.preset
-
-  const mode =
-    typeof raw.mode === 'string' && MODES.has(raw.mode as ColorMode)
-      ? (raw.mode as ColorMode)
-      : DEFAULT_THEME.mode
-
-  const accent = isHexColor(raw.accent) ? raw.accent : null
-
-  const density =
-    typeof raw.density === 'string' && DENSITIES.has(raw.density as Density)
-      ? (raw.density as Density)
-      : DEFAULT_THEME.density
-
-  const font =
-    typeof raw.font === 'string' && FONTS.has(raw.font as FontChoice)
-      ? (raw.font as FontChoice)
-      : DEFAULT_THEME.font
-
-  const rawScale =
-    typeof raw.scale === 'number' && Number.isFinite(raw.scale) ? raw.scale : DEFAULT_THEME.scale
-  const scale = Math.min(18, Math.max(12, Math.round(rawScale)))
-
-  const motion =
-    typeof raw.motion === 'string' && MOTIONS.has(raw.motion as MotionMode)
-      ? (raw.motion as MotionMode)
-      : DEFAULT_THEME.motion
-
+  const scale = typeof raw.scale === 'number' && Number.isFinite(raw.scale) ? raw.scale : 14
   const wallpaper = sanitizeWallpaper(raw.wallpaper)
-  const wallpaperMotion = typeof raw.wallpaperMotion === 'boolean' ? raw.wallpaperMotion : true
-  const imported = sanitizeImported(raw.imported)
   const artwork: Theme['artwork'] = {}
   const scene = readScene(raw.scene)
   for (const key of Object.keys(regions) as Region[]) {
@@ -148,43 +100,35 @@ export function sanitizeTheme(raw: unknown): Theme {
     )
       layer.source = 'plain'
   }
-
   return {
-    preset,
+    preset: oneOf(presets, raw.preset, DEFAULT_THEME.preset),
     scene,
     artwork,
-    trip: raw.trip === 'story' ? 'story' : DEFAULT_THEME.trip,
-    mode,
-    accent,
-    density,
-    font,
-    scale,
-    motion,
+    trip: raw.trip === 'story' ? 'story' : 'original',
+    // Auto was the same as Light.
+    mode: raw.mode === 'auto' ? 'light' : oneOf(modes, raw.mode, DEFAULT_THEME.mode),
+    accent: isHexColor(raw.accent) ? raw.accent : null,
+    density: oneOf(densities, raw.density, DEFAULT_THEME.density),
+    font: oneOf(fonts, raw.font, DEFAULT_THEME.font),
+    scale: Math.min(18, Math.max(12, Math.round(scale))),
+    motion: oneOf(motions, raw.motion, DEFAULT_THEME.motion),
     wallpaper,
-    wallpaperMotion,
-    imported,
+    wallpaperMotion: typeof raw.wallpaperMotion === 'boolean' ? raw.wallpaperMotion : true,
+    imported: sanitizeImported(raw.imported),
   }
 }
 
 export function loadStoredTheme(): Theme {
-  if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
-    return DEFAULT_THEME
-  }
   try {
-    const text = window.localStorage.getItem(STORAGE_KEY)
-    if (!text) return DEFAULT_THEME
-    return sanitizeTheme(JSON.parse(text))
+    return sanitizeTheme(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'))
   } catch {
     return DEFAULT_THEME
   }
 }
 
 export function saveStoredTheme(theme: Theme): void {
-  if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
-    return
-  }
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(theme))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(theme))
   } catch {
     // Ignore quota or restricted storage errors.
   }

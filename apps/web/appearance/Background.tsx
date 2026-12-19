@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export type BackgroundProps = {
+type BackgroundProps = {
   backdropCss: string
   backdropImageUrl: string | null
   mediaUrl: string | null
@@ -20,14 +20,8 @@ export function Background({
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    if (animateVideo) {
-      const playResult = video.play()
-      if (playResult && typeof playResult.catch === 'function') {
-        playResult.catch(() => {})
-      }
-    } else {
-      video.pause()
-    }
+    if (animateVideo) video.play().catch(() => {})
+    else video.pause()
   }, [animateVideo, mediaUrl])
 
   const customMediaActive = Boolean(mediaUrl && mediaKind)

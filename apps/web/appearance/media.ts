@@ -1,9 +1,4 @@
 import { useEffect, useState } from 'react'
-const DB_NAME = 'rinkie-appearance' // Former name, kept so saved backgrounds stay.
-const DB_VERSION = 1
-const STORE_NAME = 'wallpapers'
-
-const memoryCache = new Map<string, Blob>()
 
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp', 'svg'])
 const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogv', 'ogg'])
@@ -18,115 +13,39 @@ export function classifyMediaFile(file: { name: string; type: string }): 'image'
   return null
 }
 
-export function createWallpaperId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
-  }
-  return `wp-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
-}
+// randomUUID exists only in secure contexts. An Instance on a LAN address is plain HTTP.
+export const createWallpaperId = () =>
+  crypto.randomUUID?.() ?? `wp-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 
-function openDb(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === 'undefined') {
-    return Promise.resolve(null)
-  }
-  return new Promise((resolve, reject) => {
-    let request: IDBOpenDBRequest
-    try {
-      request = indexedDB.open(DB_NAME, DB_VERSION)
-    } catch (error) {
-      reject(error)
-      return
-    }
-    request.onupgradeneeded = () => {
-      const db = request.result
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME)
-      }
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Could not open IndexedDB'))
-    request.onblocked = () => reject(new Error('IndexedDB open blocked'))
+/** Runs one request against this device's saved backgrounds. */
+async function store<T>(
+  mode: IDBTransactionMode,
+  run: (wallpapers: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  // Former name, kept so saved backgrounds stay.
+  const open = indexedDB.open('rinkie-appearance', 1)
+  open.onupgradeneeded = () => open.result.createObjectStore('wallpapers')
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    open.onsuccess = () => resolve(open.result)
+    open.onerror = () => reject(open.error)
+    open.onblocked = () => reject(new Error('IndexedDB open blocked'))
   })
-}
-
-export function getCachedWallpaperBlob(id: string): Blob | null {
-  return memoryCache.get(id) ?? null
-}
-
-export async function saveWallpaperBlob(id: string, blob: Blob): Promise<void> {
-  memoryCache.set(id, blob)
-  const db = await openDb()
-  if (!db) return
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).put(blob, id)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Could not save wallpaper'))
-      tx.onabort = () => reject(tx.error ?? new Error('Wallpaper save aborted'))
+    const tx = db.transaction('wallpapers', mode)
+    const request = run(tx.objectStore('wallpapers'))
+    return await new Promise<T>((resolve, reject) => {
+      tx.oncomplete = () => resolve(request.result)
+      tx.onerror = tx.onabort = () => reject(tx.error)
     })
   } finally {
     db.close()
   }
 }
 
-export async function loadWallpaperBlob(id: string): Promise<Blob | null> {
-  const cached = memoryCache.get(id)
-  if (cached) return cached
-  const db = await openDb()
-  if (!db) return null
-  try {
-    const result = await new Promise<Blob | null>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly')
-      const req = tx.objectStore(STORE_NAME).get(id)
-      req.onsuccess = () => {
-        const value = req.result
-        resolve(value instanceof Blob ? value : null)
-      }
-      req.onerror = () => reject(req.error ?? new Error('Could not load wallpaper'))
-    })
-    if (result) {
-      memoryCache.set(id, result)
-    }
-    return result
-  } finally {
-    db.close()
-  }
-}
-
-export async function deleteWallpaperBlob(id: string): Promise<void> {
-  memoryCache.delete(id)
-  const db = await openDb()
-  if (!db) return
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).delete(id)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Could not delete wallpaper'))
-      tx.onabort = () => reject(tx.error ?? new Error('Wallpaper delete aborted'))
-    })
-  } finally {
-    db.close()
-  }
-}
-
-export async function clearAllWallpaperBlobs(): Promise<void> {
-  memoryCache.clear()
-  const db = await openDb()
-  if (!db) return
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).clear()
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Could not clear wallpapers'))
-      tx.onabort = () => reject(tx.error ?? new Error('Wallpaper clear aborted'))
-    })
-  } finally {
-    db.close()
-  }
-}
+export const saveWallpaperBlob = (id: string, blob: Blob) =>
+  store('readwrite', (s) => s.put(blob, id))
+export const deleteWallpaperBlob = (id: string) => store('readwrite', (s) => s.delete(id))
+export const clearAllWallpaperBlobs = () => store('readwrite', (s) => s.clear())
 
 export function useMediaUrl(id?: string) {
   const [media, setMedia] = useState<{ id: string; url: string }>()
@@ -134,9 +53,9 @@ export function useMediaUrl(id?: string) {
     if (!id) return
     let cancelled = false
     let url: string | undefined
-    loadWallpaperBlob(id)
+    store('readonly', (s) => s.get(id) as IDBRequest<unknown>)
       .then((blob) => {
-        if (cancelled || !blob) return
+        if (cancelled || !(blob instanceof Blob)) return
         url = URL.createObjectURL(blob)
         setMedia({ id, url })
       })
