@@ -266,7 +266,7 @@ function Home({ slug, draft, edit }: Editing & { slug: Slug }) {
           <LinkRow
             id="context"
             title={pages.context}
-            description="What the model reads and the accounts and Computers it can use"
+            description="What the model reads and can use"
             onOpen={open('context', 'settings/context')}
           />
           <LinkRow
