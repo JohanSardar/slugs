@@ -22,7 +22,6 @@ export type Panel = {
   setupDecision?: string
   reading?: boolean
 }
-const profileTabs = new Set<View>(['slug', 'mind', 'setup', 'memory', 'routines', 'context'])
 /**
  * What a panel shows, for keying it. Settings sections and one Slug's profile tabs
  * stay mounted so their navigation glides and only the content changes. Any other
@@ -31,8 +30,8 @@ const profileTabs = new Set<View>(['slug', 'mind', 'setup', 'memory', 'routines'
 export const surface = ({ view, id, stamp }: Panel) =>
   settingsSections.includes(view)
     ? 'settings'
-    : profileTabs.has(view)
-      ? 'slug:' + (view === 'slug' ? (id ?? '').split('/')[0] : id)
+    : view === 'slug'
+      ? 'slug:' + (id ?? '').split('/')[0]
       : stamp
 const panelLink = (panel: Panel, chat: string) =>
   location.origin +
@@ -119,8 +118,8 @@ export function Inspector({
     if (ready) onReady?.(ready)
   }, [ready])
   const [file, selectFile] = useState(id)
-  if (profileTabs.has(view)) {
-    const [owner, area, run] = view === 'slug' ? (id ?? '').split('/') : [id, view]
+  if (view === 'slug') {
+    const [owner, area, run] = (id ?? '').split('/')
     const { tab, detail } = profileRoute(area, run)
     return (
       <Suspense fallback={<p className="rk-muted">Opening {title}…</p>}>
