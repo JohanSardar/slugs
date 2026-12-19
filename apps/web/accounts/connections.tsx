@@ -29,7 +29,6 @@ import {
 } from './catalog.tsx'
 import { ChoiceMenu } from './choice.tsx'
 import { AppMark } from './mark.tsx'
-import { Plugins } from './plugins.tsx'
 import { ReadResult } from './ReadResult.tsx'
 
 const sources = {
@@ -73,7 +72,6 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
   const [page, setPage] = useState(() => initialPage(initialApp, accounts))
   // Keep a visited gallery mounted to preserve search, category, focus and scroll.
   const [visited, setVisited] = useState(!page)
-  const [plugins, setPlugins] = useState(false)
   const [available, setAvailable] = useState<Availability>()
   const [failure, setFailure] = useState('')
   const [reload, setReload] = useState(0)
@@ -125,7 +123,6 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
     const account =
       snapshot.connections.find((a) => a.id === id) ?? snapshot.machines.find((a) => a.id === id)
     if (!account) throw Error('The connection is no longer available.')
-    setPlugins(false)
     const missing = native
       .filter(
         (app) =>
@@ -190,84 +187,55 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
         <div hidden={!!page}>
           <div className="oa-stack">
             <div className="oa-line oa-actions">
-              <div className="oa-line oa-filters" role="group" aria-label="Connections" data-glide>
-                <Button
-                  size="small"
-                  variant="quiet"
-                  aria-pressed={!plugins}
-                  onClick={() => setPlugins(false)}
-                >
-                  Apps
-                </Button>
-                <Button
-                  size="small"
-                  variant="quiet"
-                  aria-pressed={plugins}
-                  onClick={() => setPlugins(true)}
-                >
-                  Plugins
-                </Button>
-              </div>
-              <div className="oa-spacer" />
-              {!plugins && (
-                <>
-                  <Button
-                    size="small"
-                    variant="quiet"
-                    onClick={() => open({ custom: { kind: 'mcp' } })}
-                  >
-                    <Plus size={14} aria-hidden />
-                    Custom connection
-                  </Button>
-                  <IconButton
-                    label="Refresh"
-                    title="Refresh"
-                    variant="quiet"
-                    size="small"
-                    disabled={busy}
-                    onClick={retry}
-                  >
-                    <RefreshCw size={14} aria-hidden />
-                  </IconButton>
-                  <FolderAction added={(id) => open({ account: id })} />
-                </>
-              )}
+              <Button
+                size="small"
+                variant="quiet"
+                onClick={() => open({ custom: { kind: 'mcp' } })}
+              >
+                <Plus size={14} aria-hidden />
+                Custom connection
+              </Button>
+              <IconButton
+                label="Refresh"
+                title="Refresh"
+                variant="quiet"
+                size="small"
+                disabled={busy}
+                onClick={retry}
+              >
+                <RefreshCw size={14} aria-hidden />
+              </IconButton>
+              <FolderAction added={(id) => open({ account: id })} />
             </div>
-            {plugins ? (
-              <Plugins connect={({ name, url }) => open({ custom: { kind: 'mcp', name, url } })} />
-            ) : (
-              <>
-                {groups.map(
-                  ({ title, items }) =>
-                    items.length > 0 && (
-                      <section key={title} className="oa-stack" aria-label={title}>
-                        <div className="oa-line">
-                          <strong>{title}</strong>
-                          <small>{items.length}</small>
-                        </div>
-                        <div className="oa-grid">
-                          {items.map((a) => (
-                            <button
-                              key={a.id}
-                              type="button"
-                              className="oa-app"
-                              onClick={() => open({ account: a.id })}
-                            >
-                              <AccountMark account={a} />
-                              <span className="oa-grow">
-                                <strong>{a.name}</strong>
-                                <small>{summary(a) || 'Connected'}</small>
-                              </span>
-                              <ChevronRight size={15} aria-hidden />
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    ),
-                )}
-                <Catalog available={available} accounts={state.connections} open={show} />
-              </>
+            {groups.map(
+              ({ title, items }) =>
+                items.length > 0 && (
+                  <section key={title} className="oa-stack" aria-label={title}>
+                    <div className="oa-line">
+                      <strong>{title}</strong>
+                      <small>{items.length}</small>
+                    </div>
+                    <div className="oa-grid">
+                      {items.map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          className="oa-app"
+                          onClick={() => open({ account: a.id })}
+                        >
+                          <AccountMark account={a} />
+                          <span className="oa-grow">
+                            <strong>{a.name}</strong>
+                            <small>{summary(a) || 'Connected'}</small>
+                          </span>
+                          <ChevronRight size={15} aria-hidden />
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ),
             )}
+            <Catalog available={available} accounts={state.connections} open={show} />
           </div>
         </div>
       )}

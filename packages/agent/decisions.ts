@@ -6,7 +6,6 @@ import { type Job, notify, transition, returnToRink } from './work.ts'
 import { approveRink } from './teach.ts'
 import { receipt, reply } from './effects.ts'
 import type { RinkProposal } from '../contracts/teach.ts'
-import { approvePlugin, type PluginProposal } from '../extensions/chat.ts'
 import type { Action } from '../tools/connections.ts'
 
 export function requestApproval(tx: Tx, j: Job, call: string, action: Action) {
@@ -33,7 +32,7 @@ export async function ask(
   j: Job,
   call: string,
   question: string,
-  action?: Action | RinkProposal | PluginProposal | ChatSetup,
+  action?: Action | RinkProposal | ChatSetup,
 ) {
   const key = id()
   const up = !action && ['helper', 'peer'].includes(j.kind)
@@ -139,10 +138,6 @@ export async function answerDecision(
   // Recovery can relay this outcome without dispatching the action a second time.
   if (d.kind === 'approval' && answer === 'approve' && d.action?.target === 'rink') {
     const value = await approveRink(tx, j, d.action)
-    await receipt(tx, j, d.call, { ...reply({ value }), isError: 'error' in value })
-  }
-  if (d.kind === 'approval' && answer === 'approve' && d.action?.target === 'plugin') {
-    const value = await approvePlugin(tx, j, d.action)
     await receipt(tx, j, d.call, { ...reply({ value }), isError: 'error' in value })
   }
   await tx.all(

@@ -4,7 +4,6 @@ import { registerWorkspace } from '../tools/workspace.ts'
 import { setupRequest } from './setup.ts'
 import { registerFind } from './find.ts'
 import { registerTeach } from './teach.ts'
-import { registerPlugins } from '../extensions/chat.ts'
 import { registerMemory } from './memory.ts'
 import { peerChat, requireExchange } from './peers.ts'
 import { canWait } from './joins.ts'
@@ -415,7 +414,6 @@ export function makeTools(
     if (!local) {
       registerMemory(add, j)
       registerTeach(add, j, rink, chat, ask)
-      registerPlugins(add, j, chat, ask)
       add(
         'schedule',
         'Save an authorized cron, one-time or event schedule in its IANA zone (defaults to saved zone or current zone). Use one recurring or event schedule with the requested dates. Omit unchanged dates and overrides. Use null to clear. If asked only to watch, schedule without checking now. Respect alert conditions in the setup reply too.',
