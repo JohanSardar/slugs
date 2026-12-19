@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import type { Ref } from '../../../packages/contracts/index.ts'
 import { filePath, useApp } from '../client.ts'
 import { InlineMarkdown } from './markdown.tsx'
-import type { Of } from './parts.tsx'
+import { Button, IconButton } from '@ghoul/ui'
+import { Frame, type Of } from './parts.tsx'
 
 const BARS = 64
 const speeds = [1, 1.5, 2]
@@ -145,21 +146,16 @@ export function AudioPlayer({
         onError={() => setFailed(true)}
       />
       <div className="rk-audio-row">
-        <button
-          type="button"
-          className="rk-audio-play"
-          aria-label={on ? 'Pause' : 'Play'}
-          onClick={toggle}
-        >
+        <IconButton size="small" variant="quiet" label={on ? 'Pause' : 'Play'} onClick={toggle}>
           {on ? (
             <Pause size={16} fill="currentColor" strokeWidth={0} />
           ) : (
             <Play size={16} fill="currentColor" strokeWidth={0} />
           )}
-        </button>
-        <button
-          type="button"
-          className="rk-audio-speed"
+        </IconButton>
+        <Button
+          size="small"
+          variant="quiet"
           aria-label={`Speed ${speed}×`}
           onClick={() => {
             const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length]
@@ -168,7 +164,7 @@ export function AudioPlayer({
           }}
         >
           {speed}×
-        </button>
+        </Button>
         <span
           className="rk-audio-track"
           data-plain={!peaks || undefined}
@@ -206,16 +202,16 @@ export function AudioPlayer({
         </span>
         <span className="rk-audio-time">{clock(on || at ? length - at : length)}</span>
         {transcript && (
-          <button
-            type="button"
-            className="rk-audio-more"
-            aria-label="Transcript"
+          <IconButton
+            size="small"
+            variant="quiet"
+            label="Transcript"
             aria-expanded={open}
             aria-controls={id}
             onClick={() => setOpen(!open)}
           >
             <ChevronDown size={16} />
-          </button>
+          </IconButton>
         )}
       </div>
       {transcript && (
@@ -232,13 +228,9 @@ export function AudioPlayer({
 }
 
 export function AudioCard({ card }: { card: Of<'audio'> }) {
-  const id = useId()
   return (
-    <section className="rk-rich" data-type="audio" aria-labelledby={id}>
-      <h3 className="rk-rich-title" id={id}>
-        {card.title}
-      </h3>
+    <Frame type="audio" title={card.title}>
       <AudioPlayer file={card.audio} label={card.title} transcript={card.transcript} />
-    </section>
+    </Frame>
   )
 }
