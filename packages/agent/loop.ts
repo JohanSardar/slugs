@@ -42,6 +42,7 @@ import type { Output } from './effects.ts'
 import { routing } from './routing.ts'
 import { distinctCalls } from './calls.ts'
 import { choice, selection, type Candidate } from './selection.ts'
+import { hostedSearch } from '../models/search.ts'
 
 export type ProviderAccess = Awaited<ReturnType<typeof openModels>>
 const body = (m: AssistantMessage) =>
@@ -667,7 +668,22 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
           },
           event,
           signal,
-          (...args) => access.models.streamSimple(...args),
+          (m, context, options) =>
+            access.models.streamSimple(
+              m,
+              context,
+              // Show each search the provider runs in Activity, like any other action.
+              hostedSearch(m, options, (s) =>
+                db.tx(async (tx) => {
+                  await guard(tx, j)
+                  await tx.all(
+                    `insert into effects(run,revision,call,tool,args,state,finished)
+                     values($1,$2,$3,'web_search',$4,'done',clock_timestamp()) on conflict do nothing`,
+                    [j.id, j.revision, s.id, { query: s.query }],
+                  )
+                }),
+              ),
+            ),
         )
         if (waiting || signal.aborted) return
         if (!result) throw new Problem('Provider returned no answer.')

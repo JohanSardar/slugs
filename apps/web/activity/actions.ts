@@ -31,7 +31,6 @@ export function computerAction(op: string) {
 }
 
 const activeSteps: Record<string, string> = {
-  web_search: 'Searching the web…',
   web_fetch: 'Reading a page…',
   bash: 'Running a command…',
   find: 'Looking things up…',
@@ -74,6 +73,8 @@ export function describeAction(
   switch (tool) {
     case 'save_file':
       return typeof args?.name === 'string' ? `Save file · ${args.name}` : 'Save file'
+    case 'web_search':
+      return typeof args?.query === 'string' ? `Search the web · ${args.query}` : 'Search the web'
     case 'read_file': {
       const file = typeof args?.file === 'string' && state.files.find((f) => f.file === args.file)
       return file ? `Read file · ${file.name}` : 'Read file'
