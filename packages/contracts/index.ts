@@ -220,8 +220,10 @@ export type Connection = {
   kind: 'mcp' | 'retired'
   name: string
   url: string | null
-  grants: Record<string, 'read' | 'write'>
-  personalAccess?: 'read' | 'write' | null
+  /** Slugs with access: reads run, changes follow askFirst and the tool's own marks. */
+  grants: string[]
+  /** Every personal Slug has access unless the owner removed it. */
+  personalAccess: boolean
   askFirst: boolean
   capabilities: { name: string; title?: string; description: string; readOnly: boolean }[]
   error: string | null

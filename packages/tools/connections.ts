@@ -14,7 +14,6 @@ export type LinkedAccount = {
   url: string | null
   encrypted: string | null
   capabilities: Capability[]
-  grants: Record<string, 'read' | 'write'>
   version: number
   error: string | null
   refresh?: string | null
@@ -103,7 +102,7 @@ export async function linkAccount(
     signal.throwIfAborted()
     await tx.all(
       `insert into connections(id,name,kind,url,encrypted,capabilities,refresh,expires,oauth_client,personal_access)
-       values($1,$2,'mcp',$3,$4,$5,$6,$7,$8,'write')`,
+       values($1,$2,'mcp',$3,$4,$5,$6,$7,$8,true)`,
       [
         account,
         options.name,
@@ -184,9 +183,8 @@ export async function saveRenewal(
 
 export async function allowed(db: Query, j: Job) {
   const rows = await db.all<LinkedAccount>(
-    `select id,kind,name,url,capabilities,jsonb_build_object($1::text,permission) grants,version,error
-     from connections c, lateral (select connection_permission(c,$1,$2) as permission) p
-     where permission is not null and kind='mcp'`,
+    `select id,kind,name,url,capabilities,version,error
+     from connections c where kind='mcp' and connection_access(c,$1,$2)`,
     [j.slug, j.chat],
   )
   return rows.map((a) => ({
@@ -194,26 +192,24 @@ export async function allowed(db: Query, j: Job) {
     // An owner's nickname does not identify a service. Use the actual catalog
     // match, without exposing URLs or the owner's sign-in address to the model.
     apps: catalog.filter((entry) => entry.url === a.url).map((entry) => entry.name),
-    capabilities: a.capabilities.filter((c) => c.readOnly || a.grants[j.slug] === 'write'),
   }))
 }
 export async function inspect(db: Query, j: Job, account: string, tool: string) {
   const a = await db.first<
-    LinkedAccount & { ask_first: boolean; grant_version: number; permission: string }
+    LinkedAccount & { ask_first: boolean; grant_version: number; access: boolean }
   >(
-    `select c.*,connection_permission(c,r.id,$3) permission,
+    `select c.*,connection_access(c,r.id,$3) access,
        coalesce((c.grant_versions->>r.id)::int,c.version) grant_version
      from connections c join slugs r on r.id=$1 where c.id=$2 and c.kind='mcp'`,
     [j.slug, account, j.chat],
   )
-  if (!a?.permission)
+  if (!a?.access)
     throw new NotSent(
       'Account ID unavailable to this Slug. Find accounts and check the exact ID. No action was sent.',
       403,
     )
   const cap = a.capabilities.find((c) => c.name === tool)
-  if (!cap || (!cap.readOnly && a.permission !== 'write'))
-    throw new NotSent('That tool is outside this Slug’s access.', 403)
+  if (!cap) throw new NotSent('That tool is outside this Slug’s access.', 403)
   return { a, cap }
 }
 const staleAction = () =>
@@ -224,7 +220,7 @@ const staleAction = () =>
 
 async function granted(tx: Query, j: Job, a: { id: string; grant_version: number }) {
   return tx.first(
-    `select id from connections c where id=$1 and coalesce((grant_versions->>$3)::int,version)=$2 and connection_permission(c,$3,$4) is not null for share`,
+    `select id from connections c where id=$1 and coalesce((grant_versions->>$3)::int,version)=$2 and connection_access(c,$3,$4) for share`,
     [a.id, a.grant_version, j.slug, j.chat],
   )
 }

@@ -9,13 +9,7 @@ export function hasSetupAccess(
   slug: string,
   setup: ChatSetup,
 ) {
-  const grant = account.grants[slug]
-  return (
-    !account.error &&
-    !!grant &&
-    (!setup.write || grant === 'write') &&
-    offersSetupAction(account, setup)
-  )
+  return !account.error && account.grants.includes(slug) && offersSetupAction(account, setup)
 }
 
 /** The server's title for a tool, else its name as words without the app's prefix. */

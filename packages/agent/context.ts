@@ -258,7 +258,6 @@ export async function assemble(db: DB, j: Job, r: Slug, chat: Chat) {
       name: a.name,
       kind: a.kind,
       apps: a.apps.length ? a.apps : undefined,
-      access: a.grants[r.id],
       // Distinguish an account that needs reconnecting from a missing tool.
       ...(a.error ? { problem: a.error } : {}),
     })),

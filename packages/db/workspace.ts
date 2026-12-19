@@ -279,8 +279,8 @@ export function snapshot(db: DB, device: string) {
           case when kind='mcp' then capabilities else '[]' end capabilities,
           case when kind='mcp' then error else 'Slugs no longer connects this way. Disconnect it and connect the app again.' end error,
           version,
-          coalesce((select jsonb_object_agg(r.id,c.personal_access) from owner_personal_slugs r
-            where inherits_connection(c,r.id)),'{}') || grants as grants,
+          array(select r.id from owner_personal_slugs r where inherits_connection(c,r.id)
+            union select unnest(grants)) as grants,
           ask_first "askFirst" from connections c order by name`,
       ),
       computers: await rows<'computers'>(

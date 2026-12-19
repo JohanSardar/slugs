@@ -372,8 +372,8 @@ function PersonalAccess({ account, path }: { account: Connection; path: string }
   const { refresh, state } = useApp()
   const { run, error, busy } = useRequest()
   const slugs = state.slugs.filter((r) => r.personal_access)
-  const value = account.personalAccess ?? ''
-  const mixed = !account.error && slugs.some((r) => (account.grants[r.id] ?? '') !== value)
+  const value = account.personalAccess
+  const mixed = !account.error && slugs.some((r) => account.grants.includes(r.id) !== value)
   return (
     <div>
       <div className="oa-line">
@@ -383,17 +383,19 @@ function PersonalAccess({ account, path }: { account: Connection; path: string }
         <ChoiceMenu
           label="Personal Slug access"
           disabled={busy}
-          value={mixed ? 'mixed' : value}
+          value={mixed ? 'mixed' : value ? 'access' : ''}
           placeholder="Mixed access"
           options={[
             ['', 'No access'],
-            ['read', readLabel(account)],
-            ['write', 'Read and write'],
+            ['access', 'Access'],
           ]}
           onChange={(next) =>
             void run(async () => {
               try {
-                await api(path, 'PATCH', { version: account.version, personalAccess: next || null })
+                await api(path, 'PATCH', {
+                  version: account.version,
+                  personalAccess: next === 'access',
+                })
               } catch (cause) {
                 if (cause instanceof RequestError && cause.status === 409) await refresh()
                 throw cause
@@ -407,12 +409,7 @@ function PersonalAccess({ account, path }: { account: Connection; path: string }
         <Disclosure summary="Current permissions">
           {slugs.map((r) => (
             <small key={r.id}>
-              {slugName(r, slugs)} ·{' '}
-              {account.grants[r.id] === 'write'
-                ? 'Read and write'
-                : account.grants[r.id] === 'read'
-                  ? 'Read only'
-                  : 'No access'}
+              {slugName(r, slugs)} · {account.grants.includes(r.id) ? 'Access' : 'No access'}
             </small>
           ))}
           <p>Changing access applies to all current and future personal Slugs.</p>
@@ -724,10 +721,6 @@ function SignIn({
       </div>
     </div>
   )
-}
-
-function readLabel(account: Connection) {
-  return account.capabilities.some((a) => a.readOnly) ? 'Read only' : 'Read only (no actions)'
 }
 
 function AskFirst({ account, path }: { account: Connection; path: string }) {

@@ -54,7 +54,6 @@ export function ChatSetupAction({
         : 'Connect '
   const folder = machine
   const needsPermission = (active && !canContinue) || (connected.length && !ready.length)
-  const permission = setup.write ? 'read and write' : 'read'
   const label = computer ? 'Set up computer' : action + setup.label
   async function resume(setupId: string) {
     if (sending.current) return
@@ -130,9 +129,11 @@ export function ChatSetupAction({
             {!!needsPermission && (
               <p role="status">
                 {folder
-                  ? 'This request needs ' + permission + ' access for this Slug.'
+                  ? 'This request needs ' +
+                    (setup.write ? 'read and write' : 'read') +
+                    ' access for this Slug.'
                   : connected.some((a) => offersSetupAction(a, setup))
-                    ? 'This request needs ' + permission + ' access for your Slugs.'
+                    ? 'This request needs access for your Slugs.'
                     : 'This sign-in doesn’t include the requested action. Check the app’s permissions.'}
               </p>
             )}

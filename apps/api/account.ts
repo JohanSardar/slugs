@@ -22,7 +22,6 @@ import { machineList } from '../../packages/machines/index.ts'
 import { closeFolder } from './folders.ts'
 import { closeLink } from './links.ts'
 const text = z.string().trim().min(1)
-const grants = z.record(text, z.enum(['read', 'write']))
 export function accountRoutes(app: App, db: DB) {
   localSignIn(app, db)
   app.patch('/api/connections/:id/approval', async (c) => {
@@ -107,44 +106,46 @@ export function accountRoutes(app: App, db: DB) {
     })
     return c.json({ id: key })
   })
-  for (const table of ['connections', 'machines'] as const) {
-    app.patch('/api/' + table + '/:id', async (c) => {
-      const account = c.req.param('id')
-      const body = z.looseObject({ version: z.int() }).parse(await c.req.json())
-      const { version } = body
-      await db.tx(async (tx) => {
-        const stale = () => new Problem('Access changed. Reload and review the latest grants.', 409)
-        if (table === 'connections' && 'personalAccess' in body) {
-          const { personalAccess } = z
-            .strictObject({
-              personalAccess: z.enum(['read', 'write']).nullable(),
-              version: z.int(),
-            })
-            .parse(body)
-          const updated = await tx.first(
-            `update connections set personal_access=$2, revoked_personal='{}',
-               grants=grants - array(select id from owner_personal_slugs),version=version+1
-             where id=$1 and version=$3 and kind='mcp' returning id`,
-            [account, personalAccess, version],
-          )
-          if (!updated) throw stale()
-          tx.emit('access.changed', {}, { table, account, personalAccess })
-          return
-        }
-        const access = grants.parse(body.grants)
-        const list = Object.keys(access)
-        if ((await tx.all('select id from slugs where id=any($1)', [list])).length !== list.length)
-          throw new Problem('Unknown Slug')
-        const reset = table === 'connections' ? ",personal_access=null,revoked_personal='{}'" : ''
-        const updated = await tx.first(
-          `update ${table} set grants=$2,version=version+1${reset} where id=$1 and version=$3 returning id`,
-          [account, access, version],
-        )
-        if (!updated) throw stale()
-        tx.emit('access.changed', {}, { table, account, grants: access })
-      })
-      return c.json({ ok: true })
+  const stale = () => new Problem('Access changed. Reload and review the latest grants.', 409)
+  // An app gives every personal Slug access or none. Reads run and changes follow its approval setting.
+  app.patch('/api/connections/:id', async (c) => {
+    const account = c.req.param('id')
+    const { personalAccess, version } = z
+      .strictObject({ personalAccess: z.boolean(), version: z.int() })
+      .parse(await c.req.json())
+    await db.tx(async (tx) => {
+      const updated = await tx.first(
+        `update connections set personal_access=$2, revoked_personal='{}',
+           grants=array(select unnest(grants) except select id from owner_personal_slugs),
+           version=version+1
+         where id=$1 and version=$3 and kind='mcp' returning id`,
+        [account, personalAccess, version],
+      )
+      if (!updated) throw stale()
+      tx.emit('access.changed', {}, { table: 'connections', account, personalAccess })
     })
+    return c.json({ ok: true })
+  })
+  // A folder grant is read only or read and write.
+  app.patch('/api/machines/:id', async (c) => {
+    const account = c.req.param('id')
+    const { grants, version } = z
+      .strictObject({ grants: z.record(text, z.enum(['read', 'write'])), version: z.int() })
+      .parse(await c.req.json())
+    const list = Object.keys(grants)
+    await db.tx(async (tx) => {
+      if ((await tx.all('select id from slugs where id=any($1)', [list])).length !== list.length)
+        throw new Problem('Unknown Slug')
+      const updated = await tx.first(
+        'update machines set grants=$2,version=version+1 where id=$1 and version=$3 returning id',
+        [account, grants, version],
+      )
+      if (!updated) throw stale()
+      tx.emit('access.changed', {}, { table: 'machines', account, grants })
+    })
+    return c.json({ ok: true })
+  })
+  for (const table of ['connections', 'machines'] as const) {
     app.delete(`/api/${table}/:id`, async (c) => {
       await db.tx(async (tx) => {
         await tx.all('delete from ' + table + ' where id=$1', [c.req.param('id')])

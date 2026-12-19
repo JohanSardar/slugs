@@ -108,7 +108,7 @@ export function ContextView({ slug }: ContextViewProps) {
   }, [chatKind, app.state.memories, slug.id])
 
   const grantedConnections = useMemo(
-    () => app.state.connections.filter((c) => Boolean(c.grants[slug.id])),
+    () => app.state.connections.filter((c) => c.grants.includes(slug.id)),
     [app.state.connections, slug.id],
   )
   const computers = useMemo(
