@@ -1,10 +1,13 @@
+import { createHash } from 'node:crypto'
 import { relayReturn } from '../relay.ts'
 
+// A double-click trick can swap this page in under a resting cursor between two clicks
+// (DoubleClickjacking), so Continue works only after the pointer moves here, a tap, or a key.
+const arm = `const a=document.querySelector('a[href]'),arm=()=>a.dataset.armed=1;a.onclick=e=>a.dataset.armed||e.preventDefault();onpointermove=onpointerdown=e=>(e.pointerType!=='mouse'||e.movementX||e.movementY)&&arm();onkeydown=arm`
 const headers = {
   'cache-control': 'no-store',
   'referrer-policy': 'no-referrer',
-  'content-security-policy':
-    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+  'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${createHash('sha256').update(arm).digest('base64')}'; frame-ancestors 'none'`,
 }
 const html = (status: number, body: string) =>
   new Response(
@@ -27,6 +30,6 @@ export function GET(request: Request) {
     return new Response(null, { status: 302, headers: { ...headers, location: next.href } })
   return html(
     200,
-    `<p>Finish signing in to Slugs at <strong>${escape(new URL(target.origin).host)}</strong>?</p><p>Continue only if that is your own Slugs. It will receive access to your account.</p><p><a href="${escape(next.href)}">Continue</a></p>`,
+    `<p>Finish signing in to Slugs at <strong>${escape(new URL(target.origin).host)}</strong>?</p><p>Continue only if that is your own Slugs. It will receive access to your account.</p><p><a href="${escape(next.href)}">Continue</a></p><script>${arm}</script>`,
   )
 }
