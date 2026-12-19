@@ -1,4 +1,5 @@
-import type { ReactNode, Ref } from 'react'
+import type { Ref } from 'react'
+import { Button } from '@ghoul/ui'
 import { Monitor, Pause, Play, Reply, RotateCcw, Square } from 'lucide-react'
 import type { Run, RunAction } from '../../../packages/contracts/index.ts'
 
@@ -11,7 +12,6 @@ export function RunTools({
   redirect,
   onRedirect,
   computer,
-  children,
 }: {
   run: Run
   busy: boolean
@@ -20,7 +20,6 @@ export function RunTools({
   redirect?: Ref<HTMLButtonElement>
   onRedirect(): void
   computer?: () => void
-  children?: ReactNode
 }) {
   const stop = 'Stop this work and its active branches'
   const toggle =
@@ -28,25 +27,26 @@ export function RunTools({
   return (
     <div className="act-tools">
       {toggle && (
-        <button type="button" disabled={busy} onClick={() => change(toggle)}>
+        <Button size="small" variant="quiet" disabled={busy} onClick={() => change(toggle)}>
           {toggle === 'resume' ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
           {toggle === 'resume' ? 'Resume' : 'Pause'}
-        </button>
+        </Button>
       )}
       {run.state === 'failed' && (
-        <button type="button" disabled={busy} onClick={() => change('retry')}>
+        <Button size="small" variant="quiet" disabled={busy} onClick={() => change('retry')}>
           <RotateCcw size={13} aria-hidden />
           Retry
-        </button>
+        </Button>
       )}
       {!editing && (
-        <button type="button" ref={redirect} disabled={busy} onClick={onRedirect}>
+        <Button size="small" variant="quiet" ref={redirect} disabled={busy} onClick={onRedirect}>
           <Reply size={13} aria-hidden />
           Redirect
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
+      <Button
+        size="small"
+        variant="quiet"
         disabled={busy}
         aria-label={stop}
         title={stop}
@@ -54,14 +54,14 @@ export function RunTools({
       >
         <Square size={13} aria-hidden />
         Stop
-      </button>
+      </Button>
       {computer && (
-        <button type="button" onClick={computer}>
+        <Button size="small" variant="quiet" onClick={computer}>
           <Monitor size={13} aria-hidden />
           Computer
-        </button>
+        </Button>
       )}
-      {children}
+      {busy && <small role="status">Updating…</small>}
     </div>
   )
 }

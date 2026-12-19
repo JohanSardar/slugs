@@ -28,6 +28,7 @@ import {
   FileAudio,
   Clock3,
   Library,
+  LoaderCircle,
   Maximize2,
   Mic,
   Minimize2,
@@ -335,20 +336,7 @@ export function Composer({
     aria['aria-controls'] = listId
     aria['aria-activedescendant'] = listId + '-' + Math.min(index, options.length - 1)
   }
-  const live = useRef({
-    send,
-    files,
-    draft,
-    mention,
-    suggestionsFor,
-    choose,
-    index,
-    aria,
-    wide,
-    edit,
-    dictation,
-  })
-  live.current = {
+  const handlers = {
     send,
     files,
     draft,
@@ -361,6 +349,8 @@ export function Composer({
     edit,
     dictation,
   }
+  const live = useRef(handlers)
+  live.current = handlers
   useEffect(() => {
     view.current?.setProps({})
   }, [listing, index, placeholder])
@@ -877,13 +867,14 @@ export function Composer({
             <IconButton
               size="small"
               variant="solid"
-              label={target ? 'Send correction' : 'Send message'}
-              title="Send  ↵"
+              aria-busy={busy}
+              label={busy ? 'Sending…' : target ? 'Send correction' : 'Send message'}
+              title={busy ? 'Sending…' : 'Send  ↵'}
               data-send=""
               disabled={busy || !!uploads || dictation.busy || !valid || stale || finished}
               onClick={() => void send()}
             >
-              <ArrowUp size={19} strokeWidth={2.2} />
+              {busy ? <LoaderCircle size={19} /> : <ArrowUp size={19} strokeWidth={2.2} />}
             </IconButton>
           </div>
         </div>
@@ -973,7 +964,7 @@ export function Composer({
           </Field>
           {failure && <p role="alert">{failure}</p>}
           <Button disabled={!date || !valid || busy} onClick={() => void send(true)}>
-            Schedule
+            {busy ? 'Scheduling…' : 'Schedule'}
           </Button>
         </div>
       </Dialog>

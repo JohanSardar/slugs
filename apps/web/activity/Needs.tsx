@@ -232,6 +232,7 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
           <Button size="small" variant="quiet" disabled={busy} onClick={() => respond('decline')}>
             Decline
           </Button>
+          {busy && <small role="status">Submitting…</small>}
         </div>
       ) : run && !manual && d.action?.target === 'setup' ? (
         <ChatSetupAction

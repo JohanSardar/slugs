@@ -810,8 +810,7 @@
 .rk-bar .gh-button:hover {
   color: var(--ink);
 }
-.rk-bar > strong,
-.rk-title {
+.rk-bar > strong {
   font-weight: 550;
   color: var(--ink);
   white-space: nowrap;
@@ -934,11 +933,6 @@
 .rk-settings .rk-row {
   min-height: 36px;
   color: var(--ink);
-}
-.rk-startup > span {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  unicode-bidi: plaintext;
 }
 .rk-saved {
   display: grid;
