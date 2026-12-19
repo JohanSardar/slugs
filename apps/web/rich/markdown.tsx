@@ -60,7 +60,8 @@ function align(token: Token) {
 /** Renders a run of plain text, such as to link names. Never called for links, images or code. */
 export type RenderText = (text: string) => ReactNode
 
-function inline(tokens: Token[], renderText?: RenderText): ReactNode[] {
+/** Builds React elements from a markdown-it token stream, block or inline. */
+function render(tokens: Token[], renderText?: RenderText): ReactNode[] {
   const root: Branch = { token: null, children: [] }
   const stack = [root]
   tokens.forEach((token, key) => {
@@ -71,30 +72,12 @@ function inline(tokens: Token[], renderText?: RenderText): ReactNode[] {
     }
     if (token.nesting === -1) {
       const branch = stack.pop()!
-      const open = branch.token!
-      const parent = stack[stack.length - 1]
-      if (open.type === 'link_open') {
-        const href = attr(open, 'href') ?? ''
-        parent.children.push(
-          <a
-            key={key}
-            href={href}
-            title={attr(open, 'title')}
-            {...(external(href)
-              ? { target: '_blank', rel: 'noopener noreferrer nofollow' }
-              : undefined)}
-          >
-            {branch.children}
-          </a>,
-        )
-      } else {
-        parent.children.push(createElement(open.tag, { key }, branch.children))
-      }
+      stack[stack.length - 1].children.push(element(branch.token!, branch.children, key))
       return
     }
-    if (token.type === 'text' || token.type === 'html_inline') {
-      const plain =
-        renderText && token.type === 'text' && !stack.some((b) => b.token?.type === 'link_open')
+    if (token.type === 'inline') top.children.push(...render(token.children ?? [], renderText))
+    else if (token.type === 'text') {
+      const plain = renderText && !stack.some((b) => b.token?.type === 'link_open')
       top.children.push(
         plain ? <Fragment key={key}>{renderText(token.content)}</Fragment> : token.content,
       )
@@ -114,33 +97,11 @@ function inline(tokens: Token[], renderText?: RenderText): ReactNode[] {
           referrerPolicy="no-referrer"
         />,
       )
-  })
-  return root.children
-}
-
-function blocks(tokens: Token[], renderText?: RenderText): ReactNode[] {
-  const root: Branch = { token: null, children: [] }
-  const stack = [root]
-  tokens.forEach((token, key) => {
-    const top = stack[stack.length - 1]
-    if (token.nesting === 1) {
-      stack.push({ token, children: [] })
-      return
-    }
-    if (token.nesting === -1) {
-      const branch = stack.pop()!
-      const open = branch.token!
-      const parent = stack[stack.length - 1]
-      parent.children.push(element(open, branch.children, key))
-      return
-    }
-    if (token.type === 'inline') top.children.push(...inline(token.children ?? [], renderText))
     else if (token.type === 'fence' || token.type === 'code_block')
       top.children.push(
         <CodeBlock key={key} code={token.content} lang={token.info.trim().split(/\s+/)[0]} />,
       )
     else if (token.type === 'hr') top.children.push(<hr key={key} />)
-    else if (token.type === 'html_block') top.children.push(<p key={key}>{token.content}</p>)
   })
   return root.children
 }
@@ -195,6 +156,21 @@ function ProseTable({ children }: { children: ReactNode }) {
 
 function element(open: Token, children: ReactNode[], key: number): ReactNode {
   switch (open.type) {
+    case 'link_open': {
+      const href = attr(open, 'href') ?? ''
+      return (
+        <a
+          key={key}
+          href={href}
+          title={attr(open, 'title')}
+          {...(external(href)
+            ? { target: '_blank', rel: 'noopener noreferrer nofollow' }
+            : undefined)}
+        >
+          {children}
+        </a>
+      )
+    }
     case 'paragraph_open':
       // Tight list items hide their paragraph wrapper.
       return open.hidden ? children : <p key={key}>{children}</p>
@@ -277,7 +253,7 @@ export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
 
 /** Inline Markdown only: emphasis, code and links. Used inside table cells and short details. */
 export function InlineMarkdown({ text, renderText }: { text: string; renderText?: RenderText }) {
-  return <>{inline(md.parseInline(text, {})[0]?.children ?? [], renderText)}</>
+  return <>{render(md.parseInline(text, {})[0]?.children ?? [], renderText)}</>
 }
 
 /** Visible text for a reply preview, without links, nested controls or generated markup. */
@@ -303,5 +279,5 @@ export const Markdown = memo(function Markdown({
   body: string
   renderText?: RenderText
 }) {
-  return <div className="rk-md">{blocks(parse(body), renderText)}</div>
+  return <div className="rk-md">{render(parse(body), renderText)}</div>
 })

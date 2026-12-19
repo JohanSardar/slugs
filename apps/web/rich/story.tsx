@@ -54,6 +54,26 @@ const missing = (
 
 // ── Story ────────────────────────────────────────────────────────────────────
 
+/** A photo that opens at full size. Calls `onFail` when the file can't be opened. */
+function Enlarge(props: { className: string; image: Ref; title: string; onFail(): void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className={props.className}
+        aria-label={'View photo: ' + props.title}
+        onClick={() => setOpen(true)}
+      >
+        <Photo image={props.image} alt="" onFail={props.onFail} />
+      </button>
+      <Dialog open={open} title={props.title} onClose={() => setOpen(false)}>
+        {open && <img className="rk-story-full" src={filePath(props.image)} alt={props.title} />}
+      </Dialog>
+    </>
+  )
+}
+
 /** A photo that opens at full size, captioned below like a print. Used for single-photo answers. */
 function Figure({
   type,
@@ -73,23 +93,19 @@ function Figure({
   children?: React.ReactNode
 }) {
   const id = useId()
-  const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState<Ref>()
-  const photo = failed === image ? undefined : image
   return (
     <figure className="rk-rich rk-figure" data-type={type} aria-labelledby={id}>
       <Surface region="card" />
-      {photo ? (
-        <button
-          type="button"
-          className="rk-figure-media"
-          aria-label={'View photo: ' + title}
-          onClick={() => setOpen(true)}
-        >
-          <Photo image={photo} alt="" onFail={() => setFailed(photo)} />
-        </button>
-      ) : (
+      {failed === image ? (
         missing
+      ) : (
+        <Enlarge
+          className="rk-figure-media"
+          image={image}
+          title={title}
+          onFail={() => setFailed(image)}
+        />
       )}
       <div className="rk-figure-text rk-rich-row" {...citable(() => onReference(text, title))}>
         <figcaption>
@@ -103,11 +119,6 @@ function Figure({
       <span className="rk-cover-tools">
         <CiteButton name={title} onCite={() => onReference(text, title)} />
       </span>
-      {photo && (
-        <Dialog open={open} title={title} onClose={() => setOpen(false)}>
-          {open && <img className="rk-story-full" src={filePath(photo)} alt={title} />}
-        </Dialog>
-      )}
     </figure>
   )
 }
@@ -121,26 +132,18 @@ function Cover({
   title: string
   children: React.ReactNode
 }) {
-  const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState<Ref>()
   // A photo that can't be opened gives way to the illustration, with nothing to enlarge.
   const photo = image && failed !== image ? image : undefined
   return (
     <div className="rk-cover" data-art={photo ? 'photo' : 'scene'}>
       {photo ? (
-        <>
-          <button
-            type="button"
-            className="rk-cover-media"
-            aria-label={'View photo: ' + title}
-            onClick={() => setOpen(true)}
-          >
-            <Photo image={photo} alt="" onFail={() => setFailed(photo)} />
-          </button>
-          <Dialog open={open} title={title} onClose={() => setOpen(false)}>
-            {open && <img className="rk-story-full" src={filePath(photo)} alt={title} />}
-          </Dialog>
-        </>
+        <Enlarge
+          className="rk-cover-media"
+          image={photo}
+          title={title}
+          onFail={() => setFailed(photo)}
+        />
       ) : (
         <Scene seed={title} />
       )}
