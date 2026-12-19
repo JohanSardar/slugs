@@ -34,7 +34,7 @@ export type Job = Run & {
 // Only the completed result may already have been shared in chat.
 type Enqueue = {
   chat: string
-  rink: string
+  slug: string
   kind: Run['kind']
   title: string
   input: string
@@ -47,14 +47,14 @@ type Enqueue = {
 }
 export async function enqueue(tx: Tx, next: Enqueue, parent?: Job) {
   const key = id()
-  const lane = next.kind === 'chat' && !next.payload?.routing ? next.chat + '/' + next.rink : key
+  const lane = next.kind === 'chat' && !next.payload?.routing ? next.chat + '/' + next.slug : key
   const row = await tx.one<Job>(
-    `insert into runs(id,chat,rink,kind,lane,title,input,origin,model,effort,payload,parent,root,delivery,request_digest)
+    `insert into runs(id,chat,slug,kind,lane,title,input,origin,model,effort,payload,parent,root,delivery,request_digest)
     values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
     [
       key,
       next.chat,
-      next.rink,
+      next.slug,
       next.kind,
       lane,
       next.title,
@@ -78,12 +78,12 @@ export async function enqueue(tx: Tx, next: Enqueue, parent?: Job) {
 }
 async function checkParts(tx: Tx, c: Chat, parts: Part[] = []) {
   for (const p of parts) {
-    if (p.type === 'mention' && !c.members.includes(p.rink))
+    if (p.type === 'mention' && !c.members.includes(p.slug))
       throw new Problem('Choose a Slug in this conversation')
     if (p.type === 'file') {
       const found = await tx.first(
         `select 1 from versions v join files f on v.file=f.id
-         where f.id=$1 and v.version=$2::bigint and (f.chat=$3 or (f.rink=any($4) and $5
+         where f.id=$1 and v.version=$2::bigint and (f.chat=$3 or (f.slug=any($4) and $5
          and (select kind in ('main','chat') and not temporary from chats where id=f.chat)))
          for share of f`,
         [
@@ -111,8 +111,8 @@ async function checkParts(tx: Tx, c: Chat, parts: Part[] = []) {
 export async function admit(tx: Tx, s: Submission) {
   const c = await tx.one<Chat>('select * from chats where id=$1 for share', [s.chat])
   const reply = s.reply
-    ? await tx.one<Pick<Message, 'rink' | 'parts'>>(
-        'select rink,parts from messages where id=$1 and chat=$2',
+    ? await tx.one<Pick<Message, 'slug' | 'parts'>>(
+        'select slug,parts from messages where id=$1 and chat=$2',
         [s.reply, c.id],
       )
     : undefined
@@ -121,15 +121,15 @@ export async function admit(tx: Tx, s: Submission) {
     if (card?.type !== 'choice' || card.options[s.choice.option] !== s.body)
       throw new Problem('That option is not part of this question')
   }
-  const mentioned = s.parts?.flatMap((p) => (p.type === 'mention' ? [p.rink] : [])) ?? []
+  const mentioned = s.parts?.flatMap((p) => (p.type === 'mention' ? [p.slug] : [])) ?? []
   const targets = [
     ...new Set(
       s.targets?.length
         ? s.targets
         : mentioned.length
           ? mentioned
-          : reply?.rink && c.members.includes(reply.rink)
-            ? [reply.rink]
+          : reply?.slug && c.members.includes(reply.slug)
+            ? [reply.slug]
             : c.members.length === 1
               ? c.members
               : [],
@@ -193,10 +193,10 @@ export async function admit(tx: Tx, s: Submission) {
   const jobs = []
   // A Group's first member supplies the model shown in the composer. Pick
   // the actual recipient in the worker, outside the admission transaction.
-  for (const rink of targets.length ? targets : [c.members[0]]) {
+  for (const slug of targets.length ? targets : [c.members[0]]) {
     const j = await enqueue(tx, {
       chat: c.id,
-      rink,
+      slug,
       kind: 'chat',
       title: c.title,
       origin: s.id,
@@ -300,7 +300,7 @@ export async function transition(
 ) {
   await tx.all(
     `update runs set state=$2,lease=null,partial='',updated=clock_timestamp(),result=$3,error=$4,
-       lane=case when kind='chat' and not (payload ? 'routing') then chat||'/'||rink else lane end
+       lane=case when kind='chat' and not (payload ? 'routing') then chat||'/'||slug else lane end
      where id=$1`,
     [j.id, state, details.result, details.error],
   )
@@ -444,8 +444,8 @@ export async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) 
   if (!body && !parts.length) return
   const key = id()
   await tx.all(
-    `insert into messages(id,chat,rink,role,body,parts,reply,run) values($1,$2,$3,'assistant',$4,$5,$6,$7)`,
-    [key, j.chat, j.rink, body, JSON.stringify(parts), j.origin, j.id],
+    `insert into messages(id,chat,slug,role,body,parts,reply,run) values($1,$2,$3,'assistant',$4,$5,$6,$7)`,
+    [key, j.chat, j.slug, body, JSON.stringify(parts), j.origin, j.id],
   )
   await tx.all('insert into deliveries(run,revision,message) values($1,$2,$3)', [
     j.id,
@@ -454,7 +454,7 @@ export async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) 
   ])
   tx.emit('message.created', j, { message: key })
 }
-export async function returnToRink(tx: Tx, j: Job, message: string) {
+export async function returnToSlug(tx: Tx, j: Job, message: string) {
   const parent = await tx.one<Job>('select * from runs where id=$1', [j.parent])
   if (parent.state === 'stopped') return
   return enqueue(
@@ -462,7 +462,7 @@ export async function returnToRink(tx: Tx, j: Job, message: string) {
     {
       kind: 'chat',
       chat: parent.chat,
-      rink: parent.rink,
+      slug: parent.slug,
       title: j.title,
       input: message,
       // A follow-up in the requesting chat keeps that turn's model and effort.
@@ -481,7 +481,7 @@ export async function complete(tx: Tx, j: Job, answer: string, parts: Part[]) {
   await guard(tx, j)
   if (j.kind === 'helper') {
     await transition(tx, j, 'done', { result: answer })
-    await returnToRink(tx, j, JSON.stringify({ report: answer }))
+    await returnToSlug(tx, j, JSON.stringify({ report: answer }))
   } else {
     await publish(tx, j, answer, parts)
     await transition(tx, j, 'done', { result: answer })

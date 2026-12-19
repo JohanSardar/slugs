@@ -13,7 +13,7 @@ export async function routing(db: DB, j: Job, chat: Chat) {
     db.all<{ id: string; name: string; description: string; permitted: boolean }>(
       `select r.id,r.name,r.group_description description,
         exists(select from computers c where c.id=$2 and (c.owner=r.id or r.id=any(c.members))) permitted
-       from rinks r where r.id=any($1) order by array_position($1,r.id)`,
+       from slugs r where r.id=any($1) order by array_position($1,r.id)`,
       [chat.members, j.payload.computer],
     ),
     db.one<Pick<Message, 'parts'>>('select parts from messages where id=$1 and chat=$2', [
@@ -26,25 +26,25 @@ export async function routing(db: DB, j: Job, chat: Chat) {
     ),
     // The latest earlier owner request with a reply or an active reply run.
     // Corrections are part of their request, so they are not requests here.
-    db.all<{ rink: string }>(
+    db.all<{ slug: string }>(
       `with earlier as (
          select id,seq from messages where chat=$1 and role='user' and run is null
            and seq<(select seq from messages where id=$2)),
        answers as (
-         select e.seq,m.rink from earlier e join messages m
-           on m.chat=$1 and m.reply=e.id and m.role='assistant' and m.rink is not null
+         select e.seq,m.slug from earlier e join messages m
+           on m.chat=$1 and m.reply=e.id and m.role='assistant' and m.slug is not null
          union
-         select e.seq,r.rink from earlier e join runs r
+         select e.seq,r.slug from earlier e join runs r
            on r.chat=$1 and r.origin=e.id and r.parent is null and r.kind='chat'
              and not (r.payload ? 'routing')
              and r.state in ('queued','running','waiting','paused'))
-       select rink from answers where seq=(select max(seq) from answers)`,
+       select slug from answers where seq=(select max(seq) from answers)`,
       [j.chat, j.origin],
     ),
   ])
   if (members.length !== chat.members.length)
     throw new Problem('This group has changed. Mention a current member.')
-  const last = new Set(answered.map((a) => a.rink))
+  const last = new Set(answered.map((a) => a.slug))
   const data = {
     members: members.map(({ id, name, description, permitted }, i) => ({
       number: i + 1,
@@ -82,21 +82,21 @@ export async function routing(db: DB, j: Job, chat: Chat) {
     // Leave the routing lane before joining a possibly occupied chat lane.
     await transition(tx, j, 'queued')
     await tx.all(
-      "update runs set rink=$2,lane=chat||'/'||$2,payload=payload-'routing' where id=$1",
+      "update runs set slug=$2,lane=chat||'/'||$2,payload=payload-'routing' where id=$1",
       [j.id, first],
     )
-    for (const rink of others) {
+    for (const slug of others) {
       const next = await enqueue(tx, {
         kind: 'chat',
         chat: j.chat,
-        rink,
+        slug,
         title: j.title,
         input: j.input,
         origin: j.origin,
         model: j.model,
         effort: j.effort,
         payload: { computer: j.payload.computer, ownerZone: j.payload.ownerZone },
-        delivery: 'group/' + j.id + '/' + rink,
+        delivery: 'group/' + j.id + '/' + slug,
         fingerprint: j.request_digest,
       })
       if (j.revision > 1) {

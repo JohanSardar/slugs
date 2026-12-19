@@ -90,7 +90,7 @@ export function describeAction(
       return 'Ask to connect'
     case 'progress':
       return 'Update progress'
-    case 'configure_rink':
+    case 'configure_slug':
       return 'Configure Slug'
     case 'manage':
       return typeof args?.action === 'string' ? `Manage work · ${args.action}` : 'Manage work'

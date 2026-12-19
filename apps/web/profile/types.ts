@@ -1,7 +1,7 @@
-import { rinkName } from '../../../packages/contracts/identity.ts'
-import type { InstanceState, Mind, Rink } from '../../../packages/contracts/index.ts'
+import { slugName } from '../../../packages/contracts/identity.ts'
+import type { InstanceState, Mind, Slug } from '../../../packages/contracts/index.ts'
 
-export type RinkSnapshot = {
+export type SlugSnapshot = {
   name: string
   group_description?: string
   mark: number
@@ -15,10 +15,10 @@ export type RinkSnapshot = {
 
 export type ConfigHistoryEntry = {
   id: string
-  rink: string
+  slug: string
   revision: number
   actor: string
-  data: RinkSnapshot
+  data: SlugSnapshot
   created: string
 }
 
@@ -52,7 +52,7 @@ export type RunDetail = {
     id: string
     kind: string
     chat: string
-    rink: string
+    slug: string
     state: string
     revision: number
     created: string
@@ -67,31 +67,31 @@ export type RunDetail = {
   effects: RunEffect[]
 }
 
-export function rinkToSnapshot(rink: Rink): RinkSnapshot {
+export function slugToSnapshot(slug: Slug): SlugSnapshot {
   return {
-    name: rink.name,
-    group_description: rink.group_description,
-    mark: rink.mark,
-    model: rink.model,
-    effort: rink.effort,
-    helper_model: rink.helper_model,
-    fallbacks: [...rink.fallbacks],
-    auto_models: [...rink.auto_models],
-    mind: { ...rink.mind },
+    name: slug.name,
+    group_description: slug.group_description,
+    mark: slug.mark,
+    model: slug.model,
+    effort: slug.effort,
+    helper_model: slug.helper_model,
+    fallbacks: [...slug.fallbacks],
+    auto_models: [...slug.auto_models],
+    mind: { ...slug.mind },
   }
 }
 
-export { rinkName }
+export { slugName }
 export { markNames } from '../../../packages/contracts/identity.ts'
 
-export function rinkNameById(id: string | null | undefined, rinks: Rink[]) {
-  const rink = rinks.find((item) => item.id === id)
-  return rink && rinkName(rink, rinks)
+export function slugNameById(id: string | null | undefined, slugs: Slug[]) {
+  const slug = slugs.find((item) => item.id === id)
+  return slug && slugName(slug, slugs)
 }
 
-export function machineGrant(machine: InstanceState['machines'][number], rink: string) {
+export function machineGrant(machine: InstanceState['machines'][number], slug: string) {
   const status = machine.folder?.active === false ? ', sharing stopped' : ''
-  return `${machine.name} (${machine.grants[rink]}${status})`
+  return `${machine.name} (${machine.grants[slug]}${status})`
 }
 
 export function formatStamp(iso: string | null | undefined, timeZone?: string): string {

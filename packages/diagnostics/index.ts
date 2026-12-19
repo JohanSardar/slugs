@@ -100,7 +100,7 @@ export const traceFields = {
     'state',
     'parent',
     'root',
-    'rink',
+    'slug',
     'chat',
     'model',
     'effort',
@@ -177,7 +177,7 @@ export async function publicEvents(db: Query): Promise<TraceEvent[]> {
   return rows.map((e) => ({ ...e, data: publicData(e.kind, e.data) }))
 }
 
-export const traceFormat = 'rinkie.diagnostics.trace'
+export const traceFormat = 'slugs.diagnostics.trace'
 export async function trace(db: Query) {
   return {
     format: traceFormat,
@@ -256,7 +256,7 @@ export type Summary = {
   causes: Cause[]
   days: Slice[]
   kinds: Slice[]
-  rinks: Slice[]
+  slugs: Slice[]
 }
 
 const num = (path: string) =>
@@ -264,7 +264,7 @@ const num = (path: string) =>
 const text = (key: string) =>
   `case when jsonb_typeof(data->'${key}')='string' then data->>'${key}' end`
 const actual = `coalesce(${text('actual')},${text('model')})`
-const finished = `with f as (select e.seq,e.created,e.run,r.kind,r.rink,
+const finished = `with f as (select e.seq,e.created,e.run,r.kind,r.slug,
   ${text('provider')} provider,${text('model')} model,${actual} actual,
   case when data->>'stop' in ('${stopReasons.join("','")}') then data->>'stop' else 'unknown' end stop,
   ${num('{ms}')} ms,${num('{firstTextMs}')} first_ms,
@@ -406,7 +406,7 @@ export type Spend = {
   unreported: number
 }
 export type SpendSlice = Slice
-export type RinkUsage = {
+export type SlugUsage = {
   generated: string
   zone: string
   totals: Spend
@@ -429,29 +429,29 @@ const spend = `count(*)::int calls,coalesce(sum(input),0)::float8 input,coalesce
     and not (billed and cost is not null) and coalesce(cost,0)=0)))::int unreported`
 
 /** Model calls made by one Slug's runs, counted once each under the Slug that ran them. */
-export async function rinkUsage(db: Query, rink: string, zone = 'UTC'): Promise<RinkUsage> {
+export async function slugUsage(db: Query, slug: string, zone = 'UTC'): Promise<SlugUsage> {
   const known = await db.first<{ name: string }>(
     'select name from pg_timezone_names where name=$1',
     [zone],
   )
   const tz = known?.name ?? 'UTC'
-  const mine = `${finished}, m as (select * from f where rink=$1)`
+  const mine = `${finished}, m as (select * from f where slug=$1)`
   return {
     generated: new Date().toISOString(),
     zone: tz,
-    totals: await db.one<Spend>(`${mine} select ${spend} from m`, [rink]),
+    totals: await db.one<Spend>(`${mine} select ${spend} from m`, [slug]),
     models: await db.all(
       `${mine} select provider,model,actual,${spend} from m
        group by provider,model,actual order by count(*) desc,provider,actual`,
-      [rink],
+      [slug],
     ),
     kinds: await db.all<SpendSlice>(
       `${mine} select kind key,${spend} from m group by kind order by count(*) desc,kind`,
-      [rink],
+      [slug],
     ),
     days: await db.all<SpendSlice>(
       `${mine} select (created at time zone $2)::date::text key,${spend} from m group by 1 order by 1 desc`,
-      [rink, tz],
+      [slug, tz],
     ),
   }
 }
@@ -493,8 +493,8 @@ export async function summary(db: Query, zone = 'UTC'): Promise<Summary> {
   const kinds = await db.all<Slice>(
     `${finished} select kind key,${spend} from f group by kind order by count(*) desc`,
   )
-  const rinks = await db.all<Slice>(
-    `${finished} select rink key,${spend} from f group by rink order by count(*) desc`,
+  const slugs = await db.all<Slice>(
+    `${finished} select slug key,${spend} from f group by slug order by count(*) desc`,
   )
   const runs = await db.all<{ state: string; n: number }>(
     'select state,count(*)::int n from runs group by state',
@@ -522,6 +522,6 @@ export async function summary(db: Query, zone = 'UTC'): Promise<Summary> {
     causes: group(causes),
     days,
     kinds,
-    rinks,
+    slugs,
   }
 }

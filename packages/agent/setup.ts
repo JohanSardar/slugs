@@ -3,7 +3,7 @@ import { catalog } from '../connectors/catalog.ts'
 import type { ChatSetup } from '../contracts/index.ts'
 import { type Tx, Problem } from '../db/index.ts'
 import { allowed } from '../tools/connections.ts'
-import { machineForRink } from '../tools/remote.ts'
+import { machineForSlug } from '../tools/remote.ts'
 import type { Job } from './work.ts'
 
 /** A model can name a supported connection type, a catalog app or an
@@ -14,14 +14,14 @@ export async function setupRequest(
   name: string,
   write?: boolean,
 ): Promise<ChatSetup> {
-  if (!(await tx.first('select id from owner_personal_rinks where id=$1', [j.rink])))
+  if (!(await tx.first('select id from owner_personal_slugs where id=$1', [j.slug])))
     throw new Problem('Setup is available in a personal Slug’s conversation.')
   const key = name.trim().toLowerCase()
   if (key === 'computer') {
     return {
       target: 'setup',
       kind: 'computer',
-      id: j.payload.computer ?? 'rink:' + j.rink,
+      id: j.payload.computer ?? 'slug:' + j.slug,
       label: 'Computer',
     }
   }
@@ -36,7 +36,7 @@ export async function setupRequest(
   if (entry) return { target: 'setup', kind: 'app', id: entry.id, label: entry.name, write }
   const machine = await tx.first('select id,name from machines where id=$1 and grants ? $2', [
     name,
-    j.rink,
+    j.slug,
   ])
   if (machine)
     return { target: 'setup', kind: 'machine', id: machine.id, label: machine.name, write }
@@ -51,7 +51,7 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
       `select name from computers where id=$1 and (owner=$2 or $2=any(members))
         and location<>'unconfigured' and state='running' and control is null
         and ($3::text is null or id=$3) for share`,
-      [selected, j.rink, j.payload.computer],
+      [selected, j.slug, j.payload.computer],
     )
     if (!computer) throw new Problem('Choose a running computer this Slug can use.', 409)
     return 'The computer is ready.'
@@ -59,7 +59,7 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
   if (setup.kind === 'machine') {
     if (setup.id !== 'machine' && selected !== setup.id)
       throw new Problem('Choose the requested Machine.', 409)
-    await machineForRink(tx, selected, j.rink, !!setup.write)
+    await machineForSlug(tx, selected, j.slug, !!setup.write)
     return 'Folder access is ready.'
   }
   const account = (await allowed(tx, j)).find((a) => a.id === selected)
@@ -70,9 +70,9 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
     setup.kind === 'custom' ||
     (setup.kind === 'account' ? account.id === setup.id : account.url === app?.url)
   if (!matches) throw new Problem('Choose a connected account for ' + setup.label + '.', 409)
-  if (setup.write && account.grants[j.rink] !== 'write')
+  if (setup.write && account.grants[j.slug] !== 'write')
     throw new Problem('Read and write access is still required for this request.', 409)
-  if (!hasSetupAccess(account, j.rink, setup))
+  if (!hasSetupAccess(account, j.slug, setup))
     throw new Problem(
       'This sign-in doesn’t grant the requested action. Check the app’s permissions.',
       409,

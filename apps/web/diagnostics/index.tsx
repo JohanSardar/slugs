@@ -118,7 +118,7 @@ function RunLink({ id, at, times }: { id: string; at: string; times: number }) {
   return (
     <li>
       <button type="button" className="dg-run" onClick={() => open('activity', id)}>
-        <Mark rink={context?.rink} size={17} decorative />
+        <Mark slug={context?.slug} size={17} decorative />
         <span className="dg-run-title">{run ? runTitle(run, state) : 'Run ' + id.slice(0, 8)}</span>
         <small>
           {[context?.summary, times > 1 ? `${n(times)} times` : ''].filter(Boolean).join(' · ')}
@@ -332,7 +332,7 @@ async function downloadTrace() {
   const url = URL.createObjectURL(await response.blob())
   const link = document.createElement('a')
   link.href = url
-  link.download = `rinkie-trace-${new Date().toISOString().slice(0, 10)}.json`
+  link.download = `slugs-trace-${new Date().toISOString().slice(0, 10)}.json`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -366,8 +366,8 @@ export function Diagnostics() {
       })
     return () => abort.abort()
   }, [changed, attempt])
-  const rinkName = (key: string | null) =>
-    state.rinks.find((r) => r.id === key)?.name ?? 'Unknown Slug'
+  const slugName = (key: string | null) =>
+    state.slugs.find((r) => r.id === key)?.name ?? 'Unknown Slug'
   return (
     <div className="dg-diagnostics">
       <div className="dg-intro">
@@ -428,7 +428,7 @@ export function Diagnostics() {
                 rows={data.kinds}
                 name={(key) => (key && kindLabels[key as Run['kind']]) || 'Unknown'}
               />
-              <Usages title="By Slug" rows={data.rinks} name={rinkName} />
+              <Usages title="By Slug" rows={data.slugs} name={slugName} />
             </section>
           )}
         </>

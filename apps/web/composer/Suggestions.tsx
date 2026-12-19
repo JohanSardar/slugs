@@ -73,7 +73,7 @@ export function Suggestions({
           role="option"
           id={id + '-' + i}
           aria-selected={i === index}
-          key={v.type + ':' + (v.type === 'mention' ? v.rink : v.type === 'file' ? v.file : i)}
+          key={v.type + ':' + (v.type === 'mention' ? v.slug : v.type === 'file' ? v.file : i)}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => choose(v)}
           onPointerMove={() => i !== index && move(i)}

@@ -1,5 +1,5 @@
 import { useReadingPlace } from './activity/place.ts'
-import { rinkName } from './profile/types.ts'
+import { slugName } from './profile/types.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, IconButton } from '@ghoul/ui'
 import {
@@ -17,7 +17,7 @@ import {
 import type {
   EventRecord,
   InstanceState,
-  Rink,
+  Slug,
   Run,
   RunAction,
 } from '../../packages/contracts/index.ts'
@@ -147,26 +147,26 @@ function summary(rows: Run[], state: InstanceState) {
 }
 
 /** Keep live Helpers in view. Completed work stays in the count and Activity history. */
-export function Crew({ runs, rink, led }: { runs: Run[]; rink: Rink; led: boolean }) {
+export function Crew({ runs, slug, led }: { runs: Run[]; slug: Slug; led: boolean }) {
   const { state, open } = useApp()
   const parents = new Set(runs.map((r) => r.parent).filter(Boolean))
   const rows = state.runs.filter(
     (r) =>
       runs.some((own) => own.id === r.id) ||
       (r.kind === 'helper' &&
-        r.rink === rink.id &&
+        r.slug === slug.id &&
         r.chat === runs[0].chat &&
         parents.has(r.parent)),
   )
-  const go = (id?: string) => open('rink', rink.id + '/activity' + (id ? '/' + id : ''))
+  const go = (id?: string) => open('slug', slug.id + '/activity' + (id ? '/' + id : ''))
   const label = summary(rows, state)
   const single = rows.length === 1 ? rows[0] : undefined
   return (
-    <div className="rk-live rk-crew" data-face={rink.mark % 5}>
+    <div className="rk-live rk-crew" data-face={slug.mark % 5}>
       <div
         className="rk-live-step"
         role="group"
-        aria-label={rinkName(rink, state.rinks) + '’s background work'}
+        aria-label={slugName(slug, state.slugs) + '’s background work'}
       >
         <button
           type="button"
@@ -174,7 +174,7 @@ export function Crew({ runs, rink, led }: { runs: Run[]; rink: Rink; led: boolea
           title={single && single.title !== label ? single.title + ' · ' + label : label}
           onClick={() => go(single?.id)}
         >
-          {!led && <Mark rink={rink} size={22} decorative working={rows.some((r) => busy(r))} />}
+          {!led && <Mark slug={slug} size={22} decorative working={rows.some((r) => busy(r))} />}
           {single && <WorkIcon run={single} size={18} />}
           <span role="status">{label}</span>
           <ChevronRight size={13} aria-hidden />
@@ -297,7 +297,7 @@ export function RunView({
   useLayoutEffect(() => {
     if (document.activeElement === document.body) back.current?.focus({ preventScroll: true })
   }, [])
-  const rink = state.rinks.find((r) => r.id === run.rink)
+  const slug = state.slugs.find((r) => r.id === run.slug)
   const chat = state.chats.find((c) => c.id === run.chat)
   const computer = state.computers.find((c) => run.operations?.some((op) => op.account === c.id))
   const title = runTitle(run, state)
@@ -327,12 +327,12 @@ export function RunView({
           data-act-back
           variant="quiet"
           size="small"
-          title={'All of ' + (rink?.name ?? 'this Slug') + '’s work'}
+          title={'All of ' + (slug?.name ?? 'this Slug') + '’s work'}
           onClick={() => {
             focusNext(
-              '.rk-rink button' + runSelector(run.id) + (live ? '' : ', [data-activity-history]'),
+              '.rk-slug button' + runSelector(run.id) + (live ? '' : ', [data-activity-history]'),
             )
-            open('rink', run.rink + '/activity')
+            open('slug', run.slug + '/activity')
           }}
         >
           <ArrowLeft size={15} aria-hidden />
@@ -370,12 +370,12 @@ export function RunView({
             {run.kind === 'helper' ? (
               <HelperIcon run={run} size={17} />
             ) : (
-              rink && <Mark rink={rink} size={15} decorative />
+              slug && <Mark slug={slug} size={15} decorative />
             )}
             <span>
-              {run.kind === 'helper' && rink
-                ? rinkName(rink, state.rinks) + '’s Helper'
-                : [rink && rinkName(rink, state.rinks), kindLabels[run.kind]]
+              {run.kind === 'helper' && slug
+                ? slugName(slug, state.slugs) + '’s Helper'
+                : [slug && slugName(slug, state.slugs), kindLabels[run.kind]]
                     .filter(Boolean)
                     .join(' · ')}
               {' · started '}
@@ -396,10 +396,10 @@ export function RunView({
             computer={computer && (() => open('computers', computer.id))}
           ></RunTools>
         )}
-        {editing && chat && rink && (
+        {editing && chat && slug && (
           <Composer
             chat={chat}
-            rink={rink}
+            slug={slug}
             correction={{ run, close: closeRedirect }}
             onSent={closeRedirect}
           />
@@ -407,8 +407,8 @@ export function RunView({
         {error}
         <ol className="rk-run-steps" aria-label="Progress">
           <li className="rk-run-now" data-state={run.state}>
-            {live && rink ? (
-              <Mark rink={rink} size={18} decorative working={run.state === 'running'} />
+            {live && slug ? (
+              <Mark slug={slug} size={18} decorative working={run.state === 'running'} />
             ) : (
               <WorkIcon run={run} size={15} />
             )}
@@ -484,7 +484,7 @@ export function RunView({
               className="act-link"
               onClick={() => goChat(chat.id, run.origin ?? undefined)}
             >
-              Go to {chatLabel(chat.id, run.rink, state)}
+              Go to {chatLabel(chat.id, run.slug, state)}
               <ArrowUpRight size={13} aria-hidden />
             </button>
           )}

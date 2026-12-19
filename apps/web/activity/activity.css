@@ -722,7 +722,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .act-rink {
+  .act-slug {
     h3 {
       font-size: calc(var(--size) + 2px);
       margin-block: 4px;

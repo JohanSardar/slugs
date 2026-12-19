@@ -4,7 +4,7 @@ Server-side versioned files. Rows live in `files` and `versions`. Contents live 
 
 ## Access
 
-`scope` is `{ rink, chat }` for Slug tools. Leave it out only for the authenticated Owner, who sees every file.
+`scope` is `{ slug, chat }` for Slug tools. Leave it out only for the authenticated Owner, who sees every file.
 
 - The Slug must be a member of `chat` (403), and the chat must exist (404).
 - From `main` or `chat` conversations, a Slug sees its own files from all its `main`/`chat` conversations plus every file saved in the current chat.

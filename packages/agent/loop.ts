@@ -18,7 +18,7 @@ import {
   type ModelThinkingLevel,
 } from '@earendil-works/pi-ai'
 import { type DB, type Tx, Problem, digest } from '../db/index.ts'
-import { modelProvider, type Chat, type Rink, type Part } from '../contracts/index.ts'
+import { modelProvider, type Chat, type Slug, type Part } from '../contracts/index.ts'
 import type { openModels } from '../models/index.ts'
 import { staleRoutine } from '../routines/index.ts'
 import { assemble } from './context.ts'
@@ -139,8 +139,8 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
   let startedTurn = false
   try {
     const [r, chat] = await Promise.all([
-      db.one<Rink>('select * from rinks where id=$1', [j.rink]),
-      db.one<Chat>('select * from chats where id=$1 and $2=any(members)', [j.chat, j.rink]),
+      db.one<Slug>('select * from slugs where id=$1', [j.slug]),
+      db.one<Chat>('select * from chats where id=$1 and $2=any(members)', [j.chat, j.slug]),
     ])
     if (j.payload.routing) routingModel = j.model || r.model
     const input = j.payload.routing ? await routing(db, j, chat) : await assemble(db, j, r, chat)
@@ -548,7 +548,7 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
                       ms: Math.round(now - request.started),
                     })
                   await tx.all(
-                    `update runs set partial=$2 where id=$1 returning pg_notify('rinkie','stream:'||id)`,
+                    `update runs set partial=$2 where id=$1 returning pg_notify('slugs','stream:'||id)`,
                     [j.id, partial],
                   )
                 })

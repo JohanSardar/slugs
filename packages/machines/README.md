@@ -66,7 +66,7 @@ The bridge always binds to `127.0.0.1` only. To reach it privately from a Slugs 
    ```
 2. Start the loopback bridge on the Machine:
    ```bash
-   SLUGS_MACHINE_FOLDER="$HOME/Documents/RinkieShared" \
+   SLUGS_MACHINE_FOLDER="$HOME/Documents/SlugsShared" \
    SLUGS_MACHINE_TOKEN_FILE="$HOME/.slugs-machine-token" \
    SLUGS_MACHINE_PORT=9471 \
    node packages/machines/cli.ts
@@ -75,7 +75,7 @@ The bridge always binds to `127.0.0.1` only. To reach it privately from a Slugs 
    ```bash
    tailscale serve --bg --https=443 http://127.0.0.1:9471
    # Or under a subpath:
-   # tailscale serve --bg --https=443 --set-path=/rinkie-bridge http://127.0.0.1:9471
+   # tailscale serve --bg --https=443 --set-path=/slugs-bridge http://127.0.0.1:9471
    ```
 4. Pair the Machine in Slugs with the private `https://<machine>.<tailnet>.ts.net` URL (plus subpath if used) and the pairing token.
 

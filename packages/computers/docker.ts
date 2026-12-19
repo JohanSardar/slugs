@@ -238,7 +238,7 @@ export async function openDocker(id?: string, wake = true): Promise<Computer> {
       '--label',
       `${COMPUTER_TAG}=1`,
       '--name',
-      `rinkie-computer-${randomUUID()}`,
+      `slugs-computer-${randomUUID()}`,
       IMAGE,
       'sleep',
       'infinity',

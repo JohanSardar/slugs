@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react'
 import MarkdownIt from 'markdown-it'
 import { Button, Dialog, IconButton } from '@ghoul/ui'
 import { Eye, History, Pencil, Trash2 } from 'lucide-react'
-import type { Rink } from '../../../packages/contracts/index.ts'
+import type { Slug } from '../../../packages/contracts/index.ts'
 import { describe, useApp } from '../client.ts'
 import { latestProfile, saveFailure, saveProfile } from './editor.ts'
 import { ProfileNotice } from './Feedback.tsx'
@@ -12,28 +12,28 @@ import { fileHint, fileTitle, isStandard, useFilePosition, useMind } from './min
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
 /** One of a Slug's files: its personality or another document. */
-export function FileView({ rink, file }: { rink: Rink; file: string }) {
+export function FileView({ slug, file }: { slug: Slug; file: string }) {
   const app = useApp()
-  const { state, saved, all, update, read } = useMind(app, rink)
+  const { state, saved, all, update, read } = useMind(app, slug)
   const { base, drafts, error, conflict, saving, positions } = state
   const [preview, setPreview] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [removing, setRemoving] = useState(false)
   const position = useFilePosition(file, positions)
   const standard = isStandard(file)
-  const back = () => app.open('rink', rink.id + '/settings')
+  const back = () => app.open('slug', slug.id + '/settings')
   const dirty = Object.hasOwn(drafts, file)
   const value = dirty ? drafts[file] : (saved[file] ?? '')
   const stored = Object.hasOwn(saved, file)
   useLayoutEffect(() => {
-    if (saving || rink.revision <= base.revision) return
+    if (saving || slug.revision <= base.revision) return
     const next = { ...drafts }
-    for (const name of Object.keys(next)) if (next[name] === rink.mind[name]) delete next[name]
+    for (const name of Object.keys(next)) if (next[name] === slug.mind[name]) delete next[name]
     // Changes elsewhere needn't cause a conflict. Keep the revision guard
     // when a second device has edited any of these same files.
-    if (Object.keys(next).every((name) => base.mind[name] === rink.mind[name]))
-      update({ base: rink, drafts: next })
-  }, [base, rink, drafts, saving, update])
+    if (Object.keys(next).every((name) => base.mind[name] === slug.mind[name]))
+      update({ base: slug, drafts: next })
+  }, [base, slug, drafts, saving, update])
 
   const html = useMemo(() => (preview ? md.render(value || '_Empty._') : ''), [preview, value])
 
@@ -64,7 +64,7 @@ export function FileView({ rink, file }: { rink: Rink; file: string }) {
   }
 
   async function reload() {
-    const current = await latestProfile(app, rink.id)
+    const current = await latestProfile(app, slug.id)
     if (!current) update({ error: 'Couldn’t reload. Your changes are still here.' })
     else if (read().drafts === drafts)
       update({
@@ -78,9 +78,9 @@ export function FileView({ rink, file }: { rink: Rink; file: string }) {
     setRemoving(true)
     update({ error: null })
     try {
-      const mind = { ...rink.mind }
+      const mind = { ...slug.mind }
       delete mind[file]
-      await saveProfile(app, rink, { mind }, (current) => !Object.hasOwn(current.mind, file))
+      await saveProfile(app, slug, { mind }, (current) => !Object.hasOwn(current.mind, file))
       discard()
       setConfirming(false)
       app.toast((standard ? 'Cleared ' : 'Deleted ') + fileTitle(file) + '.')
@@ -119,7 +119,7 @@ export function FileView({ rink, file }: { rink: Rink; file: string }) {
             variant="quiet"
             label="Change history"
             title="Change history"
-            onClick={() => app.open('rink', rink.id + '/history/' + encodeURIComponent(file))}
+            onClick={() => app.open('slug', slug.id + '/history/' + encodeURIComponent(file))}
           >
             <History size={15} aria-hidden />
           </IconButton>
@@ -170,7 +170,7 @@ export function FileView({ rink, file }: { rink: Rink; file: string }) {
             value={value}
             placeholder={
               file === 'SOUL.md'
-                ? 'Describe how ' + rink.name + ' thinks, communicates and takes initiative…'
+                ? 'Describe how ' + slug.name + ' thinks, communicates and takes initiative…'
                 : 'Write in Markdown…'
             }
             onChange={(e) => {
@@ -212,7 +212,7 @@ export function FileView({ rink, file }: { rink: Rink; file: string }) {
         }}
       >
         <p>
-          {standard ? 'This empties the file. ' : `${rink.name} will no longer have this file. `}
+          {standard ? 'This empties the file. ' : `${slug.name} will no longer have this file. `}
           Earlier versions stay in Change history.
         </p>
         <footer>

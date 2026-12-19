@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Bell, ChevronRight } from 'lucide-react'
 import { Button, Dialog, Switch } from '@ghoul/ui'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { useApp } from '../client.ts'
 import { Field, TimeField } from '../ghoul/index.ts'
 import type { AlertOptions, AlertState, DesktopAlerts as Bridge, NoticeTarget } from '../desktop.ts'
@@ -166,11 +166,11 @@ function Choices({
   close(): void
 }) {
   const {
-    state: { device, rinks },
+    state: { device, slugs },
   } = useApp()
   const [revision] = useState(state.revision)
   const [draft, edit] = useState<AlertOptions>(
-    state.options ?? { preview: false, rinks: null, quiet: null },
+    state.options ?? { preview: false, slugs: null, quiet: null },
   )
   const fields = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -192,7 +192,7 @@ function Choices({
   }, [alerts])
   const [busy, working] = useState(false)
   const [error, fail] = useState('')
-  const { quiet, preview, rinks: selection } = draft
+  const { quiet, preview, slugs: selection } = draft
   const blocked = state.permission === 'denied' || state.permission === 'muted'
   const unavailable = state.permission === 'unavailable'
   const changed = state.revision !== revision && !busy
@@ -262,12 +262,12 @@ function Choices({
                 checked={selection === null}
                 disabled={busy || changed}
                 onChange={() =>
-                  edit({ ...draft, rinks: selection ? null : rinks.map((r) => r.id) })
+                  edit({ ...draft, slugs: selection ? null : slugs.map((r) => r.id) })
                 }
               />
               {selection && (
-                <div className="act-alert-rinks" role="group" aria-label="Choose Slugs">
-                  {rinks.map((r) => (
+                <div className="act-alert-slugs" role="group" aria-label="Choose Slugs">
+                  {slugs.map((r) => (
                     <label key={r.id}>
                       <input
                         type="checkbox"
@@ -276,13 +276,13 @@ function Choices({
                         onChange={(e) =>
                           edit({
                             ...draft,
-                            rinks: e.target.checked
+                            slugs: e.target.checked
                               ? [...selection, r.id]
                               : selection.filter((id) => id !== r.id),
                           })
                         }
                       />
-                      <bdi>{rinkName(r, rinks)}</bdi>
+                      <bdi>{slugName(r, slugs)}</bdi>
                     </label>
                   ))}
                 </div>

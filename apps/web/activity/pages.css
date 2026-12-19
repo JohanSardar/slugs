@@ -1,13 +1,13 @@
 /* Compact inspectors keep their smaller heading. */
-.rk-inspector:not(.rk-rink) > .rk-bar > strong {
+.rk-inspector:not(.rk-slug) > .rk-bar > strong {
   font-size: calc(var(--size) + 2px);
   font-weight: 600;
 }
-.rk-shell[data-full] .rk-inspector:not(.rk-rink) > .rk-bar {
+.rk-shell[data-full] .rk-inspector:not(.rk-slug) > .rk-bar {
   height: 56px;
   padding-inline: max(15px, var(--window-clearance)) 15px;
 }
-.rk-shell[data-full] .rk-inspector:not(.rk-rink) > .rk-bar > strong {
+.rk-shell[data-full] .rk-inspector:not(.rk-slug) > .rk-bar > strong {
   font-size: calc(var(--size) + 8px);
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -36,13 +36,13 @@
     transparent
   );
 }
-.rk-rink > .rk-rink-overview,
+.rk-slug > .rk-slug-overview,
 .rk-lib-browser > .rk-lib-doc {
   mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
 }
 @media (forced-colors: active) {
   .rk-app .rk-inspector-body:has(> .rk-activity),
-  .rk-rink > .rk-rink-overview,
+  .rk-slug > .rk-slug-overview,
   .rk-lib-browser > .rk-lib-doc {
     mask-image: none;
   }

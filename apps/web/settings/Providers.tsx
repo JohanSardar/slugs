@@ -5,14 +5,14 @@ import {
   modelProvider,
   type ModelOption,
   type Provider,
-  type Rink,
+  type Slug,
 } from '../../../packages/contracts/index.ts'
 import { api, post, RequestError, useApp } from '../client.ts'
 import { LocalSetup, SignIn } from '../accounts/models.tsx'
 import { Remove, useRequest } from '../accounts/common.tsx'
 import { SearchField } from '../SearchField.tsx'
 import { ModelList } from '../Setup.tsx'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { Mark } from '../Mark.tsx'
 import { saveFailure, saveProfile } from '../profile/editor.ts'
 import { Select } from '../ghoul/index.ts'
@@ -414,58 +414,58 @@ type Role = 'model' | 'helper_model'
 /** Each Slug's models, saved as soon as a choice is made. */
 function ModelRoles() {
   const app = useApp()
-  const rinks = app.state.rinks
+  const slugs = app.state.slugs
   const [chosen, choose] = useState<string>()
-  const rink = rinks.find((r) => r.id === chosen) ?? rinks[0]
-  if (!rink) return null
+  const slug = slugs.find((r) => r.id === chosen) ?? slugs[0]
+  if (!slug) return null
   return (
     <SettingGroup
       title="Default models"
       description={
-        rinks.length > 1
+        slugs.length > 1
           ? 'Models each Slug uses. Conversations can still switch models.'
-          : 'Models ' + rink.name + ' uses. Conversations can still switch models.'
+          : 'Models ' + slug.name + ' uses. Conversations can still switch models.'
       }
       action={
-        rinks.length > 1 && (
+        slugs.length > 1 && (
           <Select
             size="small"
             label="Slug"
-            value={rink.id}
-            options={rinks.map((r) => ({
+            value={slug.id}
+            options={slugs.map((r) => ({
               value: r.id,
-              label: rinkName(r, rinks),
-              icon: <Mark size={16} rink={r} decorative />,
+              label: slugName(r, slugs),
+              icon: <Mark size={16} slug={r} decorative />,
             }))}
             onChange={choose}
           />
         )
       }
     >
-      <Roles key={rink.id + ':' + rink.revision} rink={rink} />
+      <Roles key={slug.id + ':' + slug.revision} slug={slug} />
     </SettingGroup>
   )
 }
 
-function Roles({ rink }: { rink: Rink }) {
+function Roles({ slug }: { slug: Slug }) {
   const app = useApp()
   const [saving, setSaving] = useState<Role | 'fallbacks'>()
   const [error, setError] = useState('')
-  async function save(field: Role | 'fallbacks', change: Partial<Rink>) {
+  async function save(field: Role | 'fallbacks', change: Partial<Slug>) {
     setSaving(field)
     setError('')
     try {
-      await saveProfile(app, rink, change, (current) =>
+      await saveProfile(app, slug, change, (current) =>
         Object.entries(change).every(
-          ([key, value]) => JSON.stringify(current[key as keyof Rink]) === JSON.stringify(value),
+          ([key, value]) => JSON.stringify(current[key as keyof Slug]) === JSON.stringify(value),
         ),
       )
-      app.toast('Saved ' + rinkName(rink, app.state.rinks) + '’s models.')
+      app.toast('Saved ' + slugName(slug, app.state.slugs) + '’s models.')
     } catch (cause) {
       const failure = saveFailure(cause)
       setError(
         failure.conflict
-          ? rinkName(rink, app.state.rinks) +
+          ? slugName(slug, app.state.slugs) +
               ' changed elsewhere. Your choice wasn’t saved; try again.'
           : failure.error,
       )
@@ -474,15 +474,15 @@ function Roles({ rink }: { rink: Rink }) {
     }
   }
   const fallbackOptions = useMemo(
-    () => app.models.filter((m) => m.id !== rink.model && !rink.fallbacks.includes(m.id)),
-    [app.models, rink.model, rink.fallbacks],
+    () => app.models.filter((m) => m.id !== slug.model && !slug.fallbacks.includes(m.id)),
+    [app.models, slug.model, slug.fallbacks],
   )
   return (
     <>
       <SettingRow title="Default model" description="Answers in new conversations.">
         <ModelField
           label="Default model"
-          value={rink.model}
+          value={slug.model}
           busy={saving === 'model'}
           onChange={(id) => id && save('model', { model: id })}
         />
@@ -490,7 +490,7 @@ function Roles({ rink }: { rink: Rink }) {
       <SettingRow title="Helper model" description="Runs delegated background tasks.">
         <ModelField
           label="Helper model"
-          value={rink.helper_model}
+          value={slug.helper_model}
           empty="Same as default"
           busy={saving === 'helper_model'}
           onChange={(id) => save('helper_model', { helper_model: id })}
@@ -499,8 +499,8 @@ function Roles({ rink }: { rink: Rink }) {
       <SettingRow
         title="Fallbacks"
         description={
-          rink.fallbacks.length
-            ? 'Tried in order: ' + rink.fallbacks.map((id) => modelName(id, app.models)).join(', ')
+          slug.fallbacks.length
+            ? 'Tried in order: ' + slug.fallbacks.map((id) => modelName(id, app.models)).join(', ')
             : 'Tried in order if the default is unavailable. None yet.'
         }
       >
@@ -528,17 +528,17 @@ function Roles({ rink }: { rink: Rink }) {
                 selected={null}
                 onSelect={(id) => {
                   close()
-                  if (id) void save('fallbacks', { fallbacks: [...rink.fallbacks, id] })
+                  if (id) void save('fallbacks', { fallbacks: [...slug.fallbacks, id] })
                 }}
               />
             )}
           </Popover>
         )}
-        {rink.fallbacks.length > 0 && (
+        {slug.fallbacks.length > 0 && (
           <button
             type="button"
             className="rk-setting-command"
-            onClick={() => app.open('rink', rink.id + '/settings/models')}
+            onClick={() => app.open('slug', slug.id + '/settings/models')}
           >
             Reorder
           </button>

@@ -16,7 +16,14 @@ import { createHash } from 'node:crypto'
 import { execFile, fork, type ChildProcess } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { controlLinks, folderPicker, onLinksChanged, quitLinks, setControl } from './folders.js'
@@ -34,9 +41,16 @@ const formerStorage = join(app.getPath('appData'), 'Rinkie')
 if (!existsSync(app.getPath('userData')) && existsSync(formerStorage)) {
   renameSync(formerStorage, app.getPath('userData'))
   const partitions = join(app.getPath('userData'), 'Partitions')
+  const formerPartition = 'rinkie-'
   for (const name of existsSync(partitions) ? readdirSync(partitions) : [])
-    if (name.startsWith('rinkie-'))
+    if (name.startsWith(formerPartition))
       renameSync(join(partitions, name), join(partitions, 'slugs-' + name.slice(7)))
+  const formerKey = '"rinks":'
+  for (const name of readdirSync(app.getPath('userData')))
+    if (name.endsWith('.alerts')) {
+      const path = join(app.getPath('userData'), name)
+      writeFileSync(path, readFileSync(path, 'utf8').replace(formerKey, '"slugs":'))
+    }
 }
 const root = app.isPackaged
   ? join(process.resourcesPath, 'instance')
@@ -47,8 +61,9 @@ const home = resolve(process.env.SLUGS_HOME || join(homedir(), '.slugs'))
 const storage = app.getPath('userData')
 const settings = join(storage, 'instances.json')
 // The local Instance's folder was ~/.rinkie, its former name. Keep that Instance's alert choices.
+const formerHome = join(homedir(), '.rinkie')
 const formerLocal = createHash('sha256')
-  .update('local:' + join(homedir(), '.rinkie'))
+  .update('local:' + formerHome)
   .digest('hex')
 for (const [former, next] of [
   [formerLocal + '.alerts', partition('local') + '.alerts'],
@@ -702,7 +717,7 @@ async function openSession(target: string, origin: string, usePi: boolean) {
     scoped.cookies.on('changed', async (_e, cookie, _cause, removed) => {
       if (
         removed ||
-        cookie.name !== 'rinkie' ||
+        cookie.name !== 'slugs' ||
         cookie.domain !== new URL(origin).hostname ||
         !cookie.httpOnly
       )
@@ -714,7 +729,7 @@ async function openSession(target: string, origin: string, usePi: boolean) {
           const protectedValue = await safeStorage.encryptStringAsync(
             JSON.stringify({ id, token: cookie.value }),
           )
-          const active = await scoped.cookies.get({ url: origin, name: 'rinkie' })
+          const active = await scoped.cookies.get({ url: origin, name: 'slugs' })
           if (active.some((c) => c.value === cookie.value)) write(keyfile, protectedValue)
         }
       } catch {
@@ -723,7 +738,7 @@ async function openSession(target: string, origin: string, usePi: boolean) {
     })
     channels.set(id, s)
   }
-  const paired = (await s.cookies.get({ url: origin, name: 'rinkie' })).length > 0
+  const paired = (await s.cookies.get({ url: origin, name: 'slugs' })).length > 0
   let saved: string | undefined
   if (!paired && existsSync(keyfile))
     try {
@@ -738,7 +753,7 @@ async function openSession(target: string, origin: string, usePi: boolean) {
   if (token)
     await s.cookies.set({
       url: origin,
-      name: 'rinkie',
+      name: 'slugs',
       value: token,
       httpOnly: true,
       path: '/',

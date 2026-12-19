@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { Button, Dialog, IconButton, TextField } from '@ghoul/ui'
 import { Eye, History, Pencil } from 'lucide-react'
 import MarkdownIt from 'markdown-it'
-import type { Rink } from '../../../packages/contracts/index.ts'
+import type { Slug } from '../../../packages/contracts/index.ts'
 import { describe, useApp } from '../client.ts'
 import { Field } from '../ghoul/index.ts'
 import { saveProfile } from './editor.ts'
@@ -13,12 +13,12 @@ const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
 // The empty key is the new skill draft. Existing skills keep their full path until Save.
 export function SkillDialog({
-  rink,
+  slug,
   file,
   mind,
   close,
 }: {
-  rink: Rink
+  slug: Slug
   file: string
   mind: ReturnType<typeof useMind>
   close: (row: string) => void
@@ -94,7 +94,7 @@ export function SkillDialog({
     try {
       const result = await saveProfile(
         app,
-        rink,
+        slug,
         { mind: files },
         (r) =>
           Object.keys(files).length === Object.keys(r.mind).length &&
@@ -122,7 +122,7 @@ export function SkillDialog({
     >
       {removing ? (
         <p>
-          {rink.name} will no longer have “{title}”. Earlier versions stay in Change history.
+          {slug.name} will no longer have “{title}”. Earlier versions stay in Change history.
         </p>
       ) : missing && !draft ? (
         <p>This skill no longer exists.</p>
@@ -184,7 +184,7 @@ export function SkillDialog({
                   label="Change history"
                   title="Change history"
                   disabled={saving}
-                  onClick={() => app.open('rink', rink.id + '/history/' + encodeURIComponent(file))}
+                  onClick={() => app.open('slug', slug.id + '/history/' + encodeURIComponent(file))}
                 >
                   <History size={15} />
                 </IconButton>

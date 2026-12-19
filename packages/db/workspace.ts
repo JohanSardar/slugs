@@ -4,7 +4,7 @@ import { desktopRun as launch, id, Problem, type DB, type Tx } from './index.ts'
 import { listFiles } from '../library/index.ts'
 import { copyMessages } from './branch.ts'
 import { unseal } from '../access/index.ts'
-import type { Rink, Chat, InstanceState, Message } from '../contracts/index.ts'
+import type { Slug, Chat, InstanceState, Message } from '../contracts/index.ts'
 
 const text = z.string().trim().min(1)
 const settings = z.object({
@@ -28,12 +28,12 @@ export const newChat = z.object({
 })
 // Selecting a Computer narrows an existing grant. In a Group, each responder
 // still needs its own access when it actually works.
-export async function requireComputer(tx: Tx, computer: string, rinks: string[]) {
+export async function requireComputer(tx: Tx, computer: string, slugs: string[]) {
   if (
     !(await tx.first(
       `select 1 from computers where id=$1 and location<>'unconfigured'
        and (owner=any($2) or members && $2::text[]) for share`,
-      [computer, rinks],
+      [computer, slugs],
     ))
   )
     throw new Problem(
@@ -45,7 +45,7 @@ export async function requireComputer(tx: Tx, computer: string, rinks: string[])
 export async function createChat(tx: Tx, input: z.output<typeof newChat>, before = false) {
   const key = id(),
     members = [...new Set(input.members)]
-  const available = await tx.all('select id from rinks where id=any($1)', [members])
+  const available = await tx.all('select id from slugs where id=any($1)', [members])
   if (available.length !== members.length) throw new Problem('Unknown Slug')
   if (members.length > 1 && !['thread', 'group'].includes(input.kind))
     throw new Problem('Multiple Slugs need a Group')
@@ -103,9 +103,9 @@ export async function saveProfile(
   key?: string,
 ) {
   const before = key
-    ? await tx.one<Rink>('select * from rinks where id=$1 for update', [key])
+    ? await tx.one<Slug>('select * from slugs where id=$1 for update', [key])
     : undefined
-  const rink = key ?? id()
+  const slug = key ?? id()
   const v = settings.parse({
     name: 'Atlas',
     group_description: '',
@@ -118,13 +118,13 @@ export async function saveProfile(
     ...before,
     ...input,
   })
-  const row = await tx.one<Rink>(
+  const row = await tx.one<Slug>(
     before
-      ? `update rinks set name=$2,mark=$3,model=$4,effort=$5,helper_model=$6,
+      ? `update slugs set name=$2,mark=$3,model=$4,effort=$5,helper_model=$6,
   fallbacks=$7,mind=$8,group_description=$9,auto_models=$10,revision=revision+1 where id=$1 returning *`
-      : `insert into rinks(id,name,mark,model,effort,helper_model,fallbacks,mind,group_description,auto_models) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
+      : `insert into slugs(id,name,mark,model,effort,helper_model,fallbacks,mind,group_description,auto_models) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
     [
-      rink,
+      slug,
       v.name,
       v.mark,
       v.model,
@@ -136,9 +136,9 @@ export async function saveProfile(
       v.auto_models,
     ],
   )
-  await tx.all('insert into config_history(id,rink,revision,actor,data) values($1,$2,$3,$4,$5)', [
+  await tx.all('insert into config_history(id,slug,revision,actor,data) values($1,$2,$3,$4,$5)', [
     id(),
-    rink,
+    slug,
     row.revision,
     actor,
     v,
@@ -147,20 +147,20 @@ export async function saveProfile(
     await tx.all("insert into chats(id,title,members,kind) values($1,$2,$3,'main')", [
       id(),
       v.name,
-      [rink],
+      [slug],
     ])
     await tx.all("insert into computers(id,name,location,owner) values($1,$2,'unconfigured',$3)", [
       id(),
       v.name + '’s Computer',
-      rink,
+      slug,
     ])
   } else if (v.name !== before.name) {
-    await tx.all("update chats set title=$1 where kind='main' and $2=any(members)", [v.name, rink])
+    await tx.all("update chats set title=$1 where kind='main' and $2=any(members)", [v.name, slug])
   }
-  tx.emit('rink.saved', {}, { rink, revision: row.revision })
+  tx.emit('slug.saved', {}, { slug, revision: row.revision })
   return {
-    rink: row,
-    chat: (await tx.one("select id from chats where kind='main' and $1=any(members)", [rink]))
+    slug: row,
+    chat: (await tx.one("select id from chats where kind='main' and $1=any(members)", [slug]))
       .id as string,
   }
 }
@@ -222,12 +222,12 @@ export function snapshot(db: DB, device: string) {
     return {
       cursor: (await tx.one('select coalesce(max(seq),0) seq from events')).seq as string,
       device,
-      rinks: await rows<'rinks'>('select * from rinks order by created'),
+      slugs: await rows<'slugs'>('select * from slugs order by created'),
       chats: await rows<'chats'>('select * from chats order by created'),
       messages: await rows<'messages'>(`select m.*, v.revision correction from messages m
           left join revisions v on v.message=m.id and v.run=m.run order by m.seq`),
       runs: await rows<'runs'>(
-        `select id,chat,rink,parent,root,origin,kind,title,state,revision,consumed,partial,error,result,created,updated,model,effort,
+        `select id,chat,slug,parent,root,origin,kind,title,state,revision,consumed,partial,error,result,created,updated,model,effort,
            ${streamColumns},
            (select instruction from revisions v where v.run=r.id and v.revision=r.revision) correction,
            r.payload ? 'routing' routing, r.payload->>'computer' computer,
@@ -279,7 +279,7 @@ export function snapshot(db: DB, device: string) {
           case when kind='mcp' then capabilities else '[]' end capabilities,
           case when kind='mcp' then error else 'Slugs no longer connects this way. Disconnect it and connect the app again.' end error,
           version,
-          coalesce((select jsonb_object_agg(r.id,c.personal_access) from owner_personal_rinks r
+          coalesce((select jsonb_object_agg(r.id,c.personal_access) from owner_personal_slugs r
             where inherits_connection(c,r.id)),'{}') || grants as grants,
           ask_first "askFirst" from connections c order by name`,
       ),

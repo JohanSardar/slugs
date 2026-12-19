@@ -69,7 +69,7 @@
       flex: 1 1 9em;
     }
   }
-  .act-alert-rinks label {
+  .act-alert-slugs label {
     display: flex;
     align-items: center;
     gap: var(--gh-s);

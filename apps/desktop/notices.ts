@@ -8,7 +8,7 @@ import {
   type Session,
   type WebContents,
 } from 'electron'
-import { rinkName } from '../../packages/contracts/identity.ts'
+import { slugName } from '../../packages/contracts/identity.ts'
 import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -25,7 +25,7 @@ class PairingChanged extends Error {}
 const clock = z.iso.time({ precision: -1 })
 const options = z.object({
   preview: z.boolean(),
-  rinks: z.array(z.string()).nonempty().nullable(),
+  slugs: z.array(z.string()).nonempty().nullable(),
   quiet: z
     .object({ start: clock, end: clock })
     .refine(({ start, end }) => start !== end)
@@ -50,8 +50,8 @@ const snapshot = z.object({
       seen: z.boolean(),
     }),
   ),
-  runs: z.array(z.object({ id: z.string(), rink: z.string() })),
-  rinks: z.array(
+  runs: z.array(z.object({ id: z.string(), slug: z.string() })),
+  slugs: z.array(
     z.object({
       id: z.string(),
       name: z.string(),
@@ -223,19 +223,19 @@ export function desktopNotices(wiring: Wiring) {
             const [data, auth] = await Promise.all([state(config.device), permission()])
             if (source !== feed) return
             const item = data.notices.find((n) => n.id === key)
-            const rink = data.runs.find((r) => r.id === item?.run)?.rink
-            const { preview, quiet, rinks } = config.options
+            const slug = data.runs.find((r) => r.id === item?.run)?.slug
+            const { preview, quiet, slugs } = config.options
             const identifier = JSON.stringify(['slugs', id, config.device, key])
             if (
               item &&
               !item.seen &&
-              (!rinks || (rink && rinks.includes(rink))) &&
+              (!slugs || (slug && slugs.includes(slug))) &&
               !quietNow(quiet) &&
               allowed(auth) &&
               !live.has(identifier)
             ) {
-              const sender = data.rinks.find((r) => r.id === rink)
-              const name = sender && rinkName(sender, data.rinks)
+              const sender = data.slugs.find((r) => r.id === slug)
+              const name = sender && slugName(sender, data.slugs)
               const n = new Notification({
                 id: identifier,
                 title: preview ? name || item.title : 'New notice',
@@ -304,7 +304,7 @@ export function desktopNotices(wiring: Wiring) {
           } else if (!allowed(auth)) return read(device)
           if (!active()) return read(device)
           if (stale()) return read(device, conflict)
-          if (next.rinks?.some((key) => !data.rinks.some((r) => r.id === key)))
+          if (next.slugs?.some((key) => !data.slugs.some((r) => r.id === key)))
             return read(device, 'Check the selected Slugs.')
           const cursor =
             current?.device === device && current.enabled ? current.cursor : data.cursor

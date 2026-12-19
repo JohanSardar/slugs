@@ -102,7 +102,7 @@ export async function disposable(options: {
   // Files written under the temporary HOME before start, such as one provider key for Pi.
   files?: Record<string, string>
 }) {
-  const dir = await mkdtemp(join(tmpdir(), 'rinkie-eval-'))
+  const dir = await mkdtemp(join(tmpdir(), 'slugs-eval-'))
   for (const [path, text] of Object.entries(options.files ?? {})) {
     await mkdir(dirname(join(dir, path)), { recursive: true, mode: 0o700 })
     await writeFile(join(dir, path), text, { mode: 0o600 })
@@ -173,7 +173,7 @@ export async function disposable(options: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
     })
-    const token = /(?:^|;\s*)rinkie=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1]
+    const token = /(?:^|;\s*)slugs=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1]
     if (!res.ok || !token) throw Error(`Pairing failed with HTTP ${res.status}`)
     // The Instance's own database, for checks that drive the scheduler with a chosen clock.
     const key = (await readFile(join(env.SLUGS_HOME, 'postgres.key'), 'utf8')).trim()

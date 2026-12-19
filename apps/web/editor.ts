@@ -165,7 +165,7 @@ export function inspectDraft(doc: Doc) {
       parts.push({ ...node, at: body.length })
       if (node.type === 'mention') {
         body += '@' + node.label
-        targets.add(node.rink)
+        targets.add(node.slug)
       } else {
         edits.push({ node, pos })
       }

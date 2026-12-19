@@ -1,4 +1,4 @@
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button, IconButton } from '@ghoul/ui'
 import { Activity, ArrowUpRight, Mail, MailOpen } from 'lucide-react'
@@ -260,16 +260,16 @@ export function DecisionControl(props: RequestProps) {
 
 function Origin({ run, date, inChat }: { run: Run; date: string; inChat?: boolean }) {
   const { state, open } = useApp()
-  const { rink, chatName } = runContext(run, state)
+  const { slug, chatName } = runContext(run, state)
   const work =
     (run.kind !== 'chat' || run.parent) &&
     run.title &&
     run.title !== chatName &&
-    run.title !== rink?.name
+    run.title !== slug?.name
       ? run.title
       : ''
   // Name the asking work before its conversation so narrow panels keep it.
-  const label = [rink && rinkName(rink, state.rinks), work, chatName].filter(Boolean).join(' · ')
+  const label = [slug && slugName(slug, state.slugs), work, chatName].filter(Boolean).join(' · ')
   // In its own conversation the mark already names the Slug and the conversation is open.
   const shown = inChat ? work : label
   return (
@@ -281,7 +281,7 @@ function Origin({ run, date, inChat }: { run: Run; date: string; inChat?: boolea
         title={label}
         aria-label={shown === label ? undefined : label}
       >
-        <Mark rink={rink} size={17} decorative />
+        <Mark slug={slug} size={17} decorative />
         {shown && <span className="act-origin-label">{shown}</span>}
         <ArrowUpRight size={13} aria-hidden />
       </button>
@@ -349,17 +349,17 @@ function NoticeRow({ notice: n }: { notice: Notice }) {
   const { busy, send, error } = useSubmit()
   const run = state.runs.find((r) => r.id === n.run)
   const chat = state.chats.find((c) => c.id === n.chat)
-  const rinkId = run?.rink ?? (chat?.members.length === 1 ? chat.members[0] : undefined)
-  const rink = rinkId ? state.rinks.find((r) => r.id === rinkId) : undefined
-  const chatName = chatLabel(n.chat, rinkId, state)
-  const sourceLabel = [rink && rinkName(rink, state.rinks), chatName].filter(Boolean).join(' · ')
+  const slugId = run?.slug ?? (chat?.members.length === 1 ? chat.members[0] : undefined)
+  const slug = slugId ? state.slugs.find((r) => r.id === slugId) : undefined
+  const chatName = chatLabel(n.chat, slugId, state)
+  const sourceLabel = [slug && slugName(slug, state.slugs), chatName].filter(Boolean).join(' · ')
   const label = n.seen ? 'Mark unread' : 'Mark read'
   const showTitle =
-    !!n.title && n.title !== chatName && n.title !== sourceLabel && n.title !== rink?.name
+    !!n.title && n.title !== chatName && n.title !== sourceLabel && n.title !== slug?.name
   return (
     <article className="act-notice" data-unread={!n.seen || undefined}>
       <div className="act-bar act-notice-head">
-        {rink && <Mark rink={rink} size={16} decorative />}
+        {slug && <Mark slug={slug} size={16} decorative />}
         <span className="act-notice-meta" title={sourceLabel || undefined}>
           {sourceLabel && <span className="act-notice-source">{sourceLabel}</span>}
           <Stamp value={n.created} />

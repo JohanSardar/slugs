@@ -27,7 +27,7 @@ export async function deleteFile(db: DB, { file, version, name }: FileRef & { na
   await db.tx(async (tx) => {
     await tx.all('lock table file_deletions in row exclusive mode')
     const row = await tx.first<{ chat: string; name: string; private: boolean }>(
-      `select f.chat,f.name,c.kind<>'group' and c.members=array[f.rink] as private
+      `select f.chat,f.name,c.kind<>'group' and c.members=array[f.slug] as private
        from files f join chats c on c.id=f.chat where f.id=$1 for update of f for share of c`,
       [file],
     )

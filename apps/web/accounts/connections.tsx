@@ -13,7 +13,7 @@ import type { Connection, InstanceState } from '../../../packages/contracts/inde
 import { catalog } from '../../../packages/connectors/catalog.ts'
 import type { CatalogEntry } from '../../../packages/connectors/catalog-types.ts'
 import { api, describe, post, RequestError, useApp } from '../client.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { Disclosure } from '../ghoul/index.ts'
 import { Problem, Remove, useRequest } from './common.tsx'
 import { FolderAction, FolderDetails } from './folder.tsx'
@@ -371,9 +371,9 @@ function AccountDetail({
 function PersonalAccess({ account, path }: { account: Connection; path: string }) {
   const { refresh, state } = useApp()
   const { run, error, busy } = useRequest()
-  const rinks = state.rinks.filter((r) => r.personal_access)
+  const slugs = state.slugs.filter((r) => r.personal_access)
   const value = account.personalAccess ?? ''
-  const mixed = !account.error && rinks.some((r) => (account.grants[r.id] ?? '') !== value)
+  const mixed = !account.error && slugs.some((r) => (account.grants[r.id] ?? '') !== value)
   return (
     <div>
       <div className="oa-line">
@@ -405,9 +405,9 @@ function PersonalAccess({ account, path }: { account: Connection; path: string }
       </div>
       {mixed && (
         <Disclosure summary="Current permissions">
-          {rinks.map((r) => (
+          {slugs.map((r) => (
             <small key={r.id}>
-              {rinkName(r, rinks)} ·{' '}
+              {slugName(r, slugs)} ·{' '}
               {account.grants[r.id] === 'write'
                 ? 'Read and write'
                 : account.grants[r.id] === 'read'
@@ -838,32 +838,32 @@ function Storage({ account, setupFor }: { account: Machine; setupFor?: string })
           what it reads. Read and write also lets it create and overwrite files.
         </p>
       )}
-      {!state.rinks.length && <p>Create a Slug to grant access.</p>}
-      {state.rinks
-        .filter((rink) => !setupFor || rink.id === setupFor)
-        .map((rink) => (
-          <Fragment key={rink.id}>
+      {!state.slugs.length && <p>Create a Slug to grant access.</p>}
+      {state.slugs
+        .filter((slug) => !setupFor || slug.id === setupFor)
+        .map((slug) => (
+          <Fragment key={slug.id}>
             <div className="oa-line">
-              <span className="oa-grow">{rinkName(rink, state.rinks)}</span>
+              <span className="oa-grow">{slugName(slug, state.slugs)}</span>
               <ChoiceMenu
-                label={rinkName(rink, state.rinks) + ' access'}
+                label={slugName(slug, state.slugs) + ' access'}
                 disabled={busy}
-                value={account.grants[rink.id] ?? ''}
+                value={account.grants[slug.id] ?? ''}
                 options={[
                   ['', 'No access'],
                   ['read', 'Read only'],
                   ['write', 'Read and write'],
                 ]}
                 onChange={(value) => {
-                  setEdited(rink.id)
-                  void run(() => grant(rink.id, value))
+                  setEdited(slug.id)
+                  void run(() => grant(slug.id, value))
                 }}
               />
             </div>
-            {edited === rink.id && error}
+            {edited === slug.id && error}
           </Fragment>
         ))}
-      {!state.rinks.some((rink) => rink.id === edited) && error}
+      {!state.slugs.some((slug) => slug.id === edited) && error}
       <div className={machine ? 'oa-line' : undefined}>
         {machine && <FolderAction machine={machine} />}
         {!setupFor && (

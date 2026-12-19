@@ -196,7 +196,7 @@ export function FileView({
     setProblem('')
     try {
       const body = new File([draft], entry.name, { type: source.mime || 'text/plain' })
-      const saved = await upload(body, entry.chat, entry.rink, {
+      const saved = await upload(body, entry.chat, entry.slug, {
         upload: sent.upload,
         base: { file: entry.file, version: base },
       })

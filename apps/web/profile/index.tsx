@@ -52,23 +52,23 @@ export const homeTab = (view: ProfileView, detail?: string) =>
 
 export function Profile({ view, id, detail }: { view: ProfileView; id: string; detail?: string }) {
   const app = useApp()
-  const rink = app.state.rinks.find((r) => r.id === id)
-  if (!rink) return null
+  const slug = app.state.slugs.find((r) => r.id === id)
+  if (!slug) return null
   const file = fileOf(detail)
   const skill = view === 'file' && file && isSkill(file) ? file : undefined
   const afterHistory = () =>
-    app.open('rink', rink.id + (file ? '/file/' + encodeURIComponent(file) : '/settings'))
+    app.open('slug', slug.id + (file ? '/file/' + encodeURIComponent(file) : '/settings'))
   return (
-    <div className="rk-pr" data-rink-profile={view}>
-      {view === 'routines' && <RoutinesView rink={rink} selected={detail} />}
+    <div className="rk-pr" data-slug-profile={view}>
+      {view === 'routines' && <RoutinesView slug={slug} selected={detail} />}
       {(view === 'skills' || skill) && (
-        <SkillsView rink={rink} selected={skill ?? (detail === 'new' ? '' : undefined)} />
+        <SkillsView slug={slug} selected={skill ?? (detail === 'new' ? '' : undefined)} />
       )}
-      {view === 'settings' && <SettingsView rink={rink} page={detail} />}
-      {view === 'file' && !skill && <FileView rink={rink} file={file ?? 'SOUL.md'} />}
+      {view === 'settings' && <SettingsView slug={slug} page={detail} />}
+      {view === 'file' && !skill && <FileView slug={slug} file={file ?? 'SOUL.md'} />}
       {view === 'history' && (
         <HistoryPanel
-          rink={rink}
+          slug={slug}
           focusFile={file}
           onClose={afterHistory}
           onRestored={afterHistory}

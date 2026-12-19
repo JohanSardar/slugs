@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { catalog } from '../connectors/catalog.ts'
 import { categories, catalogSearch } from '../connectors/catalog-types.ts'
 import { page } from './memory.ts'
-import type { ModelOption, Rink } from '../contracts/index.ts'
+import type { ModelOption, Slug } from '../contracts/index.ts'
 import { type FileRef, listFiles, searchContents } from '../library/index.ts'
 import { allowed } from '../tools/connections.ts'
 import type { registry } from './effects.ts'
@@ -23,12 +23,12 @@ const areas = [
 export function registerFind(
   add: ReturnType<typeof registry>['add'],
   j: Job,
-  rink: Rink,
+  slug: Slug,
   local: boolean,
   memoryRoom: () => number,
   modelOptions?: () => Promise<ModelOption[]>,
 ) {
-  const scope = { chat: j.chat, rink: j.rink }
+  const scope = { chat: j.chat, slug: j.slug }
   const direct = j.kind === 'chat' && !!j.origin && !j.parent
   const sources = modelOptions ? ([...areas, 'models'] as const) : areas
   const searchable = direct && !local ? ([...sources, 'apps'] as const) : sources
@@ -55,10 +55,10 @@ export function registerFind(
         case 'conversation':
           return {
             value: await tx.all(
-              `select m.id,m.chat,m.rink,m.role,m.body,m.parts,m.created
+              `select m.id,m.chat,m.slug,m.role,m.body,m.parts,m.created
        from messages m join chats c on m.chat=c.id where (c.id=$1 or ($2 and c.kind in ('main','chat') and not c.temporary and $3=any(c.members)))
        and strpos(lower(m.body),$4)>0 order by m.seq`,
-              [j.chat, !local, j.rink, q],
+              [j.chat, !local, j.slug, q],
             ),
           }
         case 'library': {
@@ -121,9 +121,9 @@ export function registerFind(
         case 'work':
           return {
             value: await tx.all(
-              `select id,kind,title,state,result,revision from runs where chat=$1 and rink=$2 and kind<>'chat'
+              `select id,kind,title,state,result,revision from runs where chat=$1 and slug=$2 and kind<>'chat'
         and strpos(lower(title),$3)>0 order by seq desc`,
-              [j.chat, j.rink, q],
+              [j.chat, j.slug, q],
             ),
           }
         case 'models': {
@@ -134,7 +134,7 @@ export function registerFind(
           const groups = Map.groupBy(matches, (m) => JSON.stringify(m.efforts))
           return {
             value: {
-              defaults: { model: rink.model, effort: rink.effort },
+              defaults: { model: slug.model, effort: slug.effort },
               selected: { model: j.model, effort: j.effort },
               matches: Array.from(groups.values(), (group) => ({
                 efforts: group[0].efforts,
@@ -146,13 +146,13 @@ export function registerFind(
         case 'routines':
           return {
             value: await tx.all(
-              `select * from routines where rink=$1 and chat=$2 and strpos(lower(title||instruction),$3)>0`,
-              [j.rink, j.chat, q],
+              `select * from routines where slug=$1 and chat=$2 and strpos(lower(title||instruction),$3)>0`,
+              [j.slug, j.chat, q],
             ),
           }
         case 'memory': {
           if (local) return { value: [] }
-          const { memories, more, next } = await page(tx, j.rink, q, memoryRoom(), after)
+          const { memories, more, next } = await page(tx, j.slug, q, memoryRoom(), after)
           if (more)
             return {
               value: {
@@ -165,7 +165,7 @@ export function registerFind(
           return { value: memories }
         }
         case 'skills': {
-          const files = Object.keys(rink.mind)
+          const files = Object.keys(slug.mind)
           const resources = files.filter((file) => file.startsWith('skill-resources/'))
           const skills = files.filter((k) => k.startsWith('skills/') && k.toLowerCase().includes(q))
           const matches = skills.map((key) => {
@@ -173,15 +173,15 @@ export function registerFind(
               'skill-resources/' + key.slice('skills/'.length).replace(/\.md$/, '') + '/'
             const paths = resources.filter((file) => file.startsWith(prefix))
             return paths.length
-              ? [key, rink.mind[key], { resources: paths }]
-              : [key, rink.mind[key]]
+              ? [key, slug.mind[key], { resources: paths }]
+              : [key, slug.mind[key]]
           })
           // Skills refer to supporting files by relative path or filename.
           // Resolve every matching file so ambiguous names remain visible.
           if (q)
             for (const path of resources) {
               const name = path.toLowerCase()
-              if (name === q || name.endsWith('/' + q)) matches.push([path, rink.mind[path]])
+              if (name === q || name.endsWith('/' + q)) matches.push([path, slug.mind[path]])
             }
           return { value: matches }
         }

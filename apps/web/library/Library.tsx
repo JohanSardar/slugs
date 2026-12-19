@@ -1,4 +1,4 @@
-import { rinkNameById } from '../profile/types.ts'
+import { slugNameById } from '../profile/types.ts'
 import { conversationKind } from '../conversationKind.ts'
 import {
   useCallback,
@@ -57,11 +57,11 @@ type Pending = {
   file: File
   folder: string
   chat: string
-  rink: string
+  slug: string
   error?: string
 }
 type Editing = { kind: 'rename' | 'move'; entry: Entry } | null
-type Plan = { files: File[]; chat: Chat; rink: string; folder: string }
+type Plan = { files: File[]; chat: Chat; slug: string; folder: string }
 
 function parseTarget(id?: string): Target | null {
   if (!id) return null
@@ -90,22 +90,22 @@ const locations = new Map<string, LibraryLocation>()
 /** A detached preview names the exact saved version as file:version:page. */
 type LibraryProps = {
   id?: string
-  rink?: string
+  slug?: string
   onSelect?(detail?: string): void
 }
 export function Library(props: LibraryProps) {
-  const scope = JSON.stringify([useApp().state.device, props.rink])
+  const scope = JSON.stringify([useApp().state.device, props.slug])
   return <LibraryPanel key={scope + (props.id ?? '')} {...props} scope={scope} />
 }
 
-function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: string }) {
+function LibraryPanel({ id, slug, onSelect, scope }: LibraryProps & { scope: string }) {
   const app = useApp()
   const { attach, dialog } = useLibraryAttachment()
   const [saved] = useState<LibraryLocation>(() => locations.get(scope) ?? { positions: new Map() })
   const [filters, setFilters] = useState(saved.filters ?? emptyFilters)
   const all = useMemo(
-    () => entries(rink ? app.state.files.filter((f) => f.rink === rink) : app.state.files),
-    [app.state.files, rink],
+    () => entries(slug ? app.state.files.filter((f) => f.slug === slug) : app.state.files),
+    [app.state.files, slug],
   )
   const [target, setTarget] = useState(() => {
     if (id) return parseTarget(id)
@@ -143,7 +143,7 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
   async function send(item: Pending) {
     setPending((list) => list.map((p) => (p.key === item.key ? { ...p, error: undefined } : p)))
     try {
-      await upload(item.file, item.chat, item.rink, { upload: item.key, folder: item.folder })
+      await upload(item.file, item.chat, item.slug, { upload: item.key, folder: item.folder })
       await app.refresh()
       setPending((list) => list.filter((p) => p.key !== item.key))
     } catch (cause) {
@@ -153,20 +153,20 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
   }
   // Uploads from a Slug's Library go to the open conversation when that Slug is in it, else to its main chat.
   function destinationFor(owner: string) {
-    return !rink || app.active.members.includes(owner)
+    return !slug || app.active.members.includes(owner)
       ? app.active
       : app.state.chats.find((c) => c.kind === 'main' && c.members.includes(owner))
   }
   function add(files: FileList | File[]) {
     const list = [...files]
     if (!list.length) return
-    const owner = rink ?? app.rink.id
+    const owner = slug ?? app.slug.id
     const destination = destinationFor(owner)
     if (!destination) return app.toast('Open this Slug’s conversation to upload a file.')
     const plan: Plan = {
       files: list,
       chat: destination,
-      rink: owner,
+      slug: owner,
       folder: target ? '' : (folder ?? ''),
     }
     // A Slug's Library can save into a conversation that isn't on screen or that others share.
@@ -174,13 +174,13 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
       destination.id !== app.active.id ||
       destination.members.length !== 1 ||
       destination.members[0] !== owner
-    if (rink && elsewhere) setPlan(plan)
+    if (slug && elsewhere) setPlan(plan)
     else start(plan)
   }
   function start(plan: Plan) {
     const items = plan.files.map((file) => ({
       chat: plan.chat.id,
-      rink: plan.rink,
+      slug: plan.slug,
       key: crypto.randomUUID(),
       file,
       folder: plan.folder,
@@ -242,7 +242,7 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
       chat &&
       chat.kind !== 'group' &&
       chat.members.length === 1 &&
-      chat.members[0] === entry.rink
+      chat.members[0] === entry.slug
     )
       items.push({
         label: 'Delete file…',
@@ -296,17 +296,17 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
   const select = useCallback(
     (detail?: string) => {
       // A direct link from chat takes precedence without replacing the list's location.
-      if (!id || rink || origin.current) saved.target = parseTarget(detail)
+      if (!id || slug || origin.current) saved.target = parseTarget(detail)
       onSelect?.(detail)
       const url = new URL(location.href)
-      if (url.searchParams.get('panel') !== (rink ? 'rink' : 'library')) return
-      const value = (rink ? rink + '/library' + (detail ? '/' : '') : '') + (detail ?? '')
+      if (url.searchParams.get('panel') !== (slug ? 'slug' : 'library')) return
+      const value = (slug ? slug + '/library' + (detail ? '/' : '') : '') + (detail ?? '')
       if (url.searchParams.get('detail') !== value) {
         url.searchParams.set('detail', value)
         history.replaceState(null, '', url)
       }
     },
-    [onSelect, rink, id, saved],
+    [onSelect, slug, id, saved],
   )
   useLayoutEffect(() => {
     if (!target) select()
@@ -314,7 +314,7 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
 
   // A page opened from a conversation closes back to it. One opened here returns to the list.
   const fromList =
-    !id || !!origin.current || !!rink || new URLSearchParams(location.search).has('panel')
+    !id || !!origin.current || !!slug || new URLSearchParams(location.search).has('panel')
   const back = () => (fromList ? setTarget(null) : app.close())
 
   // Keep the browser mounted so Back returns to the same search, scroll position and file.
@@ -341,7 +341,7 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
   }, [browsing, target])
 
   return (
-    <div ref={library} className="rk-lib" data-full-page={!rink || undefined} {...dropProps}>
+    <div ref={library} className="rk-lib" data-full-page={!slug || undefined} {...dropProps}>
       <input
         ref={picker}
         type="file"
@@ -404,7 +404,7 @@ function LibraryPanel({ id, rink, onSelect, scope }: LibraryProps & { scope: str
       />
       {drag && (
         <div className="rk-lib-drop" aria-hidden="true">
-          {`Drop to add to ${(!target && folder) || (rink && destinationFor(rink)?.title) || 'Library'}`}
+          {`Drop to add to ${(!target && folder) || (slug && destinationFor(slug)?.title) || 'Library'}`}
         </div>
       )}
       {dialog}
@@ -489,7 +489,7 @@ function Browser({
   const inFolder = folder ? list.filter((e) => e.folder === folder).sort(newestFirst) : []
   const pinned = list.filter((e) => e.pinned).sort(newestFirst)
   const loose = list.filter((e) => (category !== 'All' || !e.folder) && !e.pinned).sort(newestFirst)
-  const showRink = app.state.rinks.length > 1
+  const showSlug = app.state.slugs.length > 1
 
   const chats = new Map(app.state.chats.map((c) => [c.id, c]))
   const byTitle = Map.groupBy(list, (e) => displayName(e.latest))
@@ -516,10 +516,10 @@ function Browser({
           content && 'Contents',
           (searching || duplicate) && chat?.title,
           showFolder && entry.folder,
-          showRink &&
+          showSlug &&
             (searching || duplicate) &&
             chat?.kind !== 'main' &&
-            rinkNameById(entry.rink, app.state.rinks),
+            slugNameById(entry.slug, app.state.slugs),
           repeated ? new Date(version.created).toLocaleString() : when(version.created),
         ]
           .filter(Boolean)
@@ -1065,7 +1065,7 @@ function UploadDialog({
   const { chat, files } = plan
   const kind = conversationKind(chat)
   const names = new Intl.ListFormat(undefined, { type: 'conjunction' }).format(
-    chat.members.map((id) => rinkNameById(id, app.state.rinks) ?? id),
+    chat.members.map((id) => slugNameById(id, app.state.slugs) ?? id),
   )
   return (
     <Dialog open title={`Upload to ${chat.title}?`} onClose={onClose}>

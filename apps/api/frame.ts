@@ -19,9 +19,9 @@ const relay =
   'addEventListener("message",e=>{const w=page()?.contentWindow;' +
   'if(e.source===parent){if(e.data.scheme)document.documentElement.style.colorScheme=e.data.scheme;w?.postMessage(e.data,"*")}' +
   'else if(e.source===w)tell(e.data)})' +
-  '</script><iframe src="/frame/page" sandbox="allow-scripts" onload="tell({rinkie:\'load\'})"></iframe>'
+  '</script><iframe src="/frame/page" sandbox="allow-scripts" onload="tell({slugs:\'load\'})"></iframe>'
 const page =
-  '<!doctype html><script>addEventListener("message",e=>{if(e.source!==parent||typeof e.data?.page!="string")return;document.open();document.write(e.data.page);document.close()});parent.postMessage({rinkie:"ready"},"*")</script>'
+  '<!doctype html><script>addEventListener("message",e=>{if(e.source!==parent||typeof e.data?.page!="string")return;document.open();document.write(e.data.page);document.close()});parent.postMessage({slugs:"ready"},"*")</script>'
 
 const relayPolicy =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts"

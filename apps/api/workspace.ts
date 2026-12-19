@@ -46,7 +46,7 @@ const message = z.object({
         ref.extend({ type: z.literal('file'), ...hint }),
         z.object({
           type: z.literal('mention'),
-          rink: text,
+          slug: text,
           at: z.number().int().nonnegative(),
           label: text,
         }),
@@ -59,7 +59,7 @@ const rule = z.object({
   id: text.optional(),
   title: text,
   chat: text,
-  rink: text,
+  slug: text,
   instruction: text,
   trigger: text,
   zone: text,
@@ -99,17 +99,17 @@ async function carryActions(tx: Tx, to: Chat) {
 
 export function workspaceRoutes(app: App, db: DB) {
   app.get('/api/state', async (c) => c.json(await snapshot(db, c.get('device'))))
-  app.post('/api/rinks', async (c) => {
+  app.post('/api/slugs', async (c) => {
     const input = profile.extend({ model: text }).parse(await c.req.json())
     return c.json(await db.tx((tx) => saveProfile(tx, c.get('device'), input)))
   })
-  app.patch('/api/rinks/:id', async (c) => {
+  app.patch('/api/slugs/:id', async (c) => {
     const { revision, ...input } = profile
       .extend({ revision: z.number() })
       .parse(await c.req.json())
     return c.json(
       await db.tx(async (tx) => {
-        const r = await tx.one('select revision from rinks where id=$1 for update', [
+        const r = await tx.one('select revision from slugs where id=$1 for update', [
           c.req.param('id'),
         ])
         if (r.revision !== revision)
@@ -121,9 +121,9 @@ export function workspaceRoutes(app: App, db: DB) {
       }),
     )
   })
-  app.get('/api/rinks/:id/history', async (c) => {
+  app.get('/api/slugs/:id/history', async (c) => {
     return c.json(
-      await db.all('select * from config_history where rink=$1 order by revision desc', [
+      await db.all('select * from config_history where slug=$1 order by revision desc', [
         c.req.param('id'),
       ]),
     )
@@ -197,26 +197,26 @@ export function workspaceRoutes(app: App, db: DB) {
           new Set(local.map((m) => m.id)),
         )
         const initial = await tx.all<{
-          rink: string
+          slug: string
           model: string | null
           effort: string | null
           computer: string | null
           zone: string | null
           automatic: boolean
         }>(
-          `select rink,model,effort,payload->>'computer' computer,payload->>'ownerZone' zone,payload ? 'routing' or exists
+          `select slug,model,effort,payload->>'computer' computer,payload->>'ownerZone' zone,payload ? 'routing' or exists
              (select from events where run=r.id and kind='group.routed') as automatic
            from runs r where origin=$1 and parent is null order by seq`,
           [original.id],
         )
-        const selected = input.target ? initial.find((r) => r.rink === input.target) : initial[0]
+        const selected = input.target ? initial.find((r) => r.slug === input.target) : initial[0]
         // Editing a Group request can change the right responder. A targeted
         // regeneration still belongs to the Slug the person selected.
         const targets = input.target
           ? [input.target]
           : initial[0]?.automatic
             ? []
-            : initial.map((r) => r.rink)
+            : initial.map((r) => r.slug)
         await admit(tx, {
           id: id(),
           chat: chat.id,
@@ -285,7 +285,7 @@ export function workspaceRoutes(app: App, db: DB) {
         at: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/, 'Choose a date and time.'),
         zone: text,
         note: z.string().optional(),
-        rink: text.optional(),
+        slug: text.optional(),
       })
       .parse(await c.req.json())
     return c.json(
@@ -293,21 +293,21 @@ export function workspaceRoutes(app: App, db: DB) {
         const m = await tx.one<Acted>('select * from messages where id=$1', [c.req.param('id')])
         if (m.deleted) throw new Problem('This message was deleted.', 409)
         const chat = await tx.one<Chat>('select * from chats where id=$1', [m.chat])
-        const rink =
-          input.rink ?? (m.rink && chat.members.includes(m.rink) ? m.rink : chat.members[0])
+        const slug =
+          input.slug ?? (m.slug && chat.members.includes(m.slug) ? m.slug : chat.members[0])
         const speaker =
           m.role === 'user'
             ? 'the owner'
-            : m.rink === rink
+            : m.slug === slug
               ? 'you'
-              : ((await tx.first<{ name: string }>('select name from rinks where id=$1', [m.rink]))
+              : ((await tx.first<{ name: string }>('select name from slugs where id=$1', [m.slug]))
                   ?.name ?? 'another Slug')
         const note = input.note?.trim()
         const quoted = m.body.trim() || '(This message has attachments only.)'
         const saved = await saveRule(tx, {
           title: 'Follow up · ' + (quoted.split('\n')[0] ?? ''),
           chat: chat.id,
-          rink,
+          slug,
           zone: input.zone,
           trigger: 'once:' + input.at,
           enabled: true,
@@ -353,7 +353,7 @@ export function workspaceRoutes(app: App, db: DB) {
     const key = [c.req.param('id')]
     return c.json({
       run: await db.one(
-        "select id,kind,chat,rink,state,revision,created,updated,error,result,payload ? 'routing' routing,payload->>'computer' computer from runs where id=$1",
+        "select id,kind,chat,slug,state,revision,created,updated,error,result,payload ? 'routing' routing,payload->>'computer' computer from runs where id=$1",
         key,
       ),
       events: await db.all('select * from events where run=$1 order by seq', key),
@@ -388,15 +388,15 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.post('/api/memories', async (c) => {
     const v = z
-      .object({ rink: text, source: text.optional(), body: text, replaces: text.optional() })
+      .object({ slug: text, source: text.optional(), body: text, replaces: text.optional() })
       .parse(await c.req.json())
     const key = id()
     await db.tx(async (tx) => {
       let source = v.source
       if (v.replaces) {
         const old = await tx.first<Pick<Memory, 'source'>>(
-          'delete from memories where id=$1 and rink=$2 returning source',
-          [v.replaces, v.rink],
+          'delete from memories where id=$1 and slug=$2 returning source',
+          [v.replaces, v.slug],
         )
         if (!old)
           throw new Problem(
@@ -408,15 +408,15 @@ export function workspaceRoutes(app: App, db: DB) {
       } else if (source)
         await tx.one(
           `select m.id from messages m join chats c on c.id=m.chat where m.id=$1 and $2=any(c.members) and not c.temporary`,
-          [source, v.rink],
+          [source, v.slug],
         )
-      await tx.all('insert into memories(id,rink,source,body) values($1,$2,$3,$4)', [
+      await tx.all('insert into memories(id,slug,source,body) values($1,$2,$3,$4)', [
         key,
-        v.rink,
+        v.slug,
         source,
         v.body,
       ])
-      tx.emit('memory.saved', {}, { rink: v.rink, memory: key })
+      tx.emit('memory.saved', {}, { slug: v.slug, memory: key })
     })
     return c.json({ id: key })
   })

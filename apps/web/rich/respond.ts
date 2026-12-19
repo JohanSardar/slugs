@@ -9,11 +9,11 @@ export function useRespond(card: Card) {
   const { state, refresh, toast } = useApp()
   const message = state.messages.find((m) => m.parts.includes(card as Part))
   const chat = state.chats.find((c) => c.id === message?.chat)
-  const rink = state.rinks.find((r) => r.id === message?.rink)
+  const slug = state.slugs.find((r) => r.id === message?.slug)
   return {
     /** False while the reply that holds this card is still being written. */
     ready: !!message,
-    rink: rink?.name ?? 'Slug',
+    slug: slug?.name ?? 'Slug',
     /** The latest reply to this card's message that `test` accepts. */
     answered: (test: (body: string) => boolean) =>
       message &&
@@ -28,7 +28,7 @@ export function useRespond(card: Card) {
           reply: message.id,
           body,
           targets:
-            message.rink && chat?.members.includes(message.rink) ? [message.rink] : undefined,
+            message.slug && chat?.members.includes(message.slug) ? [message.slug] : undefined,
         })
         await refresh()
         return true

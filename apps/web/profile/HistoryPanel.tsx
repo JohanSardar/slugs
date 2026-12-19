@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Dialog } from '@ghoul/ui'
 import { RotateCcw } from 'lucide-react'
-import type { Rink } from '../../../packages/contracts/index.ts'
+import type { Slug } from '../../../packages/contracts/index.ts'
 import { api, describe, RequestError, useApp } from '../client.ts'
 import { Mark } from '../Mark.tsx'
 import {
@@ -13,10 +13,10 @@ import {
 } from './diff.ts'
 import {
   formatStamp,
-  rinkName,
-  rinkToSnapshot,
+  slugName,
+  slugToSnapshot,
   type ConfigHistoryEntry,
-  type RinkSnapshot,
+  type SlugSnapshot,
 } from './types.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { PanelPage } from './PanelPage.tsx'
@@ -24,7 +24,7 @@ import { fileTitle } from './mind.ts'
 import { saveProfile } from './editor.ts'
 
 export type HistoryPanelProps = {
-  rink: Rink
+  slug: Slug
   focusFile?: string
   onClose: () => void
   onRestored?: (file?: string) => void
@@ -36,12 +36,12 @@ type View = 'changes' | 'restore'
 // A restore keeps the state it was confirmed against, so the dialog names exactly what is sent.
 type RestoreTarget = {
   entry: ConfigHistoryEntry
-  base: Rink
+  base: Slug
   effects: SnapshotComparison
   file?: SnapshotMindDiff
 }
 
-export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPanelProps) {
+export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPanelProps) {
   const app = useApp()
   const [entries, setEntries] = useState<ConfigHistoryEntry[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,7 +63,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
     setLoadError(null)
     try {
       const rows = await api<ConfigHistoryEntry[]>(
-        'rinks/' + encodeURIComponent(rink.id) + '/history',
+        'slugs/' + encodeURIComponent(slug.id) + '/history',
         'GET',
         undefined,
         signal,
@@ -78,20 +78,20 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
     } finally {
       if (!signal.aborted) setLoading(false)
     }
-  }, [rink.id])
+  }, [slug.id])
 
   useEffect(() => {
     void load()
     return () => query.current?.abort()
-  }, [load, rink.revision])
+  }, [load, slug.revision])
 
   const deviceNames = useMemo(
     () => new Map(app.state.devices.map((d) => [d.id, d.name])),
     [app.state.devices],
   )
-  const rinkNames = useMemo(
-    () => new Map(app.state.rinks.map((r) => [r.id, rinkName(r, app.state.rinks)])),
-    [app.state.rinks],
+  const slugNames = useMemo(
+    () => new Map(app.state.slugs.map((r) => [r.id, slugName(r, app.state.slugs)])),
+    [app.state.slugs],
   )
 
   const selectedIndex = Math.max(
@@ -100,16 +100,16 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
   )
   const selected = entries[selectedIndex] ?? null
   const previous = entries[selectedIndex + 1] ?? null
-  const isCurrent = selected?.revision === rink.revision
+  const isCurrent = selected?.revision === slug.revision
 
   const sources = useMemo(() => new Map(app.state.runs.map((r) => [r.id, r])), [app.state.runs])
   function author(actor: string) {
     const run = sources.get(actor)
-    return (run && rinkNames.get(run.rink)) ?? deviceNames.get(actor) ?? actor
+    return (run && slugNames.get(run.slug)) ?? deviceNames.get(actor) ?? actor
   }
   const source = selected && sources.get(selected.actor)
 
-  const currentSnapshot = useMemo(() => rinkToSnapshot(rink), [rink])
+  const currentSnapshot = useMemo(() => slugToSnapshot(slug), [slug])
 
   const restoreEffects = useMemo(
     () => (selected ? compareSnapshots(currentSnapshot, selected.data) : null),
@@ -148,7 +148,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
     setNotice(null)
     setRestoreTarget({
       entry: selected,
-      base: rink,
+      base: slug,
       effects: restoreEffects,
       file,
     })
@@ -161,10 +161,10 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
     try {
       const { entry, base, file } = target
       // Revisions saved before approval modes were removed still carry one.
-      const data: RinkSnapshot & { mode?: unknown } = { ...entry.data }
+      const data: SlugSnapshot & { mode?: unknown } = { ...entry.data }
       delete data.mode
       const next = file
-        ? rinkToSnapshot(base)
+        ? slugToSnapshot(base)
         : {
             ...data,
             group_description: data.group_description ?? '',
@@ -181,7 +181,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
         file ? { mind: next.mind } : next,
         (current) => {
           if (current.revision !== base.revision + 1) return false
-          const diff = compareSnapshots(rinkToSnapshot(current), next)
+          const diff = compareSnapshots(slugToSnapshot(current), next)
           return !diff.files.length && !diff.fields.length
         },
         'Couldn’t confirm the restore. Check the latest revision before trying again.',
@@ -200,7 +200,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
       const conflict = cause instanceof RequestError && cause.status === 409
       setNotice(
         conflict
-          ? `Nothing was restored because ${rink.name} changed after r${target.base.revision}. Review the latest revision before trying again.`
+          ? `Nothing was restored because ${slug.name} changed after r${target.base.revision}. Review the latest revision before trying again.`
           : describe(cause),
       )
       if (conflict) void app.refresh()
@@ -209,7 +209,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
     }
   }
 
-  const stale = restoreTarget !== null && restoreTarget.base.revision !== rink.revision
+  const stale = restoreTarget !== null && restoreTarget.base.revision !== slug.revision
 
   return (
     <PanelPage
@@ -259,7 +259,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
                 <span className="rk-pr-rev-head">
                   <span>
                     r{entry.revision}
-                    {entry.revision === rink.revision && (
+                    {entry.revision === slug.revision && (
                       <span className="rk-pr-rev-current"> current</span>
                     )}
                   </span>
@@ -326,21 +326,21 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
                   <div className="rk-pr-empty">
                     {view === 'changes'
                       ? `r${selected.revision} saved the same setup and documents as r${previous?.revision}.`
-                      : `r${selected.revision} matches current r${rink.revision}. Restoring it would change nothing.`}
+                      : `r${selected.revision} matches current r${slug.revision}. Restoring it would change nothing.`}
                   </div>
                 ) : (
                   <>
                     <p className="rk-pr-hint rk-pr-history-direction">
                       {view === 'changes'
                         ? `What r${selected.revision} changed from r${previous?.revision}.`
-                        : `What restoring r${selected.revision} would change in current r${rink.revision}.`}{' '}
+                        : `What restoring r${selected.revision} would change in current r${slug.revision}.`}{' '}
                       <span className="rk-pr-history-key">
                         <span data-kind="remove" aria-hidden="true">
                           −
                         </span>
                         {view === 'changes'
                           ? ` removed in r${selected.revision}`
-                          : ` removed from r${rink.revision}`}
+                          : ` removed from r${slug.revision}`}
                       </span>{' '}
                       <span className="rk-pr-history-key">
                         <span data-kind="add" aria-hidden="true">
@@ -373,7 +373,7 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
                             <span className="rk-pr-mono">{fileDiff.file}</span>
                             {fileDiff.change !== 'changed' && (
                               <span className="rk-pr-hint">
-                                {fileStatus(fileDiff, view, selected.revision, rink.revision)}
+                                {fileStatus(fileDiff, view, selected.revision, slug.revision)}
                               </span>
                             )}
                           </div>
@@ -430,10 +430,10 @@ export function HistoryPanel({ rink, focusFile, onClose, onRestored }: HistoryPa
         }}
       >
         <div className="rk-pr-history-summary">
-          {restoreTarget && <RestoreSummary target={restoreTarget} name={rink.name} />}
+          {restoreTarget && <RestoreSummary target={restoreTarget} name={slug.name} />}
           {stale && (
             <p className="rk-pr-history-stale" role="status">
-              {rink.name} changed to r{rink.revision} after this preview. Close it and review the
+              {slug.name} changed to r{slug.revision} after this preview. Close it and review the
               latest differences before restoring.
             </p>
           )}
@@ -473,9 +473,9 @@ function FieldChange({ field }: { field: SnapshotFieldDiff }) {
   if (field.marks) {
     return (
       <span className="rk-pr-kv-val rk-pr-history-marks">
-        <Mark rink={{ mark: field.marks.before, name: field.before }} size={18} />
+        <Mark slug={{ mark: field.marks.before, name: field.before }} size={18} />
         {' → '}
-        <Mark rink={{ mark: field.marks.after, name: field.after }} size={18} />
+        <Mark slug={{ mark: field.marks.after, name: field.after }} size={18} />
       </span>
     )
   }

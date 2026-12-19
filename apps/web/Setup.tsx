@@ -15,7 +15,7 @@ import { Mark } from './Mark.tsx'
 import { Instructions, Templates } from './templates/Templates.tsx'
 import { marks } from './templates/template.ts'
 import { describe, post, type Catalog } from './client.ts'
-import { modelProvider, type ModelOption, type Rink } from '../../packages/contracts/index.ts'
+import { modelProvider, type ModelOption, type Slug } from '../../packages/contracts/index.ts'
 
 export function effortLabel(id: string) {
   return id === 'xhigh' ? 'Extra high' : id.slice(0, 1).toUpperCase() + id.slice(1)
@@ -231,15 +231,15 @@ export function Pair({ pair }: { pair: (code: string) => Promise<void> }) {
     </Welcome>
   )
 }
-export function CreateRink({
+export function CreateSlug({
   models,
   providers,
   refreshModels,
   after,
   previous,
 }: {
-  after: (chat: string, rink: Rink) => Promise<void>
-  previous: Rink[]
+  after: (chat: string, slug: Slug) => Promise<void>
+  previous: Slug[]
   refreshModels: () => Promise<void>
 } & Catalog) {
   const [name, setName] = useState('')
@@ -251,7 +251,7 @@ export function CreateRink({
   const [configuring, configure] = useState(false)
   const [editingLocal, keepSetup] = useState(false)
   const [soul, write] = useState({ text: '', copied: false })
-  const [files, updateFiles] = useState<Rink['mind']>({})
+  const [files, updateFiles] = useState<Slug['mind']>({})
   // An explicitly chosen document can be empty. Keep manual setup's blank default.
   const mind = soul.copied || soul.text.trim() ? { 'SOUL.md': soul.text, ...files } : files
   const model =
@@ -273,7 +273,7 @@ export function CreateRink({
     <div className="rk-create">
       {!previous.length && (
         <>
-          <Mark size={40} rink={{ name: name || 'Slug', mark }} />
+          <Mark size={40} slug={{ name: name || 'Slug', mark }} />
           <h1>{needsSetup ? 'Choose a provider' : 'Meet your first Slug'}</h1>
           <p>
             {needsSetup
@@ -293,13 +293,13 @@ export function CreateRink({
               if (busy || !displayName || !model) return
               working(true)
               try {
-                const { chat, rink } = await post<{ chat: string; rink: Rink }>('rinks', {
+                const { chat, slug } = await post<{ chat: string; slug: Slug }>('slugs', {
                   name: displayName,
                   model,
                   mark,
                   mind,
                 })
-                await after(chat, rink)
+                await after(chat, slug)
               } catch (err) {
                 fail(
                   navigator.onLine
@@ -331,7 +331,7 @@ export function CreateRink({
                   aria-pressed={mark % marks.length === i}
                   onClick={() => choose(i)}
                 >
-                  <Mark size={21} rink={{ mark: i, name }} decorative />
+                  <Mark size={21} slug={{ mark: i, name }} decorative />
                 </IconButton>
               ))}
             </div>
@@ -363,7 +363,7 @@ export function CreateRink({
             <Instructions files={files} update={updateFiles} />
             {error && <p role="alert">{error}</p>}
             <Templates
-              rinks={previous}
+              slugs={previous}
               models={models}
               draft={{ model, mark, mind }}
               apply={(settings) => {

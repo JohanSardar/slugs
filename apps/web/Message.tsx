@@ -1,5 +1,5 @@
 import { profileDetail } from './profile/navigation.ts'
-import { rinkName, rinkNameById } from './profile/types.ts'
+import { slugName, slugNameById } from './profile/types.ts'
 import { Component, useEffect, useRef, useState, type RefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -37,7 +37,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
-import type { Chat, Message, Part, Ref, Rink, Rule } from '../../packages/contracts/index.ts'
+import type { Chat, Message, Part, Ref, Slug, Rule } from '../../packages/contracts/index.ts'
 import { api, describe, deviceZone, post, submitMessage, useApp } from './client.ts'
 import { cite, type ComposerPort } from './editor.ts'
 import { Mark } from './Mark.tsx'
@@ -54,7 +54,7 @@ import { DateTimeField, Disclosure, Select } from './ghoul/index.ts'
 export function Answer({ body }: { body: string }) {
   const { state, active, open } = useApp()
   if (active.members.length < 2 || !body.includes('@')) return <Markdown body={body} />
-  const members = state.rinks.filter((r) => active.members.includes(r.id))
+  const members = state.slugs.filter((r) => active.members.includes(r.id))
   const unique = members
     .filter((r) => members.filter((t) => t.name === r.name).length === 1)
     .sort((a, b) => b.name.length - a.name.length)
@@ -63,12 +63,12 @@ export function Answer({ body }: { body: string }) {
     let start = 0
     for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
       if (at < start || (at && /[\p{L}\p{N}_@]/u.test(text[at - 1]))) continue
-      const rink = unique.find(
+      const slug = unique.find(
         (r) =>
           text.startsWith(r.name, at + 1) &&
           !/[\p{L}\p{N}_]/u.test(text[at + r.name.length + 1] ?? ''),
       )
-      if (!rink) continue
+      if (!slug) continue
       parts.push(
         text.slice(start, at),
         <button
@@ -76,14 +76,14 @@ export function Answer({ body }: { body: string }) {
           key={at}
           className="rk-token-link"
           data-type="mention"
-          onClick={() => open('rink', profileDetail(state.device, rink.id))}
+          onClick={() => open('slug', profileDetail(state.device, slug.id))}
         >
-          <Mark rink={rink} size={16} decorative />
+          <Mark slug={slug} size={16} decorative />
           <span className="rk-at">@</span>
-          {rink.name}
+          {slug.name}
         </button>,
       )
-      start = at + rink.name.length + 1
+      start = at + slug.name.length + 1
     }
     return [...parts, text.slice(start)]
   }
@@ -140,7 +140,7 @@ export function Parts({
       reply: message.id,
       body: value,
       choice: { part, option },
-      targets: message.rink && chat?.members.includes(message.rink) ? [message.rink] : undefined,
+      targets: message.slug && chat?.members.includes(message.slug) ? [message.slug] : undefined,
     })
       .then(refresh)
       .then(() => true)
@@ -239,18 +239,18 @@ export function when(at: string | Date) {
     minute: '2-digit',
   })
 }
-export function Author({ rink }: { rink: Rink }) {
+export function Author({ slug }: { slug: Slug }) {
   const { open, state } = useApp()
-  const name = rinkName(rink, state.rinks)
+  const name = slugName(slug, state.slugs)
   return (
     <button
       type="button"
       className="rk-author"
       aria-label={name + ' profile'}
       title={name}
-      onClick={() => open('rink', profileDetail(state.device, rink.id))}
+      onClick={() => open('slug', profileDetail(state.device, slug.id))}
     >
-      <Mark rink={rink} size={26} decorative />
+      <Mark slug={slug} size={26} decorative />
     </button>
   )
 }
@@ -265,9 +265,9 @@ export function MessageTime({ at }: { at: string }) {
 export function Entry({ chat, message: m, port, openThread }: Props) {
   const { state, open, refresh, goChat, toast } = useApp()
   const reading = useReadingAloud()
-  const rink =
-    state.rinks.find((r) => r.id === m.rink) ?? state.rinks.find((r) => r.id === chat.members[0])!
-  const displayName = rinkName(rink, state.rinks)
+  const slug =
+    state.slugs.find((r) => r.id === m.slug) ?? state.slugs.find((r) => r.id === chat.members[0])!
+  const displayName = slugName(slug, state.slugs)
   const [dialog, show] = useState<Modal>()
   const [value, set] = useState('')
   const [error, fail] = useState(''),
@@ -343,7 +343,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
   async function revise() {
     const { chat: id } = await post<{ chat: string }>(
       'messages/' + (user ? m.id : m.reply) + '/revise',
-      user ? { body: value, zone: deviceZone() } : { target: m.rink },
+      user ? { body: value, zone: deviceZone() } : { target: m.slug },
     )
     await refresh()
     goChat(id)
@@ -436,14 +436,14 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
       icon: <CalendarClock />,
       onSelect: () => {
         setNote('')
-        setResponder(m.rink && chat.members.includes(m.rink) ? m.rink : chat.members[0])
+        setResponder(m.slug && chat.members.includes(m.slug) ? m.slug : chat.members[0])
         ask('follow', nextMinute())
       },
     },
     ...scheduled.map((r) => ({
       label: 'Follow-up · ' + when(r.next_at!),
       icon: <CalendarClock />,
-      onSelect: () => open('rink', r.rink + '/routines/' + r.id),
+      onSelect: () => open('slug', r.slug + '/routines/' + r.id),
     })),
   ]
   if (m.role === 'user')
@@ -563,11 +563,11 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
       const { message, action } = (e as CustomEvent<{ message: string; action: string }>).detail
       if (message !== m.id || action !== 'follow') return
       setNote('')
-      setResponder(m.rink && chat.members.includes(m.rink) ? m.rink : chat.members[0])
+      setResponder(m.slug && chat.members.includes(m.slug) ? m.slug : chat.members[0])
       ask('follow', nextMinute())
     }
-    window.addEventListener('rinkie:message-action', onAction)
-    return () => window.removeEventListener('rinkie:message-action', onAction)
+    window.addEventListener('slugs:message-action', onAction)
+    return () => window.removeEventListener('slugs:message-action', onAction)
   })
   useEffect(() => {
     if (!selection) return
@@ -609,7 +609,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
   const linked = !origin && m.reply && (user || m.role === 'event') && target
   const copiedReply =
     m.role === 'event' &&
-    m.rink &&
+    m.slug &&
     linked &&
     linked.role === 'event' &&
     linked.reply === chat.origin
@@ -618,7 +618,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
     (isDeleted(linked)
       ? 'Deleted message'
       : (linked.role === 'assistant' ? summaryText(linked.body) : linked.body) || 'Attachment')
-  const sourceName = linked && (rinkNameById(linked.rink, state.rinks) ?? 'you')
+  const sourceName = linked && (slugNameById(linked.slug, state.slugs) ?? 'you')
   const reacted = mine.map((emoji) => (
     <button
       key={emoji}
@@ -688,8 +688,8 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
                 {origin.role === 'user' ? (
                   <strong>You</strong>
                 ) : (
-                  origin.rink && (
-                    <strong>{rinkNameById(origin.rink, state.rinks) ?? displayName}</strong>
+                  origin.slug && (
+                    <strong>{slugNameById(origin.slug, state.slugs) ?? displayName}</strong>
                   )
                 )}{' '}
                 From {state.chats.find((c) => c.id === origin.chat)?.title}
@@ -704,7 +704,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
           ) : m.role === 'event' ? (
             <span className="rk-muted">From a conversation</span>
           ) : (
-            <Author rink={rink} />
+            <Author slug={slug} />
           )}
           {correction && (
             <button
@@ -900,9 +900,9 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
                     at: value,
                     zone: deviceZone(),
                     note: note.trim() || undefined,
-                    rink: responder || undefined,
+                    slug: responder || undefined,
                   })
-                  const name = rinkNameById(responder, state.rinks) ?? displayName
+                  const name = slugNameById(responder, state.slugs) ?? displayName
                   toast(name + ' will follow up ' + when(value))
                 })
               }}
@@ -920,7 +920,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
                     onChange={setResponder}
                     options={chat.members.map((id) => ({
                       value: id,
-                      label: rinkNameById(id, state.rinks) ?? id,
+                      label: slugNameById(id, state.slugs) ?? id,
                     }))}
                   />
                 </div>
@@ -949,7 +949,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
                     <li key={memory.id}>
                       <span>
                         <span>{memory.body}</span>
-                        <small className="rk-muted">{rinkNameById(memory.rink, state.rinks)}</small>
+                        <small className="rk-muted">{slugNameById(memory.slug, state.slugs)}</small>
                       </span>
                       <Button
                         size="small"
@@ -965,7 +965,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
                             await refresh()
                             if (remembered.length === 1) {
                               show(undefined)
-                              const name = rinkNameById(memory.rink, state.rinks)
+                              const name = slugNameById(memory.slug, state.slugs)
                               toast(name ? 'Forgotten from ' + name + '’s memory' : 'Forgotten')
                             }
                           } catch (e) {
@@ -1026,7 +1026,7 @@ export function Entry({ chat, message: m, port, openThread }: Props) {
                 void mutate(async () => {
                   if (dialog === 'branch') return fork('branch')
                   if (dialog === 'remember') {
-                    await post('memories', { rink: rink.id, source: m.id, body: value })
+                    await post('memories', { slug: slug.id, source: m.id, body: value })
                     toast('Saved to ' + displayName + '’s memory')
                   } else await revise()
                 })

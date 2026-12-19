@@ -4,35 +4,35 @@ import { Disclosure, Select } from '../ghoul/index.ts'
 import { SearchPicker } from '../settings/SearchPicker.tsx'
 import { ProfileNotice } from './Feedback.tsx'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
-import { mindFiles, type Rink } from '../../../packages/contracts/index.ts'
+import { mindFiles, type Slug } from '../../../packages/contracts/index.ts'
 import { api, describe, useApp } from '../client.ts'
 import { formatStamp, machineGrant, type RunDetail } from './types.ts'
 
 import { instructions } from '../../../packages/contracts/instructions.ts'
 
 export type ContextViewProps = {
-  rink: Rink
+  slug: Slug
 }
 
-export function ContextView({ rink }: ContextViewProps) {
+export function ContextView({ slug }: ContextViewProps) {
   const app = useApp()
   const baseId = useId()
 
-  const rinkChats = useMemo(
-    () => app.state.chats.filter((c) => c.members.includes(rink.id)),
-    [app.state.chats, rink.id],
+  const slugChats = useMemo(
+    () => app.state.chats.filter((c) => c.members.includes(slug.id)),
+    [app.state.chats, slug.id],
   )
   const defaultChat = useMemo(() => {
-    if (app.active && app.active.members.includes(rink.id)) return app.active
-    return rinkChats.find((c) => c.kind === 'main') ?? rinkChats[0] ?? app.active
-  }, [app.active, rink.id, rinkChats])
+    if (app.active && app.active.members.includes(slug.id)) return app.active
+    return slugChats.find((c) => c.kind === 'main') ?? slugChats[0] ?? app.active
+  }, [app.active, slug.id, slugChats])
 
-  const rinkRuns = useMemo(
+  const slugRuns = useMemo(
     () =>
       app.state.runs
-        .filter((r) => r.rink === rink.id)
+        .filter((r) => r.slug === slug.id)
         .sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime()),
-    [app.state.runs, rink.id],
+    [app.state.runs, slug.id],
   )
 
   const [source, setSource] = useState<'live' | string>('live')
@@ -51,7 +51,7 @@ export function ContextView({ rink }: ContextViewProps) {
     setChatId(defaultChat?.id ?? '')
     setRunDetail(null)
     setRunError(null)
-  }, [rink.id, defaultChat?.id])
+  }, [slug.id, defaultChat?.id])
 
   useEffect(() => {
     if (source === 'live') {
@@ -81,59 +81,59 @@ export function ContextView({ rink }: ContextViewProps) {
   }, [source])
 
   const selectedChat = useMemo(
-    () => rinkChats.find((c) => c.id === chatId) ?? defaultChat,
-    [rinkChats, chatId, defaultChat],
+    () => slugChats.find((c) => c.id === chatId) ?? defaultChat,
+    [slugChats, chatId, defaultChat],
   )
   const chatKind = selectedChat ? conversationKind(selectedChat) : 'main'
 
-  const prompt = useMemo(() => instructions(rink), [rink])
+  const prompt = useMemo(() => instructions(slug), [slug])
 
   const modelOption = useMemo(
-    () => app.models.find((m) => m.id === rink.model) ?? null,
-    [app.models, rink.model],
+    () => app.models.find((m) => m.id === slug.model) ?? null,
+    [app.models, slug.model],
   )
 
   const skills = useMemo(
     () =>
-      Object.keys(rink.mind)
+      Object.keys(slug.mind)
         .filter((k) => k.startsWith('skills/'))
         .sort(),
-    [rink.mind],
+    [slug.mind],
   )
 
   const memoryInfo = useMemo(() => {
     const localOnly = chatKind !== 'main' && chatKind !== 'chat'
-    const own = app.state.memories.filter((m) => m.rink === rink.id).length
+    const own = app.state.memories.filter((m) => m.slug === slug.id).length
     return { localOnly, own }
-  }, [chatKind, app.state.memories, rink.id])
+  }, [chatKind, app.state.memories, slug.id])
 
   const grantedConnections = useMemo(
-    () => app.state.connections.filter((c) => Boolean(c.grants[rink.id])),
-    [app.state.connections, rink.id],
+    () => app.state.connections.filter((c) => Boolean(c.grants[slug.id])),
+    [app.state.connections, slug.id],
   )
   const computers = useMemo(
     () =>
       app.state.computers.filter(
         (c) =>
-          (c.owner === rink.id || c.members.includes(rink.id)) && c.location !== 'unconfigured',
+          (c.owner === slug.id || c.members.includes(slug.id)) && c.location !== 'unconfigured',
       ),
-    [app.state.computers, rink.id],
+    [app.state.computers, slug.id],
   )
   const machines = useMemo(
-    () => app.state.machines.filter((m) => Boolean(m.grants[rink.id])),
-    [app.state.machines, rink.id],
+    () => app.state.machines.filter((m) => Boolean(m.grants[slug.id])),
+    [app.state.machines, slug.id],
   )
 
   const activeWork = useMemo(
     () =>
       app.state.runs.filter(
         (r) =>
-          r.rink === rink.id &&
+          r.slug === slug.id &&
           (!selectedChat || r.chat === selectedChat.id) &&
           (r.kind === 'helper' || r.kind === 'routine') &&
           ['running', 'waiting', 'queued', 'paused'].includes(r.state),
       ),
-    [app.state.runs, rink.id, selectedChat],
+    [app.state.runs, slug.id, selectedChat],
   )
 
   const recordedContext = runDetail?.context[selectedContextIdx] ?? null
@@ -150,7 +150,7 @@ export function ContextView({ rink }: ContextViewProps) {
             onChange={setSource}
             options={[
               { value: 'live', label: 'Current effective context (live)' },
-              ...rinkRuns.map((run) => ({
+              ...slugRuns.map((run) => ({
                 value: run.id,
                 label: 'Run · ' + run.title,
                 detail: run.state + ', ' + formatStamp(run.created),
@@ -164,12 +164,12 @@ export function ContextView({ rink }: ContextViewProps) {
         <div className="rk-pr-scroll">
           {/* Preview scope controls */}
           <div className="rk-pr-inline">
-            {rinkChats.length > 0 && (
+            {slugChats.length > 0 && (
               <SearchPicker
                 label="Conversation scope"
                 value={selectedChat?.id ?? ''}
                 onChange={setChatId}
-                options={rinkChats.map((c) => ({
+                options={slugChats.map((c) => ({
                   value: c.id,
                   label: c.title,
                   detail: conversationKind(c),
@@ -182,20 +182,20 @@ export function ContextView({ rink }: ContextViewProps) {
           <section className="rk-pr-section">
             <h3 className="rk-pr-section-title">Model & policy</h3>
             <Fact label="Model" mono>
-              {rink.model}
+              {slug.model}
               {modelOption
                 ? ` (${Math.round(modelOption.contextWindow / 1000).toLocaleString()}k window)`
                 : ''}
             </Fact>
-            <Fact label="Effort">{rink.effort ?? 'Default'}</Fact>
-            {rink.auto_models.length > 0 && (
+            <Fact label="Effort">{slug.effort ?? 'Default'}</Fact>
+            {slug.auto_models.length > 0 && (
               <Fact label="Automatic choice" mono>
-                {rink.auto_models.join(', ')}
+                {slug.auto_models.join(', ')}
               </Fact>
             )}
-            {rink.fallbacks.length > 0 && (
+            {slug.fallbacks.length > 0 && (
               <Fact label="Fallbacks" mono>
-                {rink.fallbacks.join(' → ')}
+                {slug.fallbacks.join(' → ')}
               </Fact>
             )}
             <Fact label="Prompt size">
@@ -211,7 +211,7 @@ export function ContextView({ rink }: ContextViewProps) {
             </div>
             <div>
               {mindFiles.map((file) => {
-                const body = rink.mind[file] ?? ''
+                const body = slug.mind[file] ?? ''
                 const status = body.trim()
                   ? `Included · ${body.length.toLocaleString()} chars`
                   : 'Empty'
@@ -253,7 +253,7 @@ export function ContextView({ rink }: ContextViewProps) {
               {computers.length + machines.length > 0
                 ? [
                     ...computers.map((c) => `${computerName(c, app.state)} (${c.state})`),
-                    ...machines.map((m) => machineGrant(m, rink.id)),
+                    ...machines.map((m) => machineGrant(m, slug.id)),
                   ].join(', ')
                 : 'None configured'}
             </Fact>

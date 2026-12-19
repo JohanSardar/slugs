@@ -8,7 +8,7 @@ export const mindFiles = [
   'HEARTBEAT.md',
 ] as const
 export type Mind = Record<string, string>
-export type Rink = {
+export type Slug = {
   personal_access?: boolean
   id: string
   name: string
@@ -41,7 +41,7 @@ export type LibraryFile = Ref & {
   bytes: number
   created: string
   chat: string
-  rink: string
+  slug: string
   run: string | null
   revision: number | null
   pinned: boolean
@@ -57,14 +57,14 @@ export type Citation = (
   icon?: 'file' | 'quote' | 'link' | 'place' | 'image' | 'code' | 'calendar'
   note?: string
 }
-export type Mention = { type: 'mention'; rink: string; at: number; label: string }
+export type Mention = { type: 'mention'; slug: string; at: number; label: string }
 export type Part = Citation | Card | Mention
 export type Choice = { part: number; option: number }
 export type Message = {
   author_name?: string | null
   id: string
   chat: string
-  rink: string | null
+  slug: string | null
   role: 'user' | 'assistant' | 'event'
   body: string
   parts: Part[]
@@ -89,7 +89,7 @@ export type Lookup = {
 export type Run = {
   id: string
   chat: string
-  rink: string
+  slug: string
   parent: string | null
   root: string
   origin: string | null
@@ -119,7 +119,7 @@ export type Run = {
 }
 export type Rule = {
   id: string
-  rink: string
+  slug: string
   chat: string
   title: string
   instruction: string
@@ -158,7 +158,7 @@ export type Decision = {
 }
 export type Memory = {
   id: string
-  rink: string
+  slug: string
   body: string
   source: string | null
   created: string
@@ -231,7 +231,7 @@ export type Device = { id: string; name: string; created: string }
 export type InstanceState = {
   cursor: string
   device: string
-  rinks: Rink[]
+  slugs: Slug[]
   chats: Chat[]
   messages: Message[]
   runs: Run[]

@@ -468,17 +468,17 @@ export const fieldSurfaces: Linter.Config[] = [
   {
     files: ['apps/web/**/*.css'],
     languageOptions: { parser: stylesheet },
-    plugins: { rinkie: plugin },
+    plugins: { slugs: plugin },
     rules: {
-      'rinkie/no-white-fields': 'error',
-      'rinkie/no-underline-tabs': 'error',
-      'rinkie/no-bottom-focus-bar': 'error',
-      'rinkie/no-raw-motion': 'error',
+      'slugs/no-white-fields': 'error',
+      'slugs/no-underline-tabs': 'error',
+      'slugs/no-bottom-focus-bar': 'error',
+      'slugs/no-raw-motion': 'error',
     },
   },
   // motion.css defines the tokens, and mark.css draws the Slug's face to its own clock.
   {
     files: ['apps/web/motion.css', 'apps/web/mark.css'],
-    rules: { 'rinkie/no-raw-motion': 'off' },
+    rules: { 'slugs/no-raw-motion': 'off' },
   },
 ]

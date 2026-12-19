@@ -8,7 +8,7 @@ export type LaunchState = {
 }
 export type AlertOptions = {
   preview: boolean
-  rinks: string[] | null
+  slugs: string[] | null
   quiet: { start: string; end: string } | null
 }
 export type AlertPermission =

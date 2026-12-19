@@ -11,7 +11,19 @@ import type {
   WallpaperRef,
 } from './types.ts'
 
-export const STORAGE_KEY = 'rinkie.appearance.v1'
+export const STORAGE_KEY = 'slugs.appearance.v1'
+
+// Rinkie is the former name. Move this browser's saved settings to the new key prefix once.
+const formerPrefix = 'rinkie.'
+try {
+  for (const key of Object.keys(localStorage))
+    if (key.startsWith(formerPrefix)) {
+      localStorage.setItem('slugs.' + key.slice(formerPrefix.length), localStorage.getItem(key)!)
+      localStorage.removeItem(key)
+    }
+} catch {
+  // Storage is unavailable in this window.
+}
 
 const PRESETS = new Set<PresetId>(['apricot', 'graphite', 'alpine'])
 const MODES = new Set<ColorMode>(['auto', 'light', 'dark', 'system'])

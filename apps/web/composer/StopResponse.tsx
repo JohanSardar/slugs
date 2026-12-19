@@ -4,7 +4,7 @@ import type { Run } from '../../../packages/contracts/index.ts'
 import { describe, post, useApp } from '../client.ts'
 import { fileInfo } from '../editor.ts'
 import { progress, running } from '../instance.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { Mark } from '../Mark.tsx'
 
 /** The button and keyboard shortcut both act in the focused conversation. */
@@ -42,13 +42,13 @@ export function useStopResponse(chat: string | undefined, focus: () => void) {
       {choices.map((choice) => {
         // Keep targets in place even when they finish while the dialog is open.
         const run = state.runs.find((r) => r.id === choice.id)
-        const rink = !choice.routing && state.rinks.find((r) => r.id === choice.rink)
-        const name = rink ? rinkName(rink, state.rinks) : choice.title
+        const slug = !choice.routing && state.slugs.find((r) => r.id === choice.slug)
+        const name = slug ? slugName(slug, state.slugs) : choice.title
         const changed = run && (run.revision !== choice.revision || run.routing !== choice.routing)
         const label = shared ? '' : request(choice)
         return (
           <div key={choice.id} className="rk-stop-response">
-            {shared && rink && <Mark rink={rink} size={22} decorative />}
+            {shared && slug && <Mark slug={slug} size={22} decorative />}
             <div>
               <strong>{name}</strong>
               <span className="rk-muted">

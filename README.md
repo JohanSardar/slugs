@@ -9,7 +9,7 @@ Slugs is a personal assistant you run yourself. You talk with a Slug in chat. It
 You need Node 24.12 or newer.
 
 ```sh
-git clone https://github.com/JohanSardar/slugs rinkie && cd rinkie
+git clone https://github.com/JohanSardar/slugs && cd slugs
 npm ci
 npm start
 ```

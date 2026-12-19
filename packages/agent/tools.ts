@@ -8,7 +8,7 @@ import { remote, remoteAction } from '../tools/remote.ts'
 import { macArgs, prepareMac } from '../tools/mac.ts'
 import { z } from 'zod'
 import { type DB, Problem } from '../db/index.ts'
-import type { Chat, ModelOption, Rink, Rule } from '../contracts/index.ts'
+import type { Chat, ModelOption, Slug, Rule } from '../contracts/index.ts'
 import { readFileVersion, saveFile } from '../library/index.ts'
 import { saveRule } from '../routines/index.ts'
 import { inspect } from '../tools/connections.ts'
@@ -24,7 +24,7 @@ const text = z.string().min(1)
 export function makeTools(
   db: DB,
   j: Job,
-  rink: Rink,
+  slug: Slug,
   chat: Chat,
   available: {
     zone: string
@@ -40,9 +40,9 @@ export function makeTools(
   const { tools, add } = registry(db, j)
   const local = chat.temporary || (chat.kind !== 'main' && chat.kind !== 'chat')
   const delegated = j.kind === 'helper'
-  const scope = { chat: j.chat, rink: j.rink }
+  const scope = { chat: j.chat, slug: j.slug }
   const canSchedule = !local && (j.kind === 'chat' || j.kind === 'routine')
-  registerFind(add, j, rink, local, memoryRoom, canSchedule ? modelOptions : undefined)
+  registerFind(add, j, slug, local, memoryRoom, canSchedule ? modelOptions : undefined)
   add(
     'read_file',
     'Open a Library version as text or an image. Use the file ID and version from find. If missing, look it up again.',
@@ -74,7 +74,7 @@ export function makeTools(
     },
   )
   registerWeb(add)
-  registerWorkspace(add, j.rink, local ? j.chat : undefined)
+  registerWorkspace(add, j.slug, local ? j.chat : undefined)
   add(
     'save_file',
     'Save UTF-8 text to the Library. Slugs attaches it automatically. Supply base only to revise that exact version. For a Page, save self-contained .html. Preview supports inline CSS, SVG, native controls (:has, :checked), Ghoul variables (--gh-ink, --gh-bg, --gh-surface, --gh-muted, --gh-edge, --gh-accent) with fallbacks and label.gh-switch around a checkbox. No scripts, links, network or submissions in Preview.',
@@ -119,9 +119,9 @@ export function makeTools(
           kind: 'helper',
           title: v.title,
           input: v.brief,
-          model: rink.helper_model,
+          model: slug.helper_model,
           payload: {
-            delegatedBy: j.rink,
+            delegatedBy: j.slug,
             fork: v.fork,
             refs: v.messages,
           },
@@ -179,9 +179,9 @@ export function makeTools(
       async (tx, v) => {
         const revision = available.work.find((job) => job.id === v.run)?.revision
         const job = await tx.one(
-          `select kind from runs where id=$1 and chat=$2 and rink=$3 and
+          `select kind from runs where id=$1 and chat=$2 and slug=$3 and
              (kind in ('helper','routine') or (kind='chat' and $4 and parent is null and origin is not null))`,
-          [v.run, j.chat, j.rink, revision !== undefined],
+          [v.run, j.chat, j.slug, revision !== undefined],
         )
         await redirect(tx, v.run, v.action, {
           instruction: v.instruction,
@@ -215,7 +215,7 @@ export function makeTools(
     )
     if (!local) {
       registerMemory(add, j)
-      registerTeach(add, j, rink, chat)
+      registerTeach(add, j, slug, chat)
       add(
         'schedule',
         'Save an authorized cron, one-time or event schedule in its IANA zone (defaults to saved zone or current zone). Use one recurring or event schedule with the requested dates. Omit unchanged dates and overrides. Use null to clear. If asked only to watch, schedule without checking now. Respect alert conditions in the setup reply too.',
@@ -255,13 +255,13 @@ export function makeTools(
         async (tx, v) => {
           const old = v.id
             ? await tx.one<Pick<Rule, 'zone' | 'model' | 'effort'>>(
-                'select zone,model,effort from routines where id=$1 and chat=$2 and rink=$3 for update',
-                [v.id, j.chat, j.rink],
+                'select zone,model,effort from routines where id=$1 and chat=$2 and slug=$3 for update',
+                [v.id, j.chat, j.slug],
               )
             : undefined
           // An offline provider must not prevent unrelated edits to a saved routine.
           if ((v.model && v.model !== old?.model) || (v.effort && v.effort !== old?.effort)) {
-            const key = (v.model === undefined ? old?.model : v.model) ?? rink.model
+            const key = (v.model === undefined ? old?.model : v.model) ?? slug.model
             const choice = (await modelOptions()).find((m) => m.id === key)
             if (!choice)
               throw new Problem('Model unavailable. Check the exact ID with find in models.')

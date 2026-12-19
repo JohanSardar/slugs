@@ -1,6 +1,6 @@
 import { computerName } from '../computers/name.ts'
 import { activityPlace, useReadingPlace } from '../activity/place.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { IconButton, Switch } from '@ghoul/ui'
 import {
@@ -17,7 +17,7 @@ import {
   Plus,
   Square,
 } from 'lucide-react'
-import type { Computer, Rink, Rule } from '../../../packages/contracts/index.ts'
+import type { Computer, Slug, Rule } from '../../../packages/contracts/index.ts'
 import { Activity } from '../activity/index.tsx'
 import { focusNext, useRefocus } from '../activity/shared.tsx'
 import { describe, useApp, WorkspaceContext } from '../client.ts'
@@ -27,7 +27,7 @@ import { liveLine, LiveText, WorkIcon } from '../Runs.tsx'
 import { RoutineForm } from './RoutineForm.tsx'
 import { setRoutineEnabled, useRoutineSchedule } from './routines.ts'
 
-function ComputerCard({ computer, rink }: { computer?: Computer; rink: Rink }) {
+function ComputerCard({ computer, slug }: { computer?: Computer; slug: Slug }) {
   const app = useApp()
   const setup = !computer || computer.location === 'unconfigured'
   const status = setup
@@ -40,14 +40,14 @@ function ComputerCard({ computer, rink }: { computer?: Computer; rink: Rink }) {
   return (
     <button
       type="button"
-      className="rk-rink-row rk-rink-computer"
-      onClick={() => app.open('computers', computer?.id ?? 'rink:' + rink.id)}
+      className="rk-slug-row rk-slug-computer"
+      onClick={() => app.open('computers', computer?.id ?? 'slug:' + slug.id)}
     >
       <Monitor size={17} aria-hidden />
       <span>
         {computer
           ? computerName(computer, app.state)
-          : rinkName(rink, app.state.rinks) + '’s Computer'}
+          : slugName(slug, app.state.slugs) + '’s Computer'}
       </span>
       {status && <small>{status}</small>}
       <ChevronRight size={16} aria-hidden />
@@ -73,8 +73,8 @@ function HubRoutine({ rule, edit }: { rule: Rule; edit: () => void }) {
     }
   }
   return (
-    <div className="rk-rink-routine">
-      <button type="button" className="rk-rink-row" onClick={edit}>
+    <div className="rk-slug-routine">
+      <button type="button" className="rk-slug-row" onClick={edit}>
         <Clock3 size={17} aria-hidden />
         <span>
           {rule.title}
@@ -94,7 +94,7 @@ function HubRoutine({ rule, edit }: { rule: Rule; edit: () => void }) {
 }
 
 // Keep the shared Activity controls and their links inside the individual inspector.
-function WorkDetails({ rink, id }: { rink: string; id?: string }) {
+function WorkDetails({ slug, id }: { slug: string; id?: string }) {
   const app = useApp()
   return (
     <WorkspaceContext.Provider
@@ -104,17 +104,17 @@ function WorkDetails({ rink, id }: { rink: string; id?: string }) {
           if (view === 'library') {
             const file = app.state.files.find((f) => f.file + ':' + f.version === target)
             return app.open(
-              'rink',
-              (file?.rink ?? rink) + '/library' + (target ? '/' + target : ''),
+              'slug',
+              (file?.slug ?? slug) + '/library' + (target ? '/' + target : ''),
             )
           }
           if (view !== 'activity') return app.open(view, target, setupDecision)
-          const owner = app.state.runs.find((r) => r.id === target)?.rink ?? rink
-          app.open('rink', owner + '/activity' + (target ? '/' + target : ''))
+          const owner = app.state.runs.find((r) => r.id === target)?.slug ?? slug
+          app.open('slug', owner + '/activity' + (target ? '/' + target : ''))
         },
       }}
     >
-      <Activity rink={rink} id={id} />
+      <Activity slug={slug} id={id} />
     </WorkspaceContext.Provider>
   )
 }
@@ -130,12 +130,12 @@ if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) sessionSince.clear()
   })
-function AwaySummary({ rink }: { rink: Rink }) {
+function AwaySummary({ slug }: { slug: Slug }) {
   const app = useApp()
-  const key = 'rinkie.activitySeen.' + rink.id
+  const key = 'slugs.activitySeen.' + slug.id
   const [since] = useState(() => {
-    if (!sessionSince.has(rink.id)) sessionSince.set(rink.id, readLocal<string | null>(key, null))
-    return sessionSince.get(rink.id) ?? null
+    if (!sessionSince.has(slug.id)) sessionSince.set(slug.id, readLocal<string | null>(key, null))
+    return sessionSince.get(slug.id) ?? null
   })
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -153,30 +153,30 @@ function AwaySummary({ rink }: { rink: Rink }) {
   }, [key])
   if (!since) return null
   const after = (at: string) => Date.parse(at) > Date.parse(since)
-  const go = (view: string) => app.open('rink', rink.id + '/' + view)
+  const go = (view: string) => app.open('slug', slug.id + '/' + view)
   const finished = app.state.runs.filter(
-    (r) => r.rink === rink.id && !r.parent && !running(r) && after(r.updated),
+    (r) => r.slug === slug.id && !r.parent && !running(r) && after(r.updated),
   )
   const asked = app.state.decisions.filter(
     (d) =>
       !d.resolved &&
       after(d.created) &&
-      app.state.runs.some((r) => r.id === d.run && r.rink === rink.id),
+      app.state.runs.some((r) => r.id === d.run && r.slug === slug.id),
   )
   const files = [
     ...new Map(
-      app.state.files.filter((f) => f.rink === rink.id && after(f.created)).map((f) => [f.file, f]),
+      app.state.files.filter((f) => f.slug === slug.id && after(f.created)).map((f) => [f.file, f]),
     ).values(),
   ]
-  const remembered = app.state.memories.filter((m) => m.rink === rink.id && after(m.created))
+  const remembered = app.state.memories.filter((m) => m.slug === slug.id && after(m.created))
   const count = finished.length + asked.length + files.length + remembered.length
   const label = 'Since ' + when(since)
   if (!count) return null
   return (
-    <div className="rk-rink-away">
+    <div className="rk-slug-away">
       <button
         type="button"
-        className="rk-rink-row"
+        className="rk-slug-row"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -185,12 +185,12 @@ function AwaySummary({ rink }: { rink: Rink }) {
         <small>{count}</small>
         <ChevronRight size={13} aria-hidden />
       </button>
-      {open && <p className="rk-rink-away-since">{label}</p>}
+      {open && <p className="rk-slug-away-since">{label}</p>}
       {open && (
         <ul aria-label={'Changes while away, ' + label.toLowerCase()}>
           {asked.map((d) => (
             <li key={d.id}>
-              <button type="button" className="rk-rink-row" onClick={() => app.open('needs')}>
+              <button type="button" className="rk-slug-row" onClick={() => app.open('needs')}>
                 <CircleHelp size={15} aria-hidden />
                 <span>{d.question}</span>
                 <small>Needs you</small>
@@ -199,7 +199,7 @@ function AwaySummary({ rink }: { rink: Rink }) {
           ))}
           {finished.map((r) => (
             <li key={r.id}>
-              <button type="button" className="rk-rink-row" onClick={() => go('activity/' + r.id)}>
+              <button type="button" className="rk-slug-row" onClick={() => go('activity/' + r.id)}>
                 {r.state === 'failed' ? (
                   <CircleAlert size={15} aria-hidden />
                 ) : r.state === 'done' ? (
@@ -217,7 +217,7 @@ function AwaySummary({ rink }: { rink: Rink }) {
           ))}
           {files.map((f) => (
             <li key={f.file}>
-              <button type="button" className="rk-rink-row" onClick={() => go('library/' + f.file)}>
+              <button type="button" className="rk-slug-row" onClick={() => go('library/' + f.file)}>
                 <FolderOpen size={15} aria-hidden />
                 <span>{f.name}</span>
                 <small>Saved</small>
@@ -226,7 +226,7 @@ function AwaySummary({ rink }: { rink: Rink }) {
           ))}
           {remembered.map((m) => (
             <li key={m.id}>
-              <button type="button" className="rk-rink-row" onClick={() => go('settings/memory')}>
+              <button type="button" className="rk-slug-row" onClick={() => go('settings/memory')}>
                 <Brain size={15} aria-hidden />
                 <span>{m.body}</span>
                 <small>Remembered</small>
@@ -239,23 +239,23 @@ function AwaySummary({ rink }: { rink: Rink }) {
   )
 }
 
-export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: string }) {
+export function ActivityOverview({ slug, selected }: { slug: Slug; selected?: string }) {
   const app = useApp()
-  const place = activityPlace(app.state.device, rink.id)
+  const place = activityPlace(app.state.device, slug.id)
   const [show, select] = useState(place.open && !selected ? 'all' : 'overview')
-  const reading = useReadingPlace(app.state.device + '/' + rink.id + '/' + (selected ?? show))
+  const reading = useReadingPlace(app.state.device + '/' + slug.id + '/' + (selected ?? show))
   function setShow(value: 'overview' | 'all') {
     place.open = value === 'all'
     select(value)
   }
-  const runs = app.state.runs.filter((r) => r.rink === rink.id)
+  const runs = app.state.runs.filter((r) => r.slug === slug.id)
   const current = runs.filter(running)
   const [editing, edit] = useState<Rule | 'new'>()
-  const routines = app.state.routines.filter((r) => r.rink === rink.id)
+  const routines = app.state.routines.filter((r) => r.slug === slug.id)
   const computers = app.state.computers.filter(
-    (c) => c.owner === rink.id || c.members.includes(rink.id),
+    (c) => c.owner === slug.id || c.members.includes(slug.id),
   )
-  const go = (view: string) => app.open('rink', rink.id + '/' + view)
+  const go = (view: string) => app.open('slug', slug.id + '/' + view)
   useRefocus()
   const search = useRef<HTMLButtonElement>(null)
   const returning = useRef(false)
@@ -267,10 +267,10 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
 
   if (show !== 'overview' || selected) {
     return (
-      <div ref={reading} className="rk-rink-overview">
+      <div ref={reading} className="rk-slug-overview">
         {show === 'all' && (
           <button
-            className="rk-rink-back"
+            className="rk-slug-back"
             type="button"
             onClick={() => {
               returning.current = true
@@ -280,13 +280,13 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
             <ArrowLeft size={14} aria-hidden /> Activity
           </button>
         )}
-        <WorkDetails rink={rink.id} id={show === 'all' ? undefined : selected} />
+        <WorkDetails slug={slug.id} id={show === 'all' ? undefined : selected} />
       </div>
     )
   }
 
   return (
-    <div ref={reading} className="rk-rink-overview">
+    <div ref={reading} className="rk-slug-overview">
       <h3>
         Current work
         {runs.some((r) => !running(r)) && (
@@ -298,7 +298,7 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
             label="Search activity history"
             title="Search activity history"
             onClick={() => {
-              focusNext('.rk-rink-back')
+              focusNext('.rk-slug-back')
               setShow('all')
             }}
           >
@@ -306,7 +306,7 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
           </IconButton>
         )}
       </h3>
-      {current.length === 0 && <p className="rk-rink-empty">Ready when you are.</p>}
+      {current.length === 0 && <p className="rk-slug-empty">Ready when you are.</p>}
       {current.map((run) => {
         const status = run.state
         const title =
@@ -315,9 +315,9 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
             : run.title
         const line = liveLine(run, app.state)
         return (
-          <div key={run.id} className="rk-rink-job">
+          <div key={run.id} className="rk-slug-job">
             <button
-              className="rk-rink-step"
+              className="rk-slug-step"
               type="button"
               data-run={run.id}
               onClick={() => go('activity/' + run.id)}
@@ -345,10 +345,10 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
       {computers.length > 1 && <h3>Computers</h3>}
       {computers.length ? (
         computers.map((computer) => (
-          <ComputerCard key={computer.id} computer={computer} rink={rink} />
+          <ComputerCard key={computer.id} computer={computer} slug={slug} />
         ))
       ) : (
-        <ComputerCard rink={rink} />
+        <ComputerCard slug={slug} />
       )}
       <h3>
         <button type="button" onClick={() => go('routines')}>
@@ -363,12 +363,12 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
       ))}
       {editing && (
         <RoutineForm
-          rink={rink}
+          slug={slug}
           rule={editing === 'new' ? undefined : editing}
           close={() => edit(undefined)}
         />
       )}
-      <AwaySummary rink={rink} />
+      <AwaySummary slug={slug} />
     </div>
   )
 }

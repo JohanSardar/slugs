@@ -34,18 +34,18 @@ export function fileFromBase64(name: string, base64: string, type = 'application
 
 export type Attach = (file: File, text?: string) => Promise<void>
 
-type Transfer = { id: string; file: File; text?: string; chat: string; rink: string; title: string }
+type Transfer = { id: string; file: File; text?: string; chat: string; slug: string; title: string }
 type Retry = Transfer & { error?: string }
 
 export function useAttach() {
-  const { active, rink, attach, refresh, toast } = useApp()
+  const { active, slug, attach, refresh, toast } = useApp()
   const [failed, setFailed] = useState<Retry[]>([])
   const dismiss = (item: Transfer) => setFailed((list) => list.filter((f) => f.id !== item.id))
   async function send(item: Transfer) {
-    const { file, id, chat, rink, text } = item
+    const { file, id, chat, slug, text } = item
     let ref
     try {
-      ref = await upload(file, chat, rink, { upload: id })
+      ref = await upload(file, chat, slug, { upload: id })
     } catch (cause) {
       const error = cause instanceof TypeError ? 'Upload not confirmed.' : describe(cause)
       setFailed((list) => [...list.filter((f) => f.id !== id), { ...item, error }])
@@ -62,7 +62,7 @@ export function useAttach() {
       text,
       id: crypto.randomUUID(),
       chat: active.id,
-      rink: rink.id,
+      slug: slug.id,
       title: active.title,
     })
   function retry(item: Retry) {

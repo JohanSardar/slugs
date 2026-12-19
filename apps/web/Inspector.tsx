@@ -12,7 +12,7 @@ import { SearchField } from './SearchField.tsx'
 import { SettingsPage, settingsSections } from './settings/index.tsx'
 
 import { Library } from './library/index.tsx'
-import { RinkInspector } from './RinkInspector.tsx'
+import { SlugInspector } from './SlugInspector.tsx'
 import { profileRoute } from './profile/index.tsx'
 const Computers = lazy(async () => ({ default: (await import('./computers/index.tsx')).Computers }))
 export type Panel = {
@@ -22,7 +22,7 @@ export type Panel = {
   setupDecision?: string
   reading?: boolean
 }
-const profileTabs = new Set<View>(['rink', 'mind', 'setup', 'memory', 'routines', 'context'])
+const profileTabs = new Set<View>(['slug', 'mind', 'setup', 'memory', 'routines', 'context'])
 /**
  * What a panel shows, for keying it. Settings sections and one Slug's profile tabs
  * stay mounted so their navigation glides and only the content changes. Any other
@@ -32,7 +32,7 @@ export const surface = ({ view, id, stamp }: Panel) =>
   settingsSections.includes(view)
     ? 'settings'
     : profileTabs.has(view)
-      ? 'rink:' + (view === 'rink' ? (id ?? '').split('/')[0] : id)
+      ? 'slug:' + (view === 'slug' ? (id ?? '').split('/')[0] : id)
       : stamp
 export const panelLink = (panel: Panel, chat: string) =>
   location.origin +
@@ -97,16 +97,16 @@ export function Inspector({
   /** A control for showing the sidebar, when it is hidden. */
   nav?: ReactNode
 }) {
-  const { active, close, rink, state } = useApp()
+  const { active, close, slug, state } = useApp()
   const { view, id } = panel
   const [title] = views[view]
   const [computer, selectComputer] = useState(id)
   const selected = view === 'computers' && state.computers.find((c) => c.id === computer)
-  const owner = selected && state.rinks.find((r) => r.id === selected.owner)
+  const owner = selected && state.slugs.find((r) => r.id === selected.owner)
   const suffix = selected ? computerSuffix(selected, state) : ''
   const pending =
     panel.setupDecision && state.decisions.find((d) => d.id === panel.setupDecision && !d.resolved)
-  const requesting = pending && state.runs.find((r) => r.id === pending.run)?.rink
+  const requesting = pending && state.runs.find((r) => r.id === pending.run)?.slug
   const ready =
     selected &&
     requesting &&
@@ -120,12 +120,12 @@ export function Inspector({
   }, [ready])
   const [file, selectFile] = useState(id)
   if (profileTabs.has(view)) {
-    const [owner, area, run] = view === 'rink' ? (id ?? '').split('/') : [id, view]
+    const [owner, area, run] = view === 'slug' ? (id ?? '').split('/') : [id, view]
     const { tab, detail } = profileRoute(area, run)
     return (
       <Suspense fallback={<p className="rk-muted">Opening {title}…</p>}>
-        <RinkInspector
-          rink={owner || rink.id}
+        <SlugInspector
+          slug={owner || slug.id}
           tab={tab}
           run={detail}
           expanded={expanded}
@@ -144,7 +144,7 @@ export function Inspector({
     <aside className="rk-inspector" aria-label={title}>
       <div className="rk-bar">
         {nav}
-        {owner && <Mark rink={owner} size={19} decorative />}
+        {owner && <Mark slug={owner} size={19} decorative />}
         {selected ? (
           <strong className="rk-computer-title" title={selected.name + suffix}>
             <span>{selected.name}</span>

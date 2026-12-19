@@ -2,7 +2,7 @@ import { computerName } from '../computers/name.ts'
 import { useId, useMemo, useState } from 'react'
 import { Button, Dialog, Popover, Switch, TextField } from '@ghoul/ui'
 import { Check, Link2 } from 'lucide-react'
-import type { Rink, Rule } from '../../../packages/contracts/index.ts'
+import type { Slug, Rule } from '../../../packages/contracts/index.ts'
 import { describe, post, useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { locations } from '../computers/Settings.tsx'
@@ -153,10 +153,10 @@ function CopyWebhook() {
   )
 }
 
-export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; close: () => void }) {
+export function RoutineForm({ slug, rule, close }: { slug: Slug; rule?: Rule; close: () => void }) {
   const app = useApp()
   const id = useId()
-  const chats = app.state.chats.filter((c) => c.members.includes(rink.id))
+  const chats = app.state.chats.filter((c) => c.members.includes(slug.id))
   const main = chats.find((c) => c.kind === 'main') ?? chats[0]
   const [base, setBase] = useState(rule)
   const [initial, setInitial] = useState(() => open(rule, main?.id ?? ''))
@@ -179,8 +179,8 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
       .map((value) => ({ value, label: timeZoneLabel(value) }))
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [draft.zone])
-  const computers = app.state.computers.filter((c) => canUseComputer(c, rink.id))
-  const chosen = draft.model ?? rink.model
+  const computers = app.state.computers.filter((c) => canUseComputer(c, slug.id))
+  const chosen = draft.model ?? slug.model
   const model = app.models.find((m) => m.id === chosen)
   const efforts = model?.efforts ?? []
   const recurring = draft.cron !== null || draft.kind !== 'once'
@@ -200,7 +200,7 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
     try {
       await post('routines', {
         ...(base ? { id: base.id, version: base.version } : {}),
-        rink: rink.id,
+        slug: slug.id,
         title,
         chat: draft.chat,
         instruction: draft.instruction.trim(),
@@ -241,7 +241,7 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
         }}
       >
         <p>
-          {rink.name} runs a prompt at a time, once, on an interval or when a webhook is called.
+          {slug.name} runs a prompt at a time, once, on an interval or when a webhook is called.
         </p>
         <Field label="Title" id={id + '-title'}>
           <input
@@ -282,7 +282,7 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
             id={id + '-prompt'}
             className="rk-text"
             rows={3}
-            placeholder={'What should ' + rink.name + ' do each time?'}
+            placeholder={'What should ' + slug.name + ' do each time?'}
             value={draft.instruction}
             onChange={(e) => edit({ instruction: e.target.value })}
           />
@@ -314,7 +314,7 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
                   models={app.models}
                   providers={app.providers}
                   selected={draft.model}
-                  empty={rink.name + '’s default · ' + modelName(rink.model, app.models)}
+                  empty={slug.name + '’s default · ' + modelName(slug.model, app.models)}
                   onSelect={(next) => {
                     edit({ model: next || null })
                     done()
@@ -331,10 +331,10 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
                   {
                     value: '',
                     label:
-                      rink.effort && efforts.includes(rink.effort)
-                        ? effortLabel(rink.effort)
+                      slug.effort && efforts.includes(slug.effort)
+                        ? effortLabel(slug.effort)
                         : 'Default reasoning',
-                    detail: rink.effort && efforts.includes(rink.effort) ? 'Default' : undefined,
+                    detail: slug.effort && efforts.includes(slug.effort) ? 'Default' : undefined,
                   },
                   ...(draft.effort && !efforts.includes(draft.effort)
                     ? [
@@ -455,7 +455,7 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
                 value={draft.computer ?? ''}
                 onChange={(computer) => edit({ computer: computer || null })}
                 options={[
-                  { value: '', label: 'Any Computer ' + rink.name + ' can use' },
+                  { value: '', label: 'Any Computer ' + slug.name + ' can use' },
                   ...(draft.computer && !computers.some((c) => c.id === draft.computer)
                     ? [{ value: draft.computer, label: 'Computer unavailable' }]
                     : []),

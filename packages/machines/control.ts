@@ -148,7 +148,7 @@ function run(file: string, args: string[], signal: AbortSignal, input?: string, 
 }
 
 async function capture(args: string[], signal: AbortSignal) {
-  const dir = await mkdtemp(join(tmpdir(), 'rinkie-control-'))
+  const dir = await mkdtemp(join(tmpdir(), 'slugs-control-'))
   try {
     const file = join(dir, 'screen.png')
     const { code } = await run(

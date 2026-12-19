@@ -5,7 +5,7 @@ Any Linux box with Docker Engine 28+ and Compose 2.24+ can run an always-on Inst
 ## Install
 
 ```sh
-git clone https://github.com/JohanSardar/slugs rinkie && cd rinkie
+git clone https://github.com/JohanSardar/slugs && cd slugs
 docker compose up -d --build
 docker compose exec rinkie cat /home/node/.slugs/pairing.txt
 ```
@@ -63,4 +63,4 @@ docker compose stop                        # stop; data stays
 docker compose down -v                     # remove everything, including the data
 ```
 
-To copy the data, run `docker compose stop`, then archive the `rinkie` volume (for example `docker run --rm -v rinkie_rinkie:/d -v "$PWD":/b alpine tar czf /b/rinkie.tgz -C /d .`) and start again. Keep that file private: it holds your database and keys.
+To copy the data, run `docker compose stop`, then archive the `rinkie` volume, named after the folder you cloned into (for example `docker run --rm -v slugs_rinkie:/d -v "$PWD":/b alpine tar czf /b/slugs.tgz -C /d .`) and start again. Keep that file private: it holds your database and keys.

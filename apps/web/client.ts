@@ -5,7 +5,7 @@ import type {
   ModelOption,
   Provider,
   Ref,
-  Rink,
+  Slug,
   Submission,
 } from '../../packages/contracts/index.ts'
 
@@ -53,11 +53,11 @@ export const submitMessage = (message: Submission) =>
 export function upload(
   file: File,
   chat: string,
-  rink: string,
+  slug: string,
   target?: Ref | { upload: string; base?: Ref; folder?: string },
   signal?: AbortSignal,
 ) {
-  const query = new URLSearchParams({ chat, rink })
+  const query = new URLSearchParams({ chat, slug })
   const keyed = target && 'upload' in target
   const base = keyed ? target.base : target
   if (!keyed || !base) query.set('name', file.name)
@@ -78,7 +78,7 @@ export const describe = (cause: unknown) =>
 
 export type View =
   | 'activity'
-  | 'rink'
+  | 'slug'
   | 'library'
   | 'computers'
   | 'connections'
@@ -102,7 +102,7 @@ export type Catalog = { models: ModelOption[]; providers: Provider[] }
 export type Workspace = Catalog & {
   state: InstanceState
   active: Chat
-  rink: Rink
+  slug: Slug
   refresh(): Promise<InstanceState | undefined>
   refreshModels(): Promise<void>
   goChat(id: string, message?: string): void

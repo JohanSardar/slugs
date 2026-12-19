@@ -49,7 +49,7 @@ function PairInstance({ setup }: { setup: LaunchState }) {
               label="Instance address"
               type="url"
               autoComplete="url"
-              placeholder="https://rinkie.example.com"
+              placeholder="https://slugs.example.com"
               list="instances"
               value={address}
               required

@@ -22,7 +22,7 @@ export type Operation = z.infer<typeof operation>
 type Caller =
   | { device: string; controlRevision?: string }
   | {
-      rink: string
+      slug: string
       run: string
       generation: number
       revision: number
@@ -97,11 +97,11 @@ export async function provision(
         throw new Problem('This Computer is already configured.', 409)
       const members = input.members ?? primary?.members ?? []
       const mode = input.mode ?? primary?.mode ?? 'auto'
-      const rinks = new Set([input.owner, ...members])
-      const found = await tx.all('select id from rinks where id=any($1) for key share', [
-        [...rinks],
+      const slugs = new Set([input.owner, ...members])
+      const found = await tx.all('select id from slugs where id=any($1) for key share', [
+        [...slugs],
       ])
-      if (found.length !== rinks.size) throw new Problem('Unknown Computer owner or member.', 404)
+      if (found.length !== slugs.size) throw new Problem('Unknown Computer owner or member.', 404)
 
       try {
         created = await openDocker()
@@ -165,7 +165,7 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
          (select from devices where id=$2 and revoked is null)
        else (c.owner=$3 or $3=any(c.members)) and exists
          (select from runs r join chats h on h.id=r.chat
-          where r.id=$4 and r.rink=$3 and r.rink=any(h.members) and r.state='running'
+          where r.id=$4 and r.slug=$3 and r.slug=any(h.members) and r.state='running'
           and r.generation=$5 and r.revision=$6 and r.lease>clock_timestamp()
           and (r.payload->>'computer' is null or r.payload->>'computer'=c.id)) end allowed,
        exists (select from screen_observations where computer=c.id and run=$4 and revision=$6
@@ -174,7 +174,7 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
     [
       key,
       'device' in by ? by.device : null,
-      job?.rink,
+      job?.slug,
       job?.run,
       job?.generation,
       job?.revision,
@@ -185,7 +185,7 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
   if (!c.allowed) throw new Problem('Computer access is no longer authorized.', 403)
   // A new grant cannot authorize work reviewed under a previous one. On older
   // approvals, only immutable ownership proves continuity.
-  if (job && (job.grant ? c.access_grants[job.rink] !== job.grant : job.rink !== c.owner))
+  if (job && (job.grant ? c.access_grants[job.slug] !== job.grant : job.slug !== c.owner))
     throw new Problem('This Slug’s access to the Computer changed. Review the action again.', 403)
   if (c.location === 'unconfigured' || !c.external)
     throw new Problem('Set up this Computer first.', 409)
@@ -241,7 +241,7 @@ async function state(tx: Tx, key: string, value: 'running' | 'sleeping' | 'disco
 
 // The API and worker can each be holding a viewer or an in-process bridge.
 async function endScreen(tx: Tx, location: string, external: string) {
-  await tx.all("select pg_notify('rinkie',$1)", ['screen:' + location + '/' + external])
+  await tx.all("select pg_notify('slugs',$1)", ['screen:' + location + '/' + external])
 }
 
 type Runtime = { id: string; location: 'docker'; external: string }

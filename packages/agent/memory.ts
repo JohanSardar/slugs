@@ -7,7 +7,7 @@ import type { Job } from './work.ts'
 const memoryIds = z.array(z.string().min(1)).min(1)
 type Row = { id: string; body: string }
 
-async function rows(db: Query, rink: string, query: string, after?: string) {
+async function rows(db: Query, slug: string, query: string, after?: string) {
   if (after && !/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(\.\d+)?[+-]\d\d(:\d\d)?\|[^|]+$/.test(after))
     throw new Problem('Pass after exactly as the next value find returned.')
   const [at, key] = after ? after.split('|') : []
@@ -22,22 +22,22 @@ async function rows(db: Query, rink: string, query: string, after?: string) {
        m.source,
        m.created::text at
      from memories m
-     where m.rink=$1 and strpos(lower(m.body),$2)>0
+     where m.slug=$1 and strpos(lower(m.body),$2)>0
        and ($3::timestamptz is null or (m.created,m.id)>($3::timestamptz,$4::text))
      order by m.created,m.id`,
-    [rink, query.toLowerCase(), at ?? null, key ?? null],
+    [slug, query.toLowerCase(), at ?? null, key ?? null],
   )
 }
 const shape = ({ source, at: _at, ...m }: Awaited<ReturnType<typeof rows>>[number]) => ({
   ...m,
   source: source ?? undefined,
 })
-export const readable = async (db: Query, rink: string) => (await rows(db, rink, '')).map(shape)
+export const readable = async (db: Query, slug: string) => (await rows(db, slug, '')).map(shape)
 
 // As many memories as fit in room (estimated tokens), in saved order. next resumes
 // after the last one, even if memories before it were forgotten in between.
-export async function page(db: Query, rink: string, query: string, room: number, after?: string) {
-  const found = await rows(db, rink, query, after)
+export async function page(db: Query, slug: string, query: string, room: number, after?: string) {
+  const found = await rows(db, slug, query, after)
   const memories = []
   let size = 1
   for (const row of found) {
@@ -54,14 +54,14 @@ export async function page(db: Query, rink: string, query: string, room: number,
 // Lock the named memories so a concurrent change or removal cannot interleave, then confirm each is still this Slug's own.
 async function own(tx: Tx, j: Job, ids: string[]) {
   const unique = [...new Set(ids)]
-  const rows = await tx.all<Row & { rink: string }>(
-    'select id,rink,body from memories where id=any($1) order by id for update',
+  const rows = await tx.all<Row & { slug: string }>(
+    'select id,slug,body from memories where id=any($1) order by id for update',
     [unique],
   )
   for (const key of unique) {
     const row = rows.find((r) => r.id === key)
     if (!row) throw new Problem('Memory ' + key + ' no longer exists. Look it up again with find.')
-    if (row.rink !== j.rink)
+    if (row.slug !== j.slug)
       throw new Problem(
         'Memory ' +
           key +
@@ -71,8 +71,8 @@ async function own(tx: Tx, j: Job, ids: string[]) {
   return rows
 }
 async function remove(tx: Tx, j: Job, rows: { id: string }[]) {
-  await tx.all('delete from memories where id=any($1) and rink=$2', [rows.map((r) => r.id), j.rink])
-  for (const r of rows) tx.emit('memory.removed', j, { rink: j.rink, memory: r.id })
+  await tx.all('delete from memories where id=any($1) and slug=$2', [rows.map((r) => r.id), j.slug])
+  for (const r of rows) tx.emit('memory.removed', j, { slug: j.slug, memory: r.id })
 }
 
 export function registerMemory(add: ReturnType<typeof registry>['add'], j: Job) {
@@ -106,7 +106,7 @@ export function registerMemory(add: ReturnType<typeof registry>['add'], j: Job) 
         const found = await tx.first(
           `select m.id from messages m join chats c on c.id=m.chat where m.id=$1 and not c.temporary
             and (c.id=$2 or (c.kind in ('main','chat') and $3=any(c.members)))`,
-          [source, j.chat, j.rink],
+          [source, j.chat, j.slug],
         )
         if (!found)
           throw new Problem(
@@ -118,13 +118,13 @@ export function registerMemory(add: ReturnType<typeof registry>['add'], j: Job) 
       const replaced = v.replaces ? await own(tx, j, v.replaces) : []
       await remove(tx, j, replaced)
       const key = id()
-      await tx.all('insert into memories(id,rink,source,body) values($1,$2,$3,$4)', [
+      await tx.all('insert into memories(id,slug,source,body) values($1,$2,$3,$4)', [
         key,
-        j.rink,
+        j.slug,
         source,
         v.body,
       ])
-      tx.emit('memory.saved', j, { rink: j.rink, memory: key })
+      tx.emit('memory.saved', j, { slug: j.slug, memory: key })
       return {
         value: {
           id: key,

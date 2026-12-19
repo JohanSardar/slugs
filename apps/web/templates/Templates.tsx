@@ -1,15 +1,15 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { ActionMenu, Button, Dialog, SearchList } from '@ghoul/ui'
 import { ChevronDown, Copy, Download, FolderOpen } from 'lucide-react'
-import type { Mind, ModelOption, Rink } from '../../../packages/contracts/index.ts'
+import type { Mind, ModelOption, Slug } from '../../../packages/contracts/index.ts'
 import { Disclosure } from '../ghoul/index.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { Mark } from '../Mark.tsx'
 import { download, marks, readTemplate, select, type Settings } from './template.ts'
 import './templates.css'
 
 type Props = {
-  rinks: Rink[]
+  slugs: Slug[]
   models: ModelOption[]
   draft: Settings
   apply: (settings: Settings) => void
@@ -57,11 +57,11 @@ export function Instructions({ files, update }: { files: Mind; update: (next: Mi
   )
 }
 
-function RinkList({
-  rinks,
+function SlugList({
+  slugs,
   models,
   pick,
-}: Pick<Props, 'rinks' | 'models'> & { pick: (r: Rink) => void }) {
+}: Pick<Props, 'slugs' | 'models'> & { pick: (r: Slug) => void }) {
   const [query, search] = useState('')
   return (
     <SearchList
@@ -70,12 +70,12 @@ function RinkList({
       query={query}
       onQuery={search}
       empty="No matching Slugs."
-      items={rinks
-        .filter((r) => rinkName(r, rinks).toLowerCase().includes(query.trim().toLowerCase()))
+      items={slugs
+        .filter((r) => slugName(r, slugs).toLowerCase().includes(query.trim().toLowerCase()))
         .map((r) => ({
           id: r.id,
-          label: rinkName(r, rinks),
-          icon: <Mark rink={r} decorative />,
+          label: slugName(r, slugs),
+          icon: <Mark slug={r} decorative />,
           detail: models.find((m) => m.id === r.model)?.name ?? r.model,
           onSelect: () => pick(r),
         }))}
@@ -130,7 +130,7 @@ function Review({
           choice(
             'mark',
             'Mark',
-            <Mark rink={{ name: String((mark % marks.length) + 1), mark }} size={21} />,
+            <Mark slug={{ name: String((mark % marks.length) + 1), mark }} size={21} />,
           )}
         {model &&
           choice(
@@ -174,7 +174,7 @@ function Review({
   )
 }
 
-export function Templates({ rinks, models, draft, apply, children }: Props) {
+export function Templates({ slugs, models, draft, apply, children }: Props) {
   const [source, review] = useState<Source>()
   const [error, fail] = useState('')
   const actions = useRef<HTMLDivElement>(null)
@@ -209,18 +209,18 @@ export function Templates({ rinks, models, draft, apply, children }: Props) {
             </>
           }
           items={[
-            ...(rinks.length
+            ...(slugs.length
               ? [
                   {
                     label: 'Duplicate a Slug',
                     icon: <Copy />,
                     panel: (close: () => void) => (
-                      <RinkList
-                        rinks={rinks}
+                      <SlugList
+                        slugs={slugs}
                         models={models}
                         pick={(r) => {
                           close()
-                          open({ name: rinkName(r, rinks), settings: select(r) })
+                          open({ name: slugName(r, slugs), settings: select(r) })
                         }}
                       />
                     ),

@@ -24,11 +24,11 @@ export function RoutineRow({ rule }: { rule: Rule }) {
     }
   }
   return (
-    <div className="rk-rink-routine">
+    <div className="rk-slug-routine">
       <button
-        className="rk-rink-row"
+        className="rk-slug-row"
         type="button"
-        onClick={() => app.open('rink', rule.rink + '/routines/' + rule.id)}
+        onClick={() => app.open('slug', rule.slug + '/routines/' + rule.id)}
       >
         <Clock3 size={16} aria-hidden />
         <span>

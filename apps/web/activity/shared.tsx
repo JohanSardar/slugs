@@ -1,5 +1,5 @@
 import { computerName } from '../computers/name.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import {
   createContext,
   useContext,
@@ -33,9 +33,9 @@ function helperIndex(runs: Run[], id: string) {
     const counts = new Map<string, number>()
     for (const run of runs) {
       if (run.kind !== 'helper') continue
-      const index = counts.get(run.rink) ?? 0
+      const index = counts.get(run.slug) ?? 0
       indexes.set(run.id, index)
-      counts.set(run.rink, index + 1)
+      counts.set(run.slug, index + 1)
     }
     helperIndexes.set(runs, indexes)
   }
@@ -96,13 +96,13 @@ export const workIcons: Record<Run['kind'], LucideIcon> = {
   routine: Clock3,
 }
 
-export function chatLabel(chatId: string, rinkId: string | undefined, state: InstanceState) {
+export function chatLabel(chatId: string, slugId: string | undefined, state: InstanceState) {
   const chat = state.chats.find((c) => c.id === chatId)
   if (!chat) return ''
-  const rink = rinkId ? state.rinks.find((r) => r.id === rinkId) : undefined
+  const slug = slugId ? state.slugs.find((r) => r.id === slugId) : undefined
   if (
     chat.kind === 'main' &&
-    (!rink || chat.title === rink.name || chat.title === rinkName(rink, state.rinks))
+    (!slug || chat.title === slug.name || chat.title === slugName(slug, state.slugs))
   )
     return 'Main conversation'
   return chat.title
@@ -118,16 +118,16 @@ export function runTitle(run: Run, state: InstanceState) {
 }
 
 export function runContext(run: Run, state: InstanceState) {
-  const rink = state.rinks.find((a) => a.id === run.rink)
-  const chatName = chatLabel(run.chat, run.rink, state)
+  const slug = state.slugs.find((a) => a.id === run.slug)
+  const chatName = chatLabel(run.chat, run.slug, state)
   const detail =
     run.kind === 'chat'
       ? run.parent
         ? ['Follow-up', chatName].filter(Boolean).join(' · ')
         : chatName || kindLabels.chat
       : [kindLabels[run.kind], chatName].filter(Boolean).join(' · ')
-  const summary = [rink && rinkName(rink, state.rinks), detail].filter(Boolean).join(' · ')
-  return { rink, chatName, detail, summary }
+  const summary = [slug && slugName(slug, state.slugs), detail].filter(Boolean).join(' · ')
+  return { slug, chatName, detail, summary }
 }
 
 export { describeAction } from './actions.ts'
@@ -176,7 +176,7 @@ export function useNames() {
         ...state.messages.map((m) => [m.id, m.body || 'Message'] as const),
         ...state.chats.map((c) => [c.id, c.title] as const),
         ...state.files.map((f) => [f.file, f.name] as const),
-        ...state.rinks.map((r) => [r.id, rinkName(r, state.rinks)] as const),
+        ...state.slugs.map((r) => [r.id, slugName(r, state.slugs)] as const),
         ...state.computers.map((c) => [c.id, computerName(c, state)] as const),
         ...[...state.connections, ...state.machines].map((r) => [r.id, r.name] as const),
       ]),
@@ -247,7 +247,7 @@ export function Source({
         (m) => m.run === run.id && m.role === 'assistant' && (!before || m.created <= before),
       )) ||
     state.messages.find((m) => m.id === source)
-  const chatName = chatLabel(message?.chat ?? chat, run?.rink, state)
+  const chatName = chatLabel(message?.chat ?? chat, run?.slug, state)
   const title =
     result || !source
       ? chatName
@@ -318,12 +318,12 @@ export function FileVersion({
   if (newest > value.version && latestFile) {
     if (latestFile.run) {
       const laterRun = state.runs.find((r) => r.id === latestFile.run)
-      const laterRink = state.rinks.find((r) => r.id === (laterRun?.rink ?? latestFile.rink))
-      const laterChat = chatLabel(laterRun?.chat ?? latestFile.chat, laterRink?.id, state)
+      const laterSlug = state.slugs.find((r) => r.id === (laterRun?.slug ?? latestFile.slug))
+      const laterChat = chatLabel(laterRun?.chat ?? latestFile.chat, laterSlug?.id, state)
       if (laterRun && laterRun.id === currentRun) {
         newerSource = 'Saved later in this work'
       } else {
-        const who = laterRink ? `Saved by ${laterRink.name}` : 'Saved in another run'
+        const who = laterSlug ? `Saved by ${laterSlug.name}` : 'Saved in another run'
         newerSource = laterChat ? `${who} in ${laterChat}` : who
         if (laterRun) newerRunId = laterRun.id
       }
