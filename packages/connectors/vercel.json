@@ -5,6 +5,7 @@
       "source": "/oauth/client.json",
       "has": [{ "type": "host", "value": "rinkie.vercel.app" }],
       "destination": "/oauth/rinkie.json"
-    }
+    },
+    { "source": "/oauth/client.json", "destination": "/oauth/slugs.json" }
   ]
 }
