@@ -148,16 +148,6 @@ export function makeTools(
       async (tx, v, call) =>
         ask(tx, j, call, v.question, await setupRequest(tx, j, v.setup, v.write === true)),
     )
-  add(
-    'progress',
-    'Update live Activity as the work changes. Start with an -ing verb and name the specific subject, e.g. “Checking tuition at Rutgers”.',
-    z.object({ update: text }),
-    async (tx, v) => {
-      await tx.all('update runs set progress=$2,updated=now() where id=$1', [j.id, v.update])
-      tx.emit('run.progress', j, { update: v.update })
-      return {}
-    },
-  )
   if (!delegated) {
     const activeChat = available.work.some((w) => w.kind === 'chat')
     add(

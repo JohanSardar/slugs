@@ -56,7 +56,6 @@ export type RunDetail = {
     rink: string
     state: string
     revision: number
-    progress: string | null
     created: string
     updated: string
     error: string | null

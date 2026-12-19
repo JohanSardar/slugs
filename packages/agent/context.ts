@@ -191,7 +191,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       allowed(db, j),
       j.kind === 'chat'
         ? db.all<{ id: string; revision: number; kind: Job['kind'] }>(
-            `select id,case when kind='chat' then input else title end title,kind,state,progress,revision
+            `select id,case when kind='chat' then input else title end title,kind,state,revision
           from runs where chat=$1 and rink=$2 and state in ('running','waiting','queued','paused')
           and (kind in ('helper','routine') or (kind='chat' and origin is not null and parent is null
             and not (payload ? 'routing') and seq < (select seq from runs where id=$3)))

@@ -152,7 +152,7 @@ export function ReplyBar({ talk, label }: { talk: Talk; label: string }) {
               <span role="status">
                 {answer || stopped
                   ? (talk.rink?.name ?? 'Answer')
-                  : (run?.progress ?? `${talk.rink?.name ?? 'Your Rink'} is reading this`)}
+                  : `${talk.rink?.name ?? 'Your Rink'} is reading this`}
               </span>
               <ChevronDown size={15} aria-hidden />
             </button>

@@ -353,7 +353,7 @@ export function workspaceRoutes(app: App, db: DB) {
     const key = [c.req.param('id')]
     return c.json({
       run: await db.one(
-        "select id,kind,chat,rink,state,revision,progress,created,updated,error,result,payload ? 'routing' routing,payload->>'computer' computer from runs where id=$1",
+        "select id,kind,chat,rink,state,revision,created,updated,error,result,payload ? 'routing' routing,payload->>'computer' computer from runs where id=$1",
         key,
       ),
       events: await db.all('select * from events where run=$1 order by seq', key),

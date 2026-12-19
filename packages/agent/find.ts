@@ -127,7 +127,7 @@ export function registerFind(
         case 'work':
           return {
             value: await tx.all(
-              `select id,kind,title,progress,state,result,revision from runs where chat=$1 and rink=$2 and kind<>'chat'
+              `select id,kind,title,state,result,revision from runs where chat=$1 and rink=$2 and kind<>'chat'
         and strpos(lower(title),$3)>0 order by seq desc`,
               [j.chat, j.rink, q],
             ),

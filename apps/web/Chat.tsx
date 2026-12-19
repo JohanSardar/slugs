@@ -130,10 +130,9 @@ function Question({
   )
 }
 
-/** The open call, unless the Rink gave its own update or the line already names the account. */
+/** The open call, unless the line already names the account. */
 const liveStep = (run: Run, state: InstanceState) =>
-  (run.state === 'running' && !run.routing && !run.progress && activeStep(run)) ||
-  liveLine(run, state)
+  (run.state === 'running' && !run.routing && activeStep(run)) || liveLine(run, state)
 
 function Live({ run, rink, port }: { run: Run; rink: Rink; port: Props['port'] }) {
   const { state, open, active } = useApp()
