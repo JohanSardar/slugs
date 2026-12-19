@@ -14,7 +14,7 @@ import { RequestError, describe, filePath, post, upload, useApp } from '../clien
 import { AudioPlayer } from '../rich/index.tsx'
 import { KindIcon } from './KindIcon.tsx'
 import { ReplyBar, useFileChat } from './Reply.tsx'
-import { Diff, Markdown, Table, fetchBytes, useFile, useText } from './content.tsx'
+import { Diff, MarkdownPage, Table, fetchBytes, useFile, useText } from './content.tsx'
 import { Page } from './Page.tsx'
 import { loadOffice, Office } from './office.tsx'
 import {
@@ -624,7 +624,7 @@ function Preview({
               onEscape={onEscape}
             />
           )
-        if (kind === 'markdown') return <Markdown text={value} />
+        if (kind === 'markdown') return <MarkdownPage text={value} />
         if (kind === 'table') return <Table text={value} tab={extension(row.name) === 'tsv'} />
         return (
           <pre className="rk-lib-code" data-wrap={kind === 'text'}>

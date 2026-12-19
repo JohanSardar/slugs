@@ -173,16 +173,19 @@ export function Office({ parsed }: { parsed: Parsed }) {
     if (!parsed.blocks.some((b) => b.type === 'table' || b.text.trim()))
       return <p className="rk-lib-note">This document is empty.</p>
     return (
-      <div className="rk-lib-md rk-lib-office">
-        {parsed.blocks.map((b, i) =>
-          b.type === 'table' ? (
-            <Grid key={i} rows={b.rows} />
-          ) : b.type === 'heading' ? (
-            createElement('h' + (b.level + 1), { key: i }, b.text)
-          ) : (
-            <p key={i}>{b.text || ' '}</p>
-          ),
-        )}
+      <div className="rk-lib-page">
+        <div className="rk-md rk-lib-office">
+          {parsed.blocks.map((b, i) =>
+            b.type === 'table' ? (
+              <Grid key={i} rows={b.rows} />
+            ) : b.type === 'heading' ? (
+              // Levels as in a Markdown page, below the reader's own title.
+              createElement('h' + (b.level + 2), { key: i, 'data-level': b.level }, b.text)
+            ) : (
+              <p key={i}>{b.text || ' '}</p>
+            ),
+          )}
+        </div>
       </div>
     )
   }

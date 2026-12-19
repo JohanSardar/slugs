@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import MarkdownIt from 'markdown-it'
 import type { Ref } from '../../../packages/contracts/index.ts'
 import { describe, filePath } from '../client.ts'
 import { diffLines } from '../diff.ts'
+import { Markdown } from '../rich/index.tsx'
 
 const key = (ref: Ref) => ref.file + ':' + ref.version
 
@@ -52,32 +52,13 @@ export function useText(ref?: Ref) {
   return useFile(ref, loadText)
 }
 
-const md = new MarkdownIt({ html: false, linkify: true, typographer: true })
-const renderLink = md.renderer.rules.link_open
-md.renderer.rules.link_open = (tokens, index, options, env, self) => {
-  tokens[index].attrSet('target', '_blank')
-  tokens[index].attrSet('rel', 'noopener noreferrer')
-  return renderLink
-    ? renderLink(tokens, index, options, env, self)
-    : self.renderToken(tokens, index, options)
-}
-
-/** Wide tables scroll on their own, so the page never does. */
-function scrollTables(html: string) {
-  const page = document.createElement('template')
-  page.innerHTML = html
-  for (const table of page.content.querySelectorAll('table')) {
-    const box = document.createElement('div')
-    box.className = 'rk-lib-scroll'
-    table.replaceWith(box)
-    box.append(table)
-  }
-  return page.innerHTML
-}
-
-export function Markdown({ text }: { text: string }) {
-  const html = useMemo(() => scrollTables(md.render(text)), [text])
-  return <div className="rk-lib-md" dangerouslySetInnerHTML={{ __html: html }} />
+/** A Markdown file in the Library: the chat's renderer with the page look. */
+export function MarkdownPage({ text }: { text: string }) {
+  return (
+    <div className="rk-lib-page">
+      <Markdown body={text} />
+    </div>
+  )
 }
 
 function parseTable(text: string, separator: string) {
