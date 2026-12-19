@@ -34,9 +34,6 @@ A file reference lets the model choose source and destination while software str
 
 ## Additional planned capabilities
 
-- [Meetings](https://docs.grok.com/grok-bot/meetings) with scheduled attendance, listening, live interaction and follow-up notes.
-- [Outbound phone calls](https://docs.grok.com/grok-bot/chat-and-collaboration), live transfer to the person, transcripts and recordings. This is distinct from voice chat with a Rink.
-- [Shopping and hotel booking](https://docs.grok.com/grok-bot/chat-and-collaboration) with structured results, order details and payment flows.
 - [Image and video generation](https://docs.grok.com/grok-bot/files-and-results) and [live Pages](https://docs.grok.com/grok-bot/pages). Pages and teaching by demonstration were already proposed.
 - [Desktop traffic routing](https://docs.grok.com/grok-bot/private-networks) for reaching sites from an office IP. This is separate from transferring files or running local commands.
 

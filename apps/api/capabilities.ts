@@ -30,9 +30,6 @@ import {
   threads,
 } from '../../packages/tools/channels.ts'
 import { parseWhatsApp, verifySubscription, verifyWhatsApp } from '../../packages/tools/whatsapp.ts'
-import { recallEvent, verifyRecall } from '../../packages/tools/meetings.ts'
-import { ownerHangup, takeover, twilioEvent, verifyTwilio } from '../../packages/tools/calls.ts'
-import { addMerchant, listOrders, merchantHook } from '../../packages/tools/orders.ts'
 import { hubSignature, setting } from '../../packages/tools/hooks.ts'
 import type { App } from './models.ts'
 
@@ -96,32 +93,6 @@ export function capabilityHooks(app: App, db: DB) {
         }),
       )
     return c.json({ results })
-  })
-  app.post('/hooks/recall', async (c) => {
-    const body = await raw(c)
-    if (!verifyRecall(body, (name) => c.req.header(name))) throw refuse()
-    return c.json(await recallEvent(db, JSON.parse(body.toString('utf8'))))
-  })
-  app.post('/hooks/twilio/:call/:kind', async (c) => {
-    const body = await raw(c)
-    const params = Object.fromEntries(new URLSearchParams(body.toString('utf8')))
-    const origin = setting('RINKIE_ORIGIN', 'verify Twilio callbacks')
-    const url = new URL(new URL(c.req.url).pathname + new URL(c.req.url).search, origin).href
-    if (!verifyTwilio(url, params, c.req.header('x-twilio-signature'))) throw refuse()
-    const kind = c.req.param('kind')
-    if (!['status', 'recording', 'transcript'].includes(kind))
-      throw new Problem('Unknown callback.', 404)
-    return c.json(await twilioEvent(db, c.req.param('call'), kind, params))
-  })
-  app.post('/hooks/merchants/:id', async (c) => {
-    const result = await merchantHook(
-      db,
-      c.req.param('id'),
-      await raw(c),
-      c.req.header('merchant-signature'),
-    )
-    if (!result) throw refuse()
-    return c.json({ received: true, ...result })
   })
 }
 
@@ -204,29 +175,4 @@ export function capabilityRoutes(app: App, db: DB) {
     await blockSender(db, v.rink, v.channel, v.address)
     return c.json({ ok: true })
   })
-
-  app.post('/api/capabilities/calls/:id/takeover', async (c) => {
-    const { number } = z.object({ number: z.string().min(1) }).parse(await c.req.json())
-    return c.json(await takeover(db, c.req.param('id'), number, c.req.raw.signal))
-  })
-  app.post('/api/capabilities/calls/:id/hangup', async (c) =>
-    c.json(await ownerHangup(db, c.req.param('id'))),
-  )
-  app.get('/api/capabilities/calls/:id', async (c) => {
-    const row = await db.first('select * from calls where id=$1', [c.req.param('id')])
-    if (!row) throw new Problem('Call not found.', 404)
-    return c.json(row)
-  })
-  app.get('/api/capabilities/meetings/:id', async (c) => {
-    const row = await db.first('select * from meetings where id=$1', [c.req.param('id')])
-    if (!row) throw new Problem('Meeting not found.', 404)
-    return c.json(row)
-  })
-
-  app.post('/api/capabilities/merchants', async (c) =>
-    c.json(await addMerchant(db, await c.req.json())),
-  )
-  app.get('/api/capabilities/rinks/:rink/orders', async (c) =>
-    c.json(await listOrders(db, c.req.param('rink'))),
-  )
 }

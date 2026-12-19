@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-// One message reads aloud at a time in this window. Live voice and dictation
-// cancel it before using the microphone, so speech is never recorded.
+// One message reads aloud at a time in this window. Dictation
+// cancels it before using the microphone, so speech is never recorded.
 let current: { id: string; utterance: SpeechSynthesisUtterance } | undefined
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((listener) => listener())

@@ -13,7 +13,7 @@ import { sendWhatsApp } from './whatsapp.ts'
 import { setting } from './hooks.ts'
 
 export type Channel = 'email' | 'whatsapp'
-const normal = (channel: Channel | 'phone', v: string) =>
+const normal = (channel: Channel, v: string) =>
   channel === 'email'
     ? v
         .trim()
@@ -23,7 +23,7 @@ const normal = (channel: Channel | 'phone', v: string) =>
 
 export const addressInput = z.strictObject({
   rink: z.string(),
-  channel: z.enum(['email', 'whatsapp', 'phone']),
+  channel: z.enum(['email', 'whatsapp']),
   address: z.string().trim().min(1),
   external: z.string().trim().min(1).optional().describe('WhatsApp phone-number ID'),
 })
@@ -230,11 +230,10 @@ export async function prepareSend(
 ): Promise<CapabilityAction> {
   const local = await tx.first<{
     id: string
-    channel: 'email' | 'whatsapp' | 'phone'
+    channel: 'email' | 'whatsapp'
     address: string
   }>('select id,channel,address from rink_addresses where id=$1 and rink=$2', [v.from, j.rink])
-  if (!local || local.channel === 'phone')
-    throw new NotSent('That email or WhatsApp address is not this Rink’s.', 404)
+  if (!local) throw new NotSent('That email or WhatsApp address is not this Rink’s.', 404)
   const to = normal(local.channel, v.to)
   if (v.thread) {
     const t = await tx.first('select peer from channel_threads where id=$1 and local=$2', [

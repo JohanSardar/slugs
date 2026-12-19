@@ -34,7 +34,6 @@ import {
 import { Inspector, surface, type Panel } from './Inspector.tsx'
 import { AnswerDrafts } from './activity/shared.tsx'
 import { DesktopNoticeRoute } from './activity/DesktopAlerts.tsx'
-import { LiveVoice, VoiceBar } from './voice/LiveVoice.tsx'
 import { RecordingSession } from './computers/Recording.tsx'
 import { ChatPane } from './Chat.tsx'
 import { RunView } from './Runs.tsx'
@@ -1039,7 +1038,6 @@ function Room({ instance, state, appearance }: Props) {
         )}
         {rename && <Rename chat={rename} close={() => setRename(undefined)} />}
       </div>
-      <VoiceBar />
       <FloatingScreen />
     </WorkspaceContext.Provider>
   )
@@ -1146,16 +1144,14 @@ export function App() {
             </Welcome>
           ) : (
             <AnswerDrafts key={state.device + id} decisions={state.decisions}>
-              <LiveVoice>
-                <RecordingSession key={state.device}>
-                  <Room
-                    key={place?.current.id}
-                    state={state}
-                    appearance={appearance}
-                    instance={instance}
-                  />
-                </RecordingSession>
-              </LiveVoice>
+              <RecordingSession key={state.device}>
+                <Room
+                  key={place?.current.id}
+                  state={state}
+                  appearance={appearance}
+                  instance={instance}
+                />
+              </RecordingSession>
             </AnswerDrafts>
           )}
         </PlaceContext.Provider>

@@ -28,31 +28,10 @@ export function same(a: string, b: string) {
   return x.length === y.length && timingSafeEqual(x, y)
 }
 
-export const hmac = (algorithm: 'sha1' | 'sha256', key: string | Buffer, data: string | Buffer) =>
-  createHmac(algorithm, key).update(data)
-
 /** `sha256=<hex>` over the raw body. Used by Meta (X-Hub-Signature-256) and Rinkie's own hooks. */
 export function hubSignature(secret: string, body: Buffer, header: string | undefined) {
   if (!header?.startsWith('sha256=')) return false
-  return same(header, 'sha256=' + hmac('sha256', secret, body).digest('hex'))
-}
-
-/** Standard Webhooks (Svix): `${id}.${timestamp}.${body}`, base64 HMAC-SHA256, whsec_ secret. */
-export function standardSignature(
-  secret: string,
-  body: Buffer,
-  headers: { id?: string; timestamp?: string; signature?: string },
-  now = Date.now(),
-) {
-  const { id, timestamp, signature } = headers
-  if (!id || !timestamp || !signature) return false
-  // The Standard Webhooks spec rejects timestamps more than five minutes away, against replays.
-  if (!(Math.abs(now / 1000 - Number(timestamp)) <= 300)) return false
-  const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64')
-  const expected = hmac('sha256', key, id + '.' + timestamp + '.' + body.toString('utf8')).digest(
-    'base64',
-  )
-  return signature.split(' ').some((part) => same(part.replace(/^v1,/, ''), expected))
+  return same(header, 'sha256=' + createHmac('sha256', secret).update(body).digest('hex'))
 }
 
 export class ProviderError extends Problem {}

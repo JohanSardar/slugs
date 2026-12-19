@@ -1,11 +1,11 @@
-import { useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Node as Doc } from 'prosemirror-model'
 import { TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { Button, IconButton } from '@ghoul/ui'
 import { Square, X } from 'lucide-react'
 import { api, describe, post, RequestError } from '../client.ts'
-import { LiveInput, microphoneError, Timer } from './index.tsx'
+import { microphoneError, Timer } from './index.tsx'
 import { stopReading } from './readAloud.ts'
 import { record } from './record.ts'
 
@@ -75,7 +75,6 @@ export function useDictation({
   /** Opens Voice, which records and attaches audio without a speech model. */
   note(): void
 }) {
-  const live = useContext(LiveInput)
   const [state, set] = useState<State>({ phase: 'idle' })
   const active = useRef<AbortController>(null)
   const place = useRef<Place>(null)
@@ -152,7 +151,6 @@ export function useDictation({
   async function start() {
     const v = view.current
     if (busy || !v) return
-    live?.stop()
     stopReading()
     const { selection, doc } = v.state
     place.current = {
