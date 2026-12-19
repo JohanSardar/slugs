@@ -1,11 +1,9 @@
 import { computerName } from '../computers/name.ts'
 import { conversationKind } from '../conversationKind.ts'
-import { Select } from '../ghoul/index.ts'
+import { Disclosure, Select } from '../ghoul/index.ts'
 import { SearchPicker } from '../settings/SearchPicker.tsx'
 import { ProfileNotice } from './Feedback.tsx'
-import { useEffect, useId, useMemo, useState } from 'react'
-import { Button } from '@ghoul/ui'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { mindFiles, type Rink } from '../../../packages/contracts/index.ts'
 import { api, describe, useApp } from '../client.ts'
 import { formatStamp, machineGrant, type RunDetail } from './types.ts'
@@ -183,40 +181,29 @@ export function ContextView({ rink }: ContextViewProps) {
           {/* Model & authorization summary */}
           <section className="rk-pr-section">
             <h3 className="rk-pr-section-title">Model & policy</h3>
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Model</span>
-              <span className="rk-pr-kv-val rk-pr-mono">
-                {rink.model}
-                {modelOption
-                  ? ` (${Math.round(modelOption.contextWindow / 1000).toLocaleString()}k window)`
-                  : ''}
-              </span>
-            </div>
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Effort / Mode</span>
-              <span className="rk-pr-kv-val">
-                {rink.effort ?? 'Default'} · {rink.mode}
-              </span>
-            </div>
+            <Fact label="Model" mono>
+              {rink.model}
+              {modelOption
+                ? ` (${Math.round(modelOption.contextWindow / 1000).toLocaleString()}k window)`
+                : ''}
+            </Fact>
+            <Fact label="Effort / Mode">
+              {rink.effort ?? 'Default'} · {rink.mode}
+            </Fact>
             {rink.auto_models.length > 0 && (
-              <div className="rk-pr-kv">
-                <span className="rk-pr-kv-key">Automatic choice</span>
-                <span className="rk-pr-kv-val rk-pr-mono">{rink.auto_models.join(', ')}</span>
-              </div>
+              <Fact label="Automatic choice" mono>
+                {rink.auto_models.join(', ')}
+              </Fact>
             )}
             {rink.fallbacks.length > 0 && (
-              <div className="rk-pr-kv">
-                <span className="rk-pr-kv-key">Fallbacks</span>
-                <span className="rk-pr-kv-val rk-pr-mono">{rink.fallbacks.join(' → ')}</span>
-              </div>
+              <Fact label="Fallbacks" mono>
+                {rink.fallbacks.join(' → ')}
+              </Fact>
             )}
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Prompt size</span>
-              <span className="rk-pr-kv-val">
-                {prompt.length.toLocaleString()} chars (~
-                {Math.max(1, Math.round(prompt.length / 4)).toLocaleString()} tokens)
-              </span>
-            </div>
+            <Fact label="Prompt size">
+              {prompt.length.toLocaleString()} chars (~
+              {Math.max(1, Math.round(prompt.length / 4)).toLocaleString()} tokens)
+            </Fact>
           </section>
 
           {/* Instruction files included / omitted */}
@@ -243,78 +230,50 @@ export function ContextView({ rink }: ContextViewProps) {
           {/* Skills, memory, accounts, computers */}
           <section className="rk-pr-section">
             <h3 className="rk-pr-section-title">Workspace context</h3>
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Skills indexed</span>
-              <span className="rk-pr-kv-val rk-pr-mono">
-                {skills.length > 0
-                  ? skills.map((s) => s.slice('skills/'.length)).join(', ')
-                  : 'None'}
-              </span>
-            </div>
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Available memories</span>
-              <span className="rk-pr-kv-val">
-                {memoryInfo.localOnly ? (
-                  'Saved memories are unavailable in this conversation.'
-                ) : (
-                  <>
-                    {memoryInfo.own}
-                    <br />
-                    Searchable, and included in chat turns when they fit.
-                  </>
-                )}
-              </span>
-            </div>
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Authorized accounts</span>
-              <span className="rk-pr-kv-val">
-                {grantedConnections.length > 0
-                  ? grantedConnections
-                      .map((c) => `${c.name} (${c.capabilities.length} tools)`)
-                      .join(', ')
-                  : 'None'}
-              </span>
-            </div>
-            <div className="rk-pr-kv">
-              <span className="rk-pr-kv-key">Computers / Machines</span>
-              <span className="rk-pr-kv-val">
-                {computers.length + machines.length > 0
-                  ? [
-                      ...computers.map((c) => `${computerName(c, app.state)} (${c.state})`),
-                      ...machines.map((m) => machineGrant(m, rink.id)),
-                    ].join(', ')
-                  : 'None configured'}
-              </span>
-            </div>
+            <Fact label="Skills indexed" mono>
+              {skills.length > 0 ? skills.map((s) => s.slice('skills/'.length)).join(', ') : 'None'}
+            </Fact>
+            <Fact label="Available memories">
+              {memoryInfo.localOnly ? (
+                'Saved memories are unavailable in this conversation.'
+              ) : (
+                <>
+                  {memoryInfo.own}
+                  <br />
+                  Searchable, and included in chat turns when they fit.
+                </>
+              )}
+            </Fact>
+            <Fact label="Authorized accounts">
+              {grantedConnections.length > 0
+                ? grantedConnections
+                    .map((c) => `${c.name} (${c.capabilities.length} tools)`)
+                    .join(', ')
+                : 'None'}
+            </Fact>
+            <Fact label="Computers / Machines">
+              {computers.length + machines.length > 0
+                ? [
+                    ...computers.map((c) => `${computerName(c, app.state)} (${c.state})`),
+                    ...machines.map((m) => machineGrant(m, rink.id)),
+                  ].join(', ')
+                : 'None configured'}
+            </Fact>
             {activeWork.length > 0 && (
-              <div className="rk-pr-kv">
-                <span className="rk-pr-kv-key">Active background work</span>
-                <span className="rk-pr-kv-val">
-                  {activeWork.map((w) => `${w.title} (${w.state})`).join(', ')}
-                </span>
-              </div>
+              <Fact label="Active background work">
+                {activeWork.map((w) => `${w.title} (${w.state})`).join(', ')}
+              </Fact>
             )}
           </section>
 
           {/* Full assembled system prompt */}
-          <section className="rk-pr-section">
-            <div className="rk-pr-section-head">
-              <Button
-                variant="quiet"
-                size="small"
-                aria-expanded={showPrompt}
-                onClick={() => setShowPrompt((v) => !v)}
-              >
-                {showPrompt ? (
-                  <ChevronDown size={13} aria-hidden="true" />
-                ) : (
-                  <ChevronRight size={13} aria-hidden="true" />
-                )}
-                Assembled system prompt
-              </Button>
-            </div>
+          <Disclosure
+            summary="Assembled system prompt"
+            open={showPrompt}
+            onOpenChange={setShowPrompt}
+          >
             {showPrompt && <pre className="rk-pr-codeblock">{prompt}</pre>}
-          </section>
+          </Disclosure>
         </div>
       ) : (
         <div className="rk-pr-scroll">
@@ -351,30 +310,19 @@ export function ContextView({ rink }: ContextViewProps) {
 
                 {recordedContext ? (
                   <div>
-                    <div className="rk-pr-kv">
-                      <span className="rk-pr-kv-key">Model</span>
-                      <span className="rk-pr-kv-val rk-pr-mono">{recordedContext.model}</span>
-                    </div>
-                    <div className="rk-pr-kv">
-                      <span className="rk-pr-kv-key">History messages</span>
-                      <span className="rk-pr-kv-val">{recordedContext.history.length}</span>
-                    </div>
-                    <div className="rk-pr-kv">
-                      <span className="rk-pr-kv-key">Compaction checkpoint</span>
-                      <span className="rk-pr-kv-val">
-                        {recordedContext.checkpoint !== null
-                          ? `Through seq #${recordedContext.checkpoint}`
-                          : 'None (full history)'}
-                      </span>
-                    </div>
-                    <div className="rk-pr-kv">
-                      <span className="rk-pr-kv-key">Tools loaded</span>
-                      <span className="rk-pr-kv-val">{recordedContext.tools.length}</span>
-                    </div>
-                    <div className="rk-pr-kv">
-                      <span className="rk-pr-kv-key">Runtime</span>
-                      <span className="rk-pr-kv-val rk-pr-mono">pi {recordedContext.pi}</span>
-                    </div>
+                    <Fact label="Model" mono>
+                      {recordedContext.model}
+                    </Fact>
+                    <Fact label="History messages">{recordedContext.history.length}</Fact>
+                    <Fact label="Compaction checkpoint">
+                      {recordedContext.checkpoint !== null
+                        ? `Through seq #${recordedContext.checkpoint}`
+                        : 'None (full history)'}
+                    </Fact>
+                    <Fact label="Tools loaded">{recordedContext.tools.length}</Fact>
+                    <Fact label="Runtime" mono>
+                      pi {recordedContext.pi}
+                    </Fact>
                   </div>
                 ) : (
                   <div className="rk-pr-empty">
@@ -406,28 +354,17 @@ export function ContextView({ rink }: ContextViewProps) {
                     </section>
                   )}
 
-                  <section className="rk-pr-section">
-                    <div className="rk-pr-section-head">
-                      <Button
-                        variant="quiet"
-                        size="small"
-                        aria-expanded={showRawData}
-                        onClick={() => setShowRawData((v) => !v)}
-                      >
-                        {showRawData ? (
-                          <ChevronDown size={13} aria-hidden="true" />
-                        ) : (
-                          <ChevronRight size={13} aria-hidden="true" />
-                        )}
-                        Dynamic workspace data
-                      </Button>
-                    </div>
+                  <Disclosure
+                    summary="Dynamic workspace data"
+                    open={showRawData}
+                    onOpenChange={setShowRawData}
+                  >
                     {showRawData && (
                       <pre className="rk-pr-codeblock">
                         {JSON.stringify(recordedContext.dynamic_context, null, 2)}
                       </pre>
                     )}
-                  </section>
+                  </Disclosure>
                 </>
               )}
 
@@ -450,6 +387,15 @@ export function ContextView({ rink }: ContextViewProps) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+function Fact({ label, mono, children }: { label: string; mono?: boolean; children: ReactNode }) {
+  return (
+    <div className="rk-pr-kv">
+      <span className="rk-pr-kv-key">{label}</span>
+      <span className={mono ? 'rk-pr-kv-val rk-pr-mono' : 'rk-pr-kv-val'}>{children}</span>
     </div>
   )
 }
