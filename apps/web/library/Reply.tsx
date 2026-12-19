@@ -54,7 +54,7 @@ export function useFileChat(row: LibraryFile) {
 type Talk = ReturnType<typeof useFileChat>
 
 /** One line that grows with its text. Enter sends and Shift Enter adds a line. */
-export function ReplyField({
+function ReplyField({
   label,
   autoFocus,
   onSend,
