@@ -265,16 +265,6 @@ export function useLocal<T>(key: string, fallback: T) {
   return [value, set] as const
 }
 export const running = (r: Run) => !['failed', 'done', 'stopped'].includes(r.state)
-// A Check is the review step of its author. Keep its own controls and history.
-export function reviewFor(run: Run, state: InstanceState) {
-  if (run.state === 'checking')
-    return state.runs.findLast((r) => r.kind === 'check' && r.parent === run.id)
-}
-export function currentWork(runs: Run[]) {
-  const active = runs.filter(running)
-  const authors = new Set(active.filter((r) => r.state === 'checking').map((r) => r.id))
-  return active.filter((r) => r.kind !== 'check' || !r.parent || !authors.has(r.parent))
-}
 // A Helper's live question is asked by its Rink in a separate follow-up.
 export function relatedQuestions(r: Run, state: InstanceState) {
   if (r.kind !== 'helper' || r.state !== 'waiting') return []
@@ -288,15 +278,10 @@ export function relatedQuestions(r: Run, state: InstanceState) {
   )
   return state.decisions.filter((d) => !d.resolved && d.kind === 'answer' && replies.has(d.run))
 }
-export function workState(r: Run, state: InstanceState) {
-  const review = reviewFor(r, state)
-  return review && review.state !== 'running' ? review.state : r.state
-}
 export const verbs: Record<Run['state'], string> = {
   queued: 'Queued',
   running: 'Working',
   waiting: 'Waiting for an answer',
-  checking: 'Reviewing the result',
   done: 'Finished',
   failed: 'Couldn’t finish',
   stopped: 'Stopped',
@@ -304,14 +289,6 @@ export const verbs: Record<Run['state'], string> = {
 }
 export function progress(r: Run, state: InstanceState): string {
   if (r.routing && (r.state === 'running' || r.state === 'queued')) return 'Choosing a Rink'
-  const review = reviewFor(r, state)
-  if (review) {
-    if (review.state === 'paused') return 'Review paused'
-    if (review.state === 'failed') return 'Review failed'
-    if (review.state === 'queued') return 'Review queued'
-    if (review.operations?.length || review.progress || review.state === 'waiting')
-      return 'Review · ' + progress(review, state)
-  }
   const operation = r.operations?.at(-1)
   if (operation)
     return describeAction(operation.tool, undefined, state, operation.op, operation.account)
@@ -348,11 +325,5 @@ export function progress(r: Run, state: InstanceState): string {
       if (name && last.state === 'done') return 'Received a result from ' + name
     }
   }
-  if (r.verdict === 'uncertain') return 'Review inconclusive'
-  if (r.verdict === 'incomplete') return 'Review found missing work'
-  return (
-    r.error ||
-    r.progress ||
-    (r.state === 'running' && r.kind === 'check' ? 'Reviewing ' + r.title : verbs[r.state])
-  )
+  return r.error || r.progress || verbs[r.state]
 }

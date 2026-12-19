@@ -75,13 +75,9 @@ export async function peerInput(tx: Tx, j: Job) {
       instruction: relayInstruction,
     })
   }
-  const row = await tx.one(
-    `select r.result,v.verdict,v.details from runs r join reviews v on v.source=r.id and v.revision=r.revision
-     where r.id=$1 and r.revision=$2 and r.state='done'`,
-    [j.parent, j.payload.revision],
-  )
-  return JSON.stringify({
-    report: row.result,
-    independentReview: { verdict: row.verdict, details: row.details },
-  })
+  const row = await tx.one(`select result from runs where id=$1 and revision=$2 and state='done'`, [
+    j.parent,
+    j.payload.revision,
+  ])
+  return JSON.stringify({ report: row.result })
 }

@@ -1,8 +1,6 @@
 import type { ReactNode, Ref } from 'react'
-import { Monitor, Pause, Play, Reply, RotateCcw, ScanSearch, Square } from 'lucide-react'
+import { Monitor, Pause, Play, Reply, RotateCcw, Square } from 'lucide-react'
 import type { Run, RunAction } from '../../../packages/contracts/index.ts'
-import { useApp } from '../client.ts'
-import { progress, reviewFor } from '../instance.ts'
 
 // One labeled row of controls for a piece of work, shared by Activity and the Rink profile.
 export function RunTools({
@@ -24,8 +22,7 @@ export function RunTools({
   computer?: () => void
   children?: ReactNode
 }) {
-  const stop =
-    run.kind === 'check' ? 'Stop work and review' : 'Stop this work and its active branches'
+  const stop = 'Stop this work and its active branches'
   const toggle =
     run.state === 'paused' ? 'resume' : ['running', 'queued'].includes(run.state) ? 'pause' : null
   return (
@@ -42,7 +39,7 @@ export function RunTools({
           Retry
         </button>
       )}
-      {run.kind !== 'check' && !editing && (
+      {!editing && (
         <button type="button" ref={redirect} disabled={busy} onClick={onRedirect}>
           <Reply size={13} aria-hidden />
           Redirect
@@ -66,19 +63,5 @@ export function RunTools({
       )}
       {children}
     </div>
-  )
-}
-
-// The independent review of work that is being checked.
-export function ReviewTool({ run, go }: { run: Run; go(id: string): void }) {
-  const { state } = useApp()
-  const review = reviewFor(run, state)
-  if (!review) return null
-  const label = 'Open review for ' + run.title + ' · ' + progress(run, state)
-  return (
-    <button type="button" aria-label={label} title={label} onClick={() => go(review.id)}>
-      <ScanSearch size={13} aria-hidden />
-      Review
-    </button>
   )
 }

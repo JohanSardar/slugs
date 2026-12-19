@@ -37,7 +37,7 @@ export async function routing(db: DB, j: Job, chat: Chat) {
          select e.seq,r.rink from earlier e join runs r
            on r.chat=$1 and r.origin=e.id and r.parent is null and r.kind='chat'
              and not (r.payload ? 'routing')
-             and r.state in ('queued','running','waiting','checking','paused'))
+             and r.state in ('queued','running','waiting','paused'))
        select rink from answers where seq=(select max(seq) from answers)`,
       [j.chat, j.origin],
     ),

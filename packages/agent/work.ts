@@ -1,9 +1,8 @@
-import type { Chat, Message, Part, Run, Rink, Submission, RunAction } from '../contracts/index.ts'
+import type { Chat, Message, Part, Run, Submission, RunAction } from '../contracts/index.ts'
 import { ReviewRequired } from '../access/handoff.ts'
 import { canLinkQuote } from '../contracts/quotes.ts'
 import { requireComputer } from '../db/workspace.ts'
 import { checkReturn, requireExchange } from './peers.ts'
-import { recordReview } from './review.ts'
 import { joinedReady, type JoinedWork } from './joins.ts'
 import { id, digest, Problem, type DB, type Tx } from '../db/index.ts'
 
@@ -35,7 +34,6 @@ export type Job = Run & {
     fork?: boolean
     files?: { file: string; version: number }[]
     refs?: string[]
-    report?: string
     originChat?: string
   }
 }
@@ -313,7 +311,7 @@ export async function guard(tx: Tx, j: Job) {
 export async function checkAccess(tx: Tx, j: Job, joined = j.joined) {
   await checkReturn(tx, j)
   for (const child of joined ?? [])
-    if (child.kind === 'peer' && (j.kind === 'check' || child.requestedByRevision === j.revision))
+    if (child.kind === 'peer' && child.requestedByRevision === j.revision)
       await requireExchange(tx, j, child)
 }
 // A delayed send still belongs to this Run and its current mode. Keep the
@@ -369,21 +367,6 @@ export async function redirect(
     message?: Pick<Submission, 'id' | 'chat' | 'parts'>
   } = {},
 ): Promise<void> {
-  // Stop and Retry both lock the author first. A failed Check can only
-  // certify the revision still waiting for that review.
-  if (action === 'stop' || action === 'retry') {
-    const check = await tx.first(
-      "select parent,payload from runs where id=$1 and kind='check' and state not in ('done','stopped')",
-      [key],
-    )
-    if (check) {
-      const source = await tx.one<Job>('select * from runs where id=$1 for update', [check.parent])
-      const current = source.revision === check.payload.revision && source.state === 'checking'
-      if (action === 'stop' && current) return await redirect(tx, source.id, 'stop')
-      if (action === 'retry' && !current)
-        throw new Problem('That work changed or stopped. Open its latest activity.', 409)
-    }
-  }
   const j = await tx.one<Job>('select * from runs where id=$1 for update', [key])
   if (message) {
     if (message.chat !== j.chat)
@@ -418,7 +401,6 @@ export async function redirect(
         await tx.one<Chat>('select * from chats where id=$1 for share', [j.chat]),
         message.parts,
       )
-    if (j.kind === 'check') throw new Problem('Redirect the work under review instead')
     j.revision++
     const rename = title && title !== j.title ? { previousTitle: j.title, title } : undefined
     await tx.all('update runs set revision=$2,title=$3 where id=$1', [
@@ -445,14 +427,14 @@ export async function redirect(
     tx.emit('run.steered', j, { revision: j.revision, by: by?.id, ...rename })
   }
   if (action === 'stop' || action === 'steer') {
-    // Lock authors before their Checks. Each level needs a fresh snapshot:
+    // Lock parents before children. Each level needs a fresh snapshot:
     // a worker we waited on can have just committed another child.
     const family: string[] = []
     let parents = [key]
     while (parents.length) {
       const next = await tx.all<{ id: string }>(
         `select id from runs where parent=any($1)
-          and ($2::boolean or kind='check' or payload->>'followup'='true')
+          and ($2::boolean or payload->>'followup'='true')
           order by seq for update`,
         [parents, action === 'stop' || family.length > 0],
       )
@@ -461,8 +443,7 @@ export async function redirect(
     }
     const children = await tx.all<Job>(
       `update runs set state='stopped',lease=null,partial='',progress=null,updated=now()
-       where id=any($1) and (state in('queued','running','waiting','paused','checking')
-         or (kind='check' and state='failed')) returning *`,
+       where id=any($1) and state in('queued','running','waiting','paused') returning *`,
       [family],
     )
     for (const row of children) {
@@ -536,50 +517,18 @@ export async function returnToRink(tx: Tx, j: Job, message: string, tag: string)
     j,
   )
 }
-export async function complete(tx: Tx, j: Job, answer: string, parts: Part[], profile: Rink) {
+export async function complete(tx: Tx, j: Job, answer: string, parts: Part[]) {
   await guard(tx, j)
   if (j.kind === 'helper' || j.kind === 'peer') {
-    await transition(tx, j, 'checking', { result: answer, progress: 'Reviewing the result' })
-    await enqueue(
-      tx,
-      {
-        kind: 'check',
-        title: j.title,
-        rink: j.rink,
-        chat: j.chat,
-        input: j.input,
-        model: profile.check_model,
-        payload: { source: j.id, revision: j.revision, report: answer },
-      },
-      j,
-    )
-  } else if (j.kind === 'check') {
-    const parent = await tx.one<Job>('select * from runs where id=$1 for update', [j.parent])
-    if (parent.state !== 'checking' || parent.revision !== j.payload.revision) throw new Stale()
-    const review = await recordReview(tx, j, parent, answer)
-    await transition(tx, j, 'done', { result: review.details })
-    await transition(tx, parent, 'done', { result: parent.result ?? '' })
+    await transition(tx, j, 'done', { result: answer })
     if (
-      parent.kind === 'peer' &&
-      (!parent.payload.joinRevision ||
-        parent.chat !== (await tx.one('select chat from runs where id=$1', [parent.parent])).chat)
-    ) {
-      const submitted = await tx.all<{ part: Part }>(
-        "select receipt->'details'->'part' part from effects where run=$1 and revision=$2 and receipt->'details'->'part' is not null order by started",
-        [parent.id, parent.revision],
-      )
-      await publish(tx, parent, parent.result ?? '', [
-        ...submitted.map((row) => row.part),
-        ...parts,
-      ])
-    }
-    if (!parent.payload.joinRevision)
-      await returnToRink(
-        tx,
-        parent,
-        JSON.stringify({ report: parent.result, independentReview: review }),
-        'result',
-      )
+      j.kind === 'peer' &&
+      (!j.payload.joinRevision ||
+        j.chat !== (await tx.one('select chat from runs where id=$1', [j.parent])).chat)
+    )
+      await publish(tx, j, answer, parts)
+    if (!j.payload.joinRevision)
+      await returnToRink(tx, j, JSON.stringify({ report: answer }), 'result')
   } else {
     await publish(tx, j, answer, parts)
     await transition(tx, j, 'done', { result: answer })

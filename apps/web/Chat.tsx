@@ -30,7 +30,7 @@ import { activeStep } from './activity/actions.ts'
 import { Mark, Identity } from './Mark.tsx'
 import { CiteTopic, type CiteDestination, type Placement } from './Parallel.tsx'
 import { post, describe, useApp, WorkspaceContext } from './client.ts'
-import { currentWork, progress, running, usePartial, workState } from './instance.ts'
+import { progress, running, usePartial } from './instance.ts'
 import type { ComposerPort } from './editor.ts'
 import { Crew, inBackground, LiveText, liveLine } from './Runs.tsx'
 import './chat.css'
@@ -156,7 +156,7 @@ function Live({
   const { state, open, active, refresh, toast } = useApp()
   const paused = run.state === 'paused'
   const change = paused ? 'Resume' : 'Pause'
-  const status = workState(run, state)
+  const status = run.state
   const group = active.kind === 'group' || active.members.length > 1
   const step = liveStep(run, state) ?? run.title
   const label =
@@ -176,16 +176,10 @@ function Live({
         {run.routing ? (
           <UsersRound size={16} />
         ) : (
-          !writing && (
-            <Mark rink={rink} working={['running', 'checking'].includes(status)} size={26} />
-          )
+          !writing && <Mark rink={rink} working={status === 'running'} size={26} />
         )}
         <span role="status">
-          <LiveText
-            key={step}
-            text={step}
-            live={['running', 'checking', 'queued'].includes(status)}
-          />
+          <LiveText key={step} text={step} live={['running', 'queued'].includes(status)} />
         </span>
         <ChevronRight size={13} aria-hidden />
       </button>
@@ -305,7 +299,7 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
     glide = useRef(0)
   const messages = state.messages.filter((m) => m.chat === chat.id)
   const runs = state.runs.filter((r) => r.chat === chat.id)
-  const ongoing = currentWork(runs)
+  const ongoing = runs.filter(running)
   // Messages that arrive while the conversation is open rise in. History stays still, and
   // so does a reply that takes the place of its own live row: it is already on screen.
   const known = useRef<Set<string>>(null)
@@ -786,9 +780,7 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
               >
                 <Mark
                   rink={rink}
-                  working={background.some((r) =>
-                    ['running', 'checking'].includes(workState(r, state)),
-                  )}
+                  working={background.some((r) => r.state === 'running')}
                   size={26}
                 />
                 <span role="status">

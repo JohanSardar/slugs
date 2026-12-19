@@ -4,7 +4,7 @@ import type { Reach } from './instance.ts'
 
 export type RunTrace = {
   run: Pick<Run, 'id' | 'kind' | 'parent' | 'root' | 'title' | 'state' | 'error' | 'model'>
-  // GET /api/runs/:id as the client receives it: events, effects, reviews, revisions, transcript.
+  // GET /api/runs/:id as the client receives it: events, effects, revisions, transcript.
   detail: Record<string, unknown> | { error: string }
 }
 type SkillFile = { path: string; sha256: string; text: string }

@@ -123,8 +123,7 @@
   .act-fold .act-fold {
     margin-inline-start: 10px;
   }
-  .act-fold .act-fold > button,
-  .act-review .act-fold > button {
+  .act-fold .act-fold > button {
     color: var(--muted);
     font-size: var(--gh-sm);
   }
@@ -143,10 +142,6 @@
     margin-inline-start: auto;
     color: var(--muted);
     font-weight: 450;
-  }
-  .act-review h3 span {
-    margin-inline-start: auto;
-    flex: none;
   }
   :is(h3, .act-fold > button > :nth-child(2)) > span:last-child {
     color: var(--muted);
@@ -294,7 +289,6 @@
   min-height: 100%;
   padding-block-end: 16px;
   > .act-fold,
-  .act-review,
   .act-notice + .act-notice {
     margin-top: 9px;
     padding-top: 7px;
@@ -577,9 +571,6 @@
     .act-tools > button {
       min-height: 39px;
     }
-  }
-  .act-review p {
-    margin-block: 4px;
   }
   .act-record {
     padding: 5px 0 8px 12px;

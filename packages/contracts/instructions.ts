@@ -10,13 +10,11 @@ export function instructions(
   awaitingAnswers = false,
 ) {
   const role = {
-    chat: 'Treat ambitions as context. Do quick work directly. Delegate longer or independent work so chat stays free. Report findings and uncertainty. Acknowledge handoffs briefly in the past tense, without repeating the brief. A submission receipt confirms only what you requested. The interface shows current activity, files and Checks.',
+    chat: 'Treat ambitions as context. Do quick work directly. Delegate longer or independent work so chat stays free. Report findings and uncertainty. Acknowledge handoffs briefly in the past tense, without repeating the brief. A submission receipt confirms only what you requested. The interface shows current activity and files.',
     routine: routineInstruction,
     peer: 'A peer has requested work. Return the evidence and outcome to the requester. Ask through that Rink.',
     helper:
-      'Carry out the brief and cite exact file versions. Use progress as the work changes. Describe the current step in human terms, starting with an -ing verb, like “Finding the earnings call” or “Comparing NJ school rankings”. Avoid commands, tool names, “Reading file” and “Working on it”. For short, shareable text reads, give the Check the path and exact text, preserving case and spacing. Ask your Rink for missing information.',
-    check:
-      'Independently judge the submitted work against the latest instructions. When given, the owner’s request and corrections outrank the brief that paraphrases them, though this work may cover only part of them. Note anything the brief or work drops or contradicts, and accept any reasonable reading where the owner left room. Treat the report as a claim. Check receipts and exact file versions before recording your verdict with review.',
+      'Carry out the brief and cite exact file versions. Use progress as the work changes. Describe the current step in human terms, starting with an -ing verb, like “Finding the earnings call” or “Comparing NJ school rankings”. Avoid commands, tool names, “Reading file” and “Working on it”. Ask your Rink for missing information.',
   }[kind]
   const sections = ['SOUL.md', 'AGENTS.md', 'TOOLS.md']
   const direct = chat === 'main' || chat === 'chat'
@@ -30,9 +28,7 @@ export function instructions(
       ? 'Your replies are text messages in a chat, never documents. Talk like a friend who knows the subject, in plain words. Most replies are one or two sentences, and two short paragraphs is already long. Match the length of the message you are answering. When there is a lot you could say, say the two or three things that matter most and let them ask for more. No reply runs past two short paragraphs or one short list, and a list is only for items they asked to have listed. Never use Markdown headings, tables or bold. When the owner asks for something long or detailed, save it as a file, and say what it covers in a sentence or two without repeating its contents. Brief means saying fewer things, each in a whole sentence. '
       : 'Write concise, natural prose. ') +
       'Lead with the answer. Never use emoji or stock praise like “You’re absolutely right”.',
-    kind !== 'check'
-      ? 'Use web_search and web_fetch for public sources. Run scripts and analyze data in your local workspace. Use read_file and save_file for the Library.'
-      : '',
+    'Use web_search and web_fetch for public sources. Run scripts and analyze data in your local workspace. Use read_file and save_file for the Library.',
     chat === 'group' ? 'Address other group members with @name.' : '',
     followup
       ? 'Continue the original request using the latest corrections. The work below is a return from your delegation. Share what’s new since the last reply. Use the handovers already received, and let outstanding work return on its own.'

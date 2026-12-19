@@ -124,7 +124,7 @@ export type SessionTrace = Omit<CaseTrace, 'steps'> & {
     reason: string
   }[]
   library: { name: string; file: string; version: number; mime: string; text: string | null }[]
-  // Every run of the Rink at the end, with events and effects, including Helpers and Checks.
+  // Every run of the Rink at the end, with events and effects, including Helpers.
   runs: RunTrace[]
   fixtures: { supplier?: { connection: string; orders: { at: string; args: unknown }[] } }
 }
@@ -645,7 +645,7 @@ async function main() {
           // Let background work finish before the next segment or the final records.
           const state = await api.get<InstanceState>('/api/state')
           const open = state.runs.filter(
-            (r) => r.rink === rink && ['queued', 'running', 'checking'].includes(r.state),
+            (r) => r.rink === rink && ['queued', 'running'].includes(r.state),
           )
           if (open.length) await settle(api, new Set(open.map((r) => r.id)), stepMs)
         }

@@ -538,7 +538,6 @@ export function workspaceAdmin(app: App, db: DB) {
           model: source.model,
           effort: source.effort,
           helper_model: source.helper_model,
-          check_model: source.check_model,
           fallbacks: source.fallbacks,
           auto_models: source.auto_models,
           mode: source.mode,

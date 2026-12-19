@@ -16,7 +16,7 @@ import type { Run, RunAction } from '../../../packages/contracts/index.ts'
 import { Composer } from '../Composer.tsx'
 import { draftKey, loadDraft } from '../editor.ts'
 import { useApp } from '../client.ts'
-import { currentWork, progress, relatedQuestions, running, verbs, workState } from '../instance.ts'
+import { progress, relatedQuestions, running, verbs } from '../instance.ts'
 import { Mark } from '../Mark.tsx'
 import { Markdown } from '../rich/markdown.tsx'
 import { DecisionControl } from './Needs.tsx'
@@ -38,7 +38,7 @@ import {
   useSubmit,
 } from './shared.tsx'
 import { Journal } from './Journal.tsx'
-import { ReviewTool, RunTools } from './RunTools.tsx'
+import { RunTools } from './RunTools.tsx'
 import { SearchField } from '../SearchField.tsx'
 import { FilterMenu } from './Filters.tsx'
 import './activity.css'
@@ -64,7 +64,7 @@ function WorkRow({ run: r, scoped, sub }: { run: Run; scoped?: boolean; sub?: bo
   const { rink, chatName } = runContext(r, state)
   const role = roleLabel(r)
   const name = runTitle(r, state)
-  const status = workState(r, state)
+  const status = r.state
   const Icon = status === 'paused' ? Pause : workIcons[r.kind]
   const update = progress(r, state)
   const statusText = [
@@ -154,7 +154,8 @@ function AllWork({ rink }: { rink?: string }) {
       .includes(term)
   }
   // Start order stays put while progress updates arrive.
-  const current = currentWork(runs)
+  const current = runs
+    .filter(running)
     .filter(matches)
     .sort((a, b) => b.created.localeCompare(a.created))
   const byRink = Map.groupBy(current, (r) => r.rink)
@@ -242,10 +243,9 @@ function WorkTree({ run }: { run: Run }) {
     return children.get(parent)?.map((r) => {
       const { rink, chatName } = runContext(r, state)
       const name = runTitle(r, state)
-      const status =
-        r.state === 'waiting' || r.state === 'checking' ? progress(r, state) : verbs[r.state]
+      const status = r.state === 'waiting' ? progress(r, state) : verbs[r.state]
       const role = roleLabel(r)
-      // A review or follow-up repeats the title above it, so its role names it instead.
+      // A follow-up repeats the title above it, so its role names it instead.
       const again = named.has(name)
       named.add(name)
       const meta = [!again && role, r.chat !== run.chat && chatName, status]
@@ -349,7 +349,7 @@ function OperationCard({ op }: { op: NonNullable<Run['operations']>[number] }) {
 }
 
 function Current({ run: r }: { run: Run }) {
-  const { state, open } = useApp()
+  const { state } = useApp()
   const { send, busy, error } = useSubmit()
   const names = useNames()
   const [editing, edit] = useState(false)
@@ -385,9 +385,7 @@ function Current({ run: r }: { run: Run }) {
             editing={editing}
             redirect={redirect}
             onRedirect={() => edit(true)}
-          >
-            <ReviewTool run={r} go={(id) => open('activity', id)} />
-          </RunTools>
+          ></RunTools>
         )}
       </div>
       <div className="act-bar act-who">
@@ -411,7 +409,7 @@ function Current({ run: r }: { run: Run }) {
             ))}
           </div>
         ) : (
-          <p>{update === runTitle(r, state) ? verbs[workState(r, state)] : update}</p>
+          <p>{update === runTitle(r, state) ? verbs[r.state] : update}</p>
         )}
       </div>
       {editing && chat && rink && (
@@ -429,7 +427,7 @@ function Current({ run: r }: { run: Run }) {
       ].map((d) => (
         <DecisionControl compact key={d.id} decision={d} />
       ))}
-      {r.result && r.kind !== 'check' && (
+      {r.result && (
         <Fold name="Result">
           <div className="act-result">
             <Markdown body={names.text(r.result)} />

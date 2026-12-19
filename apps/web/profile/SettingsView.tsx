@@ -62,7 +62,6 @@ function setup(rink: Rink) {
     model: rink.model.trim(),
     effort: rink.effort || null,
     helper_model: rink.helper_model?.trim() || null,
-    check_model: rink.check_model?.trim() || null,
     fallbacks: rink.fallbacks,
     auto_models: rink.auto_models,
     shares: rink.shares,
@@ -318,7 +317,7 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
             <LinkRow
               id="models"
               title={pages.models}
-              description="Helpers, reviews, automatic choice and fallbacks"
+              description="Helpers, automatic choice and fallbacks"
               onOpen={open('models', 'settings/models')}
             />
             {peers > 0 && (
@@ -506,14 +505,6 @@ function MoreModels({ draft, edit }: Editing) {
             value={draft.helper_model}
             empty="Same as main"
             onChange={(id) => edit({ helper_model: id })}
-          />
-        </SettingRow>
-        <SettingRow title="Review model" description="Runs independent verification checks.">
-          <ModelPicker
-            label="Review model"
-            value={draft.check_model}
-            empty="Same as main"
-            onChange={(id) => edit({ check_model: id })}
           />
         </SettingRow>
       </div>

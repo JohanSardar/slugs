@@ -5,7 +5,7 @@ import type { StepTrace } from './facts.ts'
 import { outboundReach, type Client } from './instance.ts'
 
 const settledStates = new Set<Run['state']>(['done', 'failed', 'stopped', 'paused'])
-const activeStates = new Set<Run['state']>(['queued', 'running', 'checking'])
+const activeStates = new Set<Run['state']>(['queued', 'running'])
 
 export type Prompt = {
   index: number

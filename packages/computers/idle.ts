@@ -20,7 +20,7 @@ export const due = `c.mode='auto' and c.idle_seconds is not null and c.state='ru
 
 export const noActiveWork = `not exists (
   select from runs r
-  where (r.state in ('running','checking') or
+  where (r.state='running' or
     (r.updated>c.idle_since and extract(epoch from clock_timestamp()-r.updated)<c.idle_seconds))
   and (r.payload->>'computer'=c.id or exists (
     select from effects e where e.run=r.id and e.revision=r.revision and e.args->>'id'=c.id

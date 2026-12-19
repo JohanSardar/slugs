@@ -14,7 +14,6 @@ const settings = z.object({
   model: text,
   effort: text.nullable(),
   helper_model: text.nullable(),
-  check_model: text.nullable(),
   fallbacks: z.array(text),
   auto_models: z.array(text),
   mode: z.enum(['ask', 'auto', 'full']),
@@ -118,7 +117,6 @@ export async function saveProfile(
     mind: {},
     effort: null,
     helper_model: null,
-    check_model: null,
     fallbacks: [],
     auto_models: [],
     shares: [],
@@ -141,9 +139,9 @@ export async function saveProfile(
     throw new Problem('Choose an existing peer Rink')
   const row = await tx.one<Rink>(
     before
-      ? `update rinks set name=$2,mark=$3,model=$4,effort=$5,helper_model=$6,check_model=$7,
-  fallbacks=$8,mode=$9,mind=$10,shares=$11,contacts=$12,group_description=$13,auto_models=$14,revision=revision+1 where id=$1 returning *`
-      : `insert into rinks(id,name,mark,model,effort,helper_model,check_model,fallbacks,mode,mind,shares,contacts,group_description,auto_models) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`,
+      ? `update rinks set name=$2,mark=$3,model=$4,effort=$5,helper_model=$6,
+  fallbacks=$7,mode=$8,mind=$9,shares=$10,contacts=$11,group_description=$12,auto_models=$13,revision=revision+1 where id=$1 returning *`
+      : `insert into rinks(id,name,mark,model,effort,helper_model,fallbacks,mode,mind,shares,contacts,group_description,auto_models) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
     [
       rink,
       v.name,
@@ -151,7 +149,6 @@ export async function saveProfile(
       v.model,
       v.effort,
       v.helper_model,
-      v.check_model,
       v.fallbacks,
       v.mode,
       v.mind,
@@ -270,7 +267,6 @@ export function snapshot(db: DB, device: string) {
            ((r.kind='routine' or r.payload ? 'followup') and r.state='done' and
             exists(select from effects e where e.run=r.id and e.revision=r.revision and e.tool='stay_quiet' and e.state='done')
             and not exists(select from deliveries d where d.run=r.id and d.revision=r.revision)) quiet,
-           (select verdict from reviews where source=r.id and revision=r.revision) verdict,
            case when state in ('running','waiting','paused') then
              (select coalesce(jsonb_agg(receipt->'details'->'part' order by started),'[]'::jsonb) from effects e
                where e.run=r.id and e.revision=r.revision and e.receipt->'details'->'part' is not null)
