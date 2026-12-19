@@ -113,12 +113,10 @@ export async function remoteAction(
     version: info.version,
     grant: info.grant_id,
   }
-  // Slugs' own Computer just runs. A Machine write can overwrite the owner's files on their Mac.
-  const review = v.target === 'machine' && write
   // Only the stored action, never model-supplied arguments, carries this observation.
   if (v.target === 'computer' && inputOp(op) && info.observation)
     action.observation = info.observation
-  return { action, review }
+  return action
 }
 // The same check protects both starting a connection and handing off the request.
 async function machineAccess(db: Query, a: RemoteAction, slug: string, writes: boolean) {

@@ -329,11 +329,7 @@ export function makeTools(
       'computer',
       'Use an authorized Computer or linked Machine. Import to the Library or export an exact version. Machine paths are relative to the shared folder. List "." for its root.',
       remote,
-      async (tx, v, call) => {
-        const { action, review } = await remoteAction(tx, j, v)
-        if (review) return requestApproval(tx, j, call, action)
-        return { action }
-      },
+      async (tx, v) => ({ action: await remoteAction(tx, j, v) }),
     )
   if (available.capabilities?.mac.length)
     add(

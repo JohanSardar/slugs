@@ -835,7 +835,7 @@ function Storage({ account, setupFor }: { account: Machine; setupFor?: string })
       {machine && (
         <p>
           Read only lets a Slug list, read and copy files here and in subfolders. Its model can see
-          what it reads. Read and write also lets it create and overwrite files.
+          what it reads. Read and write also lets it create and overwrite files without asking.
         </p>
       )}
       {!state.slugs.length && <p>Create a Slug to grant access.</p>}
