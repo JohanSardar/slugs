@@ -1,6 +1,6 @@
 import { computerName } from '../computers/name.ts'
 import { useId, useMemo, useState } from 'react'
-import { Button, Dialog, Popover, Switch, TextField } from '@ghoul/ui'
+import { Button, Dialog, Popover, Switch } from '@ghoul/ui'
 import { Check, Link2 } from 'lucide-react'
 import type { Slug, Rule } from '../../../packages/contracts/index.ts'
 import { describe, deviceZone, post, useApp } from '../client.ts'
@@ -53,7 +53,7 @@ type Draft = {
   every: Interval
   at: string
   event: string
-  /** A cron expression in use instead of the choices above. */
+  /** A cron schedule saved earlier, kept until another choice replaces it. */
   cron: string | null
   start?: SavedDate
   end?: SavedDate
@@ -123,10 +123,10 @@ function missing(draft: Draft) {
   if (!draft.title.trim()) return 'Enter a title.'
   if (!draft.chat) return 'Choose a conversation for this routine.'
   if (!draft.instruction.trim()) return 'Enter a prompt.'
-  if (draft.cron !== null) {
-    if (!draft.cron.trim()) return 'Enter a cron expression.'
-  } else if (draft.kind === 'event' && !draft.event.trim()) return 'Enter an event name.'
-  else if (draft.kind === 'once' && !draft.at.includes('T')) return 'Choose a date and time.'
+  if (draft.cron === null && draft.kind === 'event' && !draft.event.trim())
+    return 'Enter an event name.'
+  if (draft.cron === null && draft.kind === 'once' && !draft.at.includes('T'))
+    return 'Choose a date and time.'
   if (draft.cron !== null || draft.kind !== 'once') {
     if (draft.start && !draft.start.day) return 'Choose a start date.'
     if (draft.end && !draft.end.day) return 'Choose an end date.'
@@ -362,12 +362,7 @@ export function RoutineForm({ slug, rule, close }: { slug: Slug; rule?: Rule; cl
           />
           <div className="rk-routine-when">
             {draft.cron !== null ? (
-              <p>
-                {draft.cron.trim()
-                  ? scheduleText({ trigger: draft.cron, zone: draft.zone })
-                  : 'Enter a cron expression below.'}
-                {' · Set by the cron expression under Advanced.'}
-              </p>
+              <p>{scheduleText({ trigger: draft.cron, zone: draft.zone })}</p>
             ) : draft.kind === 'time' ? (
               <>
                 <div className="rk-routine-line">
@@ -421,9 +416,7 @@ export function RoutineForm({ slug, rule, close }: { slug: Slug; rule?: Rule; cl
         <Disclosure
           summary="Advanced"
           bodyClassName="rk-routine-advanced"
-          defaultOpen={
-            !!(initial.cron !== null || initial.start || initial.end || initial.computer)
-          }
+          defaultOpen={!!(initial.start || initial.end || initial.computer)}
         >
           {recurring && (
             <Field
@@ -467,35 +460,6 @@ export function RoutineForm({ slug, rule, close }: { slug: Slug; rule?: Rule; cl
                 ]}
               />
             </Field>
-          )}
-          <div className="rk-routine-switch">
-            <div>
-              <strong>Use a cron expression</strong>
-              <small>For schedules the choices above can’t describe.</small>
-            </div>
-            <Switch
-              label=""
-              aria-label="Use a cron expression"
-              checked={draft.cron !== null}
-              onChange={(e) =>
-                edit({
-                  cron: e.target.checked
-                    ? draft.kind === 'time' || draft.kind === 'every'
-                      ? writeSchedule(scheduleOf(draft))
-                      : '0 9 * * *'
-                    : null,
-                })
-              }
-            />
-          </div>
-          {draft.cron !== null && (
-            <TextField
-              label="Cron expression"
-              placeholder="0 9 * * 1-5"
-              value={draft.cron}
-              spellCheck={false}
-              onChange={(e) => edit({ cron: e.target.value })}
-            />
           )}
         </Disclosure>
 
