@@ -1,6 +1,6 @@
 import { useApp } from './client.ts'
-import { rinkName } from './profile/types.ts'
-import type { Rink } from '../../packages/contracts/index.ts'
+import { slugName } from './profile/types.ts'
+import type { Slug } from '../../packages/contracts/index.ts'
 import './mark.css'
 
 function Glyph({ index }: { index: number }) {
@@ -40,24 +40,24 @@ function Glyph({ index }: { index: number }) {
 }
 
 export function Mark({
-  rink,
+  slug,
   size = 22,
   working = false,
   decorative = false,
 }: {
-  rink?: Pick<Rink, 'mark' | 'name'>
+  slug?: Pick<Slug, 'mark' | 'name'>
   size?: number
   working?: boolean
   decorative?: boolean
 }) {
-  const key = (rink?.mark ?? 0) % 5
+  const key = (slug?.mark ?? 0) % 5
   return (
     <svg
       viewBox="0 0 32 32"
       width={size}
       height={size}
       role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : (rink?.name ?? 'Slugs')}
+      aria-label={decorative ? undefined : (slug?.name ?? 'Slugs')}
       aria-hidden={decorative}
       className="rk-mark"
       data-face={key}
@@ -72,12 +72,12 @@ export function Mark({
   )
 }
 
-export function Identity({ rink }: { rink: Rink }) {
+export function Identity({ slug }: { slug: Slug }) {
   const { state } = useApp()
   return (
-    <span className="rk-identity" data-face={rink.mark % 5}>
-      <Mark rink={rink} size={17} decorative />
-      {rinkName(rink, state.rinks)}
+    <span className="rk-identity" data-face={slug.mark % 5}>
+      <Mark slug={slug} size={17} decorative />
+      {slugName(slug, state.slugs)}
     </span>
   )
 }

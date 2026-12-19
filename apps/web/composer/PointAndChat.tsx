@@ -13,7 +13,7 @@ export async function attachRegions(
   view: EditorView,
   draft: ReturnType<typeof inspectDraft>,
   chat: string,
-  rink: string,
+  slug: string,
 ) {
   // Mark unconfirmed selections before sending. Older local drafts need an ID too.
   const pending = view.state.tr
@@ -40,7 +40,7 @@ export async function attachRegions(
     if (!uploaded) {
       const bytes = Uint8Array.from(atob(part.png), (c) => c.charCodeAt(0))
       const file = new File([bytes], part.label + '.png', { type: 'image/png' })
-      uploaded = await upload(file, chat, rink, { upload: part.uploadId })
+      uploaded = await upload(file, chat, slug, { upload: part.uploadId })
     }
     parts.push({ type: 'file', ...uploaded, label: part.label, icon: 'image', at: part.at })
     if (part.uploaded || view.isDestroyed) continue

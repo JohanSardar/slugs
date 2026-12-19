@@ -1,14 +1,14 @@
 /** What the page inside the frame reports to the workspace. */
 export type FrameMessage =
-  | { rinkie: 'ready' }
-  | { rinkie: 'load' }
-  | { rinkie: 'alive' }
-  | { rinkie: 'height'; height: number; window: number; fills: boolean }
-  | { rinkie: 'download'; name: string; blob: Blob }
-  | { rinkie: 'link'; href: string }
-  | { rinkie: 'scroll'; top: number }
-  | { rinkie: 'escape' }
-  | { rinkie: 'pick'; text: string; top: number; left: number; width: number; height: number }
+  | { slugs: 'ready' }
+  | { slugs: 'load' }
+  | { slugs: 'alive' }
+  | { slugs: 'height'; height: number; window: number; fills: boolean }
+  | { slugs: 'download'; name: string; blob: Blob }
+  | { slugs: 'link'; href: string }
+  | { slugs: 'scroll'; top: number }
+  | { slugs: 'escape' }
+  | { slugs: 'pick'; text: string; top: number; left: number; width: number; height: number }
 
 /**
  * Runs inside the isolated frame before the page's own scripts. It is sent as source
@@ -92,11 +92,11 @@ export function runtime() {
   const save = (link: HTMLAnchorElement) => {
     const name = link.download || 'download'
     const known = blobs.get(link.href)
-    if (known) send({ rinkie: 'download', name, blob: known })
+    if (known) send({ slugs: 'download', name, blob: known })
     else if (link.href.startsWith('data:'))
       void fetch(link.href)
         .then((r) => r.blob())
-        .then((blob) => send({ rinkie: 'download', name, blob }))
+        .then((blob) => send({ slugs: 'download', name, blob }))
   }
   const click = HTMLAnchorElement.prototype.click
   HTMLAnchorElement.prototype.click = function () {
@@ -113,9 +113,9 @@ export function runtime() {
       ? (target.closest<HTMLElement>(blocks) ?? (target as HTMLElement))
       : null
   const highlight = (el: HTMLElement | null) => {
-    hovered?.removeAttribute('data-rinkie-pick')
+    hovered?.removeAttribute('data-slugs-pick')
     hovered = el === document.body || el === document.documentElement ? null : el
-    hovered?.setAttribute('data-rinkie-pick', '')
+    hovered?.setAttribute('data-slugs-pick', '')
   }
   addEventListener('pointermove', (event) => picking && highlight(block(event.target)), true)
   document.documentElement.addEventListener('pointerleave', () => highlight(null))
@@ -129,7 +129,7 @@ export function runtime() {
       if (!el) return
       const { top, left, width, height } = el.getBoundingClientRect()
       const text = (el.innerText ?? el.textContent ?? '').trim()
-      send({ rinkie: 'pick', text, top, left, width, height })
+      send({ slugs: 'pick', text, top, left, width, height })
     },
     true,
   )
@@ -145,23 +145,23 @@ export function runtime() {
       const id = decodeURIComponent(href.slice(1))
       const el = id ? document.getElementById(id) : document.body
       event.preventDefault()
-      if (el) send({ rinkie: 'scroll', top: el.getBoundingClientRect().top })
+      if (el) send({ slugs: 'scroll', top: el.getBoundingClientRect().top })
     } else if (/^https?:/i.test(link.href)) {
       event.preventDefault()
-      send({ rinkie: 'link', href: link.href })
+      send({ slugs: 'link', href: link.href })
     }
   })
   addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !event.defaultPrevented) send({ rinkie: 'escape' })
+    if (event.key === 'Escape' && !event.defaultPrevented) send({ slugs: 'escape' })
   })
   addEventListener('message', (event) => {
     if (event.source !== parent || !event.data || typeof event.data !== 'object') return
     const { theme, pick, ping } = event.data as { theme?: string; pick?: boolean; ping?: boolean }
-    if (ping) send({ rinkie: 'alive' })
-    if (typeof theme === 'string') document.getElementById('rinkie-theme')!.textContent = theme
+    if (ping) send({ slugs: 'alive' })
+    if (typeof theme === 'string') document.getElementById('slugs-theme')!.textContent = theme
     if (typeof pick === 'boolean') {
       picking = pick
-      document.documentElement.toggleAttribute('data-rinkie-picking', pick)
+      document.documentElement.toggleAttribute('data-slugs-picking', pick)
       if (!pick) highlight(null)
     }
   })
@@ -183,7 +183,7 @@ export function runtime() {
     grew = resized && height > last ? grew + 1 : 0
     last = height
     fills = grew > 1
-    send({ rinkie: 'height', height, window: innerHeight, fills })
+    send({ slugs: 'height', height, window: innerHeight, fills })
   }
   addEventListener('resize', () => {
     const same = innerWidth === width

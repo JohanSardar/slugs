@@ -100,7 +100,7 @@ function brand() {
     CFBundleShortVersionString: version,
   }))
     run('plutil', '-replace', key, '-string', value, plist)
-  run('plutil', '-replace', 'NSBonjourServices', '-json', '["_rinkie._tcp"]', plist)
+  run('plutil', '-replace', 'NSBonjourServices', '-json', '["_slugs._tcp"]', plist)
   renameSync(join(contents, 'MacOS/Electron'), join(contents, 'MacOS/Slugs'))
   const frameworks = join(contents, 'Frameworks')
   for (const role of ['', 'GPU', 'Plugin', 'Renderer']) {

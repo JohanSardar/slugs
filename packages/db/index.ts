@@ -8,10 +8,8 @@ import { z } from 'zod'
 import type { PoolClient, QueryResultRow } from 'pg'
 
 // Slugs was named Rinkie. On first start, move its former folders once so the owner's data stays.
-for (const [former, next] of [
-  ['.rinkie', '.slugs'],
-  ['.config/rinkie', '.config/slugs'],
-])
+const formerFolders = ['.rinkie', '.config/rinkie']
+for (const [former, next] of formerFolders.map((f) => [f, f.replace('rinkie', 'slugs')]))
   if (!existsSync(join(homedir(), next)) && existsSync(join(homedir(), former)))
     renameSync(join(homedir(), former), join(homedir(), next))
 export const home = resolve(process.env.SLUGS_HOME || join(homedir(), '.slugs'))
@@ -107,7 +105,7 @@ export function database() {
              select kind,chat,run,data from jsonb_to_recordset($1) e(kind text,chat text,run text,data jsonb)`,
             [JSON.stringify(tx.changes)],
           )
-          await c.query("select pg_notify('rinkie','change')")
+          await c.query("select pg_notify('slugs','change')")
         }
         await c.query('commit')
         return value
@@ -155,7 +153,7 @@ export function listen(wake: (message: string) => void) {
       .on('notification', (e) => wake(e.payload ?? ''))
     try {
       await c.connect()
-      await c.query('listen rinkie')
+      await c.query('listen slugs')
       wake('change')
     } catch {
       lost()

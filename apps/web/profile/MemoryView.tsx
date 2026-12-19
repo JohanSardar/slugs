@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Dialog, IconButton } from '@ghoul/ui'
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
-import type { Memory, Rink } from '../../../packages/contracts/index.ts'
+import type { Memory, Slug } from '../../../packages/contracts/index.ts'
 import { api, describe, post, RequestError, useApp } from '../client.ts'
 import { SearchField } from '../SearchField.tsx'
 import { formatStamp } from './types.ts'
 import { ProfileNotice } from './Feedback.tsx'
 
 export type MemoryViewProps = {
-  rink: Rink
+  slug: Slug
 }
 
-export function MemoryView({ rink }: MemoryViewProps) {
+export function MemoryView({ slug }: MemoryViewProps) {
   const app = useApp()
   const filter = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -30,8 +30,8 @@ export function MemoryView({ rink }: MemoryViewProps) {
   const chatMap = useMemo(() => new Map(app.state.chats.map((c) => [c.id, c])), [app.state.chats])
 
   const ownMemories = useMemo(
-    () => app.state.memories.filter((m) => m.rink === rink.id),
-    [app.state.memories, rink.id],
+    () => app.state.memories.filter((m) => m.slug === slug.id),
+    [app.state.memories, slug.id],
   )
 
   const visible = useMemo(
@@ -56,7 +56,7 @@ export function MemoryView({ rink }: MemoryViewProps) {
     setBusy(true)
     setError(null)
     try {
-      await post('memories', { rink: rink.id, body, replaces: memory?.id })
+      await post('memories', { slug: slug.id, body, replaces: memory?.id })
       await app.refresh()
       if (memory) setEditingId(null)
       else {
@@ -84,7 +84,7 @@ export function MemoryView({ rink }: MemoryViewProps) {
         }}
       >
         <label className="rk-pr-field">
-          {!memory && <>New memory for {rink.name}</>}
+          {!memory && <>New memory for {slug.name}</>}
           <textarea
             aria-label={memory ? 'Memory text' : undefined}
             className="rk-pr-textarea"
@@ -184,7 +184,7 @@ export function MemoryView({ rink }: MemoryViewProps) {
           <div className="rk-pr-empty">
             {query.trim()
               ? 'No memories match your filter.'
-              : `${rink.name} has no saved memories yet.`}
+              : `${slug.name} has no saved memories yet.`}
           </div>
         ) : (
           <div className="rk-pr-list" role="list" aria-label="Memories">
@@ -276,7 +276,7 @@ export function MemoryView({ rink }: MemoryViewProps) {
             </p>
           )}
           <p className="rk-pr-forget-help">
-            Forgetting removes this fact from {rink.name}. The original conversation and earlier
+            Forgetting removes this fact from {slug.name}. The original conversation and earlier
             replies remain.
           </p>
           {error && <ProfileNotice message={error} />}

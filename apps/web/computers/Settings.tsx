@@ -1,7 +1,7 @@
 import { Button, Dialog, TextField } from '@ghoul/ui'
 import { useId, useRef, useState } from 'react'
 import { CircleAlert } from 'lucide-react'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { DockerHost } from './DockerHost.tsx'
 import { Mark } from '../Mark.tsx'
 import { Select } from '../Select.tsx'
@@ -37,15 +37,15 @@ type SettingsProps = {
 }
 
 export function Settings({ computer, defaultOwner, edit, onClose, select }: SettingsProps) {
-  const { state, rink, refresh, toast } = useApp()
+  const { state, slug, refresh, toast } = useApp()
   const form = useId()
   const [name, setName] = useState(computer?.name ?? '')
   const [mode, setMode] = useState(computer?.mode ?? 'auto')
   const initialMinutes = computer?.idleSeconds ? String(computer.idleSeconds / 60) : ''
   const [idle, setIdle] = useState(initialMinutes)
   const invalidIdle = mode === 'auto' && idle !== '' && !(Number(idle) > 0)
-  const [owner, setOwner] = useState(computer?.owner ?? defaultOwner ?? rink.id)
-  const selectedOwner = state.rinks.find((r) => r.id === owner)
+  const [owner, setOwner] = useState(computer?.owner ?? defaultOwner ?? slug.id)
+  const selectedOwner = state.slugs.find((r) => r.id === owner)
   const [members, setMembers] = useState(computer?.members ?? [])
   const [version] = useState(computer?.settingsVersion)
   const [request] = useState(() => crypto.randomUUID())
@@ -176,8 +176,8 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
         )}
         {computer ? (
           <div className="rk-computer-bar">
-            Owner <Mark rink={selectedOwner} size={16} decorative />
-            {selectedOwner && rinkName(selectedOwner, state.rinks)}
+            Owner <Mark slug={selectedOwner} size={16} decorative />
+            {selectedOwner && slugName(selectedOwner, state.slugs)}
           </div>
         ) : (
           <div inert={pending}>
@@ -186,24 +186,24 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
               block
               label="Owner"
               value={owner}
-              options={state.rinks.map((r) => ({
+              options={state.slugs.map((r) => ({
                 value: r.id,
-                label: rinkName(r, state.rinks),
-                icon: <Mark rink={r} size={16} decorative />,
-                detail: r.id === rink.id ? 'Current chat' : r.model,
+                label: slugName(r, state.slugs),
+                icon: <Mark slug={r} size={16} decorative />,
+                detail: r.id === slug.id ? 'Current chat' : r.model,
               }))}
               onChange={setOwner}
             />
           </div>
         )}
-        {state.rinks.length > 1 && (
+        {state.slugs.length > 1 && (
           <fieldset disabled={pending}>
             <legend>Share with other Slugs</legend>
             <p className="rk-computer-note">
               These Slugs can access files, browser sessions and command-line credentials on this
               Computer.
             </p>
-            {state.rinks
+            {state.slugs
               .filter((r) => r.id !== owner)
               .map((r) => (
                 <label key={r.id}>
@@ -213,7 +213,7 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
                       setMembers(checked ? [...members, r.id] : members.filter((m) => m !== r.id))
                     }
                   />
-                  <Mark rink={r} size={16} decorative /> {rinkName(r, state.rinks)}
+                  <Mark slug={r} size={16} decorative /> {slugName(r, state.slugs)}
                 </label>
               ))}
           </fieldset>

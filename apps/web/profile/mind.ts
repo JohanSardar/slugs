@@ -1,5 +1,5 @@
 import { useCallback, type SyntheticEvent } from 'react'
-import { mindFiles, type Rink } from '../../../packages/contracts/index.ts'
+import { mindFiles, type Slug } from '../../../packages/contracts/index.ts'
 import type { Workspace } from '../client.ts'
 import { profileEditor } from './editor.ts'
 
@@ -16,11 +16,11 @@ const useEdits = profileEditor<Edits>(
 )
 
 /** Unsaved file edits for one Slug, shared by its file editor and both file lists. */
-export function useMind(app: Workspace, rink: Rink) {
-  const editor = useEdits(app, rink, () => ({ drafts: {}, skillDrafts: {}, positions: new Map() }))
+export function useMind(app: Workspace, slug: Slug) {
+  const editor = useEdits(app, slug, () => ({ drafts: {}, skillDrafts: {}, positions: new Map() }))
   const { base, drafts } = editor.state
   // The PATCH response can arrive before this window's next live snapshot.
-  const saved = base.revision > rink.revision ? base.mind : rink.mind
+  const saved = base.revision > slug.revision ? base.mind : slug.mind
   const all = [...new Set([...mindFiles, ...Object.keys(saved), ...Object.keys(drafts)])]
   return {
     ...editor,

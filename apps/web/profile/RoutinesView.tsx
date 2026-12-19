@@ -2,7 +2,7 @@ import { computerName } from '../computers/name.ts'
 import { useId, useMemo, useState } from 'react'
 import { Button, Dialog, Switch } from '@ghoul/ui'
 import { Pencil, Play, Plus, Webhook } from 'lucide-react'
-import type { Message, Rink, Rule, Run } from '../../../packages/contracts/index.ts'
+import type { Message, Slug, Rule, Run } from '../../../packages/contracts/index.ts'
 import { describe, post, useApp } from '../client.ts'
 import { verbs } from '../instance.ts'
 import { effortLabel } from '../Setup.tsx'
@@ -40,7 +40,7 @@ function RoutineProgress({
   const runLink = (run: Run, label: string) => (
     <OpenView
       label={`${label} for ${rule.title}, ${formatStamp(run.updated, rule.zone)}`}
-      onClick={() => open('rink', rule.rink + '/activity/' + run.id)}
+      onClick={() => open('slug', rule.slug + '/activity/' + run.id)}
     >
       {stamp(run.updated)}
     </OpenView>
@@ -103,7 +103,7 @@ function useRoutineActivity(rule: Rule): RoutineActivity {
     const found: RoutineActivity = {}
     const done = new Set<string>()
     for (const run of state.runs) {
-      if (run.routine !== rule.id || run.rink !== rule.rink || run.chat !== rule.chat) continue
+      if (run.routine !== rule.id || run.slug !== rule.slug || run.chat !== rule.chat) continue
       if (!found.latest || run.updated >= found.latest.updated) found.latest = run
       if (run.state !== 'done') continue
       if (!found.checked || run.updated >= found.checked.updated) found.checked = run
@@ -113,7 +113,7 @@ function useRoutineActivity(rule: Rule): RoutineActivity {
       if (message.run && done.has(message.run) && message.role === 'assistant')
         found.message = message
     return found
-  }, [state.runs, state.messages, rule.id, rule.rink, rule.chat])
+  }, [state.runs, state.messages, rule.id, rule.slug, rule.chat])
 }
 
 function RoutineDetail({ rule, edit }: { rule: Rule; edit: () => void }) {
@@ -265,12 +265,12 @@ function RoutineDetail({ rule, edit }: { rule: Rule; edit: () => void }) {
   )
 }
 
-export function RoutinesView({ rink, selected }: { rink: Rink; selected?: string }) {
+export function RoutinesView({ slug, selected }: { slug: Slug; selected?: string }) {
   const app = useApp()
-  const routines = app.state.routines.filter((r) => r.rink === rink.id)
+  const routines = app.state.routines.filter((r) => r.slug === slug.id)
   const current = routines.find((r) => r.id === selected)
   const [editing, setEditing] = useState(false)
-  const go = (view: string) => app.open('rink', rink.id + '/' + view)
+  const go = (view: string) => app.open('slug', slug.id + '/' + view)
   return (
     <PanelPage
       title={current ? 'Routine' : 'Routines'}
@@ -294,13 +294,13 @@ export function RoutinesView({ rink, selected }: { rink: Rink; selected?: string
         </div>
       ) : (
         <p className="rk-pr-empty">
-          No routines yet. Create one here or ask {rink.name} in chat to do something on a schedule.
+          No routines yet. Create one here or ask {slug.name} in chat to do something on a schedule.
         </p>
       )}
       {(selected === 'new' || (editing && current)) && (
         <RoutineForm
           key={current?.id ?? 'new'}
-          rink={rink}
+          slug={slug}
           rule={current}
           close={() => {
             if (current) setEditing(false)

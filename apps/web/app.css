@@ -703,7 +703,7 @@
 .rk-shell[data-single] > .rk-detail:not(.rk-desktop-stage) .rk-inspector > .rk-bar {
   padding-inline-start: max(14px, var(--window-clearance));
 }
-.rk-app .rk-shell[data-single] .rk-rink-header {
+.rk-app .rk-shell[data-single] .rk-slug-header {
   --rk-window-inset: max(14px, var(--window-clearance));
 }
 .rk-app .rk-shell[data-single] .rk-inspector:has(> .rk-bar) .rk-reader-bar {
@@ -737,7 +737,7 @@
   padding-left: 82px;
   height: calc(58px - 2 * (var(--pane-inset) + 1px));
 }
-.rk-shell .rk-desktop-stage .rk-inspector:not(.rk-rink) > .rk-bar > strong {
+.rk-shell .rk-desktop-stage .rk-inspector:not(.rk-slug) > .rk-bar > strong {
   font-size: var(--size);
   font-weight: 540;
 }

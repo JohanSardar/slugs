@@ -123,7 +123,7 @@ export function accountRoutes(app: App, db: DB) {
             .parse(body)
           const updated = await tx.first(
             `update connections set personal_access=$2, revoked_personal='{}',
-               grants=grants - array(select id from owner_personal_rinks),version=version+1
+               grants=grants - array(select id from owner_personal_slugs),version=version+1
              where id=$1 and version=$3 and kind='mcp' returning id`,
             [account, personalAccess, version],
           )
@@ -133,7 +133,7 @@ export function accountRoutes(app: App, db: DB) {
         }
         const access = grants.parse(body.grants)
         const list = Object.keys(access)
-        if ((await tx.all('select id from rinks where id=any($1)', [list])).length !== list.length)
+        if ((await tx.all('select id from slugs where id=any($1)', [list])).length !== list.length)
           throw new Problem('Unknown Slug')
         const reset = table === 'connections' ? ",personal_access=null,revoked_personal='{}'" : ''
         const updated = await tx.first(
@@ -274,7 +274,7 @@ function finish(challenge: string, origin: string, device?: string) {
 /** A new device on this Instance, the same as redeeming a pairing code. */
 async function signInDevice(c: Context, db: DB, name: string) {
   const { token, device } = await redeem(db, await pair(db, name))
-  setCookie(c, 'rinkie', token, {
+  setCookie(c, 'slugs', token, {
     path: '/',
     httpOnly: true,
     sameSite: 'Strict',
@@ -596,7 +596,7 @@ function localSignIn(app: App, db: DB) {
     const redirect = origin(c) + '/auth/oidc/callback'
     setCookie(
       c,
-      'rinkie_oidc',
+      'slugs_oidc',
       seal(JSON.stringify({ state, nonce, verifier, mode, device, name, redirect }), 'oidc'),
       {
         path: '/auth/oidc',
@@ -627,8 +627,8 @@ function localSignIn(app: App, db: DB) {
   })
   app.get('/auth/oidc/callback', async (c) => {
     const config = oidcConfig()
-    const sealed = getCookie(c, 'rinkie_oidc')
-    deleteCookie(c, 'rinkie_oidc', { path: '/auth/oidc' })
+    const sealed = getCookie(c, 'slugs_oidc')
+    deleteCookie(c, 'slugs_oidc', { path: '/auth/oidc' })
     let saved: {
       state: string
       nonce: string

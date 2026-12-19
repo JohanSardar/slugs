@@ -5,7 +5,7 @@ import { isText, kindOf } from './kinds.ts'
 import { dirname, join } from 'node:path'
 
 export type FileRef = { file: string; version: number }
-export type Scope = { rink: string; chat: string }
+export type Scope = { slug: string; chat: string }
 export type FileRow = {
   file: string
   version: number
@@ -16,7 +16,7 @@ export type FileRow = {
   pinned: boolean
   folder: string
   chat: string
-  rink: string
+  slug: string
   created: string
   run: string | null
   revision: number | null
@@ -126,19 +126,19 @@ async function access(db: Query, scope: Scope | undefined, at: number, lock = fa
     [scope.chat],
   )
   if (!chat) throw new Problem('Conversation not found', 404)
-  if (!chat.members.includes(scope.rink)) throw new Problem('Slug is not in this conversation', 403)
+  if (!chat.members.includes(scope.slug)) throw new Problem('Slug is not in this conversation', 403)
   if (chat.temporary || (chat.kind !== 'main' && chat.kind !== 'chat'))
     return { sql: `f.chat=$${at}`, params: [scope.chat] as unknown[] }
   return {
-    sql: `(f.chat=$${at} or (f.rink=$${at + 1} and c.kind in ('main','chat') and not c.temporary))`,
-    params: [scope.chat, scope.rink] as unknown[],
+    sql: `(f.chat=$${at} or (f.slug=$${at + 1} and c.kind in ('main','chat') and not c.temporary))`,
+    params: [scope.chat, scope.slug] as unknown[],
   }
 }
 
-async function checkRun(tx: Tx, rink: string, run?: string) {
+async function checkRun(tx: Tx, slug: string, run?: string) {
   if (!run) return
-  const row = await tx.first<{ rink: string }>('select rink from runs where id=$1', [run])
-  if (row?.rink !== rink) throw new Problem('Run does not belong to this Slug', 403)
+  const row = await tx.first<{ slug: string }>('select slug from runs where id=$1', [run])
+  if (row?.slug !== slug) throw new Problem('Run does not belong to this Slug', 403)
 }
 
 // Serializes writers per file; a stale base is a conflict, never a silent overwrite.
@@ -163,7 +163,7 @@ async function lockLatest(tx: Tx, base: FileRef, scope: Scope | undefined) {
 export async function saveFile(
   tx: Tx,
   input: {
-    rink: string
+    slug: string
     chat: string
     name: string | null
     mime: string
@@ -180,16 +180,16 @@ export async function saveFile(
     input.upload && input.base && input.name === null ? null : text(input.name ?? '', 'file name')
   const mime = mimeType(input.mime)
   if (!(input.bytes instanceof Uint8Array)) throw new Problem('Invalid file contents')
-  const scope = { rink: input.rink, chat: input.chat }
+  const scope = { slug: input.slug, chat: input.chat }
   await access(tx, scope, 1)
-  await checkRun(tx, input.rink, input.run)
+  await checkRun(tx, input.slug, input.run)
   const folder = text(input.folder ?? '', 'folder', true)
   let metadata: string | undefined
   if (input.upload) {
     // Compare the original request, even if the file has since been renamed or advanced.
     metadata = digest(
       JSON.stringify([
-        input.rink,
+        input.slug,
         input.chat,
         name,
         input.mime,
@@ -229,9 +229,9 @@ export async function saveFile(
   } else {
     ref = { file: id(), version: 1 }
     chat = input.chat
-    await tx.all('insert into files(id,rink,chat,name,folder) values($1,$2,$3,$4,$5)', [
+    await tx.all('insert into files(id,slug,chat,name,folder) values($1,$2,$3,$4,$5)', [
       ref.file,
-      input.rink,
+      input.slug,
       chat,
       name,
       folder,
@@ -265,8 +265,8 @@ export async function restoreVersion(
   by?: Scope & { run?: string; revision?: number },
 ): Promise<FileRef> {
   if (ref.file !== base.file) throw new Problem('Restore needs a version of the same file')
-  const scope = by && { rink: by.rink, chat: by.chat }
-  if (by) await checkRun(tx, by.rink, by.run)
+  const scope = by && { slug: by.slug, chat: by.chat }
+  if (by) await checkRun(tx, by.slug, by.run)
   const file = await lockLatest(tx, base, scope)
   const copied = await tx.first(
     `insert into versions(file,version,hash,bytes,mime,run,revision)
@@ -321,7 +321,7 @@ async function verifiedBytes(row: { hash: string; bytes: number }, signal?: Abor
 export async function listFiles(db: Query, scope?: Scope): Promise<FileRow[]> {
   const where = await access(db, scope, 1)
   const rows = await db.all<Omit<FileRow, 'created'> & { created: Date }>(
-    `select v.file, v.version, f.name, v.mime, v.hash, v.bytes, f.pinned, f.folder, f.chat, f.rink,
+    `select v.file, v.version, f.name, v.mime, v.hash, v.bytes, f.pinned, f.folder, f.chat, f.slug,
             v.created, v.run, v.revision
      from versions v join files f on f.id=v.file join chats c on c.id=f.chat
      where ${where.sql} order by f.created, v.file, v.version`,
@@ -402,5 +402,5 @@ export async function copyVersion(tx: Tx, source: FileRef, target: Scope & { mem
   )
     throw new Problem('Conversation members changed. Check the audience and try again.', 409)
   const data = await readFileVersion(tx, source, undefined, true)
-  return saveFile(tx, { chat: target.chat, rink: target.rink, ...data })
+  return saveFile(tx, { chat: target.chat, slug: target.slug, ...data })
 }

@@ -27,7 +27,7 @@ import { connect as tcp, type AddressInfo, type Socket } from 'node:net'
 import type { Duplex } from 'node:stream'
 import { WebSocket } from 'ws'
 
-const label = 'rinkie-connect-v1'
+const label = 'slugs-connect-v1'
 export type Identity = { key: KeyObject; public: Buffer; id: string }
 export type Pin = { id: string; key: string }
 

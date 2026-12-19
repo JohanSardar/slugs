@@ -70,7 +70,7 @@ async function withMcp<T>(
       }
     },
   })
-  const client = new Client({ name: 'rinkie', version: '0.1.0' })
+  const client = new Client({ name: 'slugs', version: '0.1.0' })
   try {
     await client.connect(transport, { signal })
     return await run(client)

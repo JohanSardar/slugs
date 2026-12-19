@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Button, IconButton, Popover } from '@ghoul/ui'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { modelProvider, type ModelOption, type Rink } from '../../../packages/contracts/index.ts'
+import { modelProvider, type ModelOption, type Slug } from '../../../packages/contracts/index.ts'
 import { useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { marks } from '../templates/template.ts'
@@ -32,44 +32,44 @@ const pages = {
 } as const
 type Page = keyof typeof pages
 
-function setup(rink: Rink) {
+function setup(slug: Slug) {
   return {
-    name: rink.name.trim(),
-    mark: rink.mark,
-    group_description: rink.group_description,
-    model: rink.model.trim(),
-    effort: rink.effort || null,
-    helper_model: rink.helper_model?.trim() || null,
-    fallbacks: rink.fallbacks,
-    auto_models: rink.auto_models,
+    name: slug.name.trim(),
+    mark: slug.mark,
+    group_description: slug.group_description,
+    model: slug.model.trim(),
+    effort: slug.effort || null,
+    helper_model: slug.helper_model?.trim() || null,
+    fallbacks: slug.fallbacks,
+    auto_models: slug.auto_models,
   }
 }
-const sameSetup = (a: Rink, b: Rink) => JSON.stringify(setup(a)) === JSON.stringify(setup(b))
-const useSetup = profileEditor<{ draft: Rink }>(({ draft, base }) => !sameSetup(draft, base))
+const sameSetup = (a: Slug, b: Slug) => JSON.stringify(setup(a)) === JSON.stringify(setup(b))
+const useSetup = profileEditor<{ draft: Slug }>(({ draft, base }) => !sameSetup(draft, base))
 // Whether Advanced is open, so returning from one of its pages shows it again.
 const advanced = new Set<string>()
 
-export function SettingsView({ rink, page: name }: { rink: Rink; page?: string }) {
+export function SettingsView({ slug, page: name }: { slug: Slug; page?: string }) {
   const app = useApp()
-  const { state, update, read, isDirty } = useSetup(app, rink, () => ({ draft: rink }))
+  const { state, update, read, isDirty } = useSetup(app, slug, () => ({ draft: slug }))
   const { base, draft, saving, error, conflict } = state
   const page = name && Object.hasOwn(pages, name) ? (name as Page) : undefined
-  const go = (view: string) => app.open('rink', rink.id + '/' + view)
+  const go = (view: string) => app.open('slug', slug.id + '/' + view)
 
   // Model activity and edits in other windows can update the same snapshot.
   useEffect(() => {
-    if (saving || base.revision >= rink.revision) return
-    if (!isDirty) update({ base: rink, draft: rink, error: null, conflict: false })
-    else if (sameSetup(base, rink)) update({ base: rink })
-  }, [rink, base, isDirty, saving, update])
+    if (saving || base.revision >= slug.revision) return
+    if (!isDirty) update({ base: slug, draft: slug, error: null, conflict: false })
+    else if (sameSetup(base, slug)) update({ base: slug })
+  }, [slug, base, isDirty, saving, update])
 
-  function edit(changes: Partial<Rink>) {
+  function edit(changes: Partial<Slug>) {
     update({ draft: { ...read().draft, ...changes }, ...(conflict ? {} : { error: null }) })
   }
-  const discard = (latest = rink) =>
+  const discard = (latest = slug) =>
     update({ base: latest, draft: latest, error: null, conflict: false })
   async function reload() {
-    const current = await latestProfile(app, rink.id)
+    const current = await latestProfile(app, slug.id)
     if (!current) update({ error: 'Couldn’t reload. Your changes are still here.' })
     else if (read().draft === draft) discard(current)
   }
@@ -105,16 +105,16 @@ export function SettingsView({ rink, page: name }: { rink: Rink; page?: string }
         onBack={() => go('settings')}
         flush={flush}
       >
-        {!page && <Home rink={rink} draft={draft} edit={edit} />}
+        {!page && <Home slug={slug} draft={draft} edit={edit} />}
         {page === 'models' && <MoreModels draft={draft} edit={edit} />}
-        {page === 'capabilities' && <CapabilitiesView rink={rink} />}
+        {page === 'capabilities' && <CapabilitiesView slug={slug} />}
         {page === 'usage' && (
-          <div className="rk-rink-settings">
-            <UsageView rink={rink} />
+          <div className="rk-slug-settings">
+            <UsageView slug={slug} />
           </div>
         )}
-        {page === 'memory' && <MemoryView rink={rink} />}
-        {page === 'context' && <ContextView rink={rink} />}
+        {page === 'memory' && <MemoryView slug={slug} />}
+        {page === 'context' && <ContextView slug={slug} />}
       </PanelPage>
       {error && (
         <ProfileNotice message={error}>
@@ -140,25 +140,25 @@ export function SettingsView({ rink, page: name }: { rink: Rink; page?: string }
   )
 }
 
-type Editing = { draft: Rink; edit: (changes: Partial<Rink>) => void }
+type Editing = { draft: Slug; edit: (changes: Partial<Slug>) => void }
 
-function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
+function Home({ slug, draft, edit }: Editing & { slug: Slug }) {
   const app = useApp()
   const id = useId()
-  const mind = useMind(app, rink)
-  const list = useReturn(rink.id)
+  const mind = useMind(app, slug)
+  const list = useReturn(slug.id)
   const [adding, add] = useState(false)
   const model = app.models.find((m) => m.id === draft.model)
   const efforts = model
     ? [...new Set([...model.efforts, ...(draft.effort ? [draft.effort] : [])])]
     : [...new Set(['low', 'medium', 'high', ...(draft.effort ? [draft.effort] : [])])]
-  const memories = app.state.memories.filter((m) => m.rink === rink.id).length
+  const memories = app.state.memories.filter((m) => m.slug === slug.id).length
   const open = (row: string, view: string) => () => {
-    leaveFrom(rink.id, row)
-    app.open('rink', rink.id + '/' + view)
+    leaveFrom(slug.id, row)
+    app.open('slug', slug.id + '/' + view)
   }
   return (
-    <div className="rk-rink-settings" ref={list}>
+    <div className="rk-slug-settings" ref={list}>
       <SettingGroup title="Profile">
         <SettingRow title={<label htmlFor={id + '-name'}>Name</label>}>
           <input
@@ -180,7 +180,7 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
                 aria-pressed={draft.mark % marks.length === mark}
                 onClick={() => edit({ mark })}
               >
-                <Mark size={20} rink={{ name: draft.name, mark }} decorative />
+                <Mark size={20} slug={{ name: draft.name, mark }} decorative />
               </IconButton>
             ))}
           </div>
@@ -259,10 +259,10 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
 
       <Disclosure
         summary="Advanced"
-        defaultOpen={advanced.has(rink.id)}
+        defaultOpen={advanced.has(slug.id)}
         onOpenChange={(open) => {
-          if (open) advanced.add(rink.id)
-          else advanced.delete(rink.id)
+          if (open) advanced.add(slug.id)
+          else advanced.delete(slug.id)
         }}
       >
         <div className="rk-setting-list">
@@ -305,7 +305,7 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
           </button>
         </div>
       </Disclosure>
-      {adding && <NewFile rink={rink} close={() => add(false)} />}
+      {adding && <NewFile slug={slug} close={() => add(false)} />}
     </div>
   )
 }
@@ -430,7 +430,7 @@ function MoreModels({ draft, edit }: Editing) {
     edit({ fallbacks: next })
   }
   return (
-    <div className="rk-rink-settings">
+    <div className="rk-slug-settings">
       <div className="rk-setting-list">
         <SettingRow title="Helper model" description="Runs delegated background tasks.">
           <ModelPicker

@@ -5,8 +5,8 @@ import { scheduleText } from './schedule.ts'
 import { localTimeZone, timeZoneLabel } from './types.ts'
 
 export function setRoutineEnabled(rule: Rule, enabled: boolean) {
-  const { id, title, rink, chat, instruction, trigger, zone, version } = rule
-  return post('routines', { id, title, rink, chat, instruction, trigger, zone, enabled, version })
+  const { id, title, slug, chat, instruction, trigger, zone, version } = rule
+  return post('routines', { id, title, slug, chat, instruction, trigger, zone, enabled, version })
 }
 
 // Event routines do not produce a run or a server update at a date boundary.

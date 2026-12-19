@@ -3,10 +3,10 @@ import { diagnosticRoutes } from './diagnostics.ts'
 import { computerRoutes } from './computers.ts'
 import { capabilityRoutes } from './capabilities.ts'
 import { closeRelays } from '../../packages/computers/relay.ts'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
-import { getCookie, setCookie } from 'hono/cookie'
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { z } from 'zod'
 import { database, home, migrate, Problem } from '../../packages/db/index.ts'
 import { authenticate, pair, redeem, revoke } from '../../packages/access/index.ts'
@@ -74,20 +74,31 @@ app.use('*', async (c, next) => {
 })
 app.get('/health', (c) => c.json({ ok: true }))
 frameRoute(app)
-app.post('/api/redeem', async (c) => {
-  const { code } = z.object({ code: z.string() }).parse(await c.req.json())
-  const { token, device } = await redeem(db, code)
-  setCookie(c, 'rinkie', token, {
+function session(c: Context, token: string) {
+  setCookie(c, 'slugs', token, {
     path: '/',
     httpOnly: true,
     sameSite: 'Strict',
     secure: c.req.header('origin')?.startsWith('https:'),
   })
+}
+app.post('/api/redeem', async (c) => {
+  const { code } = z.object({ code: z.string() }).parse(await c.req.json())
+  const { token, device } = await redeem(db, code)
+  session(c, token)
   return c.json({ device })
 })
+// A device paired under the former name keeps its session: move its cookie once.
+const formerCookie = 'rinkie'
 app.use('/api/*', async (c, next) => {
   const bearer = c.req.header('Authorization')
-  const token = (bearer?.startsWith('Bearer ') ? bearer.slice(7) : getCookie(c, 'rinkie')) ?? ''
+  const former = !getCookie(c, 'slugs') && getCookie(c, formerCookie)
+  if (former) {
+    session(c, former)
+    deleteCookie(c, formerCookie, { path: '/' })
+  }
+  const token =
+    (bearer?.startsWith('Bearer ') ? bearer.slice(7) : getCookie(c, 'slugs') || former) || ''
   const device = await authenticate(db, token)
   c.set('device', device)
   c.set('token', token)

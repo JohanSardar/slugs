@@ -23,7 +23,7 @@ import { Files } from './Files.tsx'
 import { explain, type Computer, endpoint, useAttach } from './io.ts'
 import { Screen, inputQueue } from './Screen.tsx'
 import { LocalRecordings } from './Recording.tsx'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { Settings } from './Settings.tsx'
 import { Shell } from './Shell.tsx'
 import './computers.css'
@@ -44,10 +44,10 @@ type ComputersProps = {
 }
 
 export function Computers({ id, onSelect }: ComputersProps) {
-  const { state, rink } = useApp()
+  const { state, slug } = useApp()
   const single = singleScreen()
-  const owner = id?.startsWith('rink:') ? id.slice(5) : rink.id
-  const direct = id && !id.startsWith('rink:') ? id : undefined
+  const owner = id?.startsWith('slug:') ? id.slice(5) : slug.id
+  const direct = id && !id.startsWith('slug:') ? id : undefined
   const [choice, choose] = useState<{ route?: string; owner: string; id: string }>()
   const [dialog, show] = useState<'switch' | 'add'>()
   const selected = choice?.route === id && choice?.owner === owner ? choice.id : direct
@@ -55,7 +55,7 @@ export function Computers({ id, onSelect }: ComputersProps) {
     ? state.computers.find((c) => c.id === selected)
     : (state.computers.find((c) => c.owner === owner && c.location !== 'unconfigured') ??
       state.computers.find((c) => c.owner === owner))
-  const target = state.rinks.find((r) => r.id === owner)
+  const target = state.slugs.find((r) => r.id === owner)
   function select(idToOpen: string) {
     choose({ route: id, owner, id: idToOpen })
     show(undefined)
@@ -89,7 +89,7 @@ export function Computers({ id, onSelect }: ComputersProps) {
           <strong>
             {selected || !target
               ? 'This Computer is unavailable.'
-              : rinkName(target, state.rinks) + ' has no computer yet.'}
+              : slugName(target, state.slugs) + ' has no computer yet.'}
           </strong>
           {more.map((item) => (
             <Button key={item.label} size="small" variant="quiet" onClick={item.onSelect}>

@@ -36,14 +36,14 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import type { Chat, Message, Rink } from '../../packages/contracts/index.ts'
+import type { Chat, Message, Slug } from '../../packages/contracts/index.ts'
 import { api, post, useApp, describe, submitMessage, type View } from './client.ts'
 import { chatLink, isDeleted } from './Message.tsx'
 import { summaryText } from './rich/index.tsx'
 import { Mark } from './Mark.tsx'
 import { liveLine, WorkIcon, WorkLine } from './Runs.tsx'
 import { running } from './instance.ts'
-import { CreateRink } from './Setup.tsx'
+import { CreateSlug } from './Setup.tsx'
 import type { ComposerPort } from './editor.ts'
 function TopicIcon({ chat }: { chat: Chat }) {
   const Icon = chat.temporary
@@ -58,7 +58,7 @@ function TopicIcon({ chat }: { chat: Chat }) {
   return <Icon size={15} />
 }
 import { profileDetail } from './profile/navigation.ts'
-import { rinkName } from './profile/types.ts'
+import { slugName } from './profile/types.ts'
 import { Select } from './Select.tsx'
 import type { RefObject } from 'react'
 
@@ -66,7 +66,7 @@ export const views: Record<View, [string, LucideIcon]> = {
   search: ['Search', Search],
   needs: ['Needs you', Inbox],
   activity: ['Activity', Activity],
-  rink: ['Slug', SlidersHorizontal],
+  slug: ['Slug', SlidersHorizontal],
   library: ['Library', Library],
   computers: ['Computers', Monitor],
   connections: ['Connections', Link2],
@@ -221,9 +221,9 @@ export function Sidebar({ current, view, rename }: NavProps) {
       ?.querySelector<HTMLElement>('.rk-chat-row[aria-current]')
       ?.scrollIntoView({ block: 'nearest' })
   }, [current, destination])
-  function row(chat: Chat, owner?: Rink) {
+  function row(chat: Chat, owner?: Slug) {
     const highlighted = chat.id === current && !destination
-    const label = owner ? rinkName(owner, state.rinks) : chat.title
+    const label = owner ? slugName(owner, state.slugs) : chat.title
     const ongoing = live.filter((t) => t.chat === chat.id)
     const jobs = ongoing.filter((t) => t.kind !== 'chat' || t.parent)
     const states = ongoing.map((t) => t.state)
@@ -240,7 +240,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
           ).map(([label, Icon]) => ({
             label,
             icon: <Icon size={16} />,
-            onSelect: () => open('rink', owner.id + '/' + label.toLowerCase()),
+            onSelect: () => open('slug', owner.id + '/' + label.toLowerCase()),
           })),
           {
             label: 'New conversation',
@@ -262,7 +262,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
             onClick={() => goChat(chat.id)}
           >
             <span className="rk-row-head">
-              {owner ? <Mark rink={owner} size={23} decorative /> : <TopicIcon chat={chat} />}
+              {owner ? <Mark slug={owner} size={23} decorative /> : <TopicIcon chat={chat} />}
               <span>{label}</span>
               {!!ongoing.length && !jobs.length && (
                 <small>
@@ -295,7 +295,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
                 className="rk-row rk-job"
                 key={t.id}
                 title={[t.title, liveLine(t, state)].filter(Boolean).join(' · ')}
-                onClick={() => open('rink', t.rink + '/activity/' + t.id)}
+                onClick={() => open('slug', t.slug + '/activity/' + t.id)}
               >
                 <WorkIcon run={t} size={14} />
                 <WorkLine run={t} />
@@ -355,7 +355,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
               <SquarePen size={16} />
             </button>
           </div>
-          {state.rinks.map((r) => {
+          {state.slugs.map((r) => {
             const main = mains.get(r.id)
             const chats = topics.get(r.id)
             return (
@@ -420,20 +420,20 @@ export function NewDialog({
   id?: string
   after: (id: string) => void
 }) {
-  const { close, state, rink, refresh, models, providers, refreshModels } = useApp()
+  const { close, state, slug, refresh, models, providers, refreshModels } = useApp()
   const [adding, add] = useState(false)
   const [title, set] = useState(''),
     [failure, fail] = useState(''),
     [busy, wait] = useState(false)
-  const [members, pick] = useState([id ?? rink.id])
+  const [members, pick] = useState([id ?? slug.id])
   const [kind, change] = useState(view === 'group' ? 'group' : 'chat')
   async function created(chat: string) {
     await refresh()
     after(chat)
   }
   const create = (
-    <CreateRink
-      previous={state.rinks}
+    <CreateSlug
+      previous={state.slugs}
       models={models}
       providers={providers}
       refreshModels={refreshModels}
@@ -479,10 +479,10 @@ export function NewDialog({
           {view === 'group' ? (
             <div className="rk-stack">
               <div>
-                {state.rinks.map((r) => (
+                {state.slugs.map((r) => (
                   <label key={r.id} className="rk-row">
-                    <Mark rink={r} size={18} decorative />
-                    <span>{rinkName(r, state.rinks)}</span>
+                    <Mark slug={r} size={18} decorative />
+                    <span>{slugName(r, state.slugs)}</span>
                     <input
                       type="checkbox"
                       checked={members.includes(r.id)}
@@ -511,10 +511,10 @@ export function NewDialog({
                   block
                   value={members[0]}
                   onChange={(id) => pick([id])}
-                  options={state.rinks.map((r) => ({
+                  options={state.slugs.map((r) => ({
                     value: r.id,
-                    label: rinkName(r, state.rinks),
-                    icon: <Mark rink={r} size={16} decorative />,
+                    label: slugName(r, state.slugs),
+                    icon: <Mark slug={r} size={16} decorative />,
                   }))}
                 />
               </div>
@@ -609,14 +609,14 @@ function Snippet({ message: m, query }: { message: Message; query: string }) {
   )
 }
 export const messageAction = (message: string, action: 'follow') =>
-  window.dispatchEvent(new CustomEvent('rinkie:message-action', { detail: { message, action } }))
+  window.dispatchEvent(new CustomEvent('slugs:message-action', { detail: { message, action } }))
 
 export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
-  const { state, close, open, goChat, active, rink: current, toast, refresh } = useApp()
+  const { state, close, open, goChat, active, slug: current, toast, refresh } = useApp()
   const [query, set] = useState('')
   const q = query.trim().toLowerCase()
   const has = (s: string) => matchesWords(s, q)
-  const mainOf = (r: Rink) => state.chats.find((c) => c.kind === 'main' && c.members.includes(r.id))
+  const mainOf = (r: Slug) => state.chats.find((c) => c.kind === 'main' && c.members.includes(r.id))
   const latest = state.messages.findLast(
     (m) => m.chat === active.id && m.role !== 'event' && !isDeleted(m),
   )
@@ -637,15 +637,15 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
           },
         ]
       : []),
-    ...state.rinks.flatMap((r) => {
+    ...state.slugs.flatMap((r) => {
       const main = mainOf(r)
-      const mark = <Mark rink={r} size={16} decorative />
+      const mark = <Mark slug={r} size={16} decorative />
       return [
         ...(main
           ? [
               {
                 id: 'action:switch:' + r.id,
-                label: 'Switch to ' + rinkName(r, state.rinks),
+                label: 'Switch to ' + slugName(r, state.slugs),
                 detail: 'Conversation',
                 icon: mark,
                 onSelect: () => goChat(main.id),
@@ -654,17 +654,17 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
           : []),
         {
           id: 'action:new:' + r.id,
-          label: 'Start a new chat with ' + rinkName(r, state.rinks),
+          label: 'Start a new chat with ' + slugName(r, state.slugs),
           detail: 'Slug',
           icon: <SquarePen size={16} />,
           onSelect: () => open('new', r.id),
         },
         ...(['library', 'routines', 'skills', 'settings'] as const).map((area) => ({
           id: 'action:' + area + ':' + r.id,
-          label: 'Open ' + rinkName(r, state.rinks) + '’s ' + area,
+          label: 'Open ' + slugName(r, state.slugs) + '’s ' + area,
           detail: 'Slug',
           icon: mark,
-          onSelect: () => open('rink', r.id + '/' + area),
+          onSelect: () => open('slug', r.id + '/' + area),
         })),
       ]
     }),
@@ -716,14 +716,14 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
         }
       })
       .filter((i) => has(i.label)),
-    ...state.rinks
-      .filter((r) => has(rinkName(r, state.rinks)))
+    ...state.slugs
+      .filter((r) => has(slugName(r, state.slugs)))
       .map((r) => ({
-        id: 'rink:' + r.id,
-        label: rinkName(r, state.rinks),
+        id: 'slug:' + r.id,
+        label: slugName(r, state.slugs),
         detail: 'Slug',
-        icon: <Mark rink={r} size={16} decorative />,
-        onSelect: () => open('rink', profileDetail(state.device, r.id)),
+        icon: <Mark slug={r} size={16} decorative />,
+        onSelect: () => open('slug', profileDetail(state.device, r.id)),
       })),
     ...state.computers
       .filter((c) => has(computerName(c, state)))
@@ -760,7 +760,7 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
         label: r.title,
         detail: 'Routine',
         icon: <Clock3 size={16} />,
-        onSelect: () => open('rink', r.rink + '/routines/' + r.id),
+        onSelect: () => open('slug', r.slug + '/routines/' + r.id),
       })),
     ...(q
       ? [...state.messages]
@@ -777,15 +777,15 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
       : []),
     // Anything else goes to a Slug as a request. It decides what to do with its own tools.
     ...(q
-      ? [current, ...state.rinks.filter((r) => r.id !== current.id)].flatMap((r) => {
+      ? [current, ...state.slugs.filter((r) => r.id !== current.id)].flatMap((r) => {
           const main = mainOf(r)
           return main
             ? [
                 {
                   id: 'ask:' + r.id,
-                  label: 'Ask ' + rinkName(r, state.rinks) + ': “' + query.trim() + '”',
+                  label: 'Ask ' + slugName(r, state.slugs) + ': “' + query.trim() + '”',
                   detail: 'Request',
-                  icon: <Mark rink={r} size={16} decorative />,
+                  icon: <Mark slug={r} size={16} decorative />,
                   onSelect: () => {
                     close()
                     goChat(main.id)

@@ -1,5 +1,5 @@
 import { computerName } from './computers/name.ts'
-import { rinkName, rinkNameById } from './profile/types.ts'
+import { slugName, slugNameById } from './profile/types.ts'
 import {
   useEffect,
   useId,
@@ -41,7 +41,7 @@ import {
   X,
 } from 'lucide-react'
 import type { EditorView } from 'prosemirror-view'
-import { type Chat, type Rink, type Run, type Submission } from '../../packages/contracts/index.ts'
+import { type Chat, type Slug, type Run, type Submission } from '../../packages/contracts/index.ts'
 import { Surface } from './appearance/Surface.tsx'
 import { describe, deviceZone, post, submitMessage, useApp } from './client.ts'
 import {
@@ -87,14 +87,14 @@ const pinNames = {
 export function Composer({
   ref,
   chat,
-  rink,
+  slug,
   onSent,
   correction,
 }: {
   ref?: Ref<ComposerPort>
   correction?: { run: Run; close: () => void }
   chat: Chat
-  rink: Rink
+  slug: Slug
   onSent: () => void
 }) {
   const { state, models, providers, refresh, open, toast } = useApp()
@@ -106,7 +106,7 @@ export function Composer({
     view = useRef<EditorView | null>(null),
     picker = useRef<HTMLInputElement>(null)
   const [busy, working] = useState(false)
-  const { files, uploads, retries } = useAttachments(view, chat.id, rink.id)
+  const { files, uploads, retries } = useAttachments(view, chat.id, slug.id)
   const [dialog, show] = useState<'pins' | 'schedule' | 'voice'>()
   const [date, when] = useState('')
   const [edit, select] = useState<Edit>()
@@ -124,10 +124,10 @@ export function Composer({
   const listId = useId()
   const pending = useRef(false)
   const origin = state.messages.find((m) => m.id === draft.reply)
-  const modelId = draft.model || rink.model
+  const modelId = draft.model || slug.model
   const model = models.find((m) => m.id === modelId)
   const efforts = model?.efforts ?? []
-  const inherited = rink.effort && efforts.includes(rink.effort) ? rink.effort : null
+  const inherited = slug.effort && efforts.includes(slug.effort) ? slug.effort : null
   const effort = draft.effort ?? inherited
   const defaultReasoning = inherited ? 'Slug default · ' + effortLabel(inherited) : 'Model default'
   const { stop, responding, stopDialog } = useStopResponse(correction ? undefined : chat.id, () =>
@@ -160,9 +160,9 @@ export function Composer({
   // Reads the current state when called, so a fast "@At⏎" picks Atlas before React renders.
   const suggestionsFor = (query: string): Token[] =>
     [
-      ...state.rinks
+      ...state.slugs
         .filter((r) => chat.members.includes(r.id))
-        .map((r) => ({ type: 'mention' as const, rink: r.id, label: rinkName(r, state.rinks) })),
+        .map((r) => ({ type: 'mention' as const, slug: r.id, label: slugName(r, state.slugs) })),
       ...[
         ...new Map(
           state.files
@@ -171,7 +171,7 @@ export function Composer({
                 f.chat === chat.id ||
                 (!chat.temporary &&
                   ['main', 'chat'].includes(chat.kind) &&
-                  f.rink === rink.id &&
+                  f.slug === slug.id &&
                   state.chats.some(
                     (c) => c.id === f.chat && !c.temporary && ['main', 'chat'].includes(c.kind),
                   )),
@@ -279,7 +279,7 @@ export function Composer({
       if (scheduled) {
         const trigger = 'once:' + new Date(date).toISOString()
         await post('routines', {
-          rink: rink.id,
+          slug: slug.id,
           chat: chat.id,
           title: body.split('\n').find(Boolean) || chat.title,
           instruction: body,
@@ -293,7 +293,7 @@ export function Composer({
         const id = draft.draftId ?? crypto.randomUUID()
         const ready = parts.every((part) => part.type !== 'region')
           ? { parts, snapshot }
-          : await attachRegions(v, content, chat.id, rink.id)
+          : await attachRegions(v, content, chat.id, slug.id)
         snapshot = ready.snapshot
         if (v.state.doc.eq(snapshot)) setDraft((d) => ({ ...d, draftId: id }))
         sent.current = { id, revision, doc: snapshot }
@@ -323,7 +323,7 @@ export function Composer({
     : 'Message ' +
       (chat.members.length > 1 || chat.kind === 'group'
         ? chat.title
-        : rinkName(rink, state.rinks)) +
+        : slugName(slug, state.slugs)) +
       '…'
   const listing = !!mention && options.length > 0
   const aria: Record<string, string> = {
@@ -436,7 +436,7 @@ export function Composer({
     if (correction) {
       v.focus()
       const draft = root.current!.closest<HTMLElement>('.rk-draft')!
-      const panel = draft.closest('.rk-rink-overview, .rk-inspector-body')
+      const panel = draft.closest('.rk-slug-overview, .rk-inspector-body')
       if (panel) {
         fit = new ResizeObserver(() => {
           if (draft.matches(':focus-within') && draft.offsetHeight <= panel.clientHeight)
@@ -523,7 +523,7 @@ export function Composer({
       const author =
         m.role === 'user'
           ? 'You'
-          : (rinkNameById(m.rink, state.rinks) ?? rinkName(rink, state.rinks))
+          : (slugNameById(m.slug, state.slugs) ?? slugName(slug, state.slugs))
       const text = (m.role === 'assistant' ? summaryText(m.body) : m.body) || 'Attachment'
       return {
         label: author,
@@ -968,7 +968,7 @@ export function Composer({
         <div className="rk-stack">
           <p>{document.body || 'Write the message you want to schedule in chat.'}</p>
           {draft.computer && <p>Computer · {computerLabel}</p>}
-          <Field label={`Send to ${rinkName(rink, state.rinks)} in ${deviceZone()}`}>
+          <Field label={`Send to ${slugName(slug, state.slugs)} in ${deviceZone()}`}>
             <DateTimeField label="Send at" value={date} onChange={when} />
           </Field>
           {failure && <p role="alert">{failure}</p>}

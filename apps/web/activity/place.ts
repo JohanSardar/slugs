@@ -25,8 +25,8 @@ export function useReadingPlace(key: string) {
 // The history list remounts when a result takes over the panel.
 type History = { open: boolean; query: string; kind: string; expanded?: boolean }
 const histories = new Map<string, History>()
-export function activityPlace(device: string, rink?: string) {
-  const key = device + '/' + (rink ?? '')
+export function activityPlace(device: string, slug?: string) {
+  const key = device + '/' + (slug ?? '')
   let place = histories.get(key)
   if (!place) {
     place = { open: false, query: '', kind: '' }

@@ -1,4 +1,4 @@
-import { rinkName, rinkNameById } from '../profile/types.ts'
+import { slugName, slugNameById } from '../profile/types.ts'
 import { conversationKind } from '../conversationKind.ts'
 import { useEffect, useState } from 'react'
 import { FilterMenu } from '../activity/Filters.tsx'
@@ -8,7 +8,7 @@ import type { Ref } from '../../../packages/contracts/index.ts'
 import { describe, post, useApp } from '../client.ts'
 import { kindOf, type Entry } from './kinds.ts'
 
-export const emptyFilters = { rink: '', chat: '', type: '', from: '', to: '' }
+export const emptyFilters = { slug: '', chat: '', type: '', from: '', to: '' }
 type Filters = typeof emptyFilters
 type Response = { matches: (Ref & { terms: string[] })[]; unavailable: Ref[] }
 const key = (row: Ref) => row.file + ':' + row.version
@@ -54,7 +54,7 @@ export function useSearch(query: string, list: Entry[], filters: Filters) {
     ? list
         .flatMap((entry) => {
           if (
-            (filters.rink && filters.rink !== entry.rink) ||
+            (filters.slug && filters.slug !== entry.slug) ||
             (filters.chat && filters.chat !== entry.chat)
           )
             return []
@@ -62,7 +62,7 @@ export function useSearch(query: string, list: Entry[], filters: Filters) {
             entry.name,
             entry.folder,
             state.chats.find((c) => c.id === entry.chat)?.title,
-            rinkNameById(entry.rink, state.rinks),
+            slugNameById(entry.slug, state.slugs),
           ]
             .join(' ')
             .toLowerCase()
@@ -108,11 +108,11 @@ export function SearchFilters({
     <div className="rk-lib-filters">
       <FilterMenu
         label="Slug"
-        value={value.rink}
-        change={(rink) => change({ ...value, rink })}
+        value={value.slug}
+        change={(slug) => change({ ...value, slug })}
         options={[
           ['', 'All Slugs'],
-          ...state.rinks.map((r): [string, string] => [r.id, rinkName(r, state.rinks)]),
+          ...state.slugs.map((r): [string, string] => [r.id, slugName(r, state.slugs)]),
         ]}
       />
       <FilterMenu

@@ -21,7 +21,7 @@ import { startupScreens, views } from '../navigation.tsx'
 import { Appearance, type UseAppearanceResult } from '../appearance/index.tsx'
 import { Devices } from '../accounts/index.tsx'
 import { DesktopAlerts } from '../activity/DesktopAlerts.tsx'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { Mark } from '../Mark.tsx'
 import { Providers } from './Providers.tsx'
 import { SettingGroup, SettingRow } from './Rows.tsx'
@@ -183,16 +183,16 @@ function General() {
         <Startup />
       </SettingGroup>
       <SettingGroup title="Slugs" description="Manage names, models, permissions and instructions.">
-        {state.rinks.map((r) => (
+        {state.slugs.map((r) => (
           <button
             key={r.id}
             type="button"
             className="rk-setting rk-setting-link"
-            onClick={() => open('rink', r.id + '/settings')}
+            onClick={() => open('slug', r.id + '/settings')}
           >
-            <Mark size={18} rink={r} decorative />
+            <Mark size={18} slug={r} decorative />
             <span className="rk-setting-text">
-              <strong>{rinkName(r, state.rinks)}</strong>
+              <strong>{slugName(r, state.slugs)}</strong>
             </span>
             <ChevronRight size={14} aria-hidden />
           </button>
@@ -230,7 +230,7 @@ function Startup() {
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
   }, [key])
-  const names = new Map(state.rinks.map((r) => [r.id, rinkName(r, state.rinks)]))
+  const names = new Map(state.slugs.map((r) => [r.id, slugName(r, state.slugs)]))
   const options = [
     { value: '', label: 'Last active conversation or screen', icon: <History size={16} /> },
     ...startupScreens.map((id) => {

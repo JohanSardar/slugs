@@ -1,4 +1,4 @@
-import { rinkNameById } from '../profile/types.ts'
+import { slugNameById } from '../profile/types.ts'
 import { conversationKind } from '../conversationKind.ts'
 import { useState } from 'react'
 import { Button, Dialog } from '@ghoul/ui'
@@ -17,7 +17,7 @@ export function useLibraryAttachment() {
       !!chat && !chat.temporary && (chat.kind === 'main' || chat.kind === 'chat')
     if (
       row.chat === destination.id ||
-      (ordinary(source) && ordinary(destination) && destination.members.includes(row.rink))
+      (ordinary(source) && ordinary(destination) && destination.members.includes(row.slug))
     ) {
       app.attach({ file: row.file, version: row.version }, selection)
     } else {
@@ -33,14 +33,14 @@ function CopyDialog({ row, selection, destination, close }: Copy & { close(): vo
   const [error, setError] = useState('')
   const { id: chat, members, title } = destination
   const kind = conversationKind(destination)
-  const audience = members.map((id) => rinkNameById(id, app.state.rinks) ?? id).join(', ')
+  const audience = members.map((id) => slugNameById(id, app.state.slugs) ?? id).join(', ')
   async function confirm() {
     setBusy(true)
     try {
       const ref = await post<Ref>('files/' + encodeURIComponent(row.file) + '/copy', {
         version: row.version,
         chat,
-        rink: members[0],
+        slug: members[0],
         members,
       })
       app.attach(ref, selection, { chat, name: row.name, mime: row.mime })

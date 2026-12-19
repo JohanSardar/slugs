@@ -12,11 +12,11 @@ import { displayName } from './kinds.ts'
 export function useFileChat(row: LibraryFile) {
   const app = useApp()
   const chat = app.state.chats.find((c) => c.id === row.chat)
-  const rink = app.state.rinks.find((r) => r.id === row.rink)
+  const slug = app.state.slugs.find((r) => r.id === row.slug)
   const [sent, setSent] = useState('')
   return {
     chat,
-    rink,
+    slug,
     sent,
     dismiss: () => setSent(''),
     async send(text: string, quote?: string) {
@@ -38,7 +38,7 @@ export function useFileChat(row: LibraryFile) {
               at: 0,
             },
           ],
-          targets: rink && chat.members.includes(rink.id) ? [rink.id] : undefined,
+          targets: slug && chat.members.includes(slug.id) ? [slug.id] : undefined,
         })
         setSent(id)
         void app.refresh()
@@ -142,7 +142,7 @@ export function ReplyBar({ talk, label }: { talk: Talk; label: string }) {
       {talk.sent && talk.chat && (
         <section className="rk-reader-answer" aria-label="Answer" data-open={open || undefined}>
           <header>
-            <Mark rink={talk.rink} size={18} decorative />
+            <Mark slug={talk.slug} size={18} decorative />
             <button
               type="button"
               aria-expanded={open}
@@ -151,8 +151,8 @@ export function ReplyBar({ talk, label }: { talk: Talk; label: string }) {
             >
               <span role="status">
                 {answer || stopped
-                  ? (talk.rink?.name ?? 'Answer')
-                  : `${talk.rink?.name ?? 'Your Slug'} is reading this`}
+                  ? (talk.slug?.name ?? 'Answer')
+                  : `${talk.slug?.name ?? 'Your Slug'} is reading this`}
               </span>
               <ChevronDown size={15} aria-hidden />
             </button>

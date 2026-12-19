@@ -8,8 +8,8 @@ import { moveInStrip, reveal } from './strip.ts'
 import { ActivityOverview } from './profile/ActivityOverview.tsx'
 import { homeTab, Profile, type ProfileView } from './profile/index.tsx'
 import { rememberProfile } from './profile/navigation.ts'
-import { rinkName } from './profile/types.ts'
-import './rink-inspector.css'
+import { slugName } from './profile/types.ts'
+import './slug-inspector.css'
 
 const tabs = {
   activity: 'Activity',
@@ -18,8 +18,8 @@ const tabs = {
   settings: 'Settings',
 } as const
 
-export type RinkInspectorProps = {
-  rink: string
+export type SlugInspectorProps = {
+  slug: string
   tab: 'activity' | 'library' | ProfileView
   run?: string
   expanded: boolean
@@ -32,8 +32,8 @@ export type RinkInspectorProps = {
   status?: ReactNode
 }
 
-export function RinkInspector({
-  rink: id,
+export function SlugInspector({
+  slug: id,
   tab,
   run,
   expanded,
@@ -42,9 +42,9 @@ export function RinkInspector({
   full,
   nav,
   status,
-}: RinkInspectorProps) {
+}: SlugInspectorProps) {
   const app = useApp()
-  const rink = app.state.rinks.find((r) => r.id === id)
+  const slug = app.state.slugs.find((r) => r.id === id)
   const current = tab === 'activity' || tab === 'library' ? tab : homeTab(tab, run)
   const tabsRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -60,7 +60,7 @@ export function RinkInspector({
     observer.observe(strip)
     for (const item of strip.children) observer.observe(item)
     return () => observer.disconnect()
-  }, [current, rink?.id])
+  }, [current, slug?.id])
   // The panel stays open across tabs, so a new route resets the chosen file.
   const [file, selectFile] = useState(run)
   const routeKey = JSON.stringify([app.state.device, id, tab, run])
@@ -73,31 +73,31 @@ export function RinkInspector({
   const detail = id + '/' + tab + (selected ? '/' + selected : '')
 
   useLayoutEffect(() => {
-    if (rink) rememberProfile(app.state.device, id, detail)
-  }, [app.state.device, id, detail, rink])
+    if (slug) rememberProfile(app.state.device, id, detail)
+  }, [app.state.device, id, detail, slug])
 
   return (
     <aside
-      className="rk-inspector rk-rink"
-      aria-label={rink ? rinkName(rink, app.state.rinks) + ' profile' : 'Slug profile'}
+      className="rk-inspector rk-slug"
+      aria-label={slug ? slugName(slug, app.state.slugs) + ' profile' : 'Slug profile'}
       data-expanded={expanded || detached || undefined}
       data-detached={detached || undefined}
     >
-      <header className="rk-rink-header">
-        <div className="rk-rink-identity">
+      <header className="rk-slug-header">
+        <div className="rk-slug-identity">
           {nav}
-          {rink && (
+          {slug && (
             <>
-              <Mark rink={rink} size={52} decorative />
-              <strong title={rinkName(rink, app.state.rinks)}>
-                {rinkName(rink, app.state.rinks)}
+              <Mark slug={slug} size={52} decorative />
+              <strong title={slugName(slug, app.state.slugs)}>
+                {slugName(slug, app.state.slugs)}
               </strong>
             </>
           )}
         </div>
         {!detached && (
-          <div className="rk-rink-actions">
-            {rink && expanded && (
+          <div className="rk-slug-actions">
+            {slug && expanded && (
               <IconButton
                 label="Open in new window"
                 title="Open in new window"
@@ -105,7 +105,7 @@ export function RinkInspector({
                 variant="quiet"
                 onClick={() =>
                   window.open(
-                    '/?panel=rink&detail=' + encodeURIComponent(detail) + '#' + app.active.id,
+                    '/?panel=slug&detail=' + encodeURIComponent(detail) + '#' + app.active.id,
                     '_blank',
                     'popup,noopener,width=840,height=760',
                   )
@@ -114,7 +114,7 @@ export function RinkInspector({
                 <ArrowUpRight size={16} />
               </IconButton>
             )}
-            {rink && !full && (
+            {slug && !full && (
               <IconButton
                 label={expanded ? 'Restore panel' : 'Expand panel'}
                 title={expanded ? 'Restore panel' : 'Expand panel'}
@@ -136,11 +136,11 @@ export function RinkInspector({
             </IconButton>
           </div>
         )}
-        {rink && (
+        {slug && (
           <nav
             ref={tabsRef}
             data-glide
-            aria-label={rinkName(rink, app.state.rinks) + ' profile tabs'}
+            aria-label={slugName(slug, app.state.slugs) + ' profile tabs'}
             onFocus={(e) => reveal(e.currentTarget, e.target)}
             onKeyDown={moveInStrip}
           >
@@ -153,7 +153,7 @@ export function RinkInspector({
                   // Opening a route replaces the tab's content inside the same panel.
                   const tabButton = event.currentTarget
                   const panel = tabButton.closest('.rk-detail')
-                  app.open('rink', id + '/' + key)
+                  app.open('slug', id + '/' + key)
                   if (event.detail === 0) {
                     requestAnimationFrame(() => {
                       // A fast keyboard user may already be inside the new section.
@@ -164,7 +164,7 @@ export function RinkInspector({
                         return
                       panel
                         ?.querySelector<HTMLButtonElement>(
-                          '.rk-rink-header nav [aria-pressed=true]',
+                          '.rk-slug-header nav [aria-pressed=true]',
                         )
                         ?.focus({ preventScroll: true })
                     })
@@ -178,14 +178,14 @@ export function RinkInspector({
         )}
       </header>
       {status}
-      {!rink ? (
-        <p className="rk-rink-notice" role="status">
+      {!slug ? (
+        <p className="rk-slug-notice" role="status">
           This Slug is unavailable.
         </p>
       ) : tab === 'activity' ? (
-        <ActivityOverview key={id + '/' + (run ?? '')} rink={rink} selected={run} />
+        <ActivityOverview key={id + '/' + (run ?? '')} slug={slug} selected={run} />
       ) : tab === 'library' ? (
-        <Library key={routeKey} rink={id} id={run} onSelect={selectFile} />
+        <Library key={routeKey} slug={id} id={run} onSelect={selectFile} />
       ) : (
         <Profile key={routeKey} view={tab} id={id} detail={run} />
       )}

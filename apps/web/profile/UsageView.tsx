@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@ghoul/ui'
-import type { RinkUsage, Spend } from '../../../packages/diagnostics/index.ts'
-import type { Rink, Run } from '../../../packages/contracts/index.ts'
+import type { SlugUsage, Spend } from '../../../packages/diagnostics/index.ts'
+import type { Slug, Run } from '../../../packages/contracts/index.ts'
 import { api, describe, useApp } from '../client.ts'
 import { kindLabels } from '../activity/shared.tsx'
 import { ProfileNotice } from './Feedback.tsx'
@@ -47,20 +47,20 @@ function Rows({
   )
 }
 
-export function UsageView({ rink }: { rink: Rink }) {
+export function UsageView({ slug }: { slug: Slug }) {
   const { state } = useApp()
-  const [data, setData] = useState<RinkUsage>()
+  const [data, setData] = useState<SlugUsage>()
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
   // Read again when this Slug's work starts, calls a tool, changes state or finishes.
   const changed = state.runs
-    .filter((r) => r.rink === rink.id)
+    .filter((r) => r.slug === slug.id)
     .map((r) => [r.id, r.state, r.updated, r.revision, r.operations?.length].join(':'))
     .join()
   useEffect(() => {
     const abort = new AbortController()
-    api<RinkUsage>(
-      'diagnostics/usage?' + new URLSearchParams({ rink: rink.id, zone }),
+    api<SlugUsage>(
+      'diagnostics/usage?' + new URLSearchParams({ slug: slug.id, zone }),
       'GET',
       undefined,
       abort.signal,
@@ -73,7 +73,7 @@ export function UsageView({ rink }: { rink: Rink }) {
         if (!abort.signal.aborted) setError(describe(cause))
       })
     return () => abort.abort()
-  }, [rink.id, changed, attempt])
+  }, [slug.id, changed, attempt])
 
   const t = data?.totals
   const facts = t
@@ -115,7 +115,7 @@ export function UsageView({ rink }: { rink: Rink }) {
           </p>
         )
       ) : !t?.calls ? (
-        <p className="rk-pr-hint">No model calls recorded for {rink.name} yet.</p>
+        <p className="rk-pr-hint">No model calls recorded for {slug.name} yet.</p>
       ) : (
         <>
           <section className="rk-pr-section" aria-label="Total">

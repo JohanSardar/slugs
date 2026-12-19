@@ -9,7 +9,7 @@ import {
 import { fork, type ChildProcess } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import type { InstanceState } from '../../packages/contracts/index.ts'
-import { rinkName } from '../../packages/contracts/identity.ts'
+import { slugName } from '../../packages/contracts/identity.ts'
 import type { FolderResult } from '../web/desktop.ts'
 import type { Capability } from '../../packages/machines/control.ts'
 import type { ApprovalAsk } from '../../packages/machines/link.ts'
@@ -262,11 +262,11 @@ export function folderPicker(
           }
         if (folder.mine === false)
           return { error: 'Choose this folder again on the Mac that shared it.' }
-        const grants = snapshot.rinks
+        const grants = snapshot.slugs
           .filter((r) => machine.grants[r.id])
           .map(
             (r) =>
-              rinkName(r, snapshot.rinks) +
+              slugName(r, snapshot.slugs) +
               (machine.grants[r.id] === 'write' ? ' (read and write)' : ' (read only)'),
           )
         message =

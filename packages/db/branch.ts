@@ -22,8 +22,8 @@ export async function carry(tx: Tx, from: Chat, to: Chat, lists: Part[][], copie
     wanted.set(r.file, Math.max(wanted.get(r.file) ?? 0, r.version))
   const moved = new Set<string>()
   if (wanted.size && to.kind !== 'chat') {
-    for (const rink of from.members)
-      for (const f of await listFiles(tx, { rink, chat: from.id }))
+    for (const slug of from.members)
+      for (const f of await listFiles(tx, { slug, chat: from.id }))
         if (wanted.has(f.file)) moved.add(f.file)
     for (const file of moved) {
       // A lost race with Delete leaves the same unavailable reference as
@@ -34,7 +34,7 @@ export async function carry(tx: Tx, from: Chat, to: Chat, lists: Part[][], copie
       }
       const key = copyOf(to.id, file)
       await tx.all(
-        `insert into files(id,rink,chat,name,folder,created) select $1,rink,$2,name,folder,created
+        `insert into files(id,slug,chat,name,folder,created) select $1,slug,$2,name,folder,created
         from files where id=$3 on conflict do nothing`,
         [key, to.id, file],
       )
@@ -81,7 +81,7 @@ export async function copyMessages(
   )
   const values = rows.map((m, i) => ({
     id: copyOf(to.id, m.id),
-    rink: m.rink,
+    slug: m.slug,
     role: role ?? m.role,
     body: m.body,
     parts: parts[i],
@@ -92,9 +92,9 @@ export async function copyMessages(
     n: i,
   }))
   await tx.all(
-    `insert into messages(id,chat,rink,role,body,parts,choice,reply,created,author_name)
-    select x.id,$1,x.rink,x.role,x.body,x.parts,x.choice,x.reply,x.created,x.author_name
-    from jsonb_to_recordset($2) as x(id text,rink text,role text,body text,parts jsonb,choice jsonb,reply text,created timestamptz,author_name text,n int)
+    `insert into messages(id,chat,slug,role,body,parts,choice,reply,created,author_name)
+    select x.id,$1,x.slug,x.role,x.body,x.parts,x.choice,x.reply,x.created,x.author_name
+    from jsonb_to_recordset($2) as x(id text,slug text,role text,body text,parts jsonb,choice jsonb,reply text,created timestamptz,author_name text,n int)
     order by x.n`,
     [to.id, JSON.stringify(values)],
   )

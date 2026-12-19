@@ -44,14 +44,14 @@ const defaults = `
 :where(:focus-visible){outline:2px solid var(--gh-focus-ink);outline-offset:-2px}
 :where(table){border-collapse:collapse}:where(th,td){padding:6px 12px 6px 0;text-align:start;border-bottom:1px solid var(--gh-line)}
 :where(hr){border:0;border-top:1px solid var(--gh-line)}
-[data-rinkie-picking],[data-rinkie-picking] *{cursor:crosshair!important}
-[data-rinkie-pick]{background-color:color-mix(in srgb,var(--gh-accent) 14%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--gh-accent) 14%,transparent)!important;border-radius:3px}
+[data-slugs-picking],[data-slugs-picking] *{cursor:crosshair!important}
+[data-slugs-pick]{background-color:color-mix(in srgb,var(--gh-accent) 14%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--gh-accent) 14%,transparent)!important;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 `
 
 const pageOf = (html: string, theme: string) =>
   `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">` +
-  `<style>${ghoul}${defaults}</style><style id="rinkie-theme">${theme}</style>` +
+  `<style>${ghoul}${defaults}</style><style id="slugs-theme">${theme}</style>` +
   // A closing tag inside the source text would end the element early.
   `<script>(${runtime.toString().replaceAll('</', '<\\/')})()</script>` +
   // The runtime cannot reach into a shadow root that the parser creates.
@@ -92,7 +92,7 @@ export function InlineHtml({
   /** A picture of the page rather than a working one. */
   inert?: boolean
   picking?: boolean
-  onPick?(pick: Extract<FrameMessage, { rinkie: 'pick' }>): void
+  onPick?(pick: Extract<FrameMessage, { slugs: 'pick' }>): void
   onEscape?(): void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
@@ -109,20 +109,20 @@ export function InlineHtml({
     const host = frame.current!
     const post = (message: unknown) => host.contentWindow?.postMessage(message, '*')
     const receive = (event: MessageEvent<FrameMessage>) => {
-      if (event.source !== host.contentWindow || typeof event.data?.rinkie !== 'string') return
+      if (event.source !== host.contentWindow || typeof event.data?.slugs !== 'string') return
       const message = event.data
-      if (message.rinkie === 'ready') {
+      if (message.slugs === 'ready') {
         const { scheme, theme } = themeOf(host)
         post({ scheme, page: pageOf(on.current.html, theme) })
-      } else if (message.rinkie === 'load') {
+      } else if (message.slugs === 'load') {
         // A page that tried to leave is blocked and no longer answers.
         alive.current = false
         post({ ping: true })
         setTimeout(() => setFailed(!alive.current), 1500)
-      } else if (message.rinkie === 'alive') {
+      } else if (message.slugs === 'alive') {
         alive.current = true
         setFailed(false)
-      } else if (message.rinkie === 'height') {
+      } else if (message.slugs === 'height') {
         const height = Number(message.height)
         if (!Number.isFinite(height)) return
         // A page as tall as the starting height is following its window, not its content.
@@ -132,7 +132,7 @@ export function InlineHtml({
         setSize({ height, fills })
         // The first height settles at once. Later changes come from using the page.
         requestAnimationFrame(() => setSmooth(true))
-      } else if (message.rinkie === 'download') {
+      } else if (message.slugs === 'download') {
         // Only a press in the page can start a download.
         if (!navigator.userActivation.isActive || !(message.blob instanceof Blob)) return
         const anchor = document.createElement('a')
@@ -140,12 +140,12 @@ export function InlineHtml({
         anchor.download = String(message.name)
         anchor.click()
         setTimeout(() => URL.revokeObjectURL(anchor.href), 60_000)
-      } else if (message.rinkie === 'link') {
+      } else if (message.slugs === 'link') {
         if (navigator.userActivation.isActive && /^https?:\/\//i.test(message.href))
           setLink(message.href)
-      } else if (message.rinkie === 'scroll') reveal(host, Number(message.top))
-      else if (message.rinkie === 'pick') on.current.onPick?.(message)
-      else if (message.rinkie === 'escape') on.current.onEscape?.()
+      } else if (message.slugs === 'scroll') reveal(host, Number(message.top))
+      else if (message.slugs === 'pick') on.current.onPick?.(message)
+      else if (message.slugs === 'escape') on.current.onEscape?.()
     }
     window.addEventListener('message', receive)
     // Appearance changes arrive without restarting the page.

@@ -1,16 +1,16 @@
 import { useId, useState } from 'react'
 import { Button, Dialog, TextField } from '@ghoul/ui'
-import type { Rink } from '../../../packages/contracts/index.ts'
+import type { Slug } from '../../../packages/contracts/index.ts'
 import { useApp, describe } from '../client.ts'
 import { Field } from '../ghoul/index.ts'
 import { saveProfile } from './editor.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { useMind } from './mind.ts'
 
-export function NewFile({ rink, close }: { rink: Rink; close: () => void }) {
+export function NewFile({ slug, close }: { slug: Slug; close: () => void }) {
   const app = useApp()
   const id = useId()
-  const { all } = useMind(app, rink)
+  const { all } = useMind(app, slug)
   const [name, setName] = useState('')
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
@@ -28,13 +28,13 @@ export function NewFile({ rink, close }: { rink: Rink; close: () => void }) {
     try {
       await saveProfile(
         app,
-        rink,
-        { mind: { ...rink.mind, [file]: body } },
+        slug,
+        { mind: { ...slug.mind, [file]: body } },
         (current) => current.mind[file] === body,
       )
       close()
       app.toast(`Created ${file}.`)
-      app.open('rink', rink.id + '/file/' + encodeURIComponent(file))
+      app.open('slug', slug.id + '/file/' + encodeURIComponent(file))
     } catch (cause) {
       setError(describe(cause))
       setBusy(false)
@@ -64,7 +64,7 @@ export function NewFile({ rink, close }: { rink: Rink; close: () => void }) {
             id={id + '-body'}
             className="rk-text"
             rows={7}
-            placeholder={'Markdown ' + rink.name + ' keeps…'}
+            placeholder={'Markdown ' + slug.name + ' keeps…'}
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />

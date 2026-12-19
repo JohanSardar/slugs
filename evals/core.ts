@@ -82,9 +82,9 @@ async function until(test: (s: InstanceState) => boolean, ms: number) {
 
 let exitCode = 1
 try {
-  const made = await api.send<{ rink: { id: string }; chat: string }>('POST', '/api/rinks', { model: opt.model })
+  const made = await api.send<{ slug: { id: string }; chat: string }>('POST', '/api/slugs', { model: opt.model })
   const { chat } = made.body
-  const rink = made.body.rink.id
+  const slug = made.body.slug.id
   for (const p of ['hi', 'what can you do', 'how does compound interest work']) await say(p, chat)
 
   const asked = Date.now()
@@ -122,13 +122,13 @@ try {
     `${before.size} running before, settled in ${stopped.ms} ms: ${helpers(stopped.s).filter((r) => before.has(r.id)).map((r) => `${r.state} "${r.title}"`).join('; ')}`)
 
   const sched = await say('remind me every weekday at 8am to take my meds', chat)
-  const rules = sched.s.routines.filter((r) => r.rink === rink)
+  const rules = sched.s.routines.filter((r) => r.slug === slug)
   fact('schedules a weekday 8am Routine', rules.length === 1 && rules[0].trigger === '0 8 * * 1-5' && rules[0].zone === 'America/New_York',
     rules.map((r) => `${r.trigger} ${r.zone}`).join('; '))
   const mem = await say("remember that i'm vegetarian", chat)
-  fact('remembers', mem.s.memories.some((m) => m.rink === rink), mem.s.memories.map((m) => m.body).join('; '))
+  fact('remembers', mem.s.memories.some((m) => m.slug === slug), mem.s.memories.map((m) => m.body).join('; '))
 
-  const fresh = await api.send<{ id: string }>('POST', '/api/chats', { title: 'fresh', members: [rink], kind: 'chat' })
+  const fresh = await api.send<{ id: string }>('POST', '/api/chats', { title: 'fresh', members: [slug], kind: 'chat' })
   await say('suggest a quick dinner for tonight', fresh.body.id)
   await say('thanks', chat)
   fact('every message got a reply', turns.every((t) => t.firstReplyMs !== null), turns.filter((t) => t.firstReplyMs === null).map((t) => t.prompt).join('; '))

@@ -1,4 +1,4 @@
-import type { RinkSnapshot } from './types.ts'
+import type { SlugSnapshot } from './types.ts'
 
 import { diffLines, type DiffLine } from '../diff.ts'
 
@@ -37,7 +37,7 @@ function sameList(a: string[], b: string[]): boolean {
  * Slug and `target` the selected revision. For the changes a revision made, `current` is the
  * revision before it. A file missing on one side is added or removed, even when it is empty.
  */
-export function compareSnapshots(current: RinkSnapshot, target: RinkSnapshot): SnapshotComparison {
+export function compareSnapshots(current: SlugSnapshot, target: SlugSnapshot): SnapshotComparison {
   const fields: SnapshotFieldDiff[] = []
 
   if (current.name !== target.name) {
@@ -108,13 +108,13 @@ function markName(mark: number) {
   return 'Mark ' + ((mark % 5) + 1)
 }
 
-function fileChange(before: RinkSnapshot, after: RinkSnapshot, file: string): FileChange {
+function fileChange(before: SlugSnapshot, after: SlugSnapshot, file: string): FileChange {
   if (!Object.hasOwn(before.mind, file)) return 'added'
   if (!Object.hasOwn(after.mind, file)) return 'removed'
   return 'changed'
 }
 
-function changedFiles(before: RinkSnapshot, after: RinkSnapshot) {
+function changedFiles(before: SlugSnapshot, after: SlugSnapshot) {
   const keys = new Set([...Object.keys(before.mind), ...Object.keys(after.mind)])
   return [...keys]
     .filter(
@@ -125,7 +125,7 @@ function changedFiles(before: RinkSnapshot, after: RinkSnapshot) {
     .sort()
 }
 
-export function summarizeDelta(prev: RinkSnapshot | undefined, next: RinkSnapshot): string {
+export function summarizeDelta(prev: SlugSnapshot | undefined, next: SlugSnapshot): string {
   if (!prev) return 'Initial revision'
   const changed: string[] = []
   if (prev.name !== next.name) changed.push('name')

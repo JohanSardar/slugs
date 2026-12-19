@@ -1,8 +1,10 @@
-import type { Mind, Rink } from '../../../packages/contracts/index.ts'
+import type { Mind, Slug } from '../../../packages/contracts/index.ts'
 
-export type Settings = Partial<Pick<Rink, 'mark' | 'model'>> & { mind: Mind }
+export type Settings = Partial<Pick<Slug, 'mark' | 'model'>> & { mind: Mind }
 export const marks = [0, 1, 2, 3, 4]
-const format = 'rinkie-template-v1'
+const format = 'slugs-template-v1'
+// Templates saved under the former name still open.
+const formerFormat = 'rinkie-template-v1'
 
 function portable(name: string) {
   return name === 'SOUL.md' || name === 'AGENTS.md' || name.startsWith('skills/')
@@ -31,7 +33,8 @@ function text(value: unknown): value is string {
 export async function readTemplate(file: File): Promise<Settings> {
   const bytes = await file.arrayBuffer()
   const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
-  if (!record(value) || value.format !== format) throw Error('Invalid template')
+  if (!record(value) || (value.format !== format && value.format !== formerFormat))
+    throw Error('Invalid template')
   const { mark, model, mind = {} } = value
   // Slugs store a nonnegative PostgreSQL integer. Several IDs can share a glyph.
   if (

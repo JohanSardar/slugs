@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import type { Chat, Rink } from '../contracts/index.ts'
+import type { Chat, Slug } from '../contracts/index.ts'
 import { Problem, type Tx } from '../db/index.ts'
 import { saveProfile } from '../db/workspace.ts'
 import type { registry } from './effects.ts'
 import type { Job } from './work.ts'
 
-type Profile = Pick<Rink, 'id' | 'name' | 'mark' | 'revision' | 'mind'>
+type Profile = Pick<Slug, 'id' | 'name' | 'mark' | 'revision' | 'mind'>
 type Proposal = {
   subject:
     { kind: 'new'; name: string; mark: number; model: string } | { kind: 'edit'; name: string }
@@ -37,11 +37,11 @@ async function profiles(tx: Tx, j: Job) {
   if (j.kind !== 'chat' || j.parent || !j.origin) return
   const rows = await tx.all<Profile>(
     `select r.id,r.name,r.mark,r.revision,r.mind
-       from rinks r join chats c on c.id=$2 and c.members=array[$1::text]
+       from slugs r join chats c on c.id=$2 and c.members=array[$1::text]
        join messages m on m.chat=c.id and m.id=$3 and m.role='user'
        where c.kind in ('main','chat') and not c.temporary and r.id=$1
        for update of r for share of c`,
-    [j.rink, j.chat, j.origin],
+    [j.slug, j.chat, j.origin],
   )
   return rows[0]
 }
@@ -74,7 +74,7 @@ async function save(tx: Tx, j: Job, proposal: Proposal, current: Profile) {
 export function registerTeach(
   add: ReturnType<typeof registry>['add'],
   j: Job,
-  rink: Rink,
+  slug: Slug,
   chat: Chat,
 ) {
   if (
@@ -86,20 +86,20 @@ export function registerTeach(
   )
     return
   add(
-    'configure_rink',
+    'configure_slug',
     'Create a named Slug with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. Permissions are outside this tool.',
     change,
     async (tx, v) => {
       if (v.target === 'new' && !v.name) throw new Problem('Provide a name for the new Slug.')
       const target = await profiles(tx, j)
-      if (!target || target.revision !== rink.revision) throw new Problem(stale, 409)
+      if (!target || target.revision !== slug.revision) throw new Problem(stale, 409)
       const subject: Proposal['subject'] =
         v.target === 'new'
           ? {
               kind: 'new',
               name: v.name!,
               ...(await tx.one<{ model: string; mark: number }>(
-                'select model, (count(*) over ())::int % 5 mark from rinks order by created limit 1',
+                'select model, (count(*) over ())::int % 5 mark from slugs order by created limit 1',
               )),
             }
           : { kind: 'edit', name: target.name }

@@ -22,17 +22,17 @@ import '../settings/settings.css'
 const opened = new Map<string, string>()
 
 /** Returns keyboard focus, and the scroll position with it, to the row that was opened. */
-export function useReturn(rink: string) {
+export function useReturn(slug: string) {
   const list = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const row = opened.get(rink)
-    opened.delete(rink)
+    const row = opened.get(slug)
+    opened.delete(slug)
     if (row && (document.activeElement === document.body || !document.activeElement))
       list.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(row)}"]`)?.focus()
-  }, [rink])
+  }, [slug])
   return list
 }
-export const leaveFrom = (rink: string, row: string) => opened.set(rink, row)
+export const leaveFrom = (slug: string, row: string) => opened.set(slug, row)
 
 const icons: Record<string, LucideIcon> = {
   'SOUL.md': AudioLines,

@@ -1,15 +1,15 @@
 import { useState, useSyncExternalStore } from 'react'
-import type { Rink } from '../../../packages/contracts/index.ts'
+import type { Slug } from '../../../packages/contracts/index.ts'
 import { api, describe, RequestError, type Workspace } from '../client.ts'
 
-type Status = { base: Rink; saving: boolean; error: string | null; conflict: boolean }
+type Status = { base: Slug; saving: boolean; error: string | null; conflict: boolean }
 
 // Inspector routes remount. Keep one in-window edit per device and Slug so a
 // response always updates the draft it belongs to, even after a tab switch.
 export function profileEditor<T extends object>(dirty: (draft: T & Status) => boolean) {
   type State = T & Status
   const pending = new Map<string, ReturnType<typeof start>>()
-  function start(key: string, base: Rink, initial: T) {
+  function start(key: string, base: Slug, initial: T) {
     let state: State = { ...initial, base, saving: false, error: null, conflict: false }
     const listeners = new Set<() => void>()
     const editor = {
@@ -29,32 +29,32 @@ export function profileEditor<T extends object>(dirty: (draft: T & Status) => bo
     }
     return editor
   }
-  return function useEditor(app: Workspace, rink: Rink, initial: () => T) {
-    const key = app.state.device + '/' + rink.id
-    const [editor] = useState(() => pending.get(key) ?? start(key, rink, initial()))
+  return function useEditor(app: Workspace, slug: Slug, initial: () => T) {
+    const key = app.state.device + '/' + slug.id
+    const [editor] = useState(() => pending.get(key) ?? start(key, slug, initial()))
     const state = useSyncExternalStore(editor.subscribe, editor.read)
     return { ...editor, state, isDirty: dirty(state) }
   }
 }
 
 export async function latestProfile(app: Workspace, id: string) {
-  return (await app.refresh())?.rinks.find((r) => r.id === id)
+  return (await app.refresh())?.slugs.find((r) => r.id === id)
 }
 
 export async function saveProfile(
   app: Workspace,
-  base: Rink,
-  change: Partial<Rink>,
-  matches: (current: Rink) => boolean,
+  base: Slug,
+  change: Partial<Slug>,
+  matches: (current: Slug) => boolean,
   uncertain = 'Couldn’t confirm the save. Your changes are still here.',
 ) {
-  let saved: Rink
+  let saved: Slug
   try {
-    const result = await api<{ rink: Rink }>('rinks/' + encodeURIComponent(base.id), 'PATCH', {
+    const result = await api<{ slug: Slug }>('slugs/' + encodeURIComponent(base.id), 'PATCH', {
       revision: base.revision,
       ...change,
     })
-    saved = result.rink
+    saved = result.slug
   } catch (cause) {
     // If a reply was lost, read back the exact values before reporting success.
     if (cause instanceof TypeError || cause instanceof SyntaxError) {

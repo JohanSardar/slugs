@@ -187,14 +187,14 @@ export async function allowed(db: Query, j: Job) {
     `select id,kind,name,url,capabilities,jsonb_build_object($1::text,permission) grants,version,error
      from connections c, lateral (select connection_permission(c,$1,$2) as permission) p
      where permission is not null and kind='mcp'`,
-    [j.rink, j.chat],
+    [j.slug, j.chat],
   )
   return rows.map((a) => ({
     ...a,
     // An owner's nickname does not identify a service. Use the actual catalog
     // match, without exposing URLs or the owner's sign-in address to the model.
     apps: catalog.filter((entry) => entry.url === a.url).map((entry) => entry.name),
-    capabilities: a.capabilities.filter((c) => c.readOnly || a.grants[j.rink] === 'write'),
+    capabilities: a.capabilities.filter((c) => c.readOnly || a.grants[j.slug] === 'write'),
   }))
 }
 export async function inspect(db: Query, j: Job, account: string, tool: string) {
@@ -203,8 +203,8 @@ export async function inspect(db: Query, j: Job, account: string, tool: string) 
   >(
     `select c.*,connection_permission(c,r.id,$3) permission,
        coalesce((c.grant_versions->>r.id)::int,c.version) grant_version
-     from connections c join rinks r on r.id=$1 where c.id=$2 and c.kind='mcp'`,
-    [j.rink, account, j.chat],
+     from connections c join slugs r on r.id=$1 where c.id=$2 and c.kind='mcp'`,
+    [j.slug, account, j.chat],
   )
   if (!a?.permission)
     throw new NotSent(
@@ -225,7 +225,7 @@ const staleAction = () =>
 async function granted(tx: Query, j: Job, a: { id: string; grant_version: number }) {
   return tx.first(
     `select id from connections c where id=$1 and coalesce((grant_versions->>$3)::int,version)=$2 and connection_permission(c,$3,$4) is not null for share`,
-    [a.id, a.grant_version, j.rink, j.chat],
+    [a.id, a.grant_version, j.slug, j.chat],
   )
 }
 

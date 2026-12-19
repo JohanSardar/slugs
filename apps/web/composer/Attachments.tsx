@@ -11,7 +11,7 @@ type Attachment = {
   place: ReturnType<typeof filePosition>
 }
 
-export function useAttachments(view: RefObject<EditorView | null>, chat: string, rink: string) {
+export function useAttachments(view: RefObject<EditorView | null>, chat: string, slug: string) {
   const { refresh, toast } = useApp()
   const [uploads, uploading] = useState(0)
   const [failed, setFailed] = useState<(Attachment & { error: string })[]>([])
@@ -20,7 +20,7 @@ export function useAttachments(view: RefObject<EditorView | null>, chat: string,
     const { file, id, place } = item
     uploading((n) => n + 1)
     try {
-      const saved = await upload(file, chat, rink, { upload: id })
+      const saved = await upload(file, chat, slug, { upload: id })
       if (view.current) {
         place.attach({
           type: 'file',

@@ -1,5 +1,5 @@
 import { activityPlace } from './place.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { useRef, useState } from 'react'
 import { Button } from '@ghoul/ui'
 import {
@@ -61,7 +61,7 @@ function WorkRows({ runs, scoped }: { runs: Run[]; scoped?: boolean }) {
 
 function WorkRow({ run: r, scoped, sub }: { run: Run; scoped?: boolean; sub?: boolean }) {
   const { state, open } = useApp()
-  const { rink, chatName } = runContext(r, state)
+  const { slug, chatName } = runContext(r, state)
   const role = roleLabel(r)
   const name = runTitle(r, state)
   const status = r.state
@@ -72,7 +72,7 @@ function WorkRow({ run: r, scoped, sub }: { run: Run; scoped?: boolean; sub?: bo
   const meta = sub
     ? []
     : [
-        !scoped && rink && rinkName(rink, state.rinks),
+        !scoped && slug && slugName(slug, state.slugs),
         (role === kindLabels.chat && chatName) || role,
       ]
   return (
@@ -93,7 +93,7 @@ function WorkRow({ run: r, scoped, sub }: { run: Run; scoped?: boolean; sub?: bo
       ) : scoped || sub ? (
         <Icon size={sub ? 14 : 15} aria-hidden />
       ) : (
-        <Mark rink={rink} size={19} decorative />
+        <Mark slug={slug} size={19} decorative />
       )}
       <strong title={name}>{sub ? role : name}</strong>
       <Stamp value={r.updated} />
@@ -113,10 +113,10 @@ function WorkRow({ run: r, scoped, sub }: { run: Run; scoped?: boolean; sub?: bo
   )
 }
 
-function AllWork({ rink }: { rink?: string }) {
+function AllWork({ slug }: { slug?: string }) {
   const { state } = useApp()
-  const runs = rink ? state.runs.filter((r) => r.rink === rink) : state.runs
-  const place = activityPlace(state.device, rink)
+  const runs = slug ? state.runs.filter((r) => r.slug === slug) : state.runs
+  const place = activityPlace(state.device, slug)
   const [query, setQuery] = useState(place.query)
   const [kind, selectKind] = useState(place.kind)
   function set(text: string) {
@@ -137,7 +137,7 @@ function AllWork({ rink }: { rink?: string }) {
     return [
       runTitle(r, state),
       r.title,
-      ctx.rink?.name,
+      ctx.slug?.name,
       ctx.summary,
       chat?.title,
       kindLabels[r.kind],
@@ -155,10 +155,10 @@ function AllWork({ rink }: { rink?: string }) {
     .filter(running)
     .filter(matches)
     .sort((a, b) => b.created.localeCompare(a.created))
-  const byRink = Map.groupBy(current, (r) => r.rink)
+  const bySlug = Map.groupBy(current, (r) => r.slug)
   const groups = [
-    ...state.rinks.filter((k) => byRink.has(k.id)).map((k) => k.id),
-    ...[...byRink.keys()].filter((id) => !state.rinks.some((k) => k.id === id)),
+    ...state.slugs.filter((k) => bySlug.has(k.id)).map((k) => k.id),
+    ...[...bySlug.keys()].filter((id) => !state.slugs.some((k) => k.id === id)),
   ]
   const history = runs
     .filter((r) => !running(r) && matches(r))
@@ -179,24 +179,24 @@ function AllWork({ rink }: { rink?: string }) {
           <h3>
             Current work <span>{current.length}</span>
           </h3>
-          {rink ? (
+          {slug ? (
             <WorkRows runs={current} scoped />
           ) : (
             groups.map((id) => {
-              const owner = state.rinks.find((k) => k.id === id)
+              const owner = state.slugs.find((k) => k.id === id)
               return (
                 <section
                   key={id}
                   className="act-group"
-                  aria-label={owner && rinkName(owner, state.rinks)}
+                  aria-label={owner && slugName(owner, state.slugs)}
                 >
                   {owner && (
                     <h4>
-                      <Mark rink={owner} size={17} decorative />
-                      <span>{rinkName(owner, state.rinks)}</span>
+                      <Mark slug={owner} size={17} decorative />
+                      <span>{slugName(owner, state.slugs)}</span>
                     </h4>
                   )}
-                  <WorkRows runs={byRink.get(id) ?? []} scoped />
+                  <WorkRows runs={bySlug.get(id) ?? []} scoped />
                 </section>
               )
             })
@@ -218,7 +218,7 @@ function AllWork({ rink }: { rink?: string }) {
             </>
           }
         >
-          <WorkRows runs={history} scoped={!!rink} />
+          <WorkRows runs={history} scoped={!!slug} />
         </Fold>
       )}
       {filtering && !current.length && !history.length && (
@@ -238,7 +238,7 @@ function WorkTree({ run }: { run: Run }) {
   const named = new Set<string>()
   function branch(parent: string | null, depth: number): React.ReactNode {
     return children.get(parent)?.map((r) => {
-      const { rink, chatName } = runContext(r, state)
+      const { slug, chatName } = runContext(r, state)
       const name = runTitle(r, state)
       const status = r.state === 'waiting' ? progress(r, state) : verbs[r.state]
       const role = roleLabel(r)
@@ -257,7 +257,7 @@ function WorkTree({ run }: { run: Run }) {
             onClick={() => open('activity', r.id)}
           >
             {depth > 0 && <CornerDownRight size={13} aria-hidden />}
-            <Mark rink={rink} size={15} decorative />
+            <Mark slug={slug} size={15} decorative />
             <span className="act-node">
               <span title={name}>{again ? role : name}</span>
               <small>{meta}</small>
@@ -355,7 +355,7 @@ function Current({ run: r }: { run: Run }) {
     edit(false)
     requestAnimationFrame(() => redirect.current?.focus())
   }
-  const { rink, chatName, detail } = runContext(r, state)
+  const { slug, chatName, detail } = runContext(r, state)
   const chat = state.chats.find((item) => item.id === r.chat)
   const update = progress(r, state)
   const canManage = running(r) || r.state === 'failed'
@@ -386,12 +386,12 @@ function Current({ run: r }: { run: Run }) {
         )}
       </div>
       <div className="act-bar act-who">
-        <Mark rink={rink} size={19} decorative />
+        <Mark slug={slug} size={19} decorative />
         <span
           className="act-who-label"
-          title={[rink && rinkName(rink, state.rinks), detail].filter(Boolean).join(' · ')}
+          title={[slug && slugName(slug, state.slugs), detail].filter(Boolean).join(' · ')}
         >
-          <strong>{rink && rinkName(rink, state.rinks)}</strong>
+          <strong>{slug && slugName(slug, state.slugs)}</strong>
           {detail && <span> · {detail}</span>}
         </span>
         <Stamp value={r.updated} />
@@ -408,10 +408,10 @@ function Current({ run: r }: { run: Run }) {
           <p>{update === runTitle(r, state) ? verbs[r.state] : update}</p>
         )}
       </div>
-      {editing && chat && rink && (
+      {editing && chat && slug && (
         <Composer
           chat={chat}
-          rink={rink}
+          slug={slug}
           correction={{ run: r, close: closeRedirect }}
           onSent={closeRedirect}
         />
@@ -458,14 +458,14 @@ function Back({ from }: { from?: string }) {
     </button>
   )
 }
-export function Activity({ id, rink }: { id?: string; rink?: string }) {
+export function Activity({ id, slug }: { id?: string; slug?: string }) {
   const { state } = useApp()
   useRefocus()
-  const run = state.runs.find((r) => r.id === id && (!rink || r.rink === rink))
+  const run = state.runs.find((r) => r.id === id && (!slug || r.slug === slug))
   return (
-    <div className="rk-activity" data-full-page={!rink || undefined} key={id}>
+    <div className="rk-activity" data-full-page={!slug || undefined} key={id}>
       {!id ? (
-        <AllWork rink={rink} />
+        <AllWork slug={slug} />
       ) : run ? (
         <>
           <Current run={run} />

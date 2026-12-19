@@ -869,7 +869,7 @@
   margin-inline-end: auto;
   color: var(--muted);
 }
-.rk-rink-settings,
+.rk-slug-settings,
 .rk-skills {
   display: flex;
   flex-direction: column;
@@ -877,7 +877,7 @@
   margin-inline: auto;
   max-width: 680px;
 }
-.rk-rink-settings > .rk-pr-hint {
+.rk-slug-settings > .rk-pr-hint {
   margin: 0;
   text-wrap: pretty;
 }
@@ -938,7 +938,7 @@
 }
 
 /* Keep floating feedback clear of the persistent save controls. */
-.rk-detail .rk-rink:has(.rk-page-save) > .rk-toast {
+.rk-detail .rk-slug:has(.rk-page-save) > .rk-toast {
   bottom: calc(4em + 12px);
 }
 .rk-pr .rk-page-save {
@@ -947,35 +947,35 @@
 .rk-pr .rk-page-save > span {
   font-size: var(--gh-sm);
 }
-.rk-pr :is(.rk-rink-settings, .rk-skills) .rk-setting-list {
+.rk-pr :is(.rk-slug-settings, .rk-skills) .rk-setting-list {
   padding: 0;
   background: transparent;
   border: none;
 }
-.rk-rink-settings .rk-setting-group-head h3,
+.rk-slug-settings .rk-setting-group-head h3,
 .rk-skills > header span {
   color: var(--ink);
   font-size: var(--size);
   font-weight: 600;
 }
-.rk-rink-settings .rk-setting {
+.rk-slug-settings .rk-setting {
   min-height: max(36px, var(--row));
   gap: 6px 9px;
   padding-block: 6px;
 }
-.rk-rink-settings .rk-gh-disclosure-body {
+.rk-slug-settings .rk-gh-disclosure-body {
   padding-inline: 8px;
   margin-inline: -8px;
 }
-.rk-pr :is(.rk-rink-settings, .rk-skills) .rk-setting-list > .rk-setting-link {
+.rk-pr :is(.rk-slug-settings, .rk-skills) .rk-setting-list > .rk-setting-link {
   box-shadow: none;
 }
-.rk-rink-settings .rk-setting-link,
+.rk-slug-settings .rk-setting-link,
 .rk-skills .rk-setting-link {
   flex-wrap: nowrap;
   gap: 10px;
 }
-.rk-rink-settings .rk-setting-link > svg,
+.rk-slug-settings .rk-setting-link > svg,
 .rk-skills .rk-setting-link > svg {
   flex: none;
 }

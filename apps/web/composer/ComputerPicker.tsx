@@ -3,12 +3,12 @@ import { useState } from 'react'
 import { Button, SearchList } from '@ghoul/ui'
 import { Monitor } from 'lucide-react'
 import type { Computer } from '../../../packages/contracts/index.ts'
-import { rinkName } from '../profile/types.ts'
+import { slugName } from '../profile/types.ts'
 import { locations } from '../computers/Settings.tsx'
 import { useApp } from '../client.ts'
 
-export function canUseComputer(c: Computer, rink: string) {
-  return c.location !== 'unconfigured' && (c.owner === rink || c.members.includes(rink))
+export function canUseComputer(c: Computer, slug: string) {
+  return c.location !== 'unconfigured' && (c.owner === slug || c.members.includes(slug))
 }
 
 export function ComputerPicker({
@@ -25,12 +25,12 @@ export function ComputerPicker({
   const { state, open } = useApp()
   const [query, search] = useState('')
   const choices = state.computers.flatMap((c) => {
-    const permitted = state.rinks.filter((r) => members.includes(r.id) && canUseComputer(c, r.id))
+    const permitted = state.slugs.filter((r) => members.includes(r.id) && canUseComputer(c, r.id))
     if (!permitted.length) return []
     const detail = [
       locations[c.location],
       c.state,
-      ...(members.length > 1 ? permitted.map((r) => rinkName(r, state.rinks)) : []),
+      ...(members.length > 1 ? permitted.map((r) => slugName(r, state.slugs)) : []),
     ].join(' · ')
     return [
       {

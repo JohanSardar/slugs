@@ -11,10 +11,10 @@ const limits = {
 }
 type Limits = { timeoutMs: number; maxBytes: number }
 
-async function directory(rink: string, chat?: string) {
+async function directory(slug: string, chat?: string) {
   const root = join(home, 'workspaces')
   const key = (id: string) => Buffer.from(id).toString('hex')
-  const relative = join(key(rink), chat ? 'chat-' + key(chat) : 'private')
+  const relative = join(key(slug), chat ? 'chat-' + key(chat) : 'private')
   const dir = join(root, relative)
   await mkdir(dir, { recursive: true, mode: 0o700 })
   const canonical = await realpath(dir)
@@ -133,8 +133,8 @@ async function run(
   }
 }
 
-export function registerWorkspace(add: AddTool, rink: string, chat?: string) {
-  const work = () => directory(rink, chat)
+export function registerWorkspace(add: AddTool, slug: string, chat?: string) {
+  const work = () => directory(slug, chat)
   add(
     'bash',
     'Run Bash in your persistent local workspace, without network access. Read, write and search its files here, and use python3 or node for scripts.',

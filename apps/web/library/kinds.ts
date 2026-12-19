@@ -83,7 +83,7 @@ export type Entry = {
   folder: string
   pinned: boolean
   chat: string
-  rink: string
+  slug: string
   /** Oldest first. */
   versions: LibraryFile[]
   latest: LibraryFile
@@ -106,7 +106,7 @@ export function entries(files: LibraryFile[]) {
       folder: latest.folder,
       pinned: latest.pinned,
       chat: latest.chat,
-      rink: latest.rink,
+      slug: latest.slug,
       versions,
       latest,
     })

@@ -18,7 +18,7 @@ export async function libraryRoutes(app: App, db: DB) {
     const fields = c.req.query()
     const query = z
       .object({
-        rink: z.string(),
+        slug: z.string(),
         chat: z.string(),
         name: fields.upload && fields.file ? z.string().optional() : z.string(),
         upload: z.uuid().toLowerCase().optional(),
@@ -53,7 +53,7 @@ export async function libraryRoutes(app: App, db: DB) {
       .object({
         version: z.number().int().positive(),
         chat: z.string(),
-        rink: z.string(),
+        slug: z.string(),
         members: z.array(z.string()),
       })
       .strict()

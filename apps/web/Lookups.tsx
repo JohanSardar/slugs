@@ -83,7 +83,7 @@ export function Lookups({ run }: { run?: Run }) {
           key={key}
           type="button"
           title={[account ?? source, detail, status].filter(Boolean).join(' · ')}
-          onClick={() => open('rink', run.rink + '/activity/' + run.id)}
+          onClick={() => open('slug', run.slug + '/activity/' + run.id)}
         >
           <Icon size={16} />
           <strong>{source}</strong>

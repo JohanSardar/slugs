@@ -4,7 +4,7 @@ import { instructions } from '../contracts/instructions.ts'
 import { routineContext } from '../routines/index.ts'
 import type { Message as PiMessage, UserMessage } from '@earendil-works/pi-ai'
 import { journal } from '../contracts/journal.ts'
-import type { Chat, Rink, Message, Decision } from '../contracts/index.ts'
+import type { Chat, Slug, Message, Decision } from '../contracts/index.ts'
 import type { Job } from './work.ts'
 import { desktopRun, type DB, Problem } from '../db/index.ts'
 import { allowed } from '../tools/connections.ts'
@@ -88,11 +88,11 @@ async function history(db: DB, j: Job, group: boolean) {
   const fork = j.kind === 'helper' && j.payload.fork
   if (j.kind !== 'chat' && !fork && !j.payload.refs?.length) return []
   const rows = await db.all<Message & { name: string; responders: string[] | null }>(
-    `select m.*,r.name,g.responders from messages m left join rinks r on m.rink=r.id
+    `select m.*,r.name,g.responders from messages m left join slugs r on m.slug=r.id
     left join messages question on m.role='assistant' and question.id=m.reply
     left join (
       select h.origin,array_agg(p.name order by h.seq) responders
-      from runs h join rinks p on p.id=h.rink
+      from runs h join slugs p on p.id=h.slug
       where $6 and h.chat=$1 and h.origin is not null and h.parent is null and not (h.payload ? 'routing')
       group by h.origin
     ) g on g.origin=m.id
@@ -113,10 +113,10 @@ async function history(db: DB, j: Job, group: boolean) {
            case when e.data->>'message' is null then 'control' else 'chat' end "answerSource"
      from runs h join decisions d on d.run=h.id
      join events e on e.run=d.run and e.kind='decision.resolved' and e.data->>'decision'=d.id
-     where h.chat=$1 and h.rink=$2 and h.id<>$3 and d.kind='answer' and d.resolved is not null
+     where h.chat=$1 and h.slug=$2 and h.id<>$3 and d.kind='answer' and d.resolved is not null
        and ($4::text is null or d.resolved<(select created from messages where id=$4))
      order by d.created,e.seq`,
-          [j.chat, j.rink, j.id, j.origin],
+          [j.chat, j.slug, j.id, j.origin],
         )
       : []
   // Checkpoint addresses use the preceding real message sequence and the
@@ -132,13 +132,13 @@ async function history(db: DB, j: Job, group: boolean) {
             body: row.owner ? row.decision.answer! : row.decision.question,
             parts: [],
             role: row.owner ? 'user' : 'assistant',
-            rink: j.rink,
+            slug: j.slug,
             responders: null,
             name: null,
           }
         : row
     seq = m.seq
-    const own = m.role === 'assistant' && m.rink === j.rink
+    const own = m.role === 'assistant' && m.slug === j.slug
     const parts = m.parts.length ? JSON.stringify(m.parts) : ''
     const full = m.body + (parts ? '\n' + parts : '')
     const timestamp = new Date(m.created).getTime()
@@ -158,7 +158,7 @@ async function history(db: DB, j: Job, group: boolean) {
         role: 'assistant',
         content: [{ type: 'text', text: m.body }],
         api: 'openai-responses',
-        provider: 'rinkie',
+        provider: 'slugs',
         model: 'transcript',
         stopReason: 'stop',
         timestamp,
@@ -184,7 +184,7 @@ async function history(db: DB, j: Job, group: boolean) {
     return { id: m.id, seq: m.seq, message, attached }
   })
 }
-export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
+export async function assemble(db: DB, j: Job, r: Slug, chat: Chat) {
   const [prior, accounts, work, screens, changes, machines, approvals, directResponders] =
     await Promise.all([
       history(db, j, chat.members.length > 1),
@@ -192,11 +192,11 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       j.kind === 'chat'
         ? db.all<{ id: string; revision: number; kind: Job['kind'] }>(
             `select id,case when kind='chat' then input else title end title,kind,state,revision
-          from runs where chat=$1 and rink=$2 and state in ('running','waiting','queued','paused')
+          from runs where chat=$1 and slug=$2 and state in ('running','waiting','queued','paused')
           and (kind in ('helper','routine') or (kind='chat' and origin is not null and parent is null
             and not (payload ? 'routing') and seq < (select seq from runs where id=$3)))
           order by seq`,
-            [j.chat, j.rink, j.id],
+            [j.chat, j.slug, j.id],
           )
         : [],
       db.all<{
@@ -217,20 +217,20 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
          desktop_folder is not null and link_secret is null and not coalesce(desktop_run=$2,false) as stopped,
          link_secret is not null and url='' as offline
        from machines where grants ? $1`,
-        [j.rink, desktopRun],
+        [j.slug, desktopRun],
       ),
       j.kind === 'chat'
         ? db.all(
             `select d.run, d.question,d.action->'args' args from decisions d join runs r on r.id=d.run
-      where d.kind='approval' and d.resolved is null and r.chat=$1 and r.rink=$2 and r.id<>$3`,
-            [j.chat, j.rink, j.id],
+      where d.kind='approval' and d.resolved is null and r.chat=$1 and r.slug=$2 and r.id<>$3`,
+            [j.chat, j.slug, j.id],
           )
         : [],
       j.kind === 'chat' && j.origin && !j.parent && chat.members.length > 1
         ? db.all<{ id: string; name: string }>(
-            `select r.id,r.name from runs h join rinks r on r.id=h.rink
+            `select r.id,r.name from runs h join slugs r on r.id=h.slug
              where h.origin=$1 and h.chat=$2 and h.parent is null and h.kind='chat'
-               and h.rink=any($3) order by h.seq`,
+               and h.slug=any($3) order by h.seq`,
             [j.origin, j.chat, chat.members],
           )
         : [],
@@ -280,8 +280,8 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
           helperReport: j.payload.source,
           routineJob: await db.first(
             `select h.title,h.input brief,r.input instruction from runs h join runs r on r.id=h.parent
-             where h.id=$1 and r.kind='routine' and r.chat=$2 and r.rink=$3`,
-            [j.parent, j.chat, j.rink],
+             where h.id=$1 and r.kind='routine' and r.chat=$2 and r.slug=$3`,
+            [j.parent, j.chat, j.slug],
           ),
           handovers: await db.all(
             `select r.id,r.title,r.kind,r.state,case when r.state='done' then r.result end result from runs r
@@ -307,7 +307,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
         ? await db.all<{ id: string }>(
             `with recursive source as (
               select id,revision,parent,payload from runs
-              where chat=$1 and rink=$2 and (id=$3 or origin=$4)
+              where chat=$1 and slug=$2 and (id=$3 or origin=$4)
             ), branch(id) as (
               select case when payload ? 'followup' then parent else id end from source
               union
@@ -315,9 +315,9 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
                 where e.tool='manage' and e.state='done'
               union
               select h.id from branch b join runs h on h.parent=b.id
-                where h.chat=$1 and h.rink=$2
+                where h.chat=$1 and h.slug=$2
             ) select id from branch where id=any($5)`,
-            [j.chat, j.rink, source.run, source.id, work.map((w) => w.id)],
+            [j.chat, j.slug, source.run, source.id, work.map((w) => w.id)],
           )
         : []
       body +=
@@ -341,11 +341,11 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
   }
 }
 
-async function macSlot(db: DB, rink: string) {
+async function macSlot(db: DB, slug: string) {
   const mac = await db.all(
     `select id,name,control_grants->$1 control from machines
      where link_secret is not null and jsonb_array_length(coalesce(control_grants->$1,'[]'))>0`,
-    [rink],
+    [slug],
   )
   return mac.length ? { capabilities: { mac } } : {}
 }

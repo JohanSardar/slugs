@@ -31,13 +31,13 @@ import { RecordingSession } from './computers/Recording.tsx'
 import { ChatPane } from './Chat.tsx'
 import { RunView } from './Runs.tsx'
 import { Mark } from './Mark.tsx'
-import { CreateRink, Pair, Welcome } from './Setup.tsx'
+import { CreateSlug, Pair, Welcome } from './Setup.tsx'
 import { chatLink } from './Message.tsx'
 import { FloatingScreen } from './computers/Floating.tsx'
 import { settingsSections } from './settings/index.tsx'
 import { glide } from './motion.ts'
 import { profileDetail } from './profile/navigation.ts'
-import { rinkName } from './profile/types.ts'
+import { slugName } from './profile/types.ts'
 import './app.css'
 import './motion.css'
 
@@ -70,9 +70,9 @@ const hash = () =>
 type LastScreen = { chat: string; view?: View; id?: string }
 
 function panelJob(state: InstanceState, panel?: Panel) {
-  if (panel?.view !== 'rink') return
+  if (panel?.view !== 'slug') return
   const [owner, section, job] = panel.id?.split('/') ?? []
-  if (section === 'activity' && job) return state.runs.find((r) => r.id === job && r.rink === owner)
+  if (section === 'activity' && job) return state.runs.find((r) => r.id === job && r.slug === owner)
 }
 
 function startup(pref: string, state: InstanceState): LastScreen | undefined {
@@ -86,11 +86,11 @@ function startup(pref: string, state: InstanceState): LastScreen | undefined {
   if (last.view && startupScreens.includes(last.view)) return { chat: last.chat, view: last.view }
   if (
     last.view &&
-    (last.view === 'rink' || profileViews.includes(last.view)) &&
+    (last.view === 'slug' || profileViews.includes(last.view)) &&
     typeof last.id === 'string'
   ) {
     const owner = last.id.split('/')[0]
-    if (state.rinks.some((r) => r.id === owner)) return last
+    if (state.slugs.some((r) => r.id === owner)) return last
   }
   return { chat: last.chat }
 }
@@ -148,13 +148,13 @@ function Room({ instance, state, appearance }: Props) {
     state.chats.find((c) => c.id === (detached ? hash()[0] || primary : primary)) ?? state.chats[0]
   const destination = useRef({ chat: active.id, port })
   destination.current = { chat: active.id, port }
-  const rink = state.rinks.find((r) => r.id === active.members[0])!
-  const hostName = rinkName(rink, state.rinks)
+  const slug = state.slugs.find((r) => r.id === active.members[0])!
+  const hostName = slugName(slug, state.slugs)
   const windowTitle = active.automatic_title ? hostName : active.title
   const { refresh, refreshModels, models, providers } = instance
   const view = panel?.view
-  const hubOpen = view === 'rink' && panel?.id?.split('/')[0] === rink.id
-  const hubLabel = (hubOpen ? 'Close ' : 'Open ') + rinkName(rink, state.rinks) + ' hub'
+  const hubOpen = view === 'slug' && panel?.id?.split('/')[0] === slug.id
+  const hubLabel = (hubOpen ? 'Close ' : 'Open ') + slugName(slug, state.slugs) + ' hub'
   const modal = view === 'search' || view === 'create' || view === 'new' || view === 'group'
   const inspected = !!panel && !modal
   const full = inspected && !detached && fullPages.has(view!)
@@ -371,7 +371,7 @@ function Room({ instance, state, appearance }: Props) {
     answerStatus,
     state,
     active,
-    rink,
+    slug,
     refresh,
     refreshModels,
     models,
@@ -398,7 +398,7 @@ function Room({ instance, state, appearance }: Props) {
     function remember() {
       if (!document.hasFocus()) return
       const id =
-        view === 'rink' || (view && profileViews.includes(view))
+        view === 'slug' || (view && profileViews.includes(view))
           ? panel?.id?.split('/').slice(0, 2).join('/')
           : undefined
       writeLocal(pref + 'last', { chat: active.id, view, id })
@@ -461,10 +461,10 @@ function Room({ instance, state, appearance }: Props) {
     : rail
       ? 'Hide sidebar'
       : 'Show sidebar'
-  const main = state.chats.find((c) => c.kind === 'main' && c.members.includes(rink.id))!
+  const main = state.chats.find((c) => c.kind === 'main' && c.members.includes(slug.id))!
   const empty = !state.messages.some((m) => m.chat === active.id)
   const group = active.kind === 'group' || active.members.length > 1
-  const members = active.members.map((id) => state.rinks.find((r) => r.id === id)!).filter(Boolean)
+  const members = active.members.map((id) => state.slugs.find((r) => r.id === id)!).filter(Boolean)
   return (
     <WorkspaceContext.Provider value={workspace}>
       {!detached && <DesktopNoticeRoute online={instance.status === 'online'} />}
@@ -555,21 +555,21 @@ function Room({ instance, state, appearance }: Props) {
                       <>
                         <span className="rk-top-marks">
                           {members.map((r) => (
-                            <Mark key={r.id} rink={r} size={26} decorative />
+                            <Mark key={r.id} slug={r} size={26} decorative />
                           ))}
                         </span>
                         <span className="rk-top-name" title={active.title}>
                           {new Intl.ListFormat(undefined, { style: 'short' }).format(
-                            members.map((r) => rinkName(r, state.rinks)),
+                            members.map((r) => slugName(r, state.slugs)),
                           )}
                         </span>
                         <ChevronDown size={13} />
                       </>
                     }
                     items={members.map((r) => ({
-                      label: rinkName(r, state.rinks),
-                      icon: <Mark rink={r} size={17} decorative />,
-                      onSelect: () => open('rink', profileDetail(state.device, r.id)),
+                      label: slugName(r, state.slugs),
+                      icon: <Mark slug={r} size={17} decorative />,
+                      onSelect: () => open('slug', profileDetail(state.device, r.id)),
                     }))}
                   />
                 ) : (
@@ -578,9 +578,9 @@ function Room({ instance, state, appearance }: Props) {
                     className="rk-sender"
                     title={'Open ' + hostName}
                     aria-label={hostName + ' inspector'}
-                    onClick={() => open('rink', profileDetail(state.device, rink.id))}
+                    onClick={() => open('slug', profileDetail(state.device, slug.id))}
                   >
-                    <Mark rink={rink} size={26} decorative />
+                    <Mark slug={slug} size={26} decorative />
                     <span className="rk-top-name">{hostName}</span>
                     {active.kind !== 'main' && (
                       <span className="rk-top-topic" title={active.title}>
@@ -610,7 +610,7 @@ function Room({ instance, state, appearance }: Props) {
                 aria-expanded={hubOpen}
                 data-hub-toggle=""
                 onClick={() =>
-                  hubOpen ? close() : open('rink', profileDetail(state.device, rink.id))
+                  hubOpen ? close() : open('slug', profileDetail(state.device, slug.id))
                 }
               >
                 <PanelRight size={19} />
@@ -713,7 +713,7 @@ function Room({ instance, state, appearance }: Props) {
 }
 
 function withChatTitles(state: InstanceState) {
-  const { chats, rinks, messages, files } = state
+  const { chats, slugs, messages, files } = state
   // Don't copy message text into configuration, search indexes or alerts.
   // Deleting a message also removes its preview from the navigation.
   const untitled = new Set(chats.filter((c) => c.automatic_title).map((c) => c.id))
@@ -733,8 +733,8 @@ function withChatTitles(state: InstanceState) {
   return {
     ...state,
     chats: chats.map((c) => {
-      const owner = c.kind === 'main' && rinks.find((r) => r.id === c.members[0])
-      const title = owner && c.title === owner.name ? rinkName(owner, rinks) : labels.get(c.id)
+      const owner = c.kind === 'main' && slugs.find((r) => r.id === c.members[0])
+      const title = owner && c.title === owner.name ? slugName(owner, slugs) : labels.get(c.id)
       return title && title !== c.title ? { ...c, title } : c
     }),
   }
@@ -791,9 +791,9 @@ export function App() {
               )}
             </Welcome>
           )
-        ) : !state.rinks.length ? (
+        ) : !state.slugs.length ? (
           <Welcome>
-            <CreateRink
+            <CreateSlug
               models={models}
               providers={providers}
               previous={[]}

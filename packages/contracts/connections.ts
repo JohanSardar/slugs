@@ -6,10 +6,10 @@ export function offersSetupAction(account: Pick<Connection, 'capabilities'>, set
 
 export function hasSetupAccess(
   account: Pick<Connection, 'grants' | 'capabilities' | 'error'>,
-  rink: string,
+  slug: string,
   setup: ChatSetup,
 ) {
-  const grant = account.grants[rink]
+  const grant = account.grants[slug]
   return (
     !account.error &&
     !!grant &&

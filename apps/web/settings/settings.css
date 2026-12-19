@@ -367,11 +367,11 @@ button.rk-setting-link > svg:last-child {
 }
 
 /* A Slug's panel is narrow. A short label keeps its control beside it. */
-.rk-rink .rk-setting-text {
+.rk-slug .rk-setting-text {
   flex-basis: 96px;
 }
 
-.rk-rink .rk-setting-control {
+.rk-slug .rk-setting-control {
   max-width: calc(100% - 108px);
 }
 

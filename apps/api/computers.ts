@@ -103,7 +103,7 @@ export function computerRoutes(app: App, db: DB) {
         throw new Problem('This device is no longer connected.', 401)
       if (
         members &&
-        (await tx.all('select id from rinks where id=any($1)', [members])).length !== members.length
+        (await tx.all('select id from slugs where id=any($1)', [members])).length !== members.length
       )
         throw new Problem('Choose existing Slugs.')
       await tx.all(

@@ -77,14 +77,14 @@ export async function saveRule(tx: Tx, rule: Rule, now = new Date()) {
   if (
     !(await tx.first('select 1 from chats where id=$1 and $2=any(members) for share', [
       rule.chat,
-      rule.rink,
+      rule.slug,
     ]))
   )
     throw new Problem('Routine chat must include this Slug')
 
   const computer = rule.computer === undefined ? old?.computer : rule.computer
-  if (computer && (old?.computer !== computer || old.rink !== rule.rink))
-    await requireComputer(tx, computer, [rule.rink])
+  if (computer && (old?.computer !== computer || old.slug !== rule.slug))
+    await requireComputer(tx, computer, [rule.slug])
 
   const once = trigger.startsWith('once:')
   if (once && (rule.starts_at != null || rule.ends_at != null))
@@ -131,14 +131,14 @@ export async function saveRule(tx: Tx, rule: Rule, now = new Date()) {
 
   const row = await tx.one<Routine>(
     old
-      ? `update routines set rink=$2,chat=$3,title=$4,instruction=$5,trigger=$6,zone=$7,enabled=$8,next_at=$9,computer=$10,model=$11,effort=$12,
+      ? `update routines set slug=$2,chat=$3,title=$4,instruction=$5,trigger=$6,zone=$7,enabled=$8,next_at=$9,computer=$10,model=$11,effort=$12,
            starts_at=$13,ends_at=$14,spent_at=$15,version=version+1
            where id=$1 returning *`
-      : `insert into routines(id,rink,chat,title,instruction,trigger,zone,enabled,next_at,computer,model,effort,starts_at,ends_at,spent_at)
+      : `insert into routines(id,slug,chat,title,instruction,trigger,zone,enabled,next_at,computer,model,effort,starts_at,ends_at,spent_at)
        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
     [
       id,
-      rule.rink,
+      rule.slug,
       rule.chat,
       rule.title,
       rule.instruction,
@@ -177,7 +177,7 @@ function admitted(tx: Tx, id: string, occurrence: string) {
 }
 
 type RoutineRun = {
-  rink: string
+  slug: string
   chat: string
   payload: {
     routine?: string
@@ -192,13 +192,13 @@ type RoutineRun = {
 }
 
 // Read at execution time. A backlog may already be queued before the first check finishes.
-export async function routineContext(db: DB, { rink, chat, payload }: RoutineRun) {
+export async function routineContext(db: DB, { slug, chat, payload }: RoutineRun) {
   const { routine, occurrence, context: eventData, scheduleZone, routineTrigger } = payload
   if (!routine) return {}
   // Moving a schedule must not carry the old conversation's results to a new audience.
-  const scope = [routine, rink, chat]
+  const scope = [routine, slug, chat]
   const completed = `r.kind='routine' and r.state='done' and r.payload->>'routine'=$1
-    and r.rink=$2 and r.chat=$3`
+    and r.slug=$2 and r.chat=$3`
   const previousCheck = await db.first(
     `select r.payload->>'occurrence' occurrence,r.updated "completedAt",r.result,
        exists(select from effects e where e.run=r.id and e.revision=r.revision
@@ -242,12 +242,12 @@ async function enqueue(tx: Tx, rule: Routine, occurrence: string, now: Date, con
   }
   // One execution lane for the schedule's shared state. Each occurrence still owns its run.
   await tx.all(
-    `insert into runs(id,root,lane,rink,chat,kind,title,input,payload,model,effort)
+    `insert into runs(id,root,lane,slug,chat,kind,title,input,payload,model,effort)
      values($1,$1,$2,$3,$4,'routine',$5,$6,$7,$8,$9)`,
     [
       id,
       'routine/' + rule.id,
-      rule.rink,
+      rule.slug,
       rule.chat,
       rule.title,
       rule.instruction,
@@ -274,7 +274,7 @@ async function enqueue(tx: Tx, rule: Routine, occurrence: string, now: Date, con
   return id
 }
 
-const eligible = `select r.* from routines r join chats c on c.id=r.chat and r.rink=any(c.members)
+const eligible = `select r.* from routines r join chats c on c.id=r.chat and r.slug=any(c.members)
                   where r.enabled`
 const lock = 'for update of r for share of c'
 
@@ -336,8 +336,8 @@ export async function staleRoutine(tx: Tx, job: RoutineRun & { id: string; creat
   )
     return
   const rule = await tx.first<Routine>(
-    'select * from routines where id=$1 and rink=$2 and chat=$3 for share',
-    [routine, job.rink, job.chat],
+    'select * from routines where id=$1 and slug=$2 and chat=$3 for share',
+    [routine, job.slug, job.chat],
   )
   if (!rule) return 'The routine moved before this check started.'
   if (!rule.enabled) return 'The routine was paused before this check started.'

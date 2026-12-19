@@ -18,10 +18,10 @@ const lint = (code: string, file: string) =>
 
 const css = 'apps/web/feature/feature.css'
 const tsx = 'apps/web/feature/index.tsx'
-const tabs = 'rinkie/no-underline-tabs'
-const focus = 'rinkie/no-bottom-focus-bar'
-const motion = 'rinkie/no-raw-motion'
-const white = 'rinkie/no-white-fields'
+const tabs = 'slugs/no-underline-tabs'
+const focus = 'slugs/no-bottom-focus-bar'
+const motion = 'slugs/no-raw-motion'
+const white = 'slugs/no-white-fields'
 const syntax = 'no-restricted-syntax'
 const view = (jsx: string) => `export const View = () => <div>${jsx}</div>`
 

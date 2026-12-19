@@ -9,9 +9,11 @@ import type { RelayTarget } from './relay.ts'
 
 const run = promisify(execFile)
 const version = '0.2.0'
-const user = 'rinkie-desktop'
-const root = '/opt/rinkie-screen'
-const marker = 'SLUGS_DESKTOP=1'
+// Former names, installed and running inside existing Computers. New names would strand them.
+const former = 'rinkie'
+const user = former + '-desktop'
+const root = '/opt/' + former + '-screen'
+const marker = former.toUpperCase() + '_DESKTOP=1'
 
 // Existing Computers have no published ports and already contain their owner's files.
 // Install in place on first use. Keep Node private, including on Debian with Node <22.
@@ -28,7 +30,7 @@ if [ ! -f ${root}/installed ]; then
     *) exit 1 ;;
   esac
   mkdir -p /opt
-  work=$(mktemp -d /opt/rinkie-screen.XXXXXXXX)
+  work=$(mktemp -d ${root}.XXXXXXXX)
   trap 'rm -rf -- "$work"' EXIT
   cd "$work"
   export DEBIAN_FRONTEND=noninteractive APT_CONFIG=$work/apt.conf XDG_DATA_HOME=$work/data
@@ -59,7 +61,7 @@ fi
 if [ -d /etc/firefox-esr ]; then
   printf '%s\n' 'pref("browser.sessionstore.max_resumed_crashes", -1);' \
     'pref("browser.startup.homepage", "about:blank");' \
-    'pref("startup.homepage_welcome_url", "");' > /etc/firefox-esr/rinkie.js
+    'pref("startup.homepage_welcome_url", "");' > /etc/firefox-esr/slugs.js
 fi
 `
 
@@ -68,7 +70,7 @@ fi
 const start = String.raw`
 cd "$HOME"
 node=${root}/node
-relay() { "$node" ${root}/dist/cli/relay.mjs --name rinkie --json "$@"; }
+relay() { "$node" ${root}/dist/cli/relay.mjs --name ${former} --json "$@"; }
 if ! relay status 2>/dev/null | "$node" -e '
   const data = require("node:fs").readFileSync(0, "utf8")
   const s = data && JSON.parse(data).session
@@ -87,7 +89,7 @@ if ! relay status 2>/dev/null | "$node" -e '
   # The CLI confirms process startup. Wait for the browser window before the first frame.
   # No URL argument: a woken Computer shows its restored tabs, not a new blank one.
   pid=$(relay run -- firefox-esr | "$node" -p 'JSON.parse(require("fs").readFileSync(0)).app.pid')
-  state=$HOME/.local/state/screen-relay/rinkie
+  state=$HOME/.local/state/screen-relay/${former}
   export DISPLAY=$("$node" -p 'require(process.argv[1]).display' "$state/session.json")
   export XAUTHORITY=$state/Xauthority
   windows() {
@@ -112,7 +114,7 @@ async function session(id: string, signal?: AbortSignal) {
       id,
       'flock',
       '--close',
-      '/run/rinkie-screen.lock',
+      '/run/slugs-screen.lock',
       'sh',
       '-ec',
       `{ ${install} } >/dev/null

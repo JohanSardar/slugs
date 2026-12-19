@@ -1,6 +1,6 @@
 import type { App } from './models.ts'
 import type { DB, Query } from '../../packages/db/index.ts'
-import { publicEvents, rinkUsage, summary, trace } from '../../packages/diagnostics/index.ts'
+import { publicEvents, slugUsage, summary, trace } from '../../packages/diagnostics/index.ts'
 
 // Read-only views of saved records for the paired Owner. Nothing is sent elsewhere.
 export function diagnosticRoutes(app: App, db: DB) {
@@ -18,13 +18,13 @@ export function diagnosticRoutes(app: App, db: DB) {
   app.get('/api/diagnostics/usage', async (c) =>
     c.json(
       await snapshot((tx) =>
-        rinkUsage(tx, c.req.query('rink') ?? '', c.req.query('zone') || undefined),
+        slugUsage(tx, c.req.query('slug') ?? '', c.req.query('zone') || undefined),
       ),
     ),
   )
   app.get('/api/diagnostics/trace', async (c) => {
     const day = new Date().toISOString().slice(0, 10)
-    c.header('Content-Disposition', `attachment; filename="rinkie-trace-${day}.json"`)
+    c.header('Content-Disposition', `attachment; filename="slugs-trace-${day}.json"`)
     return c.json(await snapshot(trace))
   })
 }

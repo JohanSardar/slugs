@@ -34,7 +34,7 @@ export function ChatSetupAction({
   const choices = machine ? state.machines : state.connections.filter((a) => a.kind === setup.id)
   const target = choose && choices.some((a) => a.id === picked) ? picked : setup.id
   const storage = machine ? state.machines.find((m) => m.id === target) : undefined
-  const access = storage?.grants[run.rink]
+  const access = storage?.grants[run.slug]
   const active =
     storage && (!storage.folder || (storage.folder.active && storage.folder.online !== false))
   const canContinue = active && access && (!setup.write || access === 'write')
@@ -44,7 +44,7 @@ export function ChatSetupAction({
   )
   const computer = setup.kind === 'computer'
   const connected = accounts.filter((a) => status(a) === 'Connected')
-  const ready = connected.filter((a) => hasSetupAccess(a, run.rink, setup))
+  const ready = connected.filter((a) => hasSetupAccess(a, run.slug, setup))
   const action = choose
     ? 'Connect '
     : connected.length || storage
@@ -116,13 +116,13 @@ export function ChatSetupAction({
             )}
             <Connections
               initialApp={target}
-              setupFor={run.rink}
+              setupFor={run.slug}
               onConnected={(account) => {
                 if (choose) pick(account.id)
                 if (
                   'kind' in account &&
                   status(account) === 'Connected' &&
-                  hasSetupAccess(account, run.rink, setup)
+                  hasSetupAccess(account, run.slug, setup)
                 )
                   void resume(account.id)
               }}

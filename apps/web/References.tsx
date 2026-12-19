@@ -30,7 +30,7 @@ const icons = {
 export function ReferenceIcon({ token, photo = false }: { token: Token; photo?: boolean }) {
   const { state } = useApp()
   if (token.type === 'mention')
-    return <Mark size={16} rink={state.rinks.find((r) => r.id === token.rink)} decorative />
+    return <Mark size={16} slug={state.slugs.find((r) => r.id === token.slug)} decorative />
   if (token.type === 'region')
     return photo ? (
       <img src={'data:image/png;base64,' + token.png} alt="" data-region="" />
@@ -237,7 +237,7 @@ export function MessageBody({ message }: { message: Message }) {
         if (c.type === 'mention') {
           // Never mask edited text when it no longer matches the saved annotation.
           const label = '@' + c.label
-          const member = state.rinks.find((r) => r.id === c.rink)
+          const member = state.slugs.find((r) => r.id === c.slug)
           if (!member || !message.body.startsWith(label, until)) return <span key={i}>{text}</span>
           offset += label.length
           return (
@@ -247,7 +247,7 @@ export function MessageBody({ message }: { message: Message }) {
                 type="button"
                 className="rk-token-link"
                 data-type="mention"
-                onClick={() => open('rink', profileDetail(state.device, c.rink))}
+                onClick={() => open('slug', profileDetail(state.device, c.slug))}
               >
                 <ReferenceIcon token={c} />
                 <span className="rk-at">@</span>

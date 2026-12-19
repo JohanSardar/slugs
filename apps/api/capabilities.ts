@@ -13,12 +13,12 @@ import type { App } from './models.ts'
 
 /** Mount after device sign-in. The member guard keeps these to the Instance owner. */
 export function capabilityRoutes(app: App, db: DB) {
-  app.put('/api/capabilities/mac/:machine/:rink', async (c) => {
+  app.put('/api/capabilities/mac/:machine/:slug', async (c) => {
     const { control } = z
       .object({ control: z.array(z.enum(capabilities)) })
       .parse(await c.req.json())
     return c.json({
-      control: await grantControl(db, c.req.param('machine'), c.req.param('rink'), control),
+      control: await grantControl(db, c.req.param('machine'), c.req.param('slug'), control),
     })
   })
 

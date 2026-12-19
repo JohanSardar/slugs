@@ -9,7 +9,7 @@ import { hostname } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
-export const service = '_rinkie._tcp.local'
+export const service = '_slugs._tcp.local'
 const group = '224.0.0.251'
 const PTR = 12
 const TXT = 16
@@ -321,7 +321,7 @@ function browseMac(onChange: (found: Found[]) => void) {
     const lines = buffer.split('\n')
     buffer = lines.pop() ?? ''
     for (const line of lines) {
-      const m = /\s(Add|Rmv)\s+\d+\s+\d+\s+\S+\s+_rinkie\._tcp\.\s+(.+)$/.exec(line)
+      const m = /\s(Add|Rmv)\s+\d+\s+\d+\s+\S+\s+_slugs\._tcp\.\s+(.+)$/.exec(line)
       if (!m) continue
       const name = m[2].trim()
       // One line per network interface.

@@ -1,4 +1,4 @@
-import { rinkName } from './profile/types.ts'
+import { slugName } from './profile/types.ts'
 import {
   Fragment,
   useEffect,
@@ -17,7 +17,7 @@ import {
   GitBranch,
   UsersRound,
 } from 'lucide-react'
-import type { Chat, InstanceState, Rink, Run } from '../../packages/contracts/index.ts'
+import type { Chat, InstanceState, Slug, Run } from '../../packages/contracts/index.ts'
 import { journal, type Exchange } from '../../packages/contracts/journal.ts'
 import { Halftone } from './Halftone.tsx'
 import { Composer } from './Composer.tsx'
@@ -74,7 +74,7 @@ function Question({
   const submitted = useRef(false)
   const { state, answerStatus } = useApp()
   const { decision: d, owner, at } = entry
-  const rink = state.rinks.find((r) => r.id === run.rink)
+  const slug = state.slugs.find((r) => r.id === run.slug)
   const text = (
     <div dir="auto" id={label} className="rk-plain">
       {owner ? d.answer : d.question}
@@ -97,16 +97,16 @@ function Question({
         <header>
           {owner ? (
             <>
-              {group && rink && (
+              {group && slug && (
                 <span>
-                  To <bdi>{rinkName(rink, state.rinks)}</bdi>
+                  To <bdi>{slugName(slug, state.slugs)}</bdi>
                 </span>
               )}
               {answerStatus?.id === d.id && answerStatus.content}
             </>
           ) : (
             <>
-              {rink && <Author rink={rink} />}
+              {slug && <Author slug={slug} />}
               {(run.parent || run.kind !== 'chat') && <span dir="auto">{run.title}</span>}
             </>
           )}
@@ -134,13 +134,13 @@ function Question({
 const liveStep = (run: Run, state: InstanceState) =>
   (run.state === 'running' && !run.routing && activeStep(run)) || liveLine(run, state)
 
-function Live({ run, rink, port }: { run: Run; rink: Rink; port: Props['port'] }) {
+function Live({ run, slug, port }: { run: Run; slug: Slug; port: Props['port'] }) {
   const { state, open, active } = useApp()
   const status = run.state
   const group = active.kind === 'group' || active.members.length > 1
   const step = liveStep(run, state) ?? run.title
   const label =
-    (active.members.length > 1 && !run.routing ? rinkName(rink, state.rinks) + ' · ' : '') + step
+    (active.members.length > 1 && !run.routing ? slugName(slug, state.slugs) + ' · ' : '') + step
   const partial = usePartial(run)
   const writing = !!partial
   const progressLine = (
@@ -150,13 +150,13 @@ function Live({ run, rink, port }: { run: Run; rink: Rink; port: Props['port'] }
         className="rk-progress"
         title={label}
         onClick={() =>
-          run.routing ? open('activity', run.id) : open('rink', rink.id + '/activity/' + run.id)
+          run.routing ? open('activity', run.id) : open('slug', slug.id + '/activity/' + run.id)
         }
       >
         {run.routing ? (
           <UsersRound size={16} />
         ) : (
-          !writing && <Mark rink={rink} working={status === 'running'} size={26} />
+          !writing && <Mark slug={slug} working={status === 'running'} size={26} />
         )}
         <span role="status">
           <LiveText key={step} text={step} live={['running', 'queued'].includes(status)} />
@@ -173,7 +173,7 @@ function Live({ run, rink, port }: { run: Run; rink: Rink; port: Props['port'] }
       <div className="rk-message assistant" data-run={run.id}>
         <div className="rk-turn">
           <header>
-            {!run.routing && <Author rink={rink} />}
+            {!run.routing && <Author slug={slug} />}
             {worked && progressLine}
           </header>
           {group ? <div className="rk-bubble">{answer}</div> : answer}
@@ -187,7 +187,7 @@ function Live({ run, rink, port }: { run: Run; rink: Rink; port: Props['port'] }
   return (
     <div
       className="rk-live"
-      data-face={run.routing ? undefined : rink.mark % 5}
+      data-face={run.routing ? undefined : slug.mark % 5}
       data-routing={run.routing || undefined}
     >
       {progressLine}
@@ -244,8 +244,8 @@ function atBottom(log: HTMLElement) {
 export function ChatPane({ chat, port, openThread, jump }: Props) {
   const app = useApp()
   const { state, open, goChat } = app
-  const members = chat.members.map((id) => state.rinks.find((r) => r.id === id)!).filter(Boolean)
-  const rink = members[0]
+  const members = chat.members.map((id) => state.slugs.find((r) => r.id === id)!).filter(Boolean)
+  const slug = members[0]
   const scroller = useRef<HTMLDivElement>(null),
     content = useRef<HTMLDivElement>(null)
   const positionKey = state.device + ':' + chat.id
@@ -308,7 +308,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
     ['chat', 'main'].includes(chat.kind)
       ? state.runs.filter(
           (r) =>
-            r.rink === rink.id &&
+            r.slug === slug.id &&
             r.chat !== chat.id &&
             running(r) &&
             !r.parent &&
@@ -360,7 +360,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
       })
     }
   function workRow(r: Run) {
-    const member = members.find((member) => member.id === r.rink)
+    const member = members.find((member) => member.id === r.slug)
     const message = byRun.get(r.id)
     if (message)
       return <Entry key={r.id} chat={chat} message={message} port={port} openThread={openThread} />
@@ -372,7 +372,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
           className="rk-problem"
           onClick={() => open('activity', r.id)}
         >
-          {group && member && !r.routing && <Identity rink={member} />}
+          {group && member && !r.routing && <Identity slug={member} />}
           <span role="alert">
             <CircleAlert size={15} aria-hidden />
             {progress(r, state)}
@@ -385,7 +385,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
     const requests = decisions.filter((d) => d.run === r.id && d.kind === 'approval')
     if (requests.length)
       return requests.map((d) => <DecisionControl key={d.id} decision={d} inChat />)
-    return member && running(r) && <Live key={r.id} rink={member} run={r} port={port} />
+    return member && running(r) && <Live key={r.id} slug={member} run={r} port={port} />
   }
   // The first message of each day says when it was. Every message has its own time on hover.
   let day = ''
@@ -561,7 +561,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
     if (!away && following.current && !gliding.current && scroller.current?.clientWidth) bottom()
   }, [away])
   return (
-    <WorkspaceContext.Provider value={{ ...app, active: chat, rink }}>
+    <WorkspaceContext.Provider value={{ ...app, active: chat, slug }}>
       <section
         ref={pane}
         className={group ? 'rk-chat rk-group' : 'rk-chat'}
@@ -634,7 +634,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
                 <Halftone />
                 {members.length === 1 ? (
                   <>
-                    <Mark size={43} rink={rink} />
+                    <Mark size={43} slug={slug} />
                     <h1>What’s on your mind?</h1>
                   </>
                 ) : (
@@ -648,12 +648,12 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
                           onClick={() =>
                             port.current?.add({
                               type: 'mention',
-                              label: rinkName(r, state.rinks),
-                              rink: r.id,
+                              label: slugName(r, state.slugs),
+                              slug: r.id,
                             })
                           }
                         >
-                          <Identity rink={r} />
+                          <Identity slug={r} />
                         </button>
                       ))}
                     </div>
@@ -684,7 +684,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
             {members.map((r) => {
               const own = ongoing.filter(
                 (t) =>
-                  t.rink === r.id && !placed.has(t.id) && !decisions.some((d) => d.run === t.id),
+                  t.slug === r.id && !placed.has(t.id) && !decisions.some((d) => d.run === t.id),
               )
               const crew = own.filter(inBackground)
               // A Slug waiting for its Helpers has nothing to add to their rows.
@@ -697,9 +697,9 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
               return (
                 <Fragment key={r.id}>
                   {(speaking.length ? speaking : talk.slice(-1)).map((t) => (
-                    <Live key={t.id} rink={r} run={t} port={port} />
+                    <Live key={t.id} slug={r} run={t} port={port} />
                   ))}
-                  {crew.length > 0 && <Crew rink={r} runs={crew} led={talk.length > 0} />}
+                  {crew.length > 0 && <Crew slug={r} runs={crew} led={talk.length > 0} />}
                 </Fragment>
               )
             })}
@@ -710,13 +710,13 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
                 title={status}
                 onClick={() =>
                   open(
-                    'rink',
-                    rink.id + '/activity' + (background.length > 1 ? '' : '/' + background[0].id),
+                    'slug',
+                    slug.id + '/activity' + (background.length > 1 ? '' : '/' + background[0].id),
                   )
                 }
               >
                 <Mark
-                  rink={rink}
+                  slug={slug}
                   working={background.some((r) => r.state === 'running')}
                   size={26}
                 />
@@ -740,7 +740,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
           <button className="rk-bottom" hidden={!away} onClick={latest} aria-label="Jump to latest">
             <ArrowDown size={16} />
           </button>
-          <Composer key={chat.id} ref={port} chat={chat} rink={rink} onSent={bottom} />
+          <Composer key={chat.id} ref={port} chat={chat} slug={slug} onSent={bottom} />
         </div>
       </section>
     </WorkspaceContext.Provider>

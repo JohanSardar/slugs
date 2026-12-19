@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-const DB_NAME = 'rinkie-appearance'
+const DB_NAME = 'rinkie-appearance' // Former name, kept so saved backgrounds stay.
 const DB_VERSION = 1
 const STORE_NAME = 'wallpapers'
 

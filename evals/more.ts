@@ -9,7 +9,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import type { InstanceState, Message, Ref, Rink, Run } from '../packages/contracts/index.ts'
+import type { InstanceState, Message, Ref, Slug, Run } from '../packages/contracts/index.ts'
 import { disposable } from './instance.ts'
 
 const { values: opt } = parseArgs({ options: { model: { type: 'string' }, out: { type: 'string' } } })
@@ -94,16 +94,16 @@ async function details(runs: Run[]) {
 
 let exitCode = 1
 try {
-  const made = await api.send<{ rink: Rink; chat: string }>('POST', '/api/rinks', { model: opt.model })
-  const rink = made.body.rink
+  const made = await api.send<{ slug: Slug; chat: string }>('POST', '/api/slugs', { model: opt.model })
+  const slug = made.body.slug
   const chat = made.body.chat
   const start = await state()
-  const computer = start.computers.find((c) => c.owner === rink.id && c.location !== 'unconfigured')
+  const computer = start.computers.find((c) => c.owner === slug.id && c.location !== 'unconfigured')
   if (!computer) skip('uses its own computer', 'This throwaway Instance has no configured Computer.')
 
   const token = 'library-token-' + randomUUID().slice(0, 8)
   const uploaded = await api.upload<Ref>(
-    `/api/files?${new URLSearchParams({ rink: rink.id, chat, name: 'secret-note.txt' })}`,
+    `/api/files?${new URLSearchParams({ slug: slug.id, chat, name: 'secret-note.txt' })}`,
     new TextEncoder().encode(`The secret token is ${token}.\n`),
     'text/plain',
   )
@@ -120,30 +120,30 @@ try {
     reads.filter((e) => e.tool === 'read_file').map((e) => `${e.state} ${e.args?.file}`).join('; ') || 'no read_file effect',
   )
 
-  const other = await api.send<{ rink: Rink; chat: string }>('POST', '/api/rinks', { model: opt.model, name: 'Nova' })
-  if (other.body.rink.name !== 'Nova') {
-    const renamed = await api.send<{ rink: Rink }>('PATCH', '/api/rinks/' + other.body.rink.id, {
-      revision: other.body.rink.revision,
+  const other = await api.send<{ slug: Slug; chat: string }>('POST', '/api/slugs', { model: opt.model, name: 'Nova' })
+  if (other.body.slug.name !== 'Nova') {
+    const renamed = await api.send<{ slug: Slug }>('PATCH', '/api/slugs/' + other.body.slug.id, {
+      revision: other.body.slug.revision,
       name: 'Nova',
     })
     if (renamed.status !== 200) throw Error(`Rename failed: ${JSON.stringify(renamed.body)}`)
   }
   const group = await api.send<{ id: string }>('POST', '/api/chats', {
     title: 'pair',
-    members: [rink.id, other.body.rink.id],
+    members: [slug.id, other.body.slug.id],
     kind: 'group',
   })
-  const addressed = await say(`@${rink.name} @Nova each reply once`, group.body.id, {
-    targets: [rink.id, other.body.rink.id],
+  const addressed = await say(`@${slug.name} @Nova each reply once`, group.body.id, {
+    targets: [slug.id, other.body.slug.id],
     parts: [
-      { type: 'mention', rink: rink.id, at: 0, label: rink.name },
-      { type: 'mention', rink: other.body.rink.id, at: rink.name.length + 2, label: 'Nova' },
+      { type: 'mention', slug: slug.id, at: 0, label: slug.name },
+      { type: 'mention', slug: other.body.slug.id, at: slug.name.length + 2, label: 'Nova' },
     ],
   })
-  const speakers = new Set(addressed.replies.map((m) => m.rink).filter(Boolean))
+  const speakers = new Set(addressed.replies.map((m) => m.slug).filter(Boolean))
   fact(
     'group chat gets one reply per addressed Slug',
-    speakers.has(rink.id) && speakers.has(other.body.rink.id) && speakers.size === 2,
+    speakers.has(slug.id) && speakers.has(other.body.slug.id) && speakers.size === 2,
     [...speakers].join(', ') || 'no replies',
   )
 
@@ -171,7 +171,7 @@ try {
 
   const sent = Date.now()
   const once = await say('remind me in 2 minutes to stretch', chat)
-  const rules = once.s.routines.filter((r) => r.rink === rink.id && r.trigger.startsWith('once:'))
+  const rules = once.s.routines.filter((r) => r.slug === slug.id && r.trigger.startsWith('once:'))
   const next = rules[0]?.next_at ? Date.parse(rules[0].next_at) - sent : NaN
   fact(
     'schedules a one-time stretch reminder',

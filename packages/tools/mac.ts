@@ -30,26 +30,26 @@ export type MacAction = {
 }
 
 /** The owner chooses which capabilities a Slug may ask this Mac for. An empty list removes them. */
-export async function grantControl(db: DB, machine: string, rink: string, granted: Capability[]) {
+export async function grantControl(db: DB, machine: string, slug: string, granted: Capability[]) {
   return db.tx(async (tx) => {
     const row = await tx.first(
       `update machines set control_grants=case when cardinality($3::text[])=0 then control_grants-$2
          else control_grants||jsonb_build_object($2::text,to_jsonb($3::text[])) end
        where id=$1 and link_secret is not null returning control_grants`,
-      [machine, rink, [...new Set(granted)]],
+      [machine, slug, [...new Set(granted)]],
     )
     if (!row)
       throw new Problem('Only a Mac sharing a folder from the Slugs app can be controlled.', 404)
     tx.emit('machine.changed', {}, { machine })
-    return row.control_grants[rink] ?? []
+    return row.control_grants[slug] ?? []
   })
 }
 
-async function granted(db: Query, machine: string, rink: string) {
+async function granted(db: Query, machine: string, slug: string) {
   return db.first<{ name: string; url: string; encrypted: string; granted: Capability[] | null }>(
     `select name,url,encrypted,control_grants->$2 granted from machines
      where id=$1 and link_secret is not null for share`,
-    [machine, rink],
+    [machine, slug],
   )
 }
 
@@ -58,7 +58,7 @@ export async function prepareMac(
   j: Job,
   v: z.output<typeof macArgs>,
 ): Promise<MacAction> {
-  const m = await granted(tx, v.machine, j.rink)
+  const m = await granted(tx, v.machine, j.slug)
   const capability = capabilityOf[v.action.kind]
   if (!m?.granted?.length)
     throw new NotSent('No linked Mac with that id grants this Slug control.', 404)
@@ -85,10 +85,10 @@ export async function macCall(db: DB, j: Job, a: MacAction, signal?: AbortSignal
   if (a.kind !== 'mac') throw new NotSent('This action is no longer available.', 410)
   const v = macArgs.parse(a.args)
   const capability = capabilityOf[v.action.kind]
-  const rink = await db.one<{ name: string }>('select name from rinks where id=$1', [j.rink])
+  const slug = await db.one<{ name: string }>('select name from slugs where id=$1', [j.slug])
   // The grant can be withdrawn while the request waits. Check it again at the handoff.
   const check = async (tx: Query) => {
-    const m = await granted(tx, v.machine, j.rink)
+    const m = await granted(tx, v.machine, j.slug)
     if (!m?.granted?.includes(capability))
       throw new NotSent(
         a.label + ' no longer grants this Slug ' + capabilityLabel[capability] + '.',
@@ -112,7 +112,7 @@ export async function macCall(db: DB, j: Job, a: MacAction, signal?: AbortSignal
           }),
       },
       v.action,
-      { from: 'Slug “' + rink.name + '”', signal },
+      { from: 'Slug “' + slug.name + '”', signal },
     )
     switch (result.kind) {
       case 'screenshot':

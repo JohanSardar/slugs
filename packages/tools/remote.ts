@@ -65,16 +65,16 @@ function requireSharing(
 }
 // Check the same live folder and Slug grant when returning from setup and
 // when preparing an operation. Neither check sends anything to the Machine.
-export async function machineForRink(tx: Tx, key: string, rink: string, write: boolean) {
+export async function machineForSlug(tx: Tx, key: string, slug: string, write: boolean) {
   const info = await tx.first(
     `select name,coalesce((grant_versions->>$2)::int,version) as version,grants,
        desktop_folder is not null as desktop,desktop_run,link_secret is not null as linked,url
      from machines where id=$1 and grants ? $2`,
-    [key, rink],
+    [key, slug],
   )
   if (!info) throw new NotSent('No linked Machine with that id grants this Slug access.', 404)
   requireSharing(info, info.name)
-  if (write && info.grants[rink] !== 'write')
+  if (write && info.grants[slug] !== 'write')
     throw new NotSent(info.name + ' grants this Slug read access only.', 403)
   return info
 }
@@ -89,13 +89,13 @@ export async function remoteAction(
   const write = !['list', 'read', 'import', 'screen'].includes(op)
   const info =
     v.target === 'machine'
-      ? await machineForRink(tx, v.id, j.rink, write)
+      ? await machineForSlug(tx, v.id, j.slug, write)
       : await tx.first(
           `select c.name,0 as version,c.access_grants->>$2 as grant_id,o.observation from computers c
            left join screen_observations o on o.computer=c.id and o.run=$3
              and o.generation=$4 and o.revision=$5
            where c.id=$1 and (c.owner=$2 or $2=any(c.members))`,
-          [v.id, j.rink, j.id, j.generation, j.revision],
+          [v.id, j.slug, j.id, j.generation, j.revision],
         )
   if (!info) throw new NotSent('No Computer with that id grants this Slug access.', 404)
   if (v.target === 'machine') {
@@ -121,14 +121,14 @@ export async function remoteAction(
   return { action, review }
 }
 // The same check protects both starting a connection and handing off the request.
-async function machineAccess(db: Query, a: RemoteAction, rink: string, writes: boolean) {
+async function machineAccess(db: Query, a: RemoteAction, slug: string, writes: boolean) {
   const m = await db.first(
     `select url,encrypted,grants,coalesce((grant_versions->>$2)::int,version) as version,
        desktop_folder is not null as desktop,desktop_run,link_secret is not null as linked
      from machines where id=$1 for share`,
-    [a.account, rink],
+    [a.account, slug],
   )
-  const access = m?.grants[rink]
+  const access = m?.grants[slug]
   const stale = !m
     ? a.label + ', as linked when this action was prepared, has been removed.'
     : !access
@@ -154,7 +154,7 @@ export async function remoteCall(
   a: RemoteAction,
   signal?: AbortSignal,
 ): Promise<Output> {
-  const by = { rink: j.rink, run: j.id, generation: j.generation, revision: j.revision }
+  const by = { slug: j.slug, run: j.id, generation: j.generation, revision: j.revision }
   const req = a.args
   let bytes: Uint8Array | undefined
   // The owner may delete the source during approval or connection setup.
@@ -171,7 +171,7 @@ export async function remoteCall(
   let read: Uint8Array
   if (a.target === 'machine') {
     const writes = req.op === 'export' || req.op === 'write_text'
-    const m = await machineAccess(db, a, j.rink, writes)
+    const m = await machineAccess(db, a, j.slug, writes)
     let sent = false
     const target: Machine = {
       url: m.url,
@@ -179,7 +179,7 @@ export async function remoteCall(
       handoff: (send) =>
         db.tx(async (tx) => {
           await guard(tx, j)
-          await machineAccess(tx, a, j.rink, writes)
+          await machineAccess(tx, a, j.slug, writes)
           await checkSource?.(tx)
           signal?.throwIfAborted()
           send()
