@@ -455,11 +455,7 @@ function Roles({ slug }: { slug: Slug }) {
     setSaving(field)
     setError('')
     try {
-      await saveProfile(app, slug, change, (current) =>
-        Object.entries(change).every(
-          ([key, value]) => JSON.stringify(current[key as keyof Slug]) === JSON.stringify(value),
-        ),
-      )
+      await saveProfile(app, slug, change)
       app.toast('Saved ' + slugName(slug, app.state.slugs) + '’s models.')
     } catch (cause) {
       const failure = saveFailure(cause)

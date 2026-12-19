@@ -47,12 +47,7 @@ export function FileView({ slug, file }: { slug: Slug; file: string }) {
     if (!dirty || saving || removing) return
     update({ saving: true, error: null, conflict: false })
     try {
-      const result = await saveProfile(
-        app,
-        base,
-        { mind: { ...saved, [file]: value } },
-        (current) => current.mind[file] === value,
-      )
+      const result = await saveProfile(app, base, { mind: { ...saved, [file]: value } })
       const next = { ...read().drafts }
       // Typing during the save is a newer edit. Keep it.
       if (next[file] === result.mind[file]) delete next[file]
@@ -80,7 +75,7 @@ export function FileView({ slug, file }: { slug: Slug; file: string }) {
     try {
       const mind = { ...slug.mind }
       delete mind[file]
-      await saveProfile(app, slug, { mind }, (current) => !Object.hasOwn(current.mind, file))
+      await saveProfile(app, slug, { mind })
       discard()
       setConfirming(false)
       app.toast((standard ? 'Cleared ' : 'Deleted ') + fileTitle(file) + '.')

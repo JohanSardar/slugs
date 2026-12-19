@@ -41,31 +41,13 @@ export async function latestProfile(app: Workspace, id: string) {
   return (await app.refresh())?.slugs.find((r) => r.id === id)
 }
 
-export async function saveProfile(
-  app: Workspace,
-  base: Slug,
-  change: Partial<Slug>,
-  matches: (current: Slug) => boolean,
-  uncertain = 'Couldn’t confirm the save. Your changes are still here.',
-) {
-  let saved: Slug
-  try {
-    const result = await api<{ slug: Slug }>('slugs/' + encodeURIComponent(base.id), 'PATCH', {
-      revision: base.revision,
-      ...change,
-    })
-    saved = result.slug
-  } catch (cause) {
-    // If a reply was lost, read back the exact values before reporting success.
-    if (cause instanceof TypeError || cause instanceof SyntaxError) {
-      const current = await latestProfile(app, base.id)
-      if (current && current.revision > base.revision && matches(current)) return current
-      throw new Error(uncertain)
-    }
-    throw cause
-  }
+export async function saveProfile(app: Workspace, base: Slug, change: Partial<Slug>) {
+  const { slug } = await api<{ slug: Slug }>('slugs/' + encodeURIComponent(base.id), 'PATCH', {
+    revision: base.revision,
+    ...change,
+  })
   await app.refresh()
-  return saved
+  return slug
 }
 
 export function saveFailure(cause: unknown) {

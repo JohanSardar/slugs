@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button, Dialog } from '@ghoul/ui'
 import { RotateCcw } from 'lucide-react'
 import type { Slug } from '../../../packages/contracts/index.ts'
-import { api, describe, RequestError, useApp } from '../client.ts'
+import { describe, RequestError, useApp, useRead } from '../client.ts'
 import { Mark } from '../Mark.tsx'
 import {
   compareSnapshots,
@@ -23,13 +23,6 @@ import { PanelPage } from './PanelPage.tsx'
 import { fileTitle } from './mind.ts'
 import { saveProfile } from './editor.ts'
 
-export type HistoryPanelProps = {
-  slug: Slug
-  focusFile?: string
-  onClose: () => void
-  onRestored?: (file?: string) => void
-}
-
 /** `changes`: what the selected revision changed from the one before it. `restore`: current to selected. */
 type View = 'changes' | 'restore'
 
@@ -41,11 +34,23 @@ type RestoreTarget = {
   file?: SnapshotMindDiff
 }
 
-export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPanelProps) {
+export function HistoryPanel({
+  slug,
+  focusFile,
+  onClose,
+  onRestored,
+}: {
+  slug: Slug
+  focusFile?: string
+  onClose: () => void
+  onRestored: () => void
+}) {
   const app = useApp()
-  const [entries, setEntries] = useState<ConfigHistoryEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const history = useRead<ConfigHistoryEntry[]>(
+    'slugs/' + encodeURIComponent(slug.id) + '/history',
+    slug.revision,
+  )
+  const entries = history.data ?? []
   // What happened to the last restore attempt. It stays while the list reloads after a conflict.
   const [notice, setNotice] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -53,72 +58,25 @@ export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPa
   const [restoreTarget, setRestoreTarget] = useState<RestoreTarget | null>(null)
   const [restoring, setRestoring] = useState(false)
 
-  const query = useRef<AbortController>(undefined)
-  const load = useCallback(async () => {
-    query.current?.abort()
-    const request = new AbortController()
-    query.current = request
-    const { signal } = request
-    setLoading(true)
-    setLoadError(null)
-    try {
-      const rows = await api<ConfigHistoryEntry[]>(
-        'slugs/' + encodeURIComponent(slug.id) + '/history',
-        'GET',
-        undefined,
-        signal,
-      )
-      if (signal.aborted) return
-      setEntries(rows)
-      setSelectedId((prev) =>
-        prev && rows.some((r) => r.id === prev) ? prev : (rows[1]?.id ?? rows[0]?.id ?? null),
-      )
-    } catch (cause) {
-      if (!signal.aborted) setLoadError(describe(cause))
-    } finally {
-      if (!signal.aborted) setLoading(false)
-    }
-  }, [slug.id])
-
-  useEffect(() => {
-    void load()
-    return () => query.current?.abort()
-  }, [load, slug.revision])
-
-  const deviceNames = useMemo(
-    () => new Map(app.state.devices.map((d) => [d.id, d.name])),
-    [app.state.devices],
-  )
-  const slugNames = useMemo(
-    () => new Map(app.state.slugs.map((r) => [r.id, slugName(r, app.state.slugs)])),
-    [app.state.slugs],
-  )
-
-  const selectedIndex = Math.max(
-    0,
-    entries.findIndex((e) => e.id === selectedId),
-  )
+  // Opens on the revision before the current one, so the first view is a restore preview.
+  const found = entries.findIndex((e) => e.id === selectedId)
+  const selectedIndex = found < 0 ? Math.min(1, entries.length - 1) : found
   const selected = entries[selectedIndex] ?? null
   const previous = entries[selectedIndex + 1] ?? null
   const isCurrent = selected?.revision === slug.revision
 
-  const sources = useMemo(() => new Map(app.state.runs.map((r) => [r.id, r])), [app.state.runs])
   function author(actor: string) {
-    const run = sources.get(actor)
-    return (run && slugNames.get(run.slug)) ?? deviceNames.get(actor) ?? actor
+    const run = app.state.runs.find((r) => r.id === actor)
+    const by = run && app.state.slugs.find((r) => r.id === run.slug)
+    return (
+      (by && slugName(by, app.state.slugs)) ??
+      app.state.devices.find((d) => d.id === actor)?.name ??
+      actor
+    )
   }
-  const source = selected && sources.get(selected.actor)
-
-  const currentSnapshot = useMemo(() => slugToSnapshot(slug), [slug])
-
-  const restoreEffects = useMemo(
-    () => (selected ? compareSnapshots(currentSnapshot, selected.data) : null),
-    [currentSnapshot, selected],
-  )
-  const madeChanges = useMemo(
-    () => (selected && previous ? compareSnapshots(previous.data, selected.data) : null),
-    [previous, selected],
-  )
+  const source = selected && app.state.runs.find((r) => r.id === selected.actor)
+  const restoreEffects = selected ? compareSnapshots(slugToSnapshot(slug), selected.data) : null
+  const madeChanges = selected && previous ? compareSnapshots(previous.data, selected.data) : null
 
   const view: View = isCurrent
     ? 'changes'
@@ -127,15 +85,12 @@ export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPa
       : 'restore'
   const comparison = view === 'changes' ? madeChanges : restoreEffects
 
-  const orderedFiles = useMemo(() => {
-    if (!comparison) return []
-    if (!focusFile) return comparison.files
-    return [...comparison.files].sort((a, b) => {
-      if (a.file === focusFile) return -1
-      if (b.file === focusFile) return 1
-      return a.file.localeCompare(b.file)
-    })
-  }, [comparison, focusFile])
+  // The file history was opened from comes first.
+  const orderedFiles = focusFile
+    ? (comparison?.files ?? []).toSorted(
+        (a, b) => +(b.file === focusFile) - +(a.file === focusFile) || a.file.localeCompare(b.file),
+      )
+    : (comparison?.files ?? [])
 
   const canRestore =
     selected !== null &&
@@ -175,17 +130,7 @@ export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPa
         else next.mind[file.file] = data.mind[file.file]
       }
 
-      const saved = await saveProfile(
-        app,
-        base,
-        file ? { mind: next.mind } : next,
-        (current) => {
-          if (current.revision !== base.revision + 1) return false
-          const diff = compareSnapshots(slugToSnapshot(current), next)
-          return !diff.files.length && !diff.fields.length
-        },
-        'Couldn’t confirm the restore. Check the latest revision before trying again.',
-      )
+      const saved = await saveProfile(app, base, file ? { mind: next.mind } : next)
       app.toast(
         !file
           ? `Restored revision r${entry.revision} as r${saved.revision}.`
@@ -194,7 +139,7 @@ export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPa
             : `Restored ${file.file} from r${entry.revision}.`,
       )
       setRestoreTarget(null)
-      onRestored?.(file?.file)
+      onRestored()
     } catch (cause) {
       setRestoreTarget(null)
       const conflict = cause instanceof RequestError && cause.status === 409
@@ -226,21 +171,21 @@ export function HistoryPanel({ slug, focusFile, onClose, onRestored }: HistoryPa
       }
     >
       {notice && <ProfileNotice message={notice} />}
-      {loadError && (
-        <ProfileNotice message={`Revision history did not load. ${loadError}`}>
-          <Button variant="quiet" size="small" onClick={() => void load()}>
+      {history.error && (
+        <ProfileNotice message={`Revision history did not load. ${history.error}`}>
+          <Button variant="quiet" size="small" onClick={history.retry}>
             Retry
           </Button>
         </ProfileNotice>
       )}
 
-      {loading && entries.length === 0 ? (
+      {entries.length === 0 ? (
         <div className="rk-pr-scroll">
-          <div className="rk-pr-empty">Loading revision history…</div>
-        </div>
-      ) : entries.length === 0 ? (
-        <div className="rk-pr-scroll">
-          {!loadError && <div className="rk-pr-empty">No saved revisions recorded yet.</div>}
+          {!history.error && (
+            <div className="rk-pr-empty">
+              {history.data ? 'No saved revisions recorded yet.' : 'Loading revision history…'}
+            </div>
+          )}
         </div>
       ) : (
         <div className="rk-pr-history-layout">

@@ -26,12 +26,7 @@ export function NewFile({ slug, close }: { slug: Slug; close: () => void }) {
     setBusy(true)
     setError('')
     try {
-      await saveProfile(
-        app,
-        slug,
-        { mind: { ...slug.mind, [file]: body } },
-        (current) => current.mind[file] === body,
-      )
+      await saveProfile(app, slug, { mind: { ...slug.mind, [file]: body } })
       close()
       app.toast(`Created ${file}.`)
       app.open('slug', slug.id + '/file/' + encodeURIComponent(file))

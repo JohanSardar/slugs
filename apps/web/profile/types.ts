@@ -22,49 +22,20 @@ export type ConfigHistoryEntry = {
   created: string
 }
 
-export type ContextRecord = {
-  run: string
-  generation: number
-  revision: number
-  created: string
-  system_prompt: string
-  dynamic_context: Record<string, unknown>
-  history: string[]
-  tools: Array<{ name?: string; description?: string; [key: string]: unknown }>
-  pi: string
-  model: string
-  checkpoint: number | string | null
-}
-
-export type RunEffect = {
-  run: string
-  revision: number
-  call: string
-  tool: string
-  args: Record<string, unknown>
-  state: string
-  started: string
-  finished: string | null
-}
-
 export type RunDetail = {
-  run: {
-    id: string
-    kind: string
-    chat: string
-    slug: string
-    state: string
-    revision: number
+  run: { kind: string; state: string; revision: number; error: string | null }
+  context: {
+    generation: number
     created: string
-    updated: string
-    error: string | null
-    result: string | null
-  }
-  events: Array<{ seq: string; kind: string; created: string; data: Record<string, unknown> }>
-  context: ContextRecord[]
-  transcript: Array<{ seq: string; revision: number; message: unknown; created: string }>
-  changes: Array<{ revision: number; instruction: string }>
-  effects: RunEffect[]
+    system_prompt: string
+    dynamic_context: Record<string, unknown>
+    history: string[]
+    tools: { name?: string; description?: string }[]
+    pi: string
+    model: string
+    checkpoint: number | string | null
+  }[]
+  effects: { revision: number; call: string; tool: string; state: string; started: string }[]
 }
 
 export function slugToSnapshot(slug: Slug): SlugSnapshot {
@@ -94,69 +65,21 @@ export function machineGrant(machine: InstanceState['machines'][number], slug: s
   return `${machine.name} (${machine.grants[slug]}${status})`
 }
 
-export function formatStamp(iso: string | null | undefined, timeZone?: string): string {
-  if (!iso) return '—'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  try {
-    return new Intl.DateTimeFormat(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      ...(timeZone ? { timeZone } : {}),
-    }).format(date)
-  } catch {
-    return date.toLocaleString()
-  }
-}
+/** Zones are checked when a routine is saved. */
+export const formatStamp = (iso: string, timeZone?: string) =>
+  new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  }).format(new Date(iso))
 
-export function localTimeZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  } catch {
-    return 'UTC'
-  }
-}
-
-const FALLBACK_ZONES = [
-  'UTC',
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'America/Toronto',
-  'America/Sao_Paulo',
-  'Europe/London',
-  'Europe/Paris',
-  'Europe/Berlin',
-  'Europe/Stockholm',
-  'Asia/Dubai',
-  'Asia/Kolkata',
-  'Asia/Singapore',
-  'Asia/Tokyo',
-  'Australia/Sydney',
-  'Pacific/Auckland',
-]
-
-let cachedZones: string[] | null = null
-
-export function listTimeZones(): string[] {
-  if (cachedZones) return cachedZones
-  try {
-    const supported = (
-      Intl as { supportedValuesOf?: (key: string) => string[] }
-    ).supportedValuesOf?.('timeZone')
-    if (supported && supported.length > 0) {
-      cachedZones = supported.includes('UTC') ? supported : ['UTC', ...supported]
-      return cachedZones
-    }
-  } catch {
-    // Fallback below.
-  }
-  const local = localTimeZone()
-  cachedZones = FALLBACK_ZONES.includes(local) ? FALLBACK_ZONES : [local, ...FALLBACK_ZONES]
-  return cachedZones
+let zones: string[] | undefined
+export function listTimeZones() {
+  zones ??= Intl.supportedValuesOf('timeZone')
+  if (!zones.includes('UTC')) zones.unshift('UTC')
+  return zones
 }
 
 const zoneLabels = new Map<string, string>()

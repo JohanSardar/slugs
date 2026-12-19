@@ -79,7 +79,7 @@ export function SettingsView({ slug, page: name }: { slug: Slug; page?: string }
     if (!changes.model) return update({ error: 'Choose a model.' })
     update({ saving: true, error: null, conflict: false })
     try {
-      const saved = await saveProfile(app, base, changes, (current) => sameSetup(draft, current))
+      const saved = await saveProfile(app, base, changes)
       const latest = read().draft
       update({ base: saved, draft: latest === draft ? saved : latest, saving: false })
       app.toast(`Saved ${changes.name}’s settings.`)

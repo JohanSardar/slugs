@@ -92,14 +92,7 @@ export function SkillDialog({
     update({ saving: true })
     setError('')
     try {
-      const result = await saveProfile(
-        app,
-        slug,
-        { mind: files },
-        (r) =>
-          Object.keys(files).length === Object.keys(r.mind).length &&
-          Object.entries(files).every(([key, value]) => r.mind[key] === value),
-      )
+      const result = await saveProfile(app, slug, { mind: files })
       if (!Object.keys(read().drafts).length) update({ base: result })
       discard(removing ? '' : target)
       app.toast(removing ? 'Removed ' + title + '.' : 'Saved ' + fileTitle(target) + '.')
