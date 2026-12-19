@@ -54,6 +54,7 @@ export function SearchPicker({
   options,
   onChange,
   placeholder = 'Choose',
+  searchPlaceholder,
   empty = 'Nothing matches.',
   block,
   id,
@@ -65,6 +66,7 @@ export function SearchPicker({
   options: readonly PickerOption[]
   onChange: (value: string) => void
   placeholder?: string
+  searchPlaceholder?: string
   empty?: string
   block?: boolean
   id?: string
@@ -94,7 +96,7 @@ export function SearchPicker({
       {(close) => (
         <SearchList
           label={label}
-          placeholder={'Find ' + label.toLowerCase()}
+          placeholder={searchPlaceholder ?? 'Find ' + label.toLowerCase()}
           query={query}
           onQuery={setQuery}
           empty={empty}

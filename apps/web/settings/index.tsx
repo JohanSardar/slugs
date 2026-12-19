@@ -1,14 +1,5 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactElement,
-} from 'react'
-import { ActionMenu, IconButton, Popover, SearchList, type SearchListItem } from '@ghoul/ui'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ActionMenu, IconButton } from '@ghoul/ui'
 import {
   ArrowUpRight,
   Boxes,
@@ -34,7 +25,7 @@ import { rinkName } from '../profile/types.ts'
 import { Mark } from '../Mark.tsx'
 import { Providers } from './Providers.tsx'
 import { SettingGroup, SettingRow } from './Rows.tsx'
-import { PickerButton } from './SearchPicker.tsx'
+import { SearchPicker } from './SearchPicker.tsx'
 import './settings.css'
 
 const Diagnostics = lazy(async () => ({
@@ -45,8 +36,6 @@ type Section = {
   view: View
   label: string
   icon: LucideIcon
-  /** Rarely needed, so it waits at the bottom of the list. */
-  advanced?: boolean
 }
 
 const sections: Section[] = [
@@ -54,7 +43,7 @@ const sections: Section[] = [
   { view: 'appearance', label: 'Appearance', icon: Palette },
   { view: 'models', label: 'Providers & Models', icon: Boxes },
   { view: 'devices', label: 'Devices', icon: ShieldCheck },
-  { view: 'diagnostics', label: 'Diagnostics', icon: ChartNoAxesCombined, advanced: true },
+  { view: 'diagnostics', label: 'Diagnostics', icon: ChartNoAxesCombined },
 ]
 
 // Keep navigation local to this window, including when the panel is unmounted.
@@ -82,25 +71,19 @@ export function SettingsPage({
   const [current, setCurrent] = useState<View>(initial)
   useLayoutEffect(() => setCurrent(initial), [scope, view])
   const section = sections.find((s) => s.view === current) ?? sections[0]
-  const heading = useId()
   const scroller = useRef<HTMLDivElement>(null)
   const position = scope + section.view
   useLayoutEffect(() => {
     const box = scroller.current!
     box.scrollTop = offsets.get(position) ?? 0
   }, [position])
-  const [more, setMore] = useState(!!section.advanced)
-  // A link straight to one of these sections shows where it lives.
-  useEffect(() => {
-    if (section.advanced) setMore(true)
-  }, [section])
   // Keep the active section visible in short windows.
   const nav = useRef<HTMLElement>(null)
   useEffect(() => {
     nav.current
       ?.querySelector('[aria-current]')
       ?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  }, [section, more])
+  }, [section])
   const item = ({ view: id, label, icon: Icon }: Section) => (
     <li key={id}>
       <button
@@ -122,23 +105,7 @@ export function SettingsPage({
       <div className="rk-settings-frame">
         <nav ref={nav} className="rk-settings-nav" aria-label="Settings sections" data-glide>
           <h2>Settings</h2>
-          <ul>
-            {sections.filter((s) => !s.advanced).map(item)}
-            <li>
-              <button
-                type="button"
-                aria-expanded={more}
-                aria-controls={heading + '-advanced'}
-                onClick={() => setMore(!more)}
-              >
-                <ChevronRight size={15} aria-hidden className="rk-disclosure" />
-                <span>Advanced</span>
-              </button>
-            </li>
-          </ul>
-          <ul id={heading + '-advanced'} hidden={!more}>
-            {sections.filter((s) => s.advanced).map(item)}
-          </ul>
+          <ul>{sections.map(item)}</ul>
         </nav>
         <section className="rk-settings-pane" aria-label={section.label}>
           <header className="rk-settings-head">
@@ -253,7 +220,6 @@ function Startup() {
   const key = 'rk:' + state.device + ':startup'
   const [choice, set] = useState(() => readLocal<string>(key, ''))
   const [failed, fail] = useState(false)
-  const [query, setQuery] = useState('')
   useEffect(() => {
     function sync(event: StorageEvent) {
       if (event.key === key || event.key === null) {
@@ -265,61 +231,38 @@ function Startup() {
     return () => window.removeEventListener('storage', sync)
   }, [key])
   const names = new Map(state.rinks.map((r) => [r.id, rinkName(r, state.rinks)]))
-  const options: { id: string; label: string; icon: ReactElement; detail?: string }[] = [
-    { id: '', label: 'Last active conversation or screen', icon: <History size={16} /> },
+  const options = [
+    { value: '', label: 'Last active conversation or screen', icon: <History size={16} /> },
     ...startupScreens.map((id) => {
       const [label, Icon] = views[id]
-      return { id, label, icon: <Icon size={16} />, detail: 'Screen' }
+      return { value: id, label, icon: <Icon size={16} />, detail: 'Screen' }
     }),
     ...state.chats.map((chat) => {
       const members = chat.members.map((id) => names.get(id)).join(', ')
       return {
-        id: 'chat:' + chat.id,
+        value: 'chat:' + chat.id,
         label: chat.title,
         icon: chat.members.length > 1 ? <UsersRound size={16} /> : <MessageSquare size={16} />,
         detail: members === chat.title ? undefined : members,
       }
     }),
   ]
-  const current = options.find((option) => option.id === choice)
-  const needle = query.trim().toLowerCase()
   return (
     <SettingRow title="On startup">
-      <Popover
+      <SearchPicker
         label="On startup"
         align="end"
-        trigger={(props) => (
-          <PickerButton
-            popover={props}
-            label={'On startup, ' + (current?.label ?? 'Unavailable · Using last active')}
-          >
-            {current?.label ?? 'Unavailable · Using last active'}
-          </PickerButton>
-        )}
-      >
-        {(close) => (
-          <SearchList
-            label="Startup destination"
-            placeholder="Find a screen or conversation"
-            query={query}
-            onQuery={setQuery}
-            empty="No matching screens or conversations."
-            items={options
-              .filter((o) => (o.label + ' ' + (o.detail ?? '')).toLowerCase().includes(needle))
-              .map((option): SearchListItem => ({
-                ...option,
-                selected: option.id === choice,
-                onSelect: () => {
-                  const saved = writeLocal(key, option.id)
-                  fail(!saved)
-                  if (saved) set(option.id)
-                  setQuery('')
-                  close()
-                },
-              }))}
-          />
-        )}
-      </Popover>
+        value={choice}
+        options={options}
+        placeholder="Unavailable · Using last active"
+        searchPlaceholder="Find a screen or conversation"
+        empty="No matching screens or conversations."
+        onChange={(next) => {
+          const saved = writeLocal(key, next)
+          fail(!saved)
+          if (saved) set(next)
+        }}
+      />
       {failed && (
         <span role="alert" className="rk-setting-error">
           Couldn’t save the startup destination on this device.

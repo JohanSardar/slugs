@@ -41,10 +41,6 @@
   list-style: none;
 }
 
-.rk-settings-nav ul[hidden] {
-  display: none;
-}
-
 .rk-settings-nav button {
   display: flex;
   align-items: center;
@@ -185,14 +181,8 @@
 .rk-settings-content[data-section='settings'] .rk-setting-list > * + * {
   box-shadow: none;
 }
-.rk-settings-content[data-section='settings'] .rk-gh-disclosure-trigger {
-  margin-inline-start: -4px;
-}
-
-@container settings (max-width: 460px) {
-  .rk-settings-content[data-section='settings'] .rk-setting-control {
-    margin-inline-start: 0;
-  }
+.rk-settings-content[data-section='settings'] .rk-setting-text {
+  flex-basis: 7em;
 }
 
 /* Groups and rows */
@@ -205,7 +195,8 @@
 
 .rk-setting-group-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
@@ -223,8 +214,14 @@
   font-size: var(--gh-sm);
 }
 
-.rk-setting-group-head > :last-child:not(:first-child) {
-  flex: none;
+.rk-setting-group-head > div:first-child {
+  flex: 1 1 12em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rk-setting-group-head > .rk-select {
+  flex-basis: 40%;
 }
 
 .rk-setting-list {
