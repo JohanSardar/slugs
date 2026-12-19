@@ -1,6 +1,9 @@
 {
-  "client_id": "https://rinkie.vercel.app/oauth/client.json",
-  "client_name": "Rinkie",
+  "client_id": "https://slugs.eilmer.si/oauth/client.json",
+  "client_name": "Slugs",
+  "client_uri": "https://slugs.eilmer.si",
+  "policy_uri": "https://slugs.eilmer.si/privacy",
+  "tos_uri": "https://slugs.eilmer.si/terms",
   "application_type": "native",
   "redirect_uris": ["http://localhost:7465/oauth/callback", "http://127.0.0.1:7465/oauth/callback"],
   "grant_types": ["authorization_code", "refresh_token"],

@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/oauth/client.json",
+      "has": [{ "type": "host", "value": "rinkie.vercel.app" }],
+      "destination": "/oauth/rinkie.json"
+    }
+  ]
+}
