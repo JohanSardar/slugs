@@ -11,34 +11,23 @@ const speeds = [1, 1.5, 2]
 // Decoding holds the whole recording in memory. A longer one keeps a plain track.
 const DECODE_LIMIT = 25_000_000
 
-type Wave = { peaks: number[]; duration: number }
-const waves = new Map<string, Promise<Wave>>()
-
 /** The recording's loudness over time, from the audio itself. */
-function waveOf(src: string) {
-  let pending = waves.get(src)
-  if (!pending) {
-    pending = (async () => {
-      const response = await fetch(src, { credentials: 'same-origin' })
-      if (!response.ok) throw new Error('Could not open this recording.')
-      const context = new OfflineAudioContext(1, 1, 8000)
-      const audio = await context.decodeAudioData(await response.arrayBuffer())
-      const samples = audio.getChannelData(0)
-      const step = samples.length / BARS
-      const levels = Array.from({ length: BARS }, (_, bar) => {
-        let sum = 0
-        const from = Math.floor(bar * step)
-        const to = Math.floor((bar + 1) * step)
-        for (let i = from; i < to; i++) sum += samples[i] * samples[i]
-        return Math.sqrt(sum / Math.max(1, to - from))
-      })
-      const loudest = Math.max(...levels) || 1
-      return { peaks: levels.map((level) => level / loudest), duration: audio.duration }
-    })()
-    pending.catch(() => waves.delete(src))
-    waves.set(src, pending)
-  }
-  return pending
+async function waveOf(src: string) {
+  const response = await fetch(src, { credentials: 'same-origin' })
+  if (!response.ok) throw new Error('Could not open this recording.')
+  const context = new OfflineAudioContext(1, 1, 8000)
+  const audio = await context.decodeAudioData(await response.arrayBuffer())
+  const samples = audio.getChannelData(0)
+  const step = samples.length / BARS
+  const levels = Array.from({ length: BARS }, (_, bar) => {
+    let sum = 0
+    const from = Math.floor(bar * step)
+    const to = Math.floor((bar + 1) * step)
+    for (let i = from; i < to; i++) sum += samples[i] * samples[i]
+    return Math.sqrt(sum / Math.max(1, to - from))
+  })
+  const loudest = Math.max(...levels) || 1
+  return { peaks: levels.map((level) => level / loudest), duration: audio.duration }
 }
 
 const clock = (seconds: number) => {

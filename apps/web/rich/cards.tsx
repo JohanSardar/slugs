@@ -45,17 +45,15 @@ function useStacked(columns: number) {
 }
 
 export function Compare({ card, onReference }: { card: Of<'compare'>; onReference: Cite }) {
-  const width = Math.max(card.columns.length, ...card.rows.map((row) => row.length))
-  const columns = Array.from({ length: width }, (_, index) => card.columns[index] ?? '')
+  const columns = card.columns
   const [sort, setSort] = useState<{ column: number; direction: 1 | -1 } | null>(null)
-  const [ref, stacked] = useStacked(width)
+  const [ref, stacked] = useStacked(columns.length)
   const rows = useMemo(() => {
     const indexed = card.rows.map((row, index) => ({ row, index }))
     if (!sort) return indexed
     return [...indexed].sort(
       (a, b) =>
-        sort.direction * compareCells(a.row[sort.column] ?? '', b.row[sort.column] ?? '') ||
-        a.index - b.index,
+        sort.direction * compareCells(a.row[sort.column], b.row[sort.column]) || a.index - b.index,
     )
   }, [card.rows, sort])
 
@@ -72,7 +70,7 @@ export function Compare({ card, onReference }: { card: Of<'compare'>; onReferenc
     card.title +
     ' — ' +
     row
-      .map((cell, index) => (index === 0 || !columns[index] ? cell : columns[index] + ': ' + cell))
+      .map((cell, index) => (index === 0 ? cell : columns[index] + ': ' + cell))
       .filter(Boolean)
       .join('; ')
 
@@ -99,7 +97,7 @@ export function Compare({ card, onReference }: { card: Of<'compare'>; onReferenc
                     }
                   >
                     <button type="button" onClick={() => toggle(index)}>
-                      <span>{column || <span className="rk-sr">Column {index + 1}</span>}</span>
+                      <span>{column}</span>
                       <span className="rk-sort" aria-hidden="true">
                         {sort?.column !== index ? (
                           <ArrowUpDown size={12} />
@@ -126,7 +124,7 @@ export function Compare({ card, onReference }: { card: Of<'compare'>; onReferenc
                     {...citable(() => onReference(text, row[0] || card.title))}
                   >
                     {columns.map((column, cell) => {
-                      const value = row[cell] ?? ''
+                      const value = row[cell]
                       const content = value ? (
                         <span>
                           <InlineMarkdown text={value} />
@@ -141,12 +139,7 @@ export function Compare({ card, onReference }: { card: Of<'compare'>; onReferenc
                           {content}
                         </th>
                       ) : (
-                        <td
-                          role="cell"
-                          key={cell}
-                          data-label={column}
-                          data-unlabeled={(!value && !column) || undefined}
-                        >
+                        <td role="cell" key={cell} data-label={column}>
                           {content}
                         </td>
                       )
@@ -177,7 +170,7 @@ const format = (value: number) =>
   (Math.abs(value) < 1 ? small : whole).format(value).replace(/^-/, '\u2212')
 
 export function Chart({ card, onReference }: { card: Of<'chart'>; onReference: Cite }) {
-  const values = card.values.map((item) => (Number.isFinite(item.value) ? item.value : 0))
+  const values = card.values.map((item) => item.value)
   const low = Math.min(0, ...values)
   const high = Math.max(0, ...values)
   const span = high - low || 1
@@ -193,8 +186,8 @@ export function Chart({ card, onReference }: { card: Of<'chart'>; onReference: C
         data-signed={low < 0 || undefined}
       >
         {card.values.map((item, index) => {
-          const value = values[index]
-          const shown = Number.isFinite(item.value) ? format(item.value) : '—'
+          const { value } = item
+          const shown = format(value)
           const text = card.title + ' — ' + item.label + ': ' + shown + join + unit
           return (
             <li
@@ -281,38 +274,34 @@ export function Choice({
 
   return (
     <Frame type="choice" title={card.title}>
-      {card.options.length === 0 ? (
-        empty('No options.')
-      ) : (
-        <ul
-          className="rk-choice"
-          ref={list}
-          onKeyDown={move}
-          data-chosen={chosen !== null || undefined}
-        >
-          {card.options.map((option, index) => (
-            <li key={index}>
-              <button
-                type="button"
-                aria-disabled={sending || undefined}
-                aria-label={chosen === index ? option + ', chosen' : undefined}
-                data-chosen={chosen === index || undefined}
-                onClick={() => choose(index)}
-              >
-                <kbd className="rk-choice-key" aria-hidden="true">
-                  {letter(index)}
-                </kbd>
-                <span className="rk-choice-text">{option}</span>
-                {chosen === index && (
-                  <span className="rk-choice-mark" aria-hidden="true">
-                    <Check size={16} />
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul
+        className="rk-choice"
+        ref={list}
+        onKeyDown={move}
+        data-chosen={chosen !== null || undefined}
+      >
+        {card.options.map((option, index) => (
+          <li key={index}>
+            <button
+              type="button"
+              aria-disabled={sending || undefined}
+              aria-label={chosen === index ? option + ', chosen' : undefined}
+              data-chosen={chosen === index || undefined}
+              onClick={() => choose(index)}
+            >
+              <kbd className="rk-choice-key" aria-hidden="true">
+                {letter(index)}
+              </kbd>
+              <span className="rk-choice-text">{option}</span>
+              {chosen === index && (
+                <span className="rk-choice-mark" aria-hidden="true">
+                  <Check size={16} />
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
       <p className="rk-sr" role="status">
         {picked !== null ? 'Chose ' + card.options[picked] : ''}
       </p>

@@ -229,9 +229,6 @@
   font-size: var(--gh-sm, 12px);
   line-height: calc(var(--size) * 1.55);
 }
-.rk-compare[data-layout='stacked'] tbody td[data-unlabeled] {
-  display: none;
-}
 .rk-compare[data-layout='stacked'] .rk-compare-cite {
   position: absolute;
   top: 6px;
