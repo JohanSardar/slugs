@@ -2,7 +2,7 @@
 
 TypeScript folder bridge for owner-selected directory access from Rinkie over loopback or private Tailscale HTTPS.
 
-On a Mac with the Rinkie app, use [Share a folder from this Mac](../../docs/desktop-folders.md) in Connections, for the local Instance or a remote one. For a remote Instance the app runs `link.ts`, which dials out to the Instance and answers bridge requests in process with `bridgeHandler`. The manual route below remains for existing Machines and computers without the app.
+On a Mac with the Rinkie app, use Share a folder from this Mac in Connections, for the local Instance or a remote one. For a remote Instance the app runs `link.ts`, which dials out to the Instance and answers bridge requests in process with `bridgeHandler`. The manual route below remains for existing Machines and computers without the app.
 
 The parent Rinkie Instance owns pairing token generation, credential storage, and scoping Machine grants to individual Rinks. This package provides only the loopback HTTP receiver (`startBridge`), the typed HTTP client (`machineList`, `machineRead`, `machineWrite`), and a CLI runner.
 

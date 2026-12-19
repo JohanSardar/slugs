@@ -74,7 +74,7 @@ const usage = `Usage: node packages/extensions/cli.ts COMMAND
 
 SOURCE    A ZIP path, - for a ZIP on standard input, or github:OWNER/REPO@COMMIT[/FOLDER]
           with a rinkie-extension.json or a Grok plugin (.grok-plugin/plugin.json)
-List Rinks with node packages/extensions/cli.ts list-rinks. See docs/extensions.md.`
+List Rinks with node packages/extensions/cli.ts list-rinks.`
 
 function show(p: Plan, done: boolean, servers: Server[] = []) {
   const version = p.from && p.to ? `${p.from} → ${p.to}` : (p.to ?? p.from)
