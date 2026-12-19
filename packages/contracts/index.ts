@@ -106,7 +106,6 @@ export type Run = {
   revision: number
   consumed?: number
   correction?: string | null
-  progress: string | null
   partial: string
   firstOutput?: string | null
   streamStart?: string | null

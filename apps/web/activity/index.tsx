@@ -400,7 +400,6 @@ function Current({ run: r }: { run: Run }) {
       <div className="act-now" data-state={r.state} role="status">
         {r.operations?.length ? (
           <div className="act-ops">
-            {r.progress && r.progress !== runTitle(r, state) && <p>{r.progress}</p>}
             {r.operations.map((op, i) => (
               <OperationCard key={op.tool + ':' + (op.account ?? '') + ':' + i} op={op} />
             ))}

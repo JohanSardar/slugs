@@ -155,7 +155,6 @@ const eventLabels: Record<string, string> = {
   'run.done': 'Work finished',
   'run.stopped': 'Work stopped',
   'run.failed': 'Work failed',
-  'run.progress': 'Progress update',
   'context.ready': 'Context prepared',
   'model.started': 'Model request started',
   'model.firstText': 'First text received',
@@ -310,15 +309,13 @@ function EventLog({ events }: { events: EventRecord[] }) {
             typeof data.revision === 'number' && 'Revision ' + data.revision,
           ].filter(Boolean)
           const heading =
-            kind === 'run.waiting' && typeof data.progress === 'string'
-              ? data.progress
-              : data.phase === 'compaction'
-                ? summaryLabels[kind]
-                : data.phase === 'selection'
-                  ? choiceLabels[kind]
-                  : kind === 'model.selected' && typeof data.error === 'string'
-                    ? 'Automatic model choice failed'
-                    : eventLabels[kind]
+            data.phase === 'compaction'
+              ? summaryLabels[kind]
+              : data.phase === 'selection'
+                ? choiceLabels[kind]
+                : kind === 'model.selected' && typeof data.error === 'string'
+                  ? 'Automatic model choice failed'
+                  : eventLabels[kind]
           return (
             <li key={seq}>
               <Stamp value={created} log />
@@ -383,9 +380,7 @@ const steps: Record<string, string> = {
 function History({ trace, run }: { trace: Trace; run: Run }) {
   const { state, goChat } = useApp()
   const lastState = trace.events.findLast((e) => e.kind.startsWith('run.'))
-  const last = trace.events.findLast((e) => e.kind === 'run.progress')
   const items = trace.events.flatMap((e) => {
-    if (e === last && run.progress === e.data.update) return []
     if (e === lastState && e.kind === 'run.' + run.state && trace.events.length > 1) return []
     const change =
       e.kind === 'run.steered'
@@ -398,12 +393,7 @@ function History({ trace, run }: { trace: Trace; run: Run }) {
     const message =
       e.kind === 'message.created' ? state.messages.find((m) => m.id === e.data.message) : undefined
     const fileRef = e.kind === 'file' ? parseRef(e.data) : undefined
-    const update =
-      e.kind === 'run.progress' && typeof e.data.update === 'string' ? e.data.update : ''
-    let step =
-      e.kind === 'run.waiting' && typeof e.data.progress === 'string'
-        ? e.data.progress
-        : steps[e.kind]
+    let step = steps[e.kind]
     if (e.kind === 'decision.requested')
       step = e.data.kind === 'approval' ? 'Approval requested' : 'Question asked'
     if (e.kind === 'model.unavailable')
@@ -421,13 +411,12 @@ function History({ trace, run }: { trace: Trace; run: Run }) {
         typeof e.data.tool === 'string'
           ? `Action failed · ${describeAction(e.data.tool, undefined, state)}`
           : 'Action failed'
-    if (!step && !decision && !message && !update && !fileRef) return []
+    if (!step && !decision && !message && !fileRef) return []
     return [
       <li key={e.seq}>
         <Stamp value={e.created} log />
         <div>
-          {update ||
-            step ||
+          {step ||
             (fileRef && 'Saved file') ||
             (message && (message.role === 'user' ? 'Message sent' : 'Reply posted'))}
           {change && <p>{change.instruction}</p>}

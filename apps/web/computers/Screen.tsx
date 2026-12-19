@@ -739,7 +739,7 @@ export function Screen({
       {work && (
         <p className="rk-computer-note">
           {work.state === 'paused' && 'Paused · '}
-          {work.progress || work.title}
+          {work.title}
         </p>
       )}
       {frame && (toolsOpen || marking) && (

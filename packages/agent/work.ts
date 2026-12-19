@@ -50,8 +50,8 @@ export async function enqueue(tx: Tx, next: Enqueue, parent?: Job) {
   const key = id()
   const lane = next.kind === 'chat' && !next.payload?.routing ? next.chat + '/' + next.rink : key
   const row = await tx.one<Job>(
-    `insert into runs(id,chat,rink,kind,lane,title,input,origin,model,effort,payload,parent,root,delivery,request_digest,progress)
-    values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,case when $4='helper' then $6 end) returning *`,
+    `insert into runs(id,chat,rink,kind,lane,title,input,origin,model,effort,payload,parent,root,delivery,request_digest)
+    values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
     [
       key,
       next.chat,
@@ -270,7 +270,7 @@ export async function claim(db: DB) {
     }
     const owned = await tx.one<Job>(
       `update runs set state='running',generation=generation+1,lease=${leaseSql},
-      partial='',progress=case when state='waiting' then null else progress end,
+      partial='',
       updated=clock_timestamp() where id=$1 returning *`,
       [j.id],
     )
@@ -307,15 +307,15 @@ export async function transition(
   tx: Tx,
   j: Job,
   state: Run['state'],
-  details: { result?: string; error?: string; progress?: string } = {},
+  details: { result?: string; error?: string } = {},
 ) {
   await tx.all(
-    `update runs set state=$2,lease=null,partial='',updated=clock_timestamp(),result=$3,error=$4,progress=$5,
+    `update runs set state=$2,lease=null,partial='',updated=clock_timestamp(),result=$3,error=$4,
        lane=case when kind='chat' and not (payload ? 'routing') then chat||'/'||rink else lane end
      where id=$1`,
-    [j.id, state, details.result, details.error, details.progress],
+    [j.id, state, details.result, details.error],
   )
-  tx.emit('run.' + state, j, { revision: j.revision, progress: details.progress })
+  tx.emit('run.' + state, j, { revision: j.revision })
 }
 export async function notify(tx: Tx, j: Job, title: string, body: string) {
   const key = id()
@@ -421,7 +421,7 @@ export async function redirect(
       family.push(...parents)
     }
     const children = await tx.all<Job>(
-      `update runs set state='stopped',lease=null,partial='',progress=null,updated=now()
+      `update runs set state='stopped',lease=null,partial='',updated=now()
        where id=any($1) and state in('queued','running','waiting','paused') returning *`,
       [family],
     )

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { EventRecord, InstanceState, Run } from '../../packages/contracts/index.ts'
 import { api, describe, post, RequestError, type Catalog } from './client.ts'
-import { describeAction } from './activity/actions.ts'
+import { activeStep, describeAction } from './activity/actions.ts'
 
 type StreamUpdate = Pick<Run, 'id' | 'partial' | 'firstOutput' | 'streamStart' | 'revision'>
 
@@ -274,13 +274,16 @@ export function progress(r: Run, state: InstanceState): string {
   if (r.routing && (r.state === 'running' || r.state === 'queued')) return 'Choosing a Rink'
   const operation = r.operations?.at(-1)
   if (operation)
-    return describeAction(operation.tool, undefined, state, operation.op, operation.account)
+    return (
+      activeStep(r) ??
+      describeAction(operation.tool, undefined, state, operation.op, operation.account)
+    )
   if (
     r.state === 'waiting' &&
     state.decisions.some((d) => d.run === r.id && d.kind === 'approval' && !d.resolved)
   )
     return 'Waiting for approval'
-  if (r.state === 'running' && !r.progress) {
+  if (r.state === 'running') {
     if (r.partial) return 'Writing a reply'
     const last = r.lookups?.at(-1)
     if (last) {
@@ -308,5 +311,5 @@ export function progress(r: Run, state: InstanceState): string {
       if (name && last.state === 'done') return 'Received a result from ' + name
     }
   }
-  return r.error || r.progress || verbs[r.state]
+  return r.error || verbs[r.state]
 }

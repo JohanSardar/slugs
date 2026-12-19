@@ -230,7 +230,7 @@ export function snapshot(db: DB, device: string) {
       messages: await rows<'messages'>(`select m.*, v.revision correction from messages m
           left join revisions v on v.message=m.id and v.run=m.run order by m.seq`),
       runs: await rows<'runs'>(
-        `select id,chat,rink,parent,root,origin,kind,title,state,revision,consumed,progress,partial,error,result,created,updated,model,effort,
+        `select id,chat,rink,parent,root,origin,kind,title,state,revision,consumed,partial,error,result,created,updated,model,effort,
            ${streamColumns},
            (select instruction from revisions v where v.run=r.id and v.revision=r.revision) correction,
            r.payload ? 'routing' routing, r.payload->>'computer' computer,

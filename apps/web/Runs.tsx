@@ -62,7 +62,7 @@ function place(r: Run, state: InstanceState) {
 }
 
 /**
- * What this work is doing now, in the Rink's own words when it gave an update.
+ * What this work is doing now.
  * Undefined means there is nothing newer than its title. Raw calls stay in the run view.
  */
 export function liveLine(r: Run, state: InstanceState): string | undefined {
@@ -72,8 +72,6 @@ export function liveLine(r: Run, state: InstanceState): string | undefined {
       ? 'Waiting for approval'
       : verbs.waiting
   if (r.state !== 'running') return verbs[r.state]
-  // The initial helper progress field is seeded with its title.
-  if (r.progress && r.progress !== r.title) return r.progress
   const where = place(r, state) ?? activeStep(r)
   if (where) return where
   if (r.partial) return inBackground(r) ? 'Writing it up' : 'Writing a reply'
@@ -228,17 +226,10 @@ type Trace = {
 }
 
 function steps(run: Run, trace: Trace, state: InstanceState): [EventRecord, ReactNode][] {
-  // The live line already shows the newest update.
-  const newest =
-    run.state === 'running' && trace.events.findLast((e) => e.kind === 'run.progress')?.seq
   const pause = trace.events.findLast((e) => e.kind === 'run.paused')?.seq
   return trace.events.flatMap((e): [EventRecord, ReactNode][] => {
     const text = (key: string) => (typeof e.data[key] === 'string' ? (e.data[key] as string) : '')
     switch (e.kind) {
-      case 'run.progress':
-        return !text('update') || (e.seq === newest && text('update') === run.progress)
-          ? []
-          : [[e, text('update')]]
       case 'run.paused':
         return run.state === 'paused' && e.seq === pause ? [] : [[e, 'Paused']]
       case 'run.steered': {
