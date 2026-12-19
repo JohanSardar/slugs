@@ -262,7 +262,6 @@ export async function assemble(db: DB, j: Job, r: Slug, chat: Chat) {
       ...(a.error ? { problem: a.error } : {}),
     })),
     screens,
-    ...(await macSlot(db, r.id)),
     ...(j.payload.computer
       ? { selectedComputer: screens[0]?.id ?? 'Unavailable to this Slug' }
       : {}),
@@ -338,13 +337,4 @@ export async function assemble(db: DB, j: Job, r: Slug, chat: Chat) {
     prior,
     current,
   }
-}
-
-async function macSlot(db: DB, slug: string) {
-  const mac = await db.all(
-    `select id,name,control_grants->$1 control from machines
-     where link_secret is not null and jsonb_array_length(coalesce(control_grants->$1,'[]'))>0`,
-    [slug],
-  )
-  return mac.length ? { capabilities: { mac } } : {}
 }

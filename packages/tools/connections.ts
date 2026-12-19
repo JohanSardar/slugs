@@ -33,7 +33,6 @@ export type ConnectorAction = {
 }
 export type Action =
   | import('./remote.ts').RemoteAction
-  | import('./mac.ts').MacAction
   | ConnectorAction
 export function connectorFailure(error: unknown): never {
   if (error instanceof ConnectorError)

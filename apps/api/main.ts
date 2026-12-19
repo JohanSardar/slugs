@@ -1,7 +1,6 @@
 import { voiceRoutes } from './voice.ts'
 import { diagnosticRoutes } from './diagnostics.ts'
 import { computerRoutes } from './computers.ts'
-import { capabilityRoutes } from './capabilities.ts'
 import { closeRelays } from '../../packages/computers/relay.ts'
 import { prepareImage } from '../../packages/computers/docker.ts'
 import { Hono, type Context } from 'hono'
@@ -123,7 +122,6 @@ voiceRoutes(app)
 diagnosticRoutes(app, db)
 workspaceRoutes(app, db)
 computerRoutes(app, db)
-capabilityRoutes(app, db)
 await libraryRoutes(app, db)
 authorizationRoutes(app, db, addressOf)
 accountRoutes(app, db)

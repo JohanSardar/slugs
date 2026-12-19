@@ -27,8 +27,7 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
-import { controlLinks, folderPicker, onLinksChanged, quitLinks, setControl } from './folders.js'
-import type { Capability } from '../../packages/machines/control.ts'
+import { folderPicker, quitLinks } from './folders.js'
 import type { Found } from '../../packages/machines/bonjour.ts'
 import type { Pin } from '../../packages/machines/connect.ts'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -245,13 +244,6 @@ function protect(contents: WebContents, origin?: string) {
   contents.on('will-attach-webview', (e) => e.preventDefault())
 }
 
-// Mac control switches, per shared folder. The labels match the Instance's names.
-const controlLabels: Record<Capability, string> = {
-  screen: 'Screenshots',
-  clipboard: 'Clipboard',
-  apps: 'Open apps',
-  shell: 'Shell commands',
-}
 // Instances on this network, while the start window is open. Opening one still pairs.
 let nearby: Found[] = []
 let browser: ChildProcess | undefined
@@ -368,7 +360,6 @@ async function reach(target: string, origin: string, s: Session) {
 
 function buildMenu() {
   if (!app.isReady()) return
-  const linked = controlLinks()
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
@@ -402,25 +393,6 @@ function buildMenu() {
                         },
                       ],
                 },
-                {
-                  label: 'Mac Control',
-                  submenu: linked.length
-                    ? linked.map((l) => ({
-                        label: l.label,
-                        submenu: (Object.keys(controlLabels) as Capability[]).map((c) => ({
-                          label: controlLabels[c],
-                          type: 'checkbox' as const,
-                          checked: l.enabled.includes(c),
-                          click: (item: Electron.MenuItem) => setControl(l.id, c, item.checked),
-                        })),
-                      }))
-                    : [
-                        {
-                          label: 'Share a folder with an Instance to allow control',
-                          enabled: false,
-                        },
-                      ],
-                },
               ]
             : []),
           { type: 'separator' },
@@ -450,7 +422,6 @@ function buildMenu() {
     ]),
   )
 }
-onLinksChanged(buildMenu)
 
 async function selectInstance(error = '', target?: string) {
   launchError = error

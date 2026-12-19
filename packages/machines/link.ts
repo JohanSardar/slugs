@@ -6,19 +6,17 @@
 import { randomBytes } from 'node:crypto'
 import { basename } from 'node:path'
 import { WebSocket } from 'ws'
-import { capabilities, type Approval, type Capability } from './control.ts'
 import { folderIdentity, resolveRootFolder } from './path.ts'
 import { bridgeHandler } from './server.ts'
 
 export type LinkRequest = {
   type: 'request'
   id: number
-  method: 'GET' | 'PUT' | 'POST'
+  method: 'GET' | 'PUT'
   path: string
   authorization: string
   body?: string
 }
-export type LinkCancel = { type: 'cancel'; id: number }
 export type LinkResponse = {
   type: 'response'
   id: number
@@ -39,36 +37,6 @@ type Parent =
   | { type: 'select'; folder: string }
   | { type: 'connect'; origin: string; id: string; secret: string }
   | { type: 'quit' }
-  | { type: 'control'; enabled: Capability[] }
-  | { type: 'approval'; id: number; allowed: boolean }
-
-/** Asks the desktop app to show the owner one control request. */
-export type ApprovalAsk = { type: 'approve'; id: number } & Approval
-
-// Mac control starts off for every link. Only the desktop app, on the owner's
-// choice in its menu, turns a capability on. The Instance cannot.
-let enabled = new Set<Capability>()
-const approvals = new Map<number, (allowed: boolean) => void>()
-let asked = 0
-
-function approve(approval: Approval, signal: AbortSignal) {
-  return new Promise<boolean>((resolve) => {
-    if (signal.aborted || !process.connected) return resolve(false)
-    const id = ++asked
-    const settle = (allowed: boolean) => {
-      approvals.delete(id)
-      signal.removeEventListener('abort', cancel)
-      resolve(allowed)
-    }
-    const cancel = () => {
-      tell({ type: 'approval-cancel', id })
-      settle(false)
-    }
-    approvals.set(id, settle)
-    signal.addEventListener('abort', cancel, { once: true })
-    tell({ type: 'approve', id, ...approval } satisfies ApprovalAsk)
-  })
-}
 
 let handle: ((request: Request) => Promise<Response>) | undefined
 let socket: WebSocket | undefined
@@ -108,10 +76,7 @@ async function answer(request: LinkRequest, signal: AbortSignal): Promise<LinkRe
       new Request('http://bridge' + request.path, {
         method: request.method,
         signal,
-        headers: {
-          authorization: request.authorization,
-          ...(request.method === 'POST' ? { 'content-type': 'application/json' } : {}),
-        },
+        headers: { authorization: request.authorization },
         body: request.body === undefined ? undefined : Buffer.from(request.body, 'base64'),
       }),
     )
@@ -142,9 +107,8 @@ function connect(origin: string, id: string, secret: string) {
       maxPayload: 0,
     })
     socket = ws
-    // A request still waiting for the owner ends with the connection that carried it.
+    // A request still running ends with the connection that carried it.
     const inflight = new AbortController()
-    const requests = new Map<number, AbortController>()
     // The Instance pings regularly. A silent socket is a dead network path.
     const alive = () => {
       clearTimeout(silence)
@@ -165,19 +129,14 @@ function connect(origin: string, id: string, secret: string) {
     ws.on('ping', alive)
     ws.on('message', (data, binary) => {
       if (binary) return
-      let message: LinkRequest | LinkCancel
+      let message: LinkRequest
       try {
         message = JSON.parse(String(data))
       } catch {
         return
       }
-      // The asker gave up. A question still open on the Mac is withdrawn.
-      if (message?.type === 'cancel') return requests.get(message.id)?.abort()
       if (message?.type !== 'request' || !Number.isSafeInteger(message.id)) return
-      const request = new AbortController()
-      requests.set(message.id, request)
-      void answer(message, AbortSignal.any([inflight.signal, request.signal])).then((reply) => {
-        requests.delete(message.id)
+      void answer(message, inflight.signal).then((reply) => {
         if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(reply))
       })
     })
@@ -205,7 +164,6 @@ async function select(folder: string) {
     token,
     // A replacement directory at the same path must not inherit the link.
     checkRoot: async (current) => (await folderIdentity(current).catch(() => undefined)) === root,
-    control: { enabled: (capability) => enabled.has(capability), approve },
   })
   return { path, name: basename(path) || path, root, token }
 }
@@ -236,10 +194,6 @@ if (process.send) {
         finish((error as Error).message)
       }
     else if (message?.type === 'quit') quit()
-    else if (message?.type === 'control' && Array.isArray(message.enabled))
-      enabled = new Set(capabilities.filter((c) => message.enabled.includes(c)))
-    else if (message?.type === 'approval' && typeof message.allowed === 'boolean')
-      approvals.get(message.id)?.(message.allowed === true)
   })
   // The desktop app went away without quitting cleanly.
   process.once('disconnect', () => {

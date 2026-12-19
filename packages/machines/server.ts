@@ -10,7 +10,6 @@ import {
   resolveRootFolder,
   writeContainedFile,
 } from './path.ts'
-import { control, ControlRefused, controlRequest, type ControlPolicy } from './control.ts'
 
 type BridgeInput = {
   folder: string
@@ -18,8 +17,6 @@ type BridgeInput = {
   port: number
   /** Optional identity check for a folder chosen in the desktop picker. */
   checkRoot?: (root: string) => Promise<boolean>
-  /** Mac control, only on a desktop link. Absent means the route does not exist. */
-  control?: Omit<ControlPolicy, 'cwd'>
 }
 
 export type RunningBridge = {
@@ -55,8 +52,7 @@ function queryPath(rawUrl: string): string | null {
 
 /**
  * The bridge's request handler for one owner-selected folder, without a listener.
- * Folder capability (list, read, write) without symlink traversal. Mac control only
- * when the desktop supplies a policy that the owner gates on the Mac.
+ * Folder capability (list, read, write) without symlink traversal.
  */
 export async function bridgeHandler(
   input: Omit<BridgeInput, 'port'>,
@@ -122,22 +118,11 @@ export async function bridgeHandler(
     return c.body(null, 204)
   })
 
-  const policy = input.control
-  if (policy)
-    app.post('/v1/control', async (c) => {
-      const body = controlRequest.safeParse(await c.req.json().catch(() => undefined))
-      if (!body.success) return c.json({ error: 'Unknown control request' }, 400)
-      await checkRoot()
-      return c.json(await control({ ...policy, cwd: rootReal }, body.data, c.req.raw.signal), 200)
-    })
-
   app.notFound((c) => c.json({ error: 'Not found' }, 404))
 
   app.onError((error, c) => {
     c.header('cache-control', 'no-store')
     c.header('x-content-type-options', 'nosniff')
-    if (error instanceof ControlRefused)
-      return c.json({ error: error.message }, error.status as ContentfulStatusCode)
     if (error instanceof PathAccessError) {
       return c.json({ error: error.message }, error.status as ContentfulStatusCode)
     }
