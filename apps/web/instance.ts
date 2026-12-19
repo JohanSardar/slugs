@@ -261,19 +261,6 @@ export function useLocal<T>(key: string, fallback: T) {
   return [value, set] as const
 }
 export const running = (r: Run) => !['failed', 'done', 'stopped'].includes(r.state)
-// A Helper's live question is asked by its Rink in a separate follow-up.
-export function relatedQuestions(r: Run, state: InstanceState) {
-  if (r.kind !== 'helper' || r.state !== 'waiting') return []
-  const replies = new Set(
-    state.runs
-      .filter(
-        (row) =>
-          row.parent === r.id && row.kind === 'chat' && row.chat === r.chat && row.rink === r.rink,
-      )
-      .map((row) => row.id),
-  )
-  return state.decisions.filter((d) => !d.resolved && d.kind === 'answer' && replies.has(d.run))
-}
 export const verbs: Record<Run['state'], string> = {
   queued: 'Queued',
   running: 'Working',

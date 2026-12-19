@@ -1,5 +1,4 @@
 import { CronDate } from 'cron-parser'
-import { relaySource } from './decisions.ts'
 import { readable } from './memory.ts'
 import { instructions } from '../contracts/instructions.ts'
 import { routineContext } from '../routines/index.ts'
@@ -186,90 +185,56 @@ async function history(db: DB, j: Job, group: boolean) {
   })
 }
 export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
-  const [
-    prior,
-    accounts,
-    work,
-    pendingQuestions,
-    screens,
-    changes,
-    machines,
-    approvals,
-    directResponders,
-  ] = await Promise.all([
-    history(db, j, chat.members.length > 1),
-    allowed(db, j),
-    j.kind === 'chat'
-      ? db.all<{ id: string; revision: number; kind: Job['kind'] }>(
-          `select id,case when kind='chat' then input else title end title,kind,state,progress,revision
+  const [prior, accounts, work, screens, changes, machines, approvals, directResponders] =
+    await Promise.all([
+      history(db, j, chat.members.length > 1),
+      allowed(db, j),
+      j.kind === 'chat'
+        ? db.all<{ id: string; revision: number; kind: Job['kind'] }>(
+            `select id,case when kind='chat' then input else title end title,kind,state,progress,revision
           from runs where chat=$1 and rink=$2 and state in ('running','waiting','queued','paused')
           and (kind in ('helper','routine') or (kind='chat' and origin is not null and parent is null
             and not (payload ? 'routing') and seq < (select seq from runs where id=$3)))
           order by seq`,
-          [j.chat, j.rink, j.id],
-        )
-      : [],
-    j.kind === 'chat'
-      ? db.all(
-          `with source as (${relaySource})
-           select d.id,d.kind,h.title,d.question,
-              case when h.payload ? 'followup' then p.id else h.id end work
-           from decisions d join runs h on d.run=h.id left join runs p on p.id=h.parent
-           left join runs relay on relay.delivery=concat(h.id,'/',d.revision,'/question/',d.id)
-           where d.resolved is null and h.revision=d.revision and h.state in ('running','waiting') and
-             ((d.kind='internal' and p.chat=$2 and p.rink=$3 and (not $4 or relay.id=$1) and not exists (
-                 select from decisions a where a.run=relay.id and a.revision=relay.revision
-                   and a.kind='answer' and a.resolved is null
-              )) or
-              (d.kind='answer' and h.chat=$2 and h.rink=$3 and exists (
-                select from source where source.created>d.created
-              ))) order by d.created`,
-          [j.id, j.chat, j.rink, !!j.payload.followup],
-        )
-      : [],
-    db.all<{
-      id: string
-      name: string
-      state: string
-      location: string
-      takeover: boolean
-    }>(
-      `select c.id,c.name,c.state,c.location,c.control is not null as takeover
+            [j.chat, j.rink, j.id],
+          )
+        : [],
+      db.all<{
+        id: string
+        name: string
+        state: string
+        location: string
+        takeover: boolean
+      }>(
+        `select c.id,c.name,c.state,c.location,c.control is not null as takeover
           from computers c where (owner=$1 or $1=any(members)) and location<>'unconfigured'
             and ($2::text is null or c.id=$2)`,
-      [r.id, j.payload.computer],
-    ),
-    revisions(db, j, j.payload.followup ? j.parent! : j.id),
-    db.all(
-      `select id,name,grants->>$1 access,
+        [r.id, j.payload.computer],
+      ),
+      revisions(db, j, j.payload.followup ? j.parent! : j.id),
+      db.all(
+        `select id,name,grants->>$1 access,
          desktop_folder is not null and link_secret is null and not coalesce(desktop_run=$2,false) as stopped,
          link_secret is not null and url='' as offline
        from machines where grants ? $1`,
-      [j.rink, desktopRun],
-    ),
-    j.kind === 'chat'
-      ? db.all(
-          `select d.run, d.question,d.action->'args' args from decisions d join runs r on r.id=d.run
+        [j.rink, desktopRun],
+      ),
+      j.kind === 'chat'
+        ? db.all(
+            `select d.run, d.question,d.action->'args' args from decisions d join runs r on r.id=d.run
       where d.kind='approval' and d.resolved is null and r.chat=$1 and r.rink=$2 and r.id<>$3`,
-          [j.chat, j.rink, j.id],
-        )
-      : [],
-    j.kind === 'chat' && j.origin && !j.parent && chat.members.length > 1
-      ? db.all<{ id: string; name: string }>(
-          `select r.id,r.name from runs h join rinks r on r.id=h.rink
+            [j.chat, j.rink, j.id],
+          )
+        : [],
+      j.kind === 'chat' && j.origin && !j.parent && chat.members.length > 1
+        ? db.all<{ id: string; name: string }>(
+            `select r.id,r.name from runs h join rinks r on r.id=h.rink
              where h.origin=$1 and h.chat=$2 and h.parent is null and h.kind='chat'
                and h.rink=any($3) order by h.seq`,
-          [j.origin, j.chat, chat.members],
-        )
-      : [],
-  ])
-  const questions = pendingQuestions.map(({ id, kind, work: job, title, question }) => ({
-    id,
-    kind,
-    work: work.find((w) => w.id === job)?.id,
-    title,
-    question,
-  }))
+            [j.origin, j.chat, chat.members],
+          )
+        : [],
+    ])
   const zone =
     j.payload.scheduleZone ??
     j.payload.ownerZone ??
@@ -287,7 +252,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
     conversation,
     ...(directResponders.length ? { directResponders } : {}),
     work,
-    questions,
     ...(approvals.length ? { awaitingOwnerApproval: approvals } : {}),
     accounts: accounts.map((a) => ({
       id: a.id,

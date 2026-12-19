@@ -42,7 +42,7 @@ import { chatLink, isDeleted } from './Message.tsx'
 import { summaryText } from './rich/index.tsx'
 import { Mark } from './Mark.tsx'
 import { liveLine, WorkIcon, WorkLine } from './Runs.tsx'
-import { relatedQuestions, running } from './instance.ts'
+import { running } from './instance.ts'
 import { CreateRink } from './Setup.tsx'
 import type { ComposerPort } from './editor.ts'
 function TopicIcon({ chat }: { chat: Chat }) {
@@ -294,13 +294,7 @@ export function Sidebar({ current, view, rename }: NavProps) {
                 type="button"
                 className="rk-row rk-job"
                 key={t.id}
-                title={[
-                  t.title,
-                  liveLine(t, state),
-                  ...relatedQuestions(t, state).map((d) => d.question),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                title={[t.title, liveLine(t, state)].filter(Boolean).join(' · ')}
                 onClick={() => open('rink', t.rink + '/activity/' + t.id)}
               >
                 <WorkIcon run={t} size={14} />

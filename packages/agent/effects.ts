@@ -116,35 +116,7 @@ export async function perform(
     return result
   })
 }
-// Serialize only the reservation, never the network call. A separate statement
-// after taking the locks sees any winner that committed while we waited.
 export async function reserveWrite(tx: Tx, j: Job, call: string, grant: number) {
-  const questions = await tx.all(
-    `select d.id from question_runs q join decisions d on d.id=q.decision
-     where q.run=$1 and q.revision=$2 order by d.id for update of d`,
-    [j.id, j.revision],
-  )
-  if (questions.length) {
-    // Review is a delivery option. Compare the actual connector operation,
-    // excluding earlier work that preceded the original question.
-    const prior = await tx.first(
-      `select e.run,e.call from question_runs q join decisions d on d.id=q.decision
-       join effects e on e.run=q.run and e.revision=q.revision
-       join effects current_call on current_call.run=$1 and current_call.revision=$2 and current_call.call=$3
-       left join decisions review on (review.run,review.revision,review.call)=(e.run,e.revision,e.call)
-       where q.decision=any($4) and q.run<>$1 and e.write_grant is not null
-         and (e.run<>d.run or e.started>=d.created)
-         and e.args-'review'=current_call.args-'review'
-         and (review.answer is null or review.answer='approve')
-         and (e.receipt#>>'{details,value,sent}') is distinct from 'false'`,
-      [j.id, j.revision, call, questions.map((q) => q.id)],
-    )
-    if (prior)
-      throw new NotSent(
-        `Run ${prior.run} already requested this write for the same question (call ${prior.call}).`,
-        409,
-      )
-  }
   await tx.all('update effects set write_grant=$4 where run=$1 and revision=$2 and call=$3', [
     j.id,
     j.revision,
@@ -173,9 +145,6 @@ export function registry(db: DB, j: Job) {
         signal?.throwIfAborted()
         const input = schema.parse(args)
         const previous = async (tx: Tx) => {
-          // A relay answers its author. Match Stop's parent-before-child order.
-          if (name === 'respond' && j.payload.followup)
-            await tx.one('select id from runs where id=$1 for update', [j.parent])
           await guard(tx, j)
           signal?.throwIfAborted()
           return tx.first(

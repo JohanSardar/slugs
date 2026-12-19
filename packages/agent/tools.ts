@@ -17,8 +17,8 @@ import { actionName } from '../contracts/connections.ts'
 import { catalog } from '../connectors/catalog.ts'
 import { card, ref } from '../tools/cards.ts'
 import { registry, reserveWrite } from './effects.ts'
-import { enqueue, redirect, returnedResult, type Job } from './work.ts'
-import { answerDecision, ask, requestApproval } from './decisions.ts'
+import { enqueue, redirect, type Job } from './work.ts'
+import { ask, requestApproval } from './decisions.ts'
 
 const text = z.string().min(1)
 export function makeTools(
@@ -32,7 +32,6 @@ export function makeTools(
     accounts: unknown[]
     machines: unknown[]
     screens: { id: string }[]
-    questions?: { id: string; kind: string }[]
     capabilities?: { mac: unknown[] }
   },
   modelOptions: () => Promise<ModelOption[]>,
@@ -100,7 +99,7 @@ export function makeTools(
   )
   add(
     'delegate',
-    'Start independent work while we chat. Keep the owner’s scope and requested deliverables. Include needed evidence and file references. Helpers can ask for missing details.',
+    'Start independent work while we chat. Keep the owner’s scope and requested deliverables. Include needed evidence and file references.',
     z.object({
       title: text
         .trim()
@@ -132,42 +131,23 @@ export function makeTools(
       return { value: { run: child.id, submitted: true, returns: 'automatically' } }
     },
   )
-  const canSetup = !local && j.kind === 'chat' && !j.parent
-  const ownerAnswer = available.questions?.some((q) => q.kind === 'answer')
-  add(
-    'ask',
-    delegated
-      ? 'Wait for missing information from the requesting Rink. Only ask keeps a question pending. A final reply ends this job.'
-      : ownerAnswer
-        ? 'Ask for new missing information. For answers in chat use respond.'
-        : 'Ask the owner in Needs you and wait. A chat answer may cover multiple questions. Resume only your own job.',
-    z.object({
-      question: text,
-      ...(canSetup
-        ? {
-            setup: text
-              .optional()
-              .describe(
-                'Show setup and resume on success. Use an app name or catalog ID, a listed account or Machine ID, "mcp" for a custom server, "machine" for a folder or "computer" for a desktop. The owner enters connection details privately.',
-              ),
-            write: z
-              .boolean()
-              .optional()
-              .describe('True when the requested operation needs write access.'),
-          }
-        : {}),
-    }),
-    async (tx, v, call) =>
-      ask(
-        tx,
-        j,
-        call,
-        v.question,
-        typeof v.setup === 'string'
-          ? await setupRequest(tx, j, v.setup, v.write === true)
-          : undefined,
-      ),
-  )
+  if (!local && j.kind === 'chat' && !j.parent)
+    add(
+      'connect',
+      'Show the owner a setup card and wait. Resumes when it is connected. The owner enters connection details privately.',
+      z.object({
+        question: text.describe('Shown on the card.'),
+        setup: text.describe(
+          'An app name or catalog ID, a listed account or Machine ID, "mcp" for a custom server, "machine" for a folder or "computer" for a desktop.',
+        ),
+        write: z
+          .boolean()
+          .optional()
+          .describe('True when the requested operation needs write access.'),
+      }),
+      async (tx, v, call) =>
+        ask(tx, j, call, v.question, await setupRequest(tx, j, v.setup, v.write === true)),
+    )
   add(
     'progress',
     'Update live Activity as the work changes. Start with an -ing verb and name the specific subject, e.g. “Checking tuition at Rutgers”.',
@@ -179,77 +159,6 @@ export function makeTools(
     },
   )
   if (!delegated) {
-    const ids = available.questions?.map((q) => q.id) ?? []
-    const internal = available.questions?.some((q) => q.kind === 'internal')
-    const batch = ownerAnswer && !internal && ids.length > 1
-    if (ids.length)
-      add(
-        'respond',
-        ownerAnswer
-          ? 'Apply the owner’s chat answer to the matching Needs you question' +
-              (batch ? 's in one call.' : '.') +
-              ' Keep combined replies together. Needs you saves the exact message with this Rink here without forwarding it to Helpers. Cannot approve actions.'
-          : 'Send only the relevant answer to the waiting Helper. Keep unrelated details private. Call ask if you need the owner’s answer first.',
-        z.object({
-          decision: batch
-            ? z.array(z.enum(ids)).min(1).describe('All matching questions[].id')
-            : z.enum(ids),
-          ...(internal
-            ? {
-                answer: ownerAnswer
-                  ? text.optional().describe('Only for internal Helper questions.')
-                  : text,
-              }
-            : {}),
-          ...(ownerAnswer
-            ? {
-                finish: z
-                  .boolean()
-                  .optional()
-                  .describe(
-                    'True if this only answers questions. The jobs will reply. Otherwise handle the separate request here.',
-                  ),
-              }
-            : {}),
-        }),
-        async (tx, v) => {
-          const selected = [...new Set(Array.isArray(v.decision) ? v.decision : [v.decision])]
-          // A combined answer can span nested jobs. Lock only its Runs, in
-          // Stop's order (parents before children, then seq within each level).
-          if (selected.length > 1)
-            await tx.all(
-              `with recursive path as (
-                 select id target,parent,0 depth from runs
-                   where id in (select run from decisions where id=any($1))
-                 union all
-                 select p.target,r.parent,p.depth+1 from path p join runs r on r.id=p.parent
-               )
-               select r.id from path p join runs r on r.id=p.target
-                 where p.parent is null order by p.depth,r.seq for update of r`,
-              [selected],
-            )
-          const alreadyAnswered: string[] = []
-          for (const id of selected) {
-            const kind = await answerDecision(
-              tx,
-              id,
-              typeof v.answer === 'string' ? v.answer : undefined,
-              j,
-            )
-            if (kind === 'already_answered') alreadyAnswered.push(id)
-          }
-          return available.questions?.some((q) => q.kind === 'answer' && selected.includes(q.id))
-            ? {
-                finish: v.finish === true || undefined,
-                value: {
-                  relayed: selected.length > alreadyAnswered.length,
-                  alreadyAnswered: alreadyAnswered.length ? alreadyAnswered : undefined,
-                  delivery: 'The original jobs report their own results.',
-                },
-              }
-            : {}
-        },
-      )
     const activeChat = available.work.some((w) => w.kind === 'chat')
     add(
       'manage',
@@ -383,7 +292,7 @@ export function makeTools(
       )
     }
   }
-  if (j.kind === 'routine' || returnedResult(j)) {
+  if (j.kind === 'routine' || j.payload.followup) {
     add(
       'stay_quiet',
       j.kind === 'routine'

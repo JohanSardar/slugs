@@ -16,7 +16,7 @@ import type { Run, RunAction } from '../../../packages/contracts/index.ts'
 import { Composer } from '../Composer.tsx'
 import { draftKey, loadDraft } from '../editor.ts'
 import { useApp } from '../client.ts'
-import { progress, relatedQuestions, running, verbs } from '../instance.ts'
+import { progress, running, verbs } from '../instance.ts'
 import { Mark } from '../Mark.tsx'
 import { Markdown } from '../rich/markdown.tsx'
 import { DecisionControl } from './Needs.tsx'
@@ -67,10 +67,7 @@ function WorkRow({ run: r, scoped, sub }: { run: Run; scoped?: boolean; sub?: bo
   const status = r.state
   const Icon = status === 'paused' ? Pause : workIcons[r.kind]
   const update = progress(r, state)
-  const statusText = [
-    update === name ? verbs[status] : update,
-    ...relatedQuestions(r, state).map((d) => d.question),
-  ].join(' · ')
+  const statusText = update === name ? verbs[status] : update
   // The status, whose work it is and what kind. Its own page has the rest.
   const meta = sub
     ? []
@@ -421,12 +418,11 @@ function Current({ run: r }: { run: Run }) {
         />
       )}
       {error}
-      {[
-        ...state.decisions.filter((d) => d.run === r.id && !d.resolved),
-        ...relatedQuestions(r, state),
-      ].map((d) => (
-        <DecisionControl compact key={d.id} decision={d} />
-      ))}
+      {state.decisions
+        .filter((d) => d.run === r.id && !d.resolved)
+        .map((d) => (
+          <DecisionControl compact key={d.id} decision={d} />
+        ))}
       {r.result && (
         <Fold name="Result">
           <div className="act-result">

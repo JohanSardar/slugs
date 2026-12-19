@@ -90,12 +90,10 @@ export function describeAction(
     case 'delegate': {
       return typeof args?.title === 'string' ? `Start helper · ${args.title}` : 'Start helper'
     }
-    case 'ask':
-      return 'Ask for input'
+    case 'connect':
+      return 'Ask to connect'
     case 'progress':
       return 'Update progress'
-    case 'respond':
-      return 'Answer question'
     case 'configure_rink':
       return 'Configure Rink'
     case 'manage':

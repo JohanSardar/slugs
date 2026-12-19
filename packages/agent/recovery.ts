@@ -1,7 +1,7 @@
 import type { AgentToolCall } from '@earendil-works/pi-agent-core'
 import type { Message, ToolResultMessage, AssistantMessage } from '@earendil-works/pi-ai'
 import { type DB, type Tx } from '../db/index.ts'
-import { guard, type Job, returnedResult, transition } from './work.ts'
+import { guard, type Job, transition } from './work.ts'
 import { pending } from './decisions.ts'
 import { receiptAvailable } from './receipts.ts'
 import { perform } from './effects.ts'
@@ -39,7 +39,7 @@ export function publicTurn(m: AssistantMessage): AssistantMessage {
 // Use the same durable receipt during normal completion and crash recovery.
 // A later answer or correction takes precedence over an earlier quiet check.
 export async function finishQuiet(tx: Tx, j: Job, turn: AssistantMessage) {
-  if (j.kind !== 'routine' && !returnedResult(j)) return false
+  if (j.kind !== 'routine' && !j.payload.followup) return false
   const calls = turn.content.filter((c) => c.type === 'toolCall')
   if (!calls.some((c) => c.name === 'stay_quiet')) return false
   const row = await tx.first<{ reason: string }>(

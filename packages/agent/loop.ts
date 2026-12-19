@@ -36,7 +36,6 @@ import {
   transition,
   notify,
   yieldToOwner,
-  returnedResult,
 } from './work.ts'
 import { pending } from './decisions.ts'
 import type { Output } from './effects.ts'
@@ -50,7 +49,7 @@ const body = (m: AssistantMessage) =>
     .filter((c) => c.type === 'text')
     .map((c) => c.text)
     .join('')
-// A card or a relayed answer can explicitly finish this turn. The same decision
+// A card or a redirect of an earlier turn can explicitly finish this turn. The same decision
 // is recoverable from the public transcript if the worker stops before delivery.
 function finalReply(turn: AssistantMessage, results: Message[]) {
   const calls = turn.content.filter((c) => c.type === 'toolCall')
@@ -63,8 +62,7 @@ function finalReply(turn: AssistantMessage, results: Message[]) {
           m.toolCallId === c.id &&
           !m.isError &&
           ((c.name === 'present' && typeof c.arguments.lead === 'string') ||
-            ((c.name === 'respond' || c.name === 'manage') &&
-              (m.details as Output | undefined)?.finish === true)),
+            (c.name === 'manage' && (m.details as Output | undefined)?.finish === true)),
       ),
     )
   )
@@ -117,15 +115,8 @@ async function finish(db: DB, j: Job, text: string) {
       [
         j.id,
         j.revision,
-        // A question can finish after its Helper saves. Only the result inherits those parts.
-        returnedResult(j) &&
-        (await tx.first('select 1 from runs where id=$1 and rink=$2 and chat=$3', [
-          j.payload.source,
-          j.rink,
-          j.chat,
-        ]))
-          ? j.payload.source
-          : null,
+        // A Helper's report carries the files it saved.
+        j.payload.followup ? j.payload.source : null,
         j.payload.revision,
       ],
     )

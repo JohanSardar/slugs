@@ -33,13 +33,6 @@ export type Job = Run & {
 }
 // A completed delegation and a question from a Helper use different deliveries.
 // Only the completed result may already have been shared in chat.
-export function returnedResult(j: Job) {
-  return (
-    !!j.payload.followup &&
-    j.delivery === [j.payload.source, j.payload.revision, 'result'].join('/')
-  )
-}
-
 type Enqueue = {
   chat: string
   rink: string
@@ -472,7 +465,7 @@ export async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) 
   ])
   tx.emit('message.created', j, { message: key })
 }
-export async function returnToRink(tx: Tx, j: Job, message: string, tag: string) {
+export async function returnToRink(tx: Tx, j: Job, message: string) {
   const parent = await tx.one<Job>('select * from runs where id=$1', [j.parent])
   if (parent.state === 'stopped') return
   return enqueue(
@@ -490,7 +483,7 @@ export async function returnToRink(tx: Tx, j: Job, message: string, tag: string)
         revision: j.revision,
         followup: true,
       },
-      delivery: [j.id, j.revision, tag].join('/'),
+      delivery: [j.id, j.revision, 'result'].join('/'),
     },
     j,
   )
@@ -499,7 +492,7 @@ export async function complete(tx: Tx, j: Job, answer: string, parts: Part[]) {
   await guard(tx, j)
   if (j.kind === 'helper') {
     await transition(tx, j, 'done', { result: answer })
-    await returnToRink(tx, j, JSON.stringify({ report: answer }), 'result')
+    await returnToRink(tx, j, JSON.stringify({ report: answer }))
   } else {
     await publish(tx, j, answer, parts)
     await transition(tx, j, 'done', { result: answer })

@@ -22,7 +22,7 @@ import type {
   RunAction,
 } from '../../packages/contracts/index.ts'
 import { api, describe, useApp } from './client.ts'
-import { progress, relatedQuestions, running, usePartial, verbs } from './instance.ts'
+import { progress, running, usePartial, verbs } from './instance.ts'
 import { Composer } from './Composer.tsx'
 import { Mark } from './Mark.tsx'
 import { Answer } from './Message.tsx'
@@ -321,10 +321,7 @@ export function RunView({
       ]
         .filter(Boolean)
         .join(' · ')
-  const questions = [
-    ...state.decisions.filter((d) => d.run === run.id && !d.resolved),
-    ...relatedQuestions(run, state),
-  ]
+  const questions = state.decisions.filter((d) => d.run === run.id && !d.resolved)
   const partial = usePartial(run)
   const output = run.result || (live ? partial : '')
   function closeRedirect() {

@@ -378,7 +378,7 @@ export function workspaceRoutes(app: App, db: DB) {
       .parse(await c.req.json())
     await db.tx((tx) =>
       'setupId' in input
-        ? answerDecision(tx, c.req.param('id'), undefined, undefined, input.setupId)
+        ? answerDecision(tx, c.req.param('id'), undefined, input.setupId)
         : answerDecision(tx, c.req.param('id'), input.answer),
     )
     return c.json({ ok: true })
