@@ -18,14 +18,11 @@ import {
   type InputEvent,
 } from 'screen-relay/protocol'
 
-// Only the Instance sees these addresses and credentials. Some providers require
-// a second header on both HTTP and WebSocket requests to the private sandbox.
 export type RelayTarget = {
   origin: string
   token: string
-  headers?: Record<string, string>
-  close?: () => void
-  input?: {
+  close: () => void
+  input: {
     connected(): boolean
     capabilities(signal?: AbortSignal): Promise<Capabilities>
     send(body: Uint8Array, signal?: AbortSignal): Promise<number>
@@ -41,14 +38,14 @@ type Connection = {
 const connections = new Map<string, Connection>()
 
 export function connectedInput(key: string) {
-  return connections.get(key)?.target?.input?.connected() ?? false
+  return connections.get(key)?.target?.input.connected() ?? false
 }
 
 export function closeRelay(key: string) {
   const entry = connections.get(key)
   if (!entry) return
   connections.delete(key)
-  if (entry.target) entry.target.close?.()
+  if (entry.target) entry.target.close()
   else entry.controller.abort()
 }
 export function relayNotification(message: string) {
@@ -70,7 +67,7 @@ async function resolve(key: string, open: Open, signal?: AbortSignal) {
       .then((target) => {
         fresh.target = target
         if (controller.signal.aborted) {
-          target.close?.()
+          target.close()
           controller.signal.throwIfAborted()
         }
         if (!validToken(target.token)) throw new Error('Invalid relay session.')
@@ -111,7 +108,6 @@ async function request(target: RelayTarget, path: string, signal?: AbortSignal, 
     redirect: 'error',
     method: body ? 'POST' : 'GET',
     headers: {
-      ...target.headers,
       Authorization: 'Bearer ' + target.token,
       ...(body ? { 'Content-Type': 'application/octet-stream' } : {}),
     },
@@ -208,7 +204,6 @@ async function watch(
     target.token,
   )
   const socket = new WebSocket(url, protocols, {
-    headers: target.headers,
     origin: target.origin,
     followRedirects: false,
     perMessageDeflate: false,
@@ -251,12 +246,10 @@ export function relayDesktop(key: string, open: Open) {
     }
   }
   function capabilities(signal?: AbortSignal) {
-    return read(signal, async (target) => {
-      if (target.input) return { target, size: await target.input.capabilities(signal) }
-      const response = await request(target, '/capabilities', signal)
-      const size: Capabilities = await response.json()
-      return { target, size }
-    })
+    return read(signal, async (target) => ({
+      target,
+      size: await target.input.capabilities(signal),
+    }))
   }
   return {
     ready: async (signal?: AbortSignal) => {
@@ -315,9 +308,7 @@ export function relayDesktop(key: string, open: Open) {
         for (const payload of payloads) {
           await authorize()
           signal?.throwIfAborted()
-          const applied = target.input
-            ? await target.input.send(payload.body, signal)
-            : (await (await request(target, '/input', signal, payload.body)).json()).applied
+          const applied = await target.input.send(payload.body, signal)
           if (applied !== payload.count) throw new Error('Incomplete screen input.')
         }
       }

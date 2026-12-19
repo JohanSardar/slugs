@@ -8,6 +8,7 @@ import { createInterface } from 'node:readline'
 import { parseEnv } from 'node:util'
 import {
   abortError,
+  type Computer,
   COMPUTER_TAG,
   ComputerMissingError,
   EXEC_MARKER,
@@ -15,7 +16,6 @@ import {
 } from './common.ts'
 import { desktopProcesses, dockerRelay } from './docker-relay.ts'
 import { ComputerSleepingError } from './idle.ts'
-import type { Computer } from './providers.ts'
 import { connectedInput, relayDesktop } from './relay.ts'
 
 const config = join(homedir(), '.config', 'rinkie', 'sandboxes.env')

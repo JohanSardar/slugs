@@ -208,7 +208,7 @@ export type Computer = {
   settingsVersion: number
   id: string
   name: string
-  location: 'e2b' | 'daytona' | 'docker' | 'unconfigured'
+  location: 'docker' | 'unconfigured'
   owner: string
   members: string[]
   mode: 'auto' | 'always' | 'manual'

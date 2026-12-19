@@ -423,7 +423,6 @@ function DockerStart({ computer, customize }: { computer: Computer; customize():
         id: computer.id,
         owner: computer.owner,
         name: computer.name,
-        location: 'docker',
         request,
       })
       await refresh().catch((cause) => toast(explain(cause)))

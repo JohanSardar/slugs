@@ -1,5 +1,5 @@
 import { Button, Dialog, TextField } from '@ghoul/ui'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { CircleAlert } from 'lucide-react'
 import { rinkName } from '../profile/types.ts'
 import { DockerHost } from './DockerHost.tsx'
@@ -10,8 +10,6 @@ import { explain, type Computer, endpoint } from './io.ts'
 
 export const locations = {
   docker: 'Docker',
-  daytona: 'Daytona',
-  e2b: 'E2B',
   unconfigured: 'Not set up',
 }
 export const modes = { auto: 'Auto', always: 'Always running', manual: 'Manual' }
@@ -51,24 +49,8 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
   const [members, setMembers] = useState(computer?.members ?? [])
   const [version] = useState(computer?.settingsVersion)
   const [request] = useState(() => crypto.randomUUID())
-  const [location, setLocation] = useState(edit ? '' : 'docker')
   const [dockerReady, setDockerReady] = useState(false)
-  const needsDocker = location === 'docker' && !dockerReady
-  const [setup, setSetup] = useState('Checking provider setup…')
-  useEffect(() => {
-    if (!location || location === 'docker') return
-    const controller = new AbortController()
-    const { signal } = controller
-    void api<{ note: string }>('computers/setup/' + location, 'GET', undefined, signal).then(
-      ({ note }) => {
-        if (!signal.aborted) setSetup(note)
-      },
-      () => {
-        if (!signal.aborted) setSetup('Couldn’t check provider setup on this Instance.')
-      },
-    )
-    return () => controller.abort()
-  }, [location])
+  const needsDocker = !edit && !dockerReady
   const dismissed = useRef(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -106,7 +88,6 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
           ...settings,
           request,
           owner,
-          location,
           id: computer?.id,
         })
         created = result.id
@@ -140,37 +121,7 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
           required
           onChange={(e) => setName(e.target.value)}
         />
-        {!edit && (
-          <div>
-            Provider
-            <div inert={pending}>
-              <Select
-                block
-                label="Provider"
-                value={location}
-                options={(['docker', 'daytona', 'e2b'] as const).map((value) => ({
-                  value,
-                  label: locations[value],
-                }))}
-                onChange={(value) => {
-                  setDockerReady(false)
-                  setSetup('Checking provider setup…')
-                  setLocation(value)
-                }}
-              />
-            </div>
-            {location !== 'docker' && (
-              <span className="rk-computer-note">
-                <span role="status">{setup} </span>
-                The desktop uses Vercel Screen Relay. Starting a Computer may incur provider
-                charges.
-              </span>
-            )}
-          </div>
-        )}
-        {(location === 'docker' || (edit && computer?.location === 'docker')) && (
-          <DockerHost disabled={pending} onReady={setDockerReady} />
-        )}
+        <DockerHost disabled={pending} onReady={setDockerReady} />
         <div>
           Power mode
           <div inert={pending}>

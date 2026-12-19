@@ -1,14 +1,3 @@
-import {
-  DaytonaAuthenticationError,
-  DaytonaConnectionError,
-  DaytonaFileNotFoundError,
-} from '@daytonaio/sdk'
-import {
-  AuthenticationError as E2BAuthenticationError,
-  FileNotFoundError,
-  SandboxNotRunningError,
-  SandboxUnreachableError,
-} from 'e2b'
 import pg from 'pg'
 import { z } from 'zod'
 import type { Computer as ComputerInfo } from '../contracts/index.ts'
@@ -17,9 +6,9 @@ import { ReviewRequired } from '../access/handoff.ts'
 import { controls, inputOp, type Control, type Desktop } from './relay.ts'
 export { inputOp } from './relay.ts'
 import { ComputerSleepingError, due, noActiveWork } from './idle.ts'
-import { activeDockerInput } from './docker.ts'
+import { activeDockerInput, openDocker } from './docker.ts'
 import { record } from './recording.ts'
-import { ComputerMissingError, openComputer, type Computer, type Location } from './providers.ts'
+import { ComputerMissingError, type Computer } from './common.ts'
 
 const path = z.string().min(1)
 export const operation = z.discriminatedUnion('op', [
@@ -57,7 +46,6 @@ export async function provision(
   input: {
     owner: string
     name: string
-    location: Location
     members?: string[]
     mode?: ComputerInfo['mode']
     idleSeconds?: number | null
@@ -70,7 +58,7 @@ export async function provision(
   try {
     return await db.tx(async (tx) => {
       // Claim the start in the same transaction as its result. A concurrent
-      // submission waits for commit or rollback before contacting the provider.
+      // submission waits for commit or rollback before contacting Docker.
       if (input.request) {
         const settings = digest(JSON.stringify(input))
         const claimed = await tx.first(
@@ -118,22 +106,15 @@ export async function provision(
       if (found.length !== rinks.size) throw new Problem('Unknown Computer owner or member.', 404)
 
       try {
-        created = await openComputer(input.location)
-      } catch (error) {
-        if (error instanceof E2BAuthenticationError)
-          throw new Problem('Check the E2B API key on this Instance.', 503)
-        if (error instanceof DaytonaAuthenticationError)
-          throw new Problem(
-            'Check the Daytona API key or JWT and organization ID on this Instance.',
-            503,
-          )
+        created = await openDocker()
+      } catch {
         throw new Problem(
-          'Could not confirm creation of the Computer. Check the provider before retrying.',
+          'Could not confirm creation of the Computer. Check Docker before retrying.',
           503,
         )
       }
       const idle = input.idleSeconds === undefined ? primary?.idle_seconds : input.idleSeconds
-      const values = [key, input.name, input.location, created.id, members, mode, idle]
+      const values = [key, input.name, 'docker', created.id, members, mode, idle]
       if (primary)
         await tx.all(
           `update computers set name=$2,location=$3,external=$4,members=$5,mode=$6,idle_seconds=$7,
@@ -163,7 +144,7 @@ export async function provision(
       try {
         await created.destroy()
       } catch {
-        throw new Problem('Could not save or clean up the new Computer. Check the provider.', 503)
+        throw new Problem('Could not save or clean up the new Computer. Check Docker.', 503)
       }
     }
     throw error
@@ -247,17 +228,12 @@ async function lock(tx: Tx, key: string, exclusive = false) {
 const screenLock = (tx: Tx, key: string) =>
   tx.all('select pg_advisory_xact_lock(hashtextextended($1,1))', [key])
 
-async function state(
-  tx: Tx,
-  key: string,
-  value: 'running' | 'sleeping' | 'disconnected',
-  activeId?: string,
-) {
+async function state(tx: Tx, key: string, value: 'running' | 'sleeping' | 'disconnected') {
   const changed = await tx.first(
     `update computers set state=$2,updated=clock_timestamp(),
        control=case when $2='sleeping' then null else control end
-     where id=$1 and state<>$2 and ($3::text is null or (external=$3 and state='running')) returning id,location,external`,
-    [key, value, activeId],
+     where id=$1 and state<>$2 returning id,location,external`,
+    [key, value],
   )
   if (changed) {
     tx.emit('computer.' + value, {}, { computer: key })
@@ -270,11 +246,12 @@ async function endScreen(tx: Tx, location: string, external: string) {
   await tx.all("select pg_notify('rinkie',$1)", ['screen:' + location + '/' + external])
 }
 
-type Runtime = { id: string; location: Location; external: string }
+type Runtime = { id: string; location: 'docker'; external: string }
 
 async function reconnect(tx: Tx, c: Runtime, wake = true) {
+  if (c.location !== 'docker') return new Problem('This Computer requires its original host.', 503)
   try {
-    return await openComputer(c.location, c.external, wake)
+    return await openDocker(c.external, wake)
   } catch (error) {
     if (error instanceof ComputerSleepingError) {
       await state(tx, c.id, 'sleeping')
@@ -283,10 +260,10 @@ async function reconnect(tx: Tx, c: Runtime, wake = true) {
     await state(tx, c.id, 'disconnected')
     return error instanceof ComputerMissingError
       ? new Problem(
-          'The provider could not find or verify this Computer. No replacement was created.',
+          'Docker could not find or verify this Computer. No replacement was created.',
           410,
         )
-      : new Problem('Computer disconnected. Check provider access and availability.', 503)
+      : new Problem('Computer disconnected. Check Docker access and availability.', 503)
   }
 }
 
@@ -329,7 +306,7 @@ export async function sleepIdleComputers(db: DB): Promise<void> {
           await activity(tx.client, id, false)
           return
         }
-        // A selected Run can begin while the provider checks its processes.
+        // A selected Run can begin while Docker checks its processes.
         if (!(await tx.first(`select 1 from computers c where c.id=$1 and ${noActiveWork}`, [id])))
           return
         await runtime.sleep()
@@ -534,7 +511,7 @@ export async function lifecycle(
       else if (action === 'destroy') await runtime.destroy()
     } catch {
       await state(tx, key, 'disconnected')
-      return new Problem('Computer disconnected. Check its provider state before retrying.', 503)
+      return new Problem('Computer disconnected. Check Docker before retrying.', 503)
     }
     if (action === 'sleep') await state(tx, key, 'sleeping')
     if (action === 'destroy') {
@@ -606,7 +583,6 @@ export async function operate(
   const agentInput = inputOp(action.op) && !('device' in by)
   const changes = agentInput || action.op === 'exec' || action.op === 'write'
   let dispatched = false
-  let disconnected: string | undefined
   const run = async (
     client: Client,
     runtime: Computer | Problem,
@@ -651,17 +627,6 @@ export async function operate(
     } catch (error) {
       signal?.throwIfAborted()
       if (error instanceof Problem || (error instanceof ReviewRequired && !dispatched)) throw error
-      // SDK errors can contain request headers, command text or file contents.
-      if (error instanceof FileNotFoundError || error instanceof DaytonaFileNotFoundError)
-        throw new Problem('File or directory not found on this Computer.', 404)
-      if (
-        error instanceof DaytonaConnectionError ||
-        error instanceof SandboxNotRunningError ||
-        error instanceof SandboxUnreachableError
-      ) {
-        disconnected = runtime.id
-        return new Problem('Computer disconnected. Check the outcome before retrying.', 503)
-      }
       if (action.op === 'list' || action.op === 'read')
         throw new Problem('Could not read from the Computer. Check the path and file access.', 502)
       if (action.op === 'screen')
@@ -741,19 +706,16 @@ export async function operate(
               if (action.op === 'write' && !(runtime instanceof Problem)) await checkSource?.(tx)
               return await run(tx.client, runtime, signal)
             } catch (error) {
-              // A missing file does not undo the wake at the provider.
+              // A missing file does not undo the wake at Docker.
               if (error instanceof Problem) return error
               throw error
             }
           })
-    if (outcome instanceof Problem) {
-      if (disconnected) await db.tx((tx) => state(tx, key, 'disconnected', disconnected))
-      throw outcome
-    }
+    if (outcome instanceof Problem) throw outcome
     return outcome
   } catch (error) {
     if ('device' in by || !changes || error instanceof ReviewRequired) throw error
-    // Once the provider has the operation, losing access or the reply cannot
+    // Once Docker has the operation, losing access or the reply cannot
     // prove that nothing changed. Never return private output after revocation.
     const status = error instanceof Problem ? error.status : 503
     if (!dispatched)

@@ -14,7 +14,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import type { Entry } from '../../../packages/computers/providers.ts'
+import type { Entry } from '../../../packages/computers/common.ts'
 import { useApp } from '../client.ts'
 import { Field, Select } from '../ghoul/index.ts'
 import { explain, type Computer, fileFromBase64, operate, type Attach } from './io.ts'
@@ -33,7 +33,7 @@ function encode(file: File) {
 export function Files({ computer, attach }: { computer: Computer; attach: Attach }) {
   const { active, toast, state } = useApp()
   const input = useRef<HTMLInputElement>(null)
-  const [folder, setFolder] = useState(computer.location === 'docker' ? '/root' : '/')
+  const [folder, setFolder] = useState('/root')
   const [path, setPath] = useState(folder)
   const [entries, setEntries] = useState<Entry[]>()
   const [revision, reload] = useState(0)
