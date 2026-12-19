@@ -3,7 +3,6 @@ import type { Message, ToolResultMessage, AssistantMessage } from '@earendil-wor
 import { type DB, type Tx } from '../db/index.ts'
 import { guard, type Job, transition } from './work.ts'
 import { pending } from './decisions.ts'
-import { receiptAvailable } from './receipts.ts'
 import { perform } from './effects.ts'
 import { corrections, user } from './context.ts'
 
@@ -159,9 +158,9 @@ export async function resume(db: DB, j: Job, current: Message, signal: AbortSign
         case when d.action ? 'edited' then d.action->'args' end edited
        from decisions d join effects e using (run,revision,call)
     where d.run=$1 and d.resolved is not null and e.state in ('answered','done','sending','error')
-      and (d.revision=$3 or (d.revision<$3 and d.kind='approval' and d.answer='approve' and (${receiptAvailable})))
+      and (d.revision=$2 or (d.revision<$2 and d.kind='approval' and d.answer='approve'))
     order by d.resolved,d.id`,
-      [j.id, j.rink, j.revision, j.payload.computer],
+      [j.id, j.revision],
     )
     for (const d of decisions) {
       const result =

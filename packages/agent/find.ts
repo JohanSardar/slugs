@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { catalog } from '../connectors/catalog.ts'
 import { categories, catalogSearch } from '../connectors/catalog-types.ts'
-import { approvalReceipts } from './receipts.ts'
 import { page } from './memory.ts'
 import type { ModelOption, Rink } from '../contracts/index.ts'
 import { type FileRef, listFiles, searchContents } from '../library/index.ts'
@@ -36,12 +35,9 @@ export function registerFind(
   add(
     'find',
     'Omit query to list everything in scope. Use a distinctive word or literal phrase (case-insensitive). For a correction, look up the old memory by a distinctive name or list memories without a query. Library searches names and supported text across versions. Use read_file with file and version to verify. Search accounts for connector tool names, then describe before use.' +
-      (direct
-        ? ' Search receipts for prior approvals, declines and actual tool results in this chat.' +
-          (!local ? ' Apps lists the sign-in catalog.' : '')
-        : ''),
+      (direct && !local ? ' Apps lists the sign-in catalog.' : ''),
     z.object({
-      where: z.enum(direct ? ([...searchable, 'receipts'] as const) : searchable),
+      where: z.enum(searchable),
       query,
       after: z
         .string()
@@ -122,8 +118,6 @@ export function registerFind(
                 .map((c) => c.name),
             })),
           }
-        case 'receipts':
-          return { value: await approvalReceipts(tx, j, q) }
         case 'work':
           return {
             value: await tx.all(
