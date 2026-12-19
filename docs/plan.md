@@ -193,4 +193,4 @@ See the [seven confirmed Computer choices](computers.md#confirmed-choices) for s
 - Messaging channels including Slack, Telegram, WhatsApp, iMessage and Discord, individual Rink email addresses, shared-channel identity and replies back to the originating thread.
 - Generate images and video, and build private Pages and dashboards.
 
-See [architecture and security](architecture.md) for the proposed implementation and the [earlier review](review.md) for unresolved tradeoffs. Customer hosting infrastructure remains deferred.
+See the [earlier review](review.md) for unresolved tradeoffs. Customer hosting infrastructure remains deferred.

@@ -1,6 +1,6 @@
 # Rinkie agent harness
 
-[Source research](harness-research.md) · [Design history](architecture/harness-designs.md) · [Instance architecture](architecture.md)
+[Source research](harness-research.md)
 
 **Rules this adds** — None. This design dates from 2026-12-11. The [worker](../apps/worker/main.ts) and [agent loop](../packages/agent/loop.ts) now run. Use [Diagnostics](diagnostics.md) for current event and usage semantics.
 
