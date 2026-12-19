@@ -1,0 +1,7 @@
+# Opt in only on a trusted host. Docker socket access is equivalent to root.
+services:
+  rinkie:
+    group_add:
+      - "${DOCKER_GID:?Set DOCKER_GID to the group ID of the Docker socket}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

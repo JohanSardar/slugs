@@ -38,7 +38,20 @@ Open that address anywhere on your tailnet. Keep Funnel off, because Funnel puts
 
 ## Settings
 
-Add a model in Settings → Models. Everything else is optional. Put `NAME=value` lines in a private `.env` file next to `compose.yaml` and run `docker compose up -d`. It is passed to the container as-is and is git-ignored. For a local model, set `RINKIE_LOCAL_BASE_URL` and `RINKIE_LOCAL_MODEL`. See [model authentication](../packages/models/README.md). Treat the server's Docker access as access to all of it.
+Add a model in Settings → Models. Everything else is optional. Put `NAME=value` lines in a private `.env` file next to `compose.yaml` and run `docker compose up -d`. It is passed to the container as-is and is git-ignored. For a local model, set `RINKIE_LOCAL_BASE_URL` and `RINKIE_LOCAL_MODEL`. See [model authentication](../packages/models/README.md).
+
+## Give Rinks a Computer
+
+On a Mac, start Docker Desktop or Colima. You can also choose a Docker host over SSH in Computer settings.
+
+On a Linux server, the Instance needs permission to create sibling containers. Only enable this on a trusted server. Access to its Docker socket gives the Instance root-level control of the host. The Rink’s own container gets no socket or host mounts.
+
+```sh
+export DOCKER_GID=$(stat -c %g /var/run/docker.sock)
+docker compose -f compose.yaml -f compose.computers.yaml up -d --build
+```
+
+Use the same environment variable and both files for updates. Open the Rink’s Computer and choose Start. The first screen installs Firefox and Screen Relay inside the Computer.
 
 ## Operate
 
