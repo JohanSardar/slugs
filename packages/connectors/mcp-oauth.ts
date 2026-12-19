@@ -16,6 +16,7 @@ import type {
 } from '@modelcontextprotocol/sdk/shared/auth.js'
 import { send, ConnectorError } from './http.ts'
 import type { ShippedClient } from './catalog-types.ts'
+import { relayCallback, relayState, relayToken } from './relay.ts'
 
 export type Tokens = { access: string; refresh?: string; expires?: Date }
 // The service refused the grant, as opposed to being unreachable.
@@ -37,6 +38,8 @@ export type McpSignIn =
       verifier: string
       // The callback registered with this service. The code exchange must repeat it.
       redirect: string
+      // The state sent, which the callback returns.
+      state: string
       scopes: string[]
       client: McpClient
     }
@@ -181,7 +184,7 @@ export async function mcpSignIn(
     throw new ConnectorError(service + ' does not publish a sign-in method Rinkie can use.')
   }
   const issuer = info.authorizationServerUrl
-  const metadata = info.authorizationServerMetadata!
+  let metadata = info.authorizationServerMetadata!
   const scopes = info.resourceMetadata?.scopes_supported ?? []
   const scope = scopes.join(' ') || undefined
   const origin = new URL(redirect).origin
@@ -197,7 +200,18 @@ export async function mcpSignIn(
   const offered = loopback ? callbacks(redirect, options.answers) : [redirect]
   let refused = false
   const { shipped } = options
-  if (shipped) {
+  let state = options.state
+  if (shipped?.relay) {
+    client = { client_id: shipped.id }
+    redirect = relayCallback
+    state = relayState(origin, state)
+    // The relay adds the secret, so Rinkie redeems codes there as a public client.
+    metadata = {
+      ...metadata,
+      token_endpoint: relayToken,
+      token_endpoint_auth_methods_supported: ['none'],
+    }
+  } else if (shipped) {
     if (!loopback || !offered.length)
       throw new ConnectorError(
         service + ' signs in only to Rinkie opened on this computer at localhost.',
@@ -261,7 +275,7 @@ export async function mcpSignIn(
     clientInformation: client,
     redirectUrl: redirect,
     scope,
-    state: options.state,
+    state,
     resource: new URL(resource),
   }).catch(() => {
     throw new ConnectorError(service + ' does not support a secure sign-in that Rinkie can use.')
@@ -275,6 +289,7 @@ export async function mcpSignIn(
     url: authorizationUrl.href,
     verifier: codeVerifier,
     redirect,
+    state,
     scopes,
     client: { server: server.href, issuer, metadata, client, resource },
   }
