@@ -790,6 +790,10 @@
 .rk-lookups :is(svg, img) {
   flex: none;
 }
+/* The status after the action, such as Failed, stays one word. */
+.rk-lookups > button > span:last-of-type:not(:first-of-type) {
+  flex: none;
+}
 .rk-lookups strong {
   flex: none;
   max-width: 100%;
