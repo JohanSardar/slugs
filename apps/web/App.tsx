@@ -7,14 +7,7 @@ import {
   PaneDivider,
   useWorkspaceLayout,
 } from '@ghoul/ui'
-import {
-  ArrowUpLeft,
-  ArrowUpRight,
-  Columns2,
-  ChevronDown,
-  PanelLeft,
-  PanelRight,
-} from 'lucide-react'
+import { ArrowUpLeft, ChevronDown, PanelLeft, PanelRight } from 'lucide-react'
 import type { Chat, InstanceState, Ref } from '../../packages/contracts/index.ts'
 import { SceneContext, Surface } from './appearance/Surface.tsx'
 import { useAppearance, type UseAppearanceResult } from './appearance/index.tsx'
@@ -38,13 +31,6 @@ import { RecordingSession } from './computers/Recording.tsx'
 import { ChatPane } from './Chat.tsx'
 import { RunView } from './Runs.tsx'
 import { Mark } from './Mark.tsx'
-import {
-  PickConversation,
-  TopicIcon,
-  TopicTabs,
-  type Placement,
-  type CiteDestination,
-} from './Parallel.tsx'
 import { CreateRink, Pair, Welcome } from './Setup.tsx'
 import { chatLink } from './Message.tsx'
 import { FloatingScreen } from './computers/Floating.tsx'
@@ -64,7 +50,6 @@ import { rinkName } from './profile/types.ts'
 import './app.css'
 import './motion.css'
 
-type Layout = 'side' | 'split'
 const compactWidth = 64
 const defaultWidth = 248
 /** Screens that take the whole workspace beside the sidebar instead of sharing it with the chat. */
@@ -127,19 +112,10 @@ function Room({ instance, state, appearance }: Props) {
   }, [state.device, state.messages])
   const [initial] = useState(() => startup(pref, state))
   const [primary, makePrimary] = useLocal(pref + 'chat', state.chats[0].id)
-  const [tabs, setTabs] = useLocal<string[]>(pref + 'tabs', [])
-  const [partner, setPartner] = useLocal(pref + 'side', '')
-  const [layout, position] = useLocal<Layout>(pref + 'layout', 'side')
-  const [other, activateOther] = useLocal(pref + 'other', false)
-  const [splitShare, setSplitShare] = useLocal(pref + 'splitShare', 0.5)
-  const [sideShare, setSideShare] = useLocal(pref + 'sideShare', 0.68)
-  const share = layout === 'split' ? splitShare : sideShare
-  const resize = layout === 'split' ? setSplitShare : setSideShare
   const [notice, setNotice] = useState<{ message: string; answer?: string }>()
   function toast(message: string, answer?: string) {
     setNotice(message ? { message, answer } : undefined)
   }
-  const [pickPane, setPickPane] = useState<Placement>()
   const [jump, locate] = useState<Destination | undefined>(() =>
     hash()[1] ? { chat: hash()[0], message: hash()[1] } : undefined,
   )
@@ -175,28 +151,15 @@ function Room({ instance, state, appearance }: Props) {
   const [inspector, setWidth] = useLocal(pref + 'panelWidth', legacyWidth === 398 ? 0 : legacyWidth)
   const [workspaceWidth, setWorkspaceWidth] = useLocal(pref + 'workspaceWidth', 0)
   const [expanded, expand] = useState<boolean>()
-  const mainPort = useRef<ComposerPort>(null),
-    sidePort = useRef<ComposerPort>(null)
+  const port = useRef<ComposerPort>(null)
   const stamp = useRef(0)
-  const first =
+  const active =
     state.chats.find((c) => c.id === (detached ? hash()[0] || primary : primary)) ?? state.chats[0]
-  const second = state.chats.find((c) => c.id === partner && c.id !== first.id)
-  const front = other && !!second
-  const active = front ? second : first
-  const port = front ? sidePort : mainPort
   const destination = useRef({ chat: active.id, port })
   destination.current = { chat: active.id, port }
   const rink = state.rinks.find((r) => r.id === active.members[0])!
-  const openedTabs = [...new Set([...tabs, first.id, ...(second ? [second.id] : [])])]
-    .map((id) => state.chats.find((c) => c.id === id))
-    .filter((c): c is Chat => !!c)
-  // The window title belongs to the original chat. Each pane keeps its own input destination.
-  const home = openedTabs[0]
-  const host = state.rinks.find((r) => r.id === home.members[0])!
-  const hostName = rinkName(host, state.rinks)
-  const windowTitle = home.automatic_title ? hostName : home.title
-  const topics = openedTabs.slice(1)
-  const [pendingCitation, setCitation] = useState<{ chat: string; value: Token | string }>()
+  const hostName = rinkName(rink, state.rinks)
+  const windowTitle = active.automatic_title ? hostName : active.title
   const { refresh, refreshModels, models, providers } = instance
   const view = panel?.view
   const hubOpen = view === 'rink' && panel?.id?.split('/')[0] === rink.id
@@ -215,17 +178,13 @@ function Room({ instance, state, appearance }: Props) {
       ? 0
       : { tight: 2, compact: 4, relaxed: 6 }[density]
   const extra = Math.max(0, scale - 14)
-  // Keep the reading column comfortable on its own. With a second task
-  // open, trade some of its margins for a useful side-by-side view.
-  const pair = second ? { min: 360 + 12 * extra, share, inset: 2 } : undefined
   // The sidebar is fitted first and knows nothing of the panel, so opening one
   // never folds it. The chat and the panel share what is left.
   const minRail = 180 + 6 * extra
-  const mainMin = (second ? 440 : 580) + 20 * extra
+  const mainMin = 580 + 20 * extra
   const shell = useWorkspaceLayout({
     gap,
     mainMin,
-    pair,
     navigation: { min: minRail, width: railWidth || defaultWidth, pinned: true },
   })
   const compact = !!shell.nav && !pinned
@@ -240,7 +199,6 @@ function Room({ instance, state, appearance }: Props) {
     ...fitWorkspace(shell.main + (compact ? shell.nav!.width - compactWidth : 0), {
       gap,
       mainMin: detail ? 440 + 20 * extra : mainMin,
-      pair,
       detail: detail
         ? {
             min: 320 + 8 * extra,
@@ -323,7 +281,6 @@ function Room({ instance, state, appearance }: Props) {
     if (screen) return setScreen(undefined)
     setPanel(undefined)
     expand(undefined)
-    setPickPane(undefined)
   }
   function open(view: View, id?: string, setupDecision?: string) {
     const next: Panel = { view, id, setupDecision, stamp: ++stamp.current }
@@ -362,119 +319,20 @@ function Room({ instance, state, appearance }: Props) {
       window.open(chatLink(id, message), '_blank', 'noopener')
       return
     }
-    if (id === second?.id) activateOther(true)
-    else if (
-      second &&
-      id !== first.id &&
-      id !== home.id &&
-      (front || topics.some((c) => c.id === id))
-    ) {
-      setPartner(id)
-      activateOther(true)
-      setTabs([...new Set([...openedTabs.map((c) => c.id), id])])
-    } else {
-      activateOther(false)
-      makePrimary(id)
-      if (second && id === home.id && layout === 'split' && first.id !== home.id) setPartner('')
-      if (!openedTabs.some((c) => c.id === id))
-        setTabs(openedTabs.map((c) => (c.id === first.id ? id : c.id)))
-    }
+    makePrimary(id)
     locate(message ? { chat: id, message } : undefined)
     if (!restoring) history.replaceState(null, '', chatLink(id, message))
     if (screen) setPanel(undefined)
     close()
     setOverlay(false)
   }
-  function openTab(id: string) {
-    setTabs([...new Set([...openedTabs.map((c) => c.id), ...(second ? [second.id] : []), id])])
-    setPartner('')
-    activateOther(false)
-    makePrimary(id)
-    locate(undefined)
-    history.replaceState(null, '', chatLink(id))
-    close()
-    setOverlay(false)
-  }
-  function side(id: string, mode: Layout = 'side') {
-    if (id === first.id || id === home.id) {
-      goChat(id)
-      return
-    }
-    if (mode === 'side') {
-      makePrimary(home.id)
-    }
-    setTabs([...new Set([...openedTabs.map((c) => c.id), id])])
-    setPartner(id)
-    locate(undefined)
-    history.replaceState(null, '', chatLink(id))
-    activateOther(true)
-    position(mode)
-    close()
-    setOverlay(false)
-  }
   function openThread(id: string) {
-    side(id)
+    goChat(id)
     requestAnimationFrame(() => {
       const current = destination.current
       if (current.chat === id) current.port.current?.focus()
     })
   }
-  function switchLayout(mode: Layout) {
-    if (!second) return setPickPane(mode)
-    // Keep topic order stable even if the first tab was selected when entering Split.
-    const pair =
-      mode === 'split' && topics.length > 1
-        ? topics.filter((c) => c.id === second.id || c === topics.find((t) => t.id !== second.id))
-        : [home, second]
-    const [left, right] = pair
-    makePrimary(left.id)
-    setPartner(right.id)
-    const focusRight = active.id === right.id || (mode === 'side' && first.id !== home.id)
-    activateOther(focusRight)
-    history.replaceState(null, '', chatLink(focusRight ? right.id : left.id))
-    position(mode)
-    // Changing the layout unmounts the trigger. Continue in the active pane.
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body)
-        (focusRight ? sidePort : mainPort).current?.focus()
-    })
-  }
-  function focusPane(right: boolean) {
-    if (right === front) return
-    const next = right ? second : first
-    if (!next) return
-    activateOther(right)
-    history.replaceState(null, '', chatLink(next.id))
-  }
-  function showPane(right: boolean) {
-    focusPane(right)
-    requestAnimationFrame(() => {
-      if (
-        document.activeElement === document.body ||
-        document.activeElement?.matches('.rk-pane-switch')
-      )
-        (right ? sidePort : mainPort).current?.focus()
-    })
-  }
-  function leaveParallel() {
-    openTab(home.id)
-    setTabs([])
-  }
-  const citation: CiteDestination = {
-    home,
-    insert(value) {
-      setCitation({ chat: home.id, value })
-      if (first.id === home.id) focusPane(false)
-      else openTab(home.id)
-    },
-  }
-  useLayoutEffect(() => {
-    const pending = pendingCitation
-    if (!pending || first.id !== pending.chat || !mainPort.current) return
-    setCitation(undefined)
-    if (typeof pending.value === 'string') mainPort.current.write(pending.value)
-    else mainPort.current.add(pending.value)
-  })
   function attach(ref: Ref, text?: string, source?: { chat: string; name: string; mime: string }) {
     const file = source ?? fileInfo(state, ref)
     if (!file) {
@@ -533,23 +391,6 @@ function Room({ instance, state, appearance }: Props) {
     toast,
     attach,
   }
-  function closeTab(id: string) {
-    const remaining = openedTabs.filter((c) => c.id !== id)
-    const index = openedTabs.findIndex((c) => c.id === id)
-    const next = remaining[index] ?? remaining[index - 1]
-    if (second && id === second.id) {
-      if (next && next.id !== home.id) side(next.id, layout)
-      else leaveParallel()
-    } else if (id === first.id && next) goChat(next.id)
-    setTabs(remaining.map((c) => c.id))
-    if (remaining.length === 1) requestAnimationFrame(() => mainPort.current?.focus())
-  }
-  function newChat(chat: string) {
-    if (pickPane === 'tab') openTab(chat)
-    else if (pickPane) side(chat, pickPane)
-    else goChat(chat)
-    close()
-  }
   function moved() {
     const [id, message] = hash()
     if (!detached && state.chats.some((c) => c.id === id)) goChat(id, message)
@@ -603,13 +444,10 @@ function Room({ instance, state, appearance }: Props) {
       else if (k === 'b') showRail(!rail)
       else if (k === ',') open('settings')
       else if (k === 'n') open('new')
-      else if (k === 't') setPickPane('tab')
-      else if (k === '\\') switchLayout('split')
       else if (k === '/' || k === 'l') port.current?.focus()
       else if (k === '.') {
         if (!port.current?.stop()) return
-      } else if (Number(k) > 0 && openedTabs[Number(k) - 1]) goChat(openedTabs[Number(k) - 1].id)
-      else return
+      } else return
       e.preventDefault()
     }
     window.addEventListener('hashchange', moved)
@@ -632,10 +470,10 @@ function Room({ instance, state, appearance }: Props) {
     : rail
       ? 'Hide sidebar'
       : 'Show sidebar'
-  const main = state.chats.find((c) => c.kind === 'main' && c.members.includes(host.id))!
-  const empty = !state.messages.some((m) => m.chat === home.id)
-  const group = home.kind === 'group' || home.members.length > 1
-  const members = home.members.map((id) => state.rinks.find((r) => r.id === id)!).filter(Boolean)
+  const main = state.chats.find((c) => c.kind === 'main' && c.members.includes(rink.id))!
+  const empty = !state.messages.some((m) => m.chat === active.id)
+  const group = active.kind === 'group' || active.members.length > 1
+  const members = active.members.map((id) => state.rinks.find((r) => r.id === id)!).filter(Boolean)
   return (
     <WorkspaceContext.Provider value={workspace}>
       {!detached && <DesktopNoticeRoute online={instance.status === 'online'} />}
@@ -689,15 +527,7 @@ function Room({ instance, state, appearance }: Props) {
               }}
             >
               <Surface region="rail" />
-              <Sidebar
-                tab={openTab}
-                current={active.id}
-                view={inspected ? view : undefined}
-                rename={setRename}
-                side={side}
-                pick={setPickPane}
-                returnToTabs={second ? () => openTab(active.id) : undefined}
-              />
+              <Sidebar current={active.id} view={inspected ? view : undefined} rename={setRename} />
               {frame.nav && (
                 <PaneDivider
                   label="Sidebar width"
@@ -737,7 +567,7 @@ function Room({ instance, state, appearance }: Props) {
                             <Mark key={r.id} rink={r} size={26} decorative />
                           ))}
                         </span>
-                        <span className="rk-top-name" title={home.title}>
+                        <span className="rk-top-name" title={active.title}>
                           {new Intl.ListFormat(undefined, { style: 'short' }).format(
                             members.map((r) => rinkName(r, state.rinks)),
                           )}
@@ -757,20 +587,20 @@ function Room({ instance, state, appearance }: Props) {
                     className="rk-sender"
                     title={'Open ' + hostName}
                     aria-label={hostName + ' inspector'}
-                    onClick={() => open('rink', profileDetail(state.device, host.id))}
+                    onClick={() => open('rink', profileDetail(state.device, rink.id))}
                   >
-                    <Mark rink={host} size={26} decorative />
+                    <Mark rink={rink} size={26} decorative />
                     <span className="rk-top-name">{hostName}</span>
-                    {home.kind !== 'main' && (
-                      <span className="rk-top-topic" title={home.title}>
-                        {home.title}
+                    {active.kind !== 'main' && (
+                      <span className="rk-top-topic" title={active.title}>
+                        {active.title}
                       </span>
                     )}
                   </button>
                 )}
               </div>
               <div className="rk-spacer" />
-              {empty && !group && home.id !== main.id && openedTabs.length === 1 && (
+              {empty && !group && active.id !== main.id && (
                 <button
                   type="button"
                   className="rk-main-link"
@@ -795,162 +625,19 @@ function Room({ instance, state, appearance }: Props) {
                 <PanelRight size={19} />
               </IconButton>
             </div>
-            {!second && openedTabs.length > 1 && (
-              <TopicTabs
-                tabs={openedTabs}
-                home={home.id}
-                current={first.id}
-                select={goChat}
-                closeTab={closeTab}
-                add={() => setPickPane('tab')}
-                exit={leaveParallel}
-              />
-            )}
             {!inspected && !answerStatus && status}
             {instance.status === 'offline' && (
               <button className="rk-reconnect" onClick={() => void refresh()}>
                 Connection lost. Retry
               </button>
             )}
-            <div
-              className="rk-panes"
-              data-layout={second ? layout : undefined}
-              data-other={front || undefined}
-              data-paired={!!frame.split || undefined}
-              style={
-                { '--first': frame.split ? frame.split.width + 'px' : undefined } as CSSProperties
-              }
-            >
-              <div className="rk-pane rk-primary">
-                {second && (
-                  <div className="rk-bar rk-pane-bar">
-                    <button
-                      className="rk-title"
-                      onClick={() => {
-                        focusPane(false)
-                        mainPort.current?.focus()
-                      }}
-                    >
-                      <TopicIcon chat={first} home={home.id === first.id} />
-                      <span>{first.title}</span>
-                    </button>
-                    <div className="rk-spacer" />
-                    <button
-                      className="rk-pane-switch"
-                      aria-label={`Show ${second.title}`}
-                      onClick={() => showPane(true)}
-                    >
-                      <span>{second.title}</span>
-                      <ArrowUpRight size={14} />
-                    </button>
-                  </div>
-                )}
-                <ChatPane
-                  key={first.id}
-                  chat={first}
-                  port={mainPort}
-                  parallel={second ? layout : openedTabs.length > 1 ? 'tab' : undefined}
-                  citeTo={first.id === home.id ? undefined : citation}
-                  jump={jump}
-                  side={openThread}
-                  focus={() => focusPane(false)}
-                />
-              </div>
-              {second && (
-                <>
-                  {frame.split && (
-                    <PaneDivider
-                      label="Conversation widths"
-                      className="rk-divider rk-splitter"
-                      side="left"
-                      size={frame.split}
-                      onResize={(width) => resize(width / (frame.main - 2))}
-                      onReset={() => resize(layout === 'side' ? 0.68 : 0.5)}
-                    />
-                  )}
-                  <div className="rk-pane rk-other">
-                    {layout === 'side' ? (
-                      <TopicTabs
-                        home={home.id}
-                        current={second.id}
-                        tabs={topics.length ? topics : [second]}
-                        select={(id) => side(id)}
-                        closeTab={closeTab}
-                        add={() => setPickPane('side')}
-                        exit={leaveParallel}
-                        options={[
-                          {
-                            label: 'Use split view',
-                            icon: <Columns2 />,
-                            onSelect: () => switchLayout('split'),
-                          },
-                        ]}
-                      >
-                        <button
-                          className="rk-pane-switch"
-                          aria-label={'Show ' + first.title}
-                          title={first.title}
-                          onClick={() => showPane(false)}
-                        >
-                          <ArrowUpLeft size={15} />
-                        </button>
-                      </TopicTabs>
-                    ) : (
-                      <div className="rk-bar rk-pane-bar">
-                        <button
-                          className="rk-title"
-                          onClick={() => {
-                            focusPane(true)
-                            sidePort.current?.focus()
-                          }}
-                        >
-                          <TopicIcon chat={second} />
-                          <span>{second.title}</span>
-                        </button>
-                        <div className="rk-spacer" />
-                        <button
-                          className="rk-pane-switch"
-                          aria-label={'Show ' + first.title}
-                          onClick={() => showPane(false)}
-                          title={first.title}
-                        >
-                          <ArrowUpLeft size={14} />
-                          <span>{first.title}</span>
-                        </button>
-                        <IconButton
-                          variant="quiet"
-                          size="small"
-                          label="Use side view"
-                          title="Use side view"
-                          onClick={() => switchLayout('side')}
-                        >
-                          <PanelRight size={15} />
-                        </IconButton>
-                        <button
-                          className="rk-parallel-back"
-                          title={home.title}
-                          aria-label="Return to main chat"
-                          onClick={leaveParallel}
-                        >
-                          <ArrowUpLeft size={15} />
-                          Main chat
-                        </button>
-                      </div>
-                    )}
-                    <ChatPane
-                      key={second.id}
-                      chat={second}
-                      parallel={layout}
-                      citeTo={citation}
-                      jump={jump}
-                      port={sidePort}
-                      side={openThread}
-                      focus={() => focusPane(true)}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
+            <ChatPane
+              key={active.id}
+              chat={active}
+              port={port}
+              jump={jump}
+              openThread={openThread}
+            />
           </main>
         )}
         {inspected && (
@@ -1023,18 +710,9 @@ function Room({ instance, state, appearance }: Props) {
             />
           </div>
         )}
-        {pickPane && !modal && (
-          <PickConversation
-            placement={pickPane}
-            first={first.id}
-            close={() => setPickPane(undefined)}
-            select={newChat}
-            create={() => open('new', rink.id)}
-          />
-        )}
-        {view === 'search' && <CommandBar port={port} pick={setPickPane} />}
+        {view === 'search' && <CommandBar port={port} />}
         {(view === 'create' || view === 'group' || view === 'new') && (
-          <NewDialog key={panel!.stamp} view={view} id={panel?.id} after={newChat} />
+          <NewDialog key={panel!.stamp} view={view} id={panel?.id} after={goChat} />
         )}
         {rename && <Rename chat={rename} close={() => setRename(undefined)} />}
       </div>

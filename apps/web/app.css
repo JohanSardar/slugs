@@ -184,7 +184,7 @@
 }
 .rk-app[data-desktop='darwin']
   :is(.rk-brand, .rk-top, .rk-inspector > .rk-bar)
-  :is(button, a, input, select, textarea, [role='button'], .rk-tabs) {
+  :is(button, a, input, select, textarea, [role='button']) {
   -webkit-app-region: no-drag;
 }
 .rk-app[data-desktop='darwin'] {
@@ -864,8 +864,7 @@
   letter-spacing: -0.018em;
   color: var(--ink);
 }
-.rk-top-identity .rk-top-name,
-.rk-pane-switch {
+.rk-top-identity .rk-top-name {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -883,221 +882,14 @@
   height: 32px;
   border-radius: 7px;
 }
-.rk-main-link:hover,
-.rk-pane-switch:hover {
+.rk-main-link:hover {
   background: var(--hover);
   color: var(--ink);
 }
-.rk-topic-bar,
-.rk-tabs,
-.rk-tab {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 4px;
-}
-.rk-topic-bar {
-  flex: none;
-  padding: 0 12px;
-  height: 40px;
-}
-.rk-tab-strip {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.rk-tab-strip > .gh-button {
-  flex: none;
-  color: var(--muted);
-}
-.rk-tabs {
-  gap: 1px;
-  overflow: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-}
-.rk-tab {
-  scroll-snap-align: start;
-  flex: var(--tab-flex, 0 1 auto);
-  min-width: 6em;
-  max-width: min(230px, 65cqw);
-  gap: 0;
-  height: 28px;
-  padding: 0 2px 0 9px;
-  border-radius: 7px;
-  color: var(--muted);
-  position: relative;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-.rk-tab [role='tab'] {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  height: 100%;
-  font-size: calc(var(--size) - 1px);
-}
-.rk-tab [role='tab']:focus-visible {
-  border-radius: 6px;
-}
 .rk-row-head > span,
-.rk-tab [role='tab'] > span,
-.rk-pane-bar .rk-title span,
 .rk-top-identity .rk-top-name {
   /* A right-to-left title keeps its start and puts the ellipsis at its own end. */
   unicode-bidi: plaintext;
-}
-.rk-tab [role='tab'] > span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rk-tab button:last-child {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  color: var(--muted);
-}
-.rk-tab button:last-child:hover {
-  background: var(--hover);
-}
-@media (hover: hover) {
-  .rk-tab:not(:hover, :focus-within, [data-current]) button:last-child,
-  .rk-other .rk-tab:not(:hover, :focus-within) button:last-child {
-    opacity: 0;
-  }
-}
-.rk-tab:hover {
-  color: var(--ink);
-  background: var(--hover);
-}
-/* The current tab is bold on a soft pill. Never an underline or bottom bar. */
-.rk-tab[data-current] {
-  color: var(--ink);
-  font-weight: 560;
-  background: var(--selected);
-}
-.rk-panes {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  position: relative;
-}
-.rk-pane {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-}
-.rk-panes[data-paired] .rk-primary {
-  flex: 0 0 var(--first);
-}
-.rk-pane-bar {
-  flex: none;
-  height: 40px;
-  padding-inline: 16px;
-  gap: 5px;
-}
-.rk-pane-bar .rk-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: calc(var(--size) - 1px);
-}
-.rk-other {
-  border-left: 1px solid var(--line);
-}
-.rk-panes:not([data-other]) .rk-other .rk-title,
-.rk-panes[data-other] .rk-primary .rk-title {
-  color: var(--muted);
-  font-weight: 480;
-}
-.rk-panes[data-layout='side'] .rk-other {
-  background: color-mix(in srgb, var(--surface) 32%, transparent);
-}
-.rk-pane-bar .rk-title span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rk-parallel-back {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--gh-sm);
-  color: var(--muted);
-  min-height: 34px;
-  white-space: nowrap;
-}
-.rk-parallel-back:hover {
-  color: var(--ink);
-}
-.rk-topic-bar > .gh-button[data-icon] {
-  color: var(--muted);
-  flex: none;
-}
-.rk-other .rk-topic-bar {
-  padding: 0 8px 0 10px;
-  gap: 1px;
-}
-.rk-other .rk-tab-strip {
-  flex: 1;
-}
-.rk-other .rk-tabs {
-  container-type: inline-size;
-  flex: 1;
-}
-.rk-other .rk-tab {
-  max-width: 100cqw;
-}
-.rk-other .rk-tab [role='tab'] {
-  min-width: 0;
-  font-size: calc(var(--size) - 1.5px);
-  gap: 6px;
-}
-/* A lone side tab is its title; it needs no pill or close button. */
-.rk-other .rk-tab:only-child {
-  min-width: 0;
-  background: none;
-  padding-inline-start: 4px;
-}
-.rk-other .rk-tab:only-child > :last-child {
-  display: none;
-}
-.rk-tabs [role='tab'] svg,
-.rk-pane-bar .rk-title svg {
-  flex: none;
-}
-.rk-tabs [role='tab'] {
-  white-space: nowrap;
-}
-.rk-other .rk-topic-bar .rk-spacer {
-  display: none;
-}
-.rk-panes[data-paired][data-layout='side'] .rk-primary .rk-pane-bar {
-  display: none;
-}
-.rk-pane-switch span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rk-pane-switch {
-  display: none;
-}
-.rk-splitter {
-  left: var(--first);
-  transform: translateX(-50%);
 }
 .rk-detail {
   width: var(--inspect-width);
@@ -1227,31 +1019,6 @@
   align-self: center;
   color: var(--ink);
   font-size: calc(var(--size) - 1px);
-}
-.rk-panes[data-layout]:not([data-paired]) {
-  &:not([data-other]) .rk-other,
-  &[data-other] .rk-primary {
-    display: none;
-  }
-  .rk-pane-switch {
-    display: inline-flex;
-    flex-shrink: 1;
-    min-width: 0;
-    gap: 4px;
-    align-items: center;
-    font-size: var(--gh-sm);
-    color: var(--muted);
-  }
-  .rk-topic-bar > .rk-pane-switch {
-    flex: none;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-  }
-  .rk-other {
-    border: 0;
-  }
 }
 @container (width < 680px) {
   .rk-top {

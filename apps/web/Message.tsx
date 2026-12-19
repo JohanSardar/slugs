@@ -204,7 +204,7 @@ export function Parts({
 }
 export const chatLink = (id: string, msg?: string) =>
   location.origin + '/#' + encodeURIComponent(id) + (msg ? '/' + encodeURIComponent(msg) : '')
-type Props = { chat: Chat; message: Message; port: Port; side: (id: string) => void }
+type Props = { chat: Chat; message: Message; port: Port; openThread: (id: string) => void }
 type Modal =
   'actions' | 'edit' | 'retry' | 'forward' | 'remember' | 'branch' | 'forget' | 'delete' | 'follow'
 /** Reactions and deletion arrive with each message from the Instance. */
@@ -263,7 +263,7 @@ export function MessageTime({ at }: { at: string }) {
     </time>
   )
 }
-export function Entry({ chat, message: m, port, side }: Props) {
+export function Entry({ chat, message: m, port, openThread }: Props) {
   const { state, open, refresh, goChat, toast } = useApp()
   const reading = useReadingAloud()
   const rink =
@@ -339,7 +339,7 @@ export function Entry({ chat, message: m, port, side }: Props) {
       title: kind === 'thread' ? chat.title + ' · Thread' : value,
     })
     await refresh()
-    if (kind === 'thread') side(row.id)
+    if (kind === 'thread') openThread(row.id)
     else goChat(row.id)
   }
   async function revise() {
@@ -360,7 +360,7 @@ export function Entry({ chat, message: m, port, side }: Props) {
     return {
       label: t.title,
       detail: count + (count === 1 ? ' reply' : ' replies'),
-      onSelect: () => side(t.id),
+      onSelect: () => openThread(t.id),
     }
   })
   const firstThread = threads[0]

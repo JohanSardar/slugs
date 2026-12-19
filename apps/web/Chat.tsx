@@ -8,7 +8,6 @@ import {
   useState,
   type RefObject,
 } from 'react'
-import { IconButton } from '@ghoul/ui'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -16,8 +15,6 @@ import {
   CircleAlert,
   Files,
   GitBranch,
-  Pause,
-  Play,
   UsersRound,
 } from 'lucide-react'
 import type { Chat, InstanceState, Rink, Run } from '../../packages/contracts/index.ts'
@@ -28,8 +25,7 @@ import { Answer, Author, Entry, isDeleted, MessageTime, Parts } from './Message.
 import { DecisionControl } from './activity/index.tsx'
 import { activeStep } from './activity/actions.ts'
 import { Mark, Identity } from './Mark.tsx'
-import { CiteTopic, type CiteDestination, type Placement } from './Parallel.tsx'
-import { post, describe, useApp, WorkspaceContext } from './client.ts'
+import { useApp, WorkspaceContext } from './client.ts'
 import { progress, running, usePartial } from './instance.ts'
 import type { ComposerPort } from './editor.ts'
 import { Crew, inBackground, LiveText, liveLine } from './Runs.tsx'
@@ -38,11 +34,8 @@ import './chat.css'
 type Props = {
   chat: Chat
   port: RefObject<ComposerPort | null>
-  side: (id: string) => void
-  focus: () => void
+  openThread: (id: string) => void
   jump?: { chat: string; message: string }
-  parallel?: Placement
-  citeTo?: CiteDestination
 }
 const named = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 function DayStamp({ date }: { date: Date }) {
@@ -142,20 +135,8 @@ const liveStep = (run: Run, state: InstanceState) =>
   (run.state === 'running' && !run.routing && !run.progress && activeStep(run)) ||
   liveLine(run, state)
 
-function Live({
-  run,
-  rink,
-  port,
-  topic,
-}: {
-  run: Run
-  rink: Rink
-  port: Props['port']
-  topic?: boolean
-}) {
-  const { state, open, active, refresh, toast } = useApp()
-  const paused = run.state === 'paused'
-  const change = paused ? 'Resume' : 'Pause'
+function Live({ run, rink, port }: { run: Run; rink: Rink; port: Props['port'] }) {
+  const { state, open, active } = useApp()
   const status = run.state
   const group = active.kind === 'group' || active.members.length > 1
   const step = liveStep(run, state) ?? run.title
@@ -183,21 +164,6 @@ function Live({
         </span>
         <ChevronRight size={13} aria-hidden />
       </button>
-      {topic && (paused || run.state === 'running' || run.state === 'queued') && (
-        <IconButton
-          size="small"
-          variant="quiet"
-          label={change + ' ' + active.title}
-          title={change}
-          onClick={() => {
-            void post('runs/' + run.id, { action: paused ? 'resume' : 'pause' })
-              .then(refresh)
-              .catch((e) => toast(describe(e)))
-          }}
-        >
-          {paused ? <Play size={15} /> : <Pause size={15} />}
-        </IconButton>
-      )}
     </div>
   )
   if (writing) {
@@ -276,7 +242,7 @@ function atBottom(log: HTMLElement) {
   return log.scrollHeight - log.clientHeight - log.scrollTop <= 2
 }
 
-export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Props) {
+export function ChatPane({ chat, port, openThread, jump }: Props) {
   const app = useApp()
   const { state, open, goChat } = app
   const members = chat.members.map((id) => state.rinks.find((r) => r.id === id)!).filter(Boolean)
@@ -335,11 +301,8 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
   )
   const asked = new Set(questions.map((d) => d.run))
   const group = members.length > 1 || chat.kind === 'group'
-  const lastAnswer = citeTo && messages.findLast((m) => m.role === 'assistant')
-  const topic = !!citeTo || parallel === 'split'
   const background =
     !group &&
-    !topic &&
     !ongoing.length &&
     messages.length &&
     !chat.temporary &&
@@ -401,12 +364,7 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
     const member = members.find((member) => member.id === r.rink)
     const message = byRun.get(r.id)
     if (message)
-      return (
-        <Fragment key={r.id}>
-          <Entry chat={chat} message={message} port={port} side={side} />
-          {citeTo && message === lastAnswer && <CiteTopic to={citeTo} message={message} />}
-        </Fragment>
-      )
+      return <Entry key={r.id} chat={chat} message={message} port={port} openThread={openThread} />
     if (r.state === 'failed')
       return (
         <button
@@ -428,9 +386,7 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
     const requests = decisions.filter((d) => d.run === r.id && d.kind === 'approval')
     if (requests.length)
       return requests.map((d) => <DecisionControl key={d.id} decision={d} inChat />)
-    return (
-      member && running(r) && <Live key={r.id} rink={member} run={r} port={port} topic={topic} />
-    )
+    return member && running(r) && <Live key={r.id} rink={member} run={r} port={port} />
   }
   // The first message of each day says when it was. Every message has its own time on hover.
   let day = ''
@@ -626,9 +582,6 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
         className={group ? 'rk-chat rk-group' : 'rk-chat'}
         aria-label={chat.title + ' conversation'}
         data-empty={empty || undefined}
-        data-topic={topic || undefined}
-        onPointerDownCapture={focus}
-        onFocusCapture={focus}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes('Files')) {
             e.preventDefault()
@@ -733,13 +686,12 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
                 </Fragment>
               ) : answered.has(m.id) || isDeleted(m) ? (
                 !answered.has(m.id) && (
-                  <Entry key={m.id} chat={chat} message={m} port={port} side={side} />
+                  <Entry key={m.id} chat={chat} message={m} port={port} openThread={openThread} />
                 )
               ) : (
                 <Fragment key={m.id}>
                   {dayOf(m.created)}
-                  <Entry chat={chat} message={m} port={port} side={side} />
-                  {citeTo && m === lastAnswer && <CiteTopic to={citeTo} message={m} />}
+                  <Entry chat={chat} message={m} port={port} openThread={openThread} />
                   {roots.get(m.id)?.map(workRow)}
                 </Fragment>
               ),
@@ -760,7 +712,7 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
               return (
                 <Fragment key={r.id}>
                   {(speaking.length ? speaking : talk.slice(-1)).map((t) => (
-                    <Live key={t.id} rink={r} run={t} port={port} topic={topic} />
+                    <Live key={t.id} rink={r} run={t} port={port} />
                   ))}
                   {crew.length > 0 && <Crew rink={r} runs={crew} led={talk.length > 0} />}
                 </Fragment>
@@ -803,14 +755,7 @@ export function ChatPane({ chat, port, side, jump, focus, parallel, citeTo }: Pr
           <button className="rk-bottom" hidden={!away} onClick={latest} aria-label="Jump to latest">
             <ArrowDown size={16} />
           </button>
-          <Composer
-            key={chat.id}
-            ref={port}
-            chat={chat}
-            rink={rink}
-            onSent={bottom}
-            topic={topic}
-          />
+          <Composer key={chat.id} ref={port} chat={chat} rink={rink} onSent={bottom} />
         </div>
       </section>
     </WorkspaceContext.Provider>
