@@ -169,7 +169,7 @@ export function SettingsPage({
 
 function General() {
   const { state, open } = useApp()
-  const desktop = !!window.rinkieDesktop?.alerts
+  const desktop = !!window.slugsDesktop?.alerts
   return (
     <>
       {desktop && (
@@ -182,7 +182,7 @@ function General() {
       <SettingGroup title="On this device">
         <Startup />
       </SettingGroup>
-      <SettingGroup title="Rinks" description="Manage names, models, permissions and instructions.">
+      <SettingGroup title="Slugs" description="Manage names, models, permissions and instructions.">
         {state.rinks.map((r) => (
           <button
             key={r.id}
@@ -200,11 +200,11 @@ function General() {
       </SettingGroup>
       <SettingGroup title="Instance">
         <SettingRow title="Server address" description={location.host}>
-          {window.rinkieDesktop && (
+          {window.slugsDesktop && (
             <button
               type="button"
               className="rk-setting-command"
-              onClick={() => window.rinkieDesktop?.switchInstance()}
+              onClick={() => window.slugsDesktop?.switchInstance()}
             >
               <ArrowUpRight size={14} aria-hidden /> Switch server
             </button>

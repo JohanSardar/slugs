@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { IconButton } from '@ghoul/ui'
 import { ArrowLeft } from 'lucide-react'
 
-/** One page inside the Rink panel. Its back button always names where it leads. */
+/** One page inside the Slug panel. Its back button always names where it leads. */
 export function PanelPage({
   title,
   back,

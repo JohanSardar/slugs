@@ -186,7 +186,7 @@ async function access(client: Client, key: string, by: Caller, op?: Operation['o
   // A new grant cannot authorize work reviewed under a previous one. On older
   // approvals, only immutable ownership proves continuity.
   if (job && (job.grant ? c.access_grants[job.rink] !== job.grant : job.rink !== c.owner))
-    throw new Problem('This Rink’s access to the Computer changed. Review the action again.', 403)
+    throw new Problem('This Slug’s access to the Computer changed. Review the action again.', 403)
   if (c.location === 'unconfigured' || !c.external)
     throw new Problem('Set up this Computer first.', 409)
   if (inputOp(op) || op === 'clipboard') {

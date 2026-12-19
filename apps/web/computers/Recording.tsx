@@ -36,7 +36,7 @@ export function RecordingSession({ children }: PropsWithChildren) {
   const setTakes = state[1]
   useLayoutEffect(
     () =>
-      window.rinkieDesktop?.onVideoSaved?.((url) => {
+      window.slugsDesktop?.onVideoSaved?.((url) => {
         setTakes((takes) =>
           takes.map((take) =>
             take.saving === url ? { ...take, downloaded: true, saving: undefined } : take,
@@ -294,7 +294,7 @@ export function LocalRecordings({
           downloaded={(url) =>
             update(
               review.started,
-              window.rinkieDesktop?.onVideoSaved ? { saving: url } : { downloaded: true },
+              window.slugsDesktop?.onVideoSaved ? { saving: url } : { downloaded: true },
             )
           }
           discard={() => {

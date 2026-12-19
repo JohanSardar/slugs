@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto'
 import { execFile, fork, type ChildProcess } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { controlLinks, folderPicker, onLinksChanged, quitLinks, setControl } from './folders.js'
@@ -28,7 +28,16 @@ import type { LaunchState, NoticeTarget, ScreenSelection } from '../web/desktop.
 import { desktopNotices } from './notices.js'
 
 process.umask(0o077)
-app.setName('Rinkie')
+app.setName('Slugs')
+// This app was named Slugs before. Move its settings once so recent Instances and alerts stay.
+const formerStorage = join(app.getPath('appData'), 'Slugs')
+if (!existsSync(app.getPath('userData')) && existsSync(formerStorage)) {
+  renameSync(formerStorage, app.getPath('userData'))
+  const partitions = join(app.getPath('userData'), 'Partitions')
+  for (const name of existsSync(partitions) ? readdirSync(partitions) : [])
+    if (name.startsWith('rinkie-'))
+      renameSync(join(partitions, name), join(partitions, 'slugs-' + name.slice(7)))
+}
 const root = app.isPackaged
   ? join(process.resourcesPath, 'instance')
   : fileURLToPath(new URL('../../../', import.meta.url))
@@ -254,7 +263,7 @@ ipcMain.handle('desktop:nearby', (event) => {
   return nearby
 })
 
-// Rinkie Connect. The pin is learned from the Instance over a direct, paired
+// Slugs Connect. The pin is learned from the Instance over a direct, paired
 // connection. When a direct connection fails later, the Instance's own browser
 // session goes through an end-to-end encrypted tunnel to that Instance only.
 type Reach = { relay: string; pin: Pin; allow: string }
@@ -331,7 +340,7 @@ function buildMenu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
-        label: 'Rinkie',
+        label: 'Slugs',
         submenu: [
           { role: 'about' },
           { type: 'separator' },
@@ -419,7 +428,7 @@ async function selectInstance(error = '', target?: string) {
     return
   }
   const win = new BrowserWindow({
-    title: 'Rinkie',
+    title: 'Slugs',
     width: 920,
     height: 700,
     backgroundColor: '#faf3ee',
@@ -526,7 +535,7 @@ ipcMain.handle(
     let dir: string | undefined
     let hidden = false
     try {
-      dir = await mkdtemp(join(app.getPath('temp'), 'rinkie-region-'))
+      dir = await mkdtemp(join(app.getPath('temp'), 'slugs-region-'))
       if (!(await paired()) || !sender.isFocused()) return 'unavailable'
       const file = join(dir, 'selection.png')
       win.hide()
@@ -677,7 +686,7 @@ async function openSession(target: string, origin: string, usePi: boolean) {
   const keyfile = join(storage, id + '.session')
   let s = channels.get(id)
   if (!s) {
-    s = session.fromPartition('persist:rinkie-' + id)
+    s = session.fromPartition('persist:slugs-' + id)
     harden(s, origin)
     const scoped = s
     scoped.cookies.on('changed', async (_e, cookie, _cause, removed) => {
@@ -704,25 +713,18 @@ async function openSession(target: string, origin: string, usePi: boolean) {
     })
     channels.set(id, s)
   }
-  let token: string | undefined
-  if (target === 'local')
-    token = await start(
-      usePi,
-      !existsSync(keyfile) && !(await s.cookies.get({ url: origin, name: 'rinkie' })).length,
-    )
-  if (
-    !token &&
-    existsSync(keyfile) &&
-    !(await s.cookies.get({ url: origin, name: 'rinkie' })).length
-  ) {
+  const paired = (await s.cookies.get({ url: origin, name: 'rinkie' })).length > 0
+  let saved: string | undefined
+  if (!paired && existsSync(keyfile))
     try {
       const stored = await safeStorage.decryptStringAsync(readFileSync(keyfile))
-      const saved = JSON.parse(stored.result)
-      if (saved.id === id && typeof saved.token === 'string') token = saved.token
+      const value = JSON.parse(stored.result)
+      if (value.id === id && typeof value.token === 'string') saved = value.token
     } catch {
       /* Pair again if the device key is no longer accessible. */
     }
-  }
+  let token = target === 'local' ? await start(usePi, !paired && !saved) : undefined
+  if (!token && !paired) token = saved
   if (token)
     await s.cookies.set({
       url: origin,
@@ -764,7 +766,7 @@ async function connect(input: string, pi: boolean) {
       })
       if (!health.ok || (await health.json()).ok !== true) throw Error('Unknown Instance')
       const win = new BrowserWindow({
-        title: 'Rinkie',
+        title: 'Slugs',
         width: 1380,
         height: 900,
         backgroundColor: '#faf3ee',
@@ -774,8 +776,8 @@ async function connect(input: string, pi: boolean) {
           ...isolation,
           session: s,
           additionalArguments: [
-            '--rinkie-window',
-            ...(target === 'local' ? ['--rinkie-local-instance'] : []),
+            '--slugs-window',
+            ...(target === 'local' ? ['--slugs-local-instance'] : []),
           ],
         },
       })
@@ -803,8 +805,8 @@ async function connect(input: string, pi: boolean) {
     return {
       error:
         target === 'local'
-          ? 'Couldn’t start the local Instance. Check whether Rinkie is already running on this Mac, or connect to its address.'
-          : 'Couldn’t reach Rinkie at this address. Check the server and network, then try again.',
+          ? 'Couldn’t start the local Instance. Check whether Slugs is already running on this Mac, or connect to its address.'
+          : 'Couldn’t reach Slugs at this address. Check the server and network, then try again.',
     }
   } finally {
     opening = false
@@ -858,7 +860,7 @@ else {
       if (!launchNotice || !notices?.open(launchNotice)) await activate()
     })
     .catch(() => {
-      console.error('Could not open the Rinkie window.')
+      console.error('Could not open the Slugs window.')
       app.quit()
     })
 }

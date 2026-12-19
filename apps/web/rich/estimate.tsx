@@ -16,7 +16,7 @@ function money(currency: string, whole: boolean) {
     })
     return (n: number) => format.format(n)
   } catch {
-    // An unknown code still shows the amounts, labeled with the code the Rink gave.
+    // An unknown code still shows the amounts, labeled with the code the Slug gave.
     const plain = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
     return (n: number) => plain.format(n) + ' ' + currency
   }

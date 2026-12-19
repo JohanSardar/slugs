@@ -117,7 +117,7 @@ export function clientMetadataUrl(origin: string) {
 export function clientMetadata(origin: string) {
   return {
     client_id: clientMetadataUrl(origin),
-    client_name: 'Rinkie',
+    client_name: 'Slugs',
     redirect_uris: [new URL('/oauth/callback', origin).href],
     grant_types: ['authorization_code', 'refresh_token'],
     response_types: ['code'],
@@ -139,7 +139,7 @@ function callbacks(redirect: string, answers: (host: string) => boolean) {
   })
 }
 
-// Prefer a client Rinkie ships for this server, then dynamic registration, then a
+// Prefer a client Slugs ships for this server, then dynamic registration, then a
 // Client ID Metadata Document: the Instance's own on HTTPS, the shared one on loopback.
 export async function mcpSignIn(
   serverUrl: string,
@@ -182,7 +182,7 @@ export async function mcpSignIn(
     ).catch(() => undefined)
     await response?.body?.cancel().catch(() => {})
     if (response?.ok) return { open: true }
-    throw new ConnectorError(service + ' does not publish a sign-in method Rinkie can use.')
+    throw new ConnectorError(service + ' does not publish a sign-in method Slugs can use.')
   }
   const issuer = info.authorizationServerUrl
   let metadata = info.authorizationServerMetadata!
@@ -206,7 +206,7 @@ export async function mcpSignIn(
     client = { client_id: shipped.id }
     redirect = relayCallback
     state = relayState(origin, state)
-    // The relay adds the secret, so Rinkie redeems codes there as a public client.
+    // The relay adds the secret, so Slugs redeems codes there as a public client.
     metadata = {
       ...metadata,
       token_endpoint: relayToken,
@@ -215,7 +215,7 @@ export async function mcpSignIn(
   } else if (shipped) {
     if (!loopback || !offered.length)
       throw new ConnectorError(
-        service + ' signs in only to Rinkie opened on this computer at localhost.',
+        service + ' signs in only to Slugs opened on this computer at localhost.',
       )
     client = { client_id: shipped.id, client_secret: shipped.secret }
     redirect = offered[0]
@@ -227,7 +227,7 @@ export async function mcpSignIn(
         fetchFn,
         scope,
         clientMetadata: {
-          client_name: 'Rinkie',
+          client_name: 'Slugs',
           // OpenID Connect registration assumes a web app and refuses a loopback callback.
           ...(loopback && { application_type: 'native' }),
           redirect_uris: [callback],
@@ -263,11 +263,11 @@ export async function mcpSignIn(
             ' identifies apps by an HTTPS address. Set RINKIE_ORIGIN to this Instance’s public HTTPS address.'
         : refused
           ? service +
-            ' did not accept Rinkie’s sign-in registration.' +
+            ' did not accept Slugs’ sign-in registration.' +
             (https
               ? ' It may only accept apps it has approved.'
               : ' Some services only register apps on an HTTPS address. Set RINKIE_ORIGIN to one.')
-          : service + ' only accepts apps it registered in advance, so Rinkie cannot sign in.',
+          : service + ' only accepts apps it registered in advance, so Slugs cannot sign in.',
     )
   signal?.throwIfAborted()
   const resource = info.resourceMetadata?.resource ?? resourceUrlFromServerUrl(server).href
@@ -279,7 +279,7 @@ export async function mcpSignIn(
     state,
     resource: new URL(resource),
   }).catch(() => {
-    throw new ConnectorError(service + ' does not support a secure sign-in that Rinkie can use.')
+    throw new ConnectorError(service + ' does not support a secure sign-in that Slugs can use.')
   })
   // The SDK appends its prompt even when the service's address already has one.
   const prompt = authorizationUrl.searchParams.getAll('prompt').at(-1)

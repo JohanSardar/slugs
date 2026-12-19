@@ -1,8 +1,8 @@
-# Rinkie
+# Slugs
 
-Rinkie is a personal assistant you run yourself. You talk with a Rink in chat. It can search, use apps you connect, work on its own computer, remember you, and keep going in the background while you keep talking.
+Slugs is a personal assistant you run yourself. You talk with a Slug in chat. It can search, use apps you connect, work on its own computer, remember you, and keep going in the background while you keep talking.
 
-![Rinkie chat with Atlas](docs/rinkie.webp)
+![Slugs chat with Atlas](docs/slugs.webp)
 
 ## Run it on a Mac
 
@@ -14,7 +14,7 @@ npm ci
 npm start
 ```
 
-Open <http://127.0.0.1:7465> and paste the pairing code from `~/.rinkie/pairing.txt`. Then add a model in Settings → Models and create your first Rink.
+Open <http://127.0.0.1:7465> and paste the pairing code from `~/.rinkie/pairing.txt`. Then add a model in Settings → Models and create your first Slug.
 
 The desktop window is `npm run desktop`.
 
@@ -24,7 +24,7 @@ Follow the [self-host guide](docs/self-host.md). The short path is `docker compo
 
 ## Read next
 
-- [What Rinkie does](docs/plan.md)
-- [Words Rinkie uses](GLOSSARY.md)
+- [What Slugs does](docs/plan.md)
+- [Words Slugs uses](GLOSSARY.md)
 - [Frontend guide](docs/frontend.md)
 - [Self-host guide](docs/self-host.md)

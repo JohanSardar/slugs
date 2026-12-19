@@ -15,7 +15,7 @@ type Login = {
 }
 export function modelRoutes(app: App, access: ProviderAccess, db: DB) {
   const logins = new Map<string, Login>()
-  const reviewLocal = 'Reload Rinkie and confirm the local server in Models.'
+  const reviewLocal = 'Reload Slugs and confirm the local server in Models.'
   function owned(key: string, device: string) {
     const l = requireValue(logins.get(key))
     if (l.device !== device) throw new Problem('This sign-in belongs to another device.', 403)

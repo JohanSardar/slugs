@@ -286,7 +286,7 @@ function Room({ instance, state, appearance }: Props) {
       return
     }
     setScreen(undefined)
-    // Moving within one Rink's panel keeps the size the person chose.
+    // Moving within one Slug's panel keeps the size the person chose.
     if (!panel || surface(panel) !== surface(next)) expand(undefined)
     setPanel(next)
     setOverlay(false)
@@ -449,9 +449,9 @@ function Room({ instance, state, appearance }: Props) {
     }
   })
   useEffect(() => {
-    document.title = windowTitle + ' — Rinkie'
+    document.title = windowTitle + ' — Slugs'
     return () => {
-      document.title = 'Rinkie'
+      document.title = 'Slugs'
     }
   }, [windowTitle])
   const toggleLabel = frame.canDock
@@ -765,7 +765,7 @@ export function App() {
       data-trip={appearance.theme.trip}
       data-density={appearance.theme.density}
       data-wallpaper={appearance.theme.wallpaper.kind}
-      data-desktop={window.rinkieDesktop?.platform}
+      data-desktop={window.slugsDesktop?.platform}
       data-ghoul={appearance.dark ? 'dark' : 'light'}
       data-motion={
         String((appearance.style as Record<string, string>)['--motion']) === '0ms' ? 'off' : 'on'
@@ -782,12 +782,12 @@ export function App() {
               <Mark working={status === 'loading'} size={40} />
               {status === 'offline' ? (
                 <>
-                  <h1>Couldn’t reach Rinkie</h1>
+                  <h1>Couldn’t reach Slugs</h1>
                   <p>{instance.error}</p>
                   <Button onClick={() => void refresh()}>Retry</Button>
                 </>
               ) : (
-                <p role="status">Opening Rinkie…</p>
+                <p role="status">Opening Slugs…</p>
               )}
             </Welcome>
           )

@@ -142,7 +142,7 @@ try {
   })
   const speakers = new Set(addressed.replies.map((m) => m.rink).filter(Boolean))
   fact(
-    'group chat gets one reply per addressed Rink',
+    'group chat gets one reply per addressed Slug',
     speakers.has(rink.id) && speakers.has(other.body.rink.id) && speakers.size === 2,
     [...speakers].join(', ') || 'no replies',
   )

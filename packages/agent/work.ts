@@ -79,7 +79,7 @@ export async function enqueue(tx: Tx, next: Enqueue, parent?: Job) {
 async function checkParts(tx: Tx, c: Chat, parts: Part[] = []) {
   for (const p of parts) {
     if (p.type === 'mention' && !c.members.includes(p.rink))
-      throw new Problem('Choose a Rink in this conversation')
+      throw new Problem('Choose a Slug in this conversation')
     if (p.type === 'file') {
       const found = await tx.first(
         `select 1 from versions v join files f on v.file=f.id
@@ -136,7 +136,7 @@ export async function admit(tx: Tx, s: Submission) {
     ),
   ]
   if (targets.some((k) => !c.members.includes(k)))
-    throw new Problem('Choose a Rink in this conversation')
+    throw new Problem('Choose a Slug in this conversation')
   if (!s.body.trim() && !s.parts?.length) throw new Problem('Write a message or attach a file')
   const requestDigest = (recipients: string[]) =>
     digest(

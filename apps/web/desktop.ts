@@ -45,6 +45,6 @@ export type DesktopBridge = {
 export type FolderResult = { id: string } | { error: string } | 'cancelled'
 declare global {
   interface Window {
-    rinkieDesktop?: DesktopBridge
+    slugsDesktop?: DesktopBridge
   }
 }

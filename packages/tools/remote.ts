@@ -51,7 +51,7 @@ function requireSharing(
   if (machine.linked) {
     if (!machine.url)
       throw new NotSent(
-        name + ' is offline. Its Mac reconnects while Rinkie stays open there. Nothing was sent.',
+        name + ' is offline. Its Mac reconnects while Slugs stays open there. Nothing was sent.',
         503,
       )
     return
@@ -63,7 +63,7 @@ function requireSharing(
       409,
     )
 }
-// Check the same live folder and Rink grant when returning from setup and
+// Check the same live folder and Slug grant when returning from setup and
 // when preparing an operation. Neither check sends anything to the Machine.
 export async function machineForRink(tx: Tx, key: string, rink: string, write: boolean) {
   const info = await tx.first(
@@ -72,10 +72,10 @@ export async function machineForRink(tx: Tx, key: string, rink: string, write: b
      from machines where id=$1 and grants ? $2`,
     [key, rink],
   )
-  if (!info) throw new NotSent('No linked Machine with that id grants this Rink access.', 404)
+  if (!info) throw new NotSent('No linked Machine with that id grants this Slug access.', 404)
   requireSharing(info, info.name)
   if (write && info.grants[rink] !== 'write')
-    throw new NotSent(info.name + ' grants this Rink read access only.', 403)
+    throw new NotSent(info.name + ' grants this Slug read access only.', 403)
   return info
 }
 export async function remoteAction(
@@ -97,7 +97,7 @@ export async function remoteAction(
            where c.id=$1 and (c.owner=$2 or $2=any(c.members))`,
           [v.id, j.rink, j.id, j.generation, j.revision],
         )
-  if (!info) throw new NotSent('No Computer with that id grants this Rink access.', 404)
+  if (!info) throw new NotSent('No Computer with that id grants this Slug access.', 404)
   if (v.target === 'machine') {
     if (!['list', 'read', 'write_text', 'import', 'export'].includes(op))
       throw new NotSent('Machines support list, read, write_text, import and export.')
@@ -113,7 +113,7 @@ export async function remoteAction(
     version: info.version,
     grant: info.grant_id,
   }
-  // Rinkie's own Computer just runs. A Machine write can overwrite the owner's files on their Mac.
+  // Slugs' own Computer just runs. A Machine write can overwrite the owner's files on their Mac.
   const review = v.target === 'machine' && write
   // Only the stored action, never model-supplied arguments, carries this observation.
   if (v.target === 'computer' && inputOp(op) && info.observation)
@@ -132,9 +132,9 @@ async function machineAccess(db: Query, a: RemoteAction, rink: string, writes: b
   const stale = !m
     ? a.label + ', as linked when this action was prepared, has been removed.'
     : !access
-      ? a.label + ' is still linked but no longer grants this Rink access.'
+      ? a.label + ' is still linked but no longer grants this Slug access.'
       : writes && access !== 'write'
-        ? a.label + ' now grants this Rink read access only.'
+        ? a.label + ' now grants this Slug read access only.'
         : m.version !== a.version
           ? a.label + '’s link or access settings changed after this action was prepared.'
           : null

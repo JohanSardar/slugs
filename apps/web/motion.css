@@ -1,4 +1,4 @@
-/* Rinkie motion system.
+/* Slugs motion system.
 
    One set of curves and durations for every moving surface. Use the tokens; never
    write a raw cubic-bezier or millisecond value in a feature stylesheet.

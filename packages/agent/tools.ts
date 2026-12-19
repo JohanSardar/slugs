@@ -77,7 +77,7 @@ export function makeTools(
   registerWorkspace(add, j.rink, local ? j.chat : undefined)
   add(
     'save_file',
-    'Save UTF-8 text to the Library. Rinkie attaches it automatically. Supply base only to revise that exact version. For a Page, save self-contained .html. Preview supports inline CSS, SVG, native controls (:has, :checked), Ghoul variables (--gh-ink, --gh-bg, --gh-surface, --gh-muted, --gh-edge, --gh-accent) with fallbacks and label.gh-switch around a checkbox. No scripts, links, network or submissions in Preview.',
+    'Save UTF-8 text to the Library. Slugs attaches it automatically. Supply base only to revise that exact version. For a Page, save self-contained .html. Preview supports inline CSS, SVG, native controls (:has, :checked), Ghoul variables (--gh-ink, --gh-bg, --gh-surface, --gh-muted, --gh-edge, --gh-accent) with fallbacks and label.gh-switch around a checkbox. No scripts, links, network or submissions in Preview.',
     z.object({
       name: text,
       content: z.string(),
@@ -304,7 +304,7 @@ export function makeTools(
     )
     add(
       'use',
-      'Run the named tool on the selected account using its schema. Rinkie asks the owner before changes.',
+      'Run the named tool on the selected account using its schema. Slugs asks the owner before changes.',
       z.object({ account, tool: text, args: z.record(z.string(), z.unknown()) }),
       async (tx, v, call) => {
         const { a, cap } = await inspect(tx, j, v.account, v.tool)
@@ -318,7 +318,7 @@ export function makeTools(
         }
         if (!cap.readOnly) await reserveWrite(tx, j, call, a.grant_version)
         // Reads run. A change asks unless the owner turned asking off for this app,
-        // and a tool the server marks destructive (or one saved before Rinkie read that) always asks.
+        // and a tool the server marks destructive (or one saved before Slugs read that) always asks.
         if (!cap.readOnly && (a.ask_first || cap.destructive !== false))
           return requestApproval(tx, j, call, action)
         return { action }

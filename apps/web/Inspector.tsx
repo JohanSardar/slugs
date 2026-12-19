@@ -24,7 +24,7 @@ export type Panel = {
 }
 const profileTabs = new Set<View>(['rink', 'mind', 'setup', 'memory', 'routines', 'context'])
 /**
- * What a panel shows, for keying it. Settings sections and one Rink's profile tabs
+ * What a panel shows, for keying it. Settings sections and one Slug's profile tabs
  * stay mounted so their navigation glides and only the content changes. Any other
  * opening is a new view.
  */

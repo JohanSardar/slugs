@@ -2,7 +2,7 @@ import type { Card, Part } from '../../../packages/contracts/index.ts'
 import { describe, submitMessage, useApp } from '../client.ts'
 
 /**
- * Answers a card as the person's reply to the message that holds it. The Rink reads
+ * Answers a card as the person's reply to the message that holds it. The Slug reads
  * the reply and acts under its usual permissions. Nothing is sent or booked here.
  */
 export function useRespond(card: Card) {
@@ -13,7 +13,7 @@ export function useRespond(card: Card) {
   return {
     /** False while the reply that holds this card is still being written. */
     ready: !!message,
-    rink: rink?.name ?? 'Rink',
+    rink: rink?.name ?? 'Slug',
     /** The latest reply to this card's message that `test` accepts. */
     answered: (test: (body: string) => boolean) =>
       message &&

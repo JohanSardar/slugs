@@ -1,10 +1,10 @@
 # Machine bridge
 
-TypeScript folder bridge for owner-selected directory access from Rinkie over loopback or private Tailscale HTTPS.
+TypeScript folder bridge for owner-selected directory access from Slugs over loopback or private Tailscale HTTPS.
 
-On a Mac with the Rinkie app, use Share a folder from this Mac in Connections, for the local Instance or a remote one. For a remote Instance the app runs `link.ts`, which dials out to the Instance and answers bridge requests in process with `bridgeHandler`. The manual route below remains for existing Machines and computers without the app.
+On a Mac with the Slugs app, use Share a folder from this Mac in Connections, for the local Instance or a remote one. For a remote Instance the app runs `link.ts`, which dials out to the Instance and answers bridge requests in process with `bridgeHandler`. The manual route below remains for existing Machines and computers without the app.
 
-The parent Rinkie Instance owns pairing token generation, credential storage, and scoping Machine grants to individual Rinks. This package provides only the loopback HTTP receiver (`startBridge`), the typed HTTP client (`machineList`, `machineRead`, `machineWrite`), and a CLI runner.
+The parent Slugs Instance owns pairing token generation, credential storage, and scoping Machine grants to individual Slugs. This package provides only the loopback HTTP receiver (`startBridge`), the typed HTTP client (`machineList`, `machineRead`, `machineWrite`), and a CLI runner.
 
 ## Capabilities and boundaries
 
@@ -57,7 +57,7 @@ To avoid storing the token in shell history or process environment, write it to 
 
 ## Optional private deployment with Tailscale Serve
 
-The bridge always binds to `127.0.0.1` only. To reach it privately from a Rinkie Instance on the same tailnet, expose the loopback port with Tailscale Serve (never Tailscale Funnel, which publishes to the public internet):
+The bridge always binds to `127.0.0.1` only. To reach it privately from a Slugs Instance on the same tailnet, expose the loopback port with Tailscale Serve (never Tailscale Funnel, which publishes to the public internet):
 
 1. Generate a random pairing token and keep it secret:
    ```bash
@@ -77,11 +77,11 @@ The bridge always binds to `127.0.0.1` only. To reach it privately from a Rinkie
    # Or under a subpath:
    # tailscale serve --bg --https=443 --set-path=/rinkie-bridge http://127.0.0.1:9471
    ```
-4. Pair the Machine in Rinkie with the private `https://<machine>.<tailnet>.ts.net` URL (plus subpath if used) and the pairing token.
+4. Pair the Machine in Slugs with the private `https://<machine>.<tailnet>.ts.net` URL (plus subpath if used) and the pairing token.
 
 ### Revocation and rotation
 
-- **Immediate stop:** send `SIGINT`/`SIGTERM` to the bridge process and remove the Tailscale Serve mapping (`tailscale serve --https=443 off`), and revoke the Machine in Rinkie.
+- **Immediate stop:** send `SIGINT`/`SIGTERM` to the bridge process and remove the Tailscale Serve mapping (`tailscale serve --https=443 off`), and revoke the Machine in Slugs.
 - **Token rotation:** replace the token file with a fresh random token and restart the bridge. Any caller holding the previous token immediately receives `401 Unauthorized`.
 
 ## Known limits

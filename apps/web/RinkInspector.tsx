@@ -79,7 +79,7 @@ export function RinkInspector({
   return (
     <aside
       className="rk-inspector rk-rink"
-      aria-label={rink ? rinkName(rink, app.state.rinks) + ' profile' : 'Rink profile'}
+      aria-label={rink ? rinkName(rink, app.state.rinks) + ' profile' : 'Slug profile'}
       data-expanded={expanded || detached || undefined}
       data-detached={detached || undefined}
     >
@@ -180,7 +180,7 @@ export function RinkInspector({
       {status}
       {!rink ? (
         <p className="rk-rink-notice" role="status">
-          This Rink is unavailable.
+          This Slug is unavailable.
         </p>
       ) : tab === 'activity' ? (
         <ActivityOverview key={id + '/' + (run ?? '')} rink={rink} selected={run} />

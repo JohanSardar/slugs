@@ -107,11 +107,11 @@ export function SearchFilters({
   return (
     <div className="rk-lib-filters">
       <FilterMenu
-        label="Rink"
+        label="Slug"
         value={value.rink}
         change={(rink) => change({ ...value, rink })}
         options={[
-          ['', 'All Rinks'],
+          ['', 'All Slugs'],
           ...state.rinks.map((r): [string, string] => [r.id, rinkName(r, state.rinks)]),
         ]}
       />

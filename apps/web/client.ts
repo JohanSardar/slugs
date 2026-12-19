@@ -115,6 +115,6 @@ export type Workspace = Catalog & {
 export const WorkspaceContext = createContext<Workspace | null>(null)
 export function useApp() {
   const app = useContext(WorkspaceContext)
-  if (!app) throw new Error('Open Rinkie first.')
+  if (!app) throw new Error('Open Slugs first.')
   return app
 }

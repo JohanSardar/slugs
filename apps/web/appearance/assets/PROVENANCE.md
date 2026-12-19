@@ -1,6 +1,6 @@
 # Bundled Alpine Preset Images
 
-Bundled with the Rinkie appearance assets.
+Bundled with the Slugs appearance assets.
 
 - `lake.webp` (Alpine light): Photo served by Unsplash, resized and bundled for offline use — https://images.unsplash.com/photo-1470770841072-f978cf4d019e
 - `night.webp` (Alpine dark): Photo served by Unsplash, resized and bundled for offline use — https://images.unsplash.com/photo-1519681393784-d120267933ba

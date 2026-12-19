@@ -428,7 +428,7 @@ const spend = `count(*)::int calls,coalesce(sum(input),0)::float8 input,coalesce
   (count(*) filter (where not reported or (input+output+cache_read+cache_write=0
     and not (billed and cost is not null) and coalesce(cost,0)=0)))::int unreported`
 
-/** Model calls made by one Rink's runs, counted once each under the Rink that ran them. */
+/** Model calls made by one Slug's runs, counted once each under the Slug that ran them. */
 export async function rinkUsage(db: Query, rink: string, zone = 'UTC'): Promise<RinkUsage> {
   const known = await db.first<{ name: string }>(
     'select name from pg_timezone_names where name=$1',

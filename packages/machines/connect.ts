@@ -1,4 +1,4 @@
-// Rinkie Connect: reach an Instance through a relay when a direct connection
+// Slugs Connect: reach an Instance through a relay when a direct connection
 // fails, without the relay seeing or ending the private session.
 //
 // The Instance holds an Ed25519 identity. Its Connect id is the SHA-256 of the
@@ -63,7 +63,7 @@ export function relayUrl(base: string, path: string) {
     !['https:', 'wss:'].includes(url.protocol) &&
     !(loopback && ['http:', 'ws:'].includes(url.protocol))
   )
-    throw new Error('Rinkie Connect needs an HTTPS relay address.')
+    throw new Error('Slugs Connect needs an HTTPS relay address.')
   if (url.username || url.password || url.search || url.hash)
     throw new Error('Enter the relay address without credentials, a query or a fragment.')
   url.protocol = url.protocol === 'https:' || url.protocol === 'wss:' ? 'wss:' : 'ws:'

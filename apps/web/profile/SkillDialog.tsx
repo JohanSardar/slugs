@@ -161,7 +161,7 @@ export function SkillDialog({
                 {...position}
                 id={id + '-body'}
                 className="rk-text"
-                placeholder="List the steps this Rink should follow"
+                placeholder="List the steps this Slug should follow"
                 value={body}
                 disabled={saving}
                 onChange={(e) => edit({ body: e.target.value })}

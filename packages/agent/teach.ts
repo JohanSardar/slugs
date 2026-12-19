@@ -32,7 +32,7 @@ const change = z.strictObject({
     .optional(),
 })
 
-// Serialize with manual edits. A new Rink is created from the author's chat only.
+// Serialize with manual edits. A new Slug is created from the author's chat only.
 async function profiles(tx: Tx, j: Job) {
   if (j.kind !== 'chat' || j.parent || !j.origin) return
   const rows = await tx.all<Profile>(
@@ -67,7 +67,7 @@ async function save(tx: Tx, j: Job, proposal: Proposal, current: Profile) {
   return {
     saved: create
       ? 'Created with a main chat and no account grants. The owner can open it from the sidebar.'
-      : 'Changes already applied to the Rink.',
+      : 'Changes already applied to the Slug.',
   }
 }
 
@@ -87,10 +87,10 @@ export function registerTeach(
     return
   add(
     'configure_rink',
-    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. Permissions are outside this tool.',
+    'Create a named Slug with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. Permissions are outside this tool.',
     change,
     async (tx, v) => {
-      if (v.target === 'new' && !v.name) throw new Problem('Provide a name for the new Rink.')
+      if (v.target === 'new' && !v.name) throw new Problem('Provide a name for the new Slug.')
       const target = await profiles(tx, j)
       if (!target || target.revision !== rink.revision) throw new Problem(stale, 409)
       const subject: Proposal['subject'] =

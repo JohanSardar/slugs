@@ -115,8 +115,8 @@ export function downloadHeaders(file: { name: string; mime: string }) {
   }
 }
 
-// Which files a Rink may touch from one conversation. Ordinary chats (main, chat) see the
-// Rink's own files from all its ordinary chats plus everything saved in the current chat.
+// Which files a Slug may touch from one conversation. Ordinary chats (main, chat) see the
+// Slug's own files from all its ordinary chats plus everything saved in the current chat.
 // Temporary, isolated, group and thread chats see exactly the files saved in that chat.
 // No scope means the authenticated Owner and sees everything.
 async function access(db: Query, scope: Scope | undefined, at: number, lock = false) {
@@ -126,7 +126,7 @@ async function access(db: Query, scope: Scope | undefined, at: number, lock = fa
     [scope.chat],
   )
   if (!chat) throw new Problem('Conversation not found', 404)
-  if (!chat.members.includes(scope.rink)) throw new Problem('Rink is not in this conversation', 403)
+  if (!chat.members.includes(scope.rink)) throw new Problem('Slug is not in this conversation', 403)
   if (chat.temporary || (chat.kind !== 'main' && chat.kind !== 'chat'))
     return { sql: `f.chat=$${at}`, params: [scope.chat] as unknown[] }
   return {
@@ -138,7 +138,7 @@ async function access(db: Query, scope: Scope | undefined, at: number, lock = fa
 async function checkRun(tx: Tx, rink: string, run?: string) {
   if (!run) return
   const row = await tx.first<{ rink: string }>('select rink from runs where id=$1', [run])
-  if (row?.rink !== rink) throw new Problem('Run does not belong to this Rink', 403)
+  if (row?.rink !== rink) throw new Problem('Run does not belong to this Slug', 403)
 }
 
 // Serializes writers per file; a stale base is a conflict, never a silent overwrite.
@@ -159,7 +159,7 @@ async function lockLatest(tx: Tx, base: FileRef, scope: Scope | undefined) {
   return { ...file, next: latest + 1 }
 }
 
-/** Saves a new file, or with base a new version of an existing file the Rink can access. */
+/** Saves a new file, or with base a new version of an existing file the Slug can access. */
 export async function saveFile(
   tx: Tx,
   input: {

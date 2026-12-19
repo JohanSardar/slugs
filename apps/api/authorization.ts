@@ -34,7 +34,7 @@ type Pending = {
   finishing?: Promise<string>
 }
 const page = (message: string) =>
-  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>Rinkie</title><p style="font:16px/1.5 system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem">${message}</p>`
+  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>Slugs</title><p style="font:16px/1.5 system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem">${message}</p>`
 
 // The callback is a top-level navigation from the provider, often in another browser,
 // so it carries no SameSite=Strict cookie. It only records the code for the matching
@@ -115,7 +115,7 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
     const entry = state && [...pending].find(([, p]) => p.state === state)
     if (!entry)
       return c.html(
-        page('This sign-in link expired or was already used. Start again in Rinkie.'),
+        page('This sign-in link expired or was already used. Start again in Slugs.'),
         400,
       )
     const [key, p] = entry
@@ -125,7 +125,7 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
     ) {
       p.controller.abort()
       pending.delete(key)
-      return c.html(page('This sign-in is no longer active. Start again in Rinkie.'), 400)
+      return c.html(page('This sign-in is no longer active. Start again in Slugs.'), 400)
     }
     if (p.code === undefined && !p.denied) {
       const code = c.req.query('code')
@@ -135,8 +135,8 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
     return c.html(
       page(
         p.denied
-          ? 'Sign-in was cancelled. You can close this tab and return to Rinkie.'
-          : 'Return to Rinkie to finish connecting. You can close this tab.',
+          ? 'Sign-in was cancelled. You can close this tab and return to Slugs.'
+          : 'Return to Slugs to finish connecting. You can close this tab.',
       ),
     )
   })

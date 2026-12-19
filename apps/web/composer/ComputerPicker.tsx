@@ -46,7 +46,7 @@ export function ComputerPicker({
     {
       id: 'any',
       label: 'Any authorized Computer',
-      detail: 'Let each Rink choose',
+      detail: 'Let each Slug choose',
       selected: !selected,
       onSelect: () => choose(),
     },

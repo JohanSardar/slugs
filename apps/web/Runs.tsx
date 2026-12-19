@@ -47,7 +47,7 @@ import {
   workIcons,
 } from './activity/shared.tsx'
 
-/** Work that reports through its Rink instead of writing in the conversation itself. */
+/** Work that reports through its Slug instead of writing in the conversation itself. */
 export const inBackground = (r: Run) => r.kind === 'helper'
 const busy = (r: Run) => ['running', 'queued'].includes(r.state)
 
@@ -327,7 +327,7 @@ export function RunView({
           data-act-back
           variant="quiet"
           size="small"
-          title={'All of ' + (rink?.name ?? 'this Rink') + '’s work'}
+          title={'All of ' + (rink?.name ?? 'this Slug') + '’s work'}
           onClick={() => {
             focusNext(
               '.rk-rink button' + runSelector(run.id) + (live ? '' : ', [data-activity-history]'),

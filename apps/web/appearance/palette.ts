@@ -43,7 +43,7 @@ export type PresetDefinition = {
   dark: PresetVariant
 }
 
-// Approved preset tokens from the Rinkie appearance study.
+// Approved preset tokens from the Slugs appearance study.
 export const PRESETS: Record<PresetId, PresetDefinition> = {
   apricot: {
     id: 'apricot',

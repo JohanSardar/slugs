@@ -11,7 +11,7 @@ class Recovery extends Component<{ children: ReactNode }, { failed: boolean }> {
     if (!this.state.failed) return this.props.children
     return (
       <main className="rk-recovery" role="alert">
-        <h1>Rinkie couldn’t display this window</h1>
+        <h1>Slugs couldn’t display this window</h1>
         <p>Reload to reconnect to your conversations and check ongoing work.</p>
         <button type="button" onClick={() => location.reload()}>
           Reload window

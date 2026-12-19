@@ -1,6 +1,6 @@
 // Local network discovery with multicast DNS (RFC 6762) and DNS-SD (RFC 6763).
 // An Instance advertises only that it exists and the HTTPS address to open. The
-// record carries no owner, Rink or account content, and opening the address
+// record carries no owner, Slug or account content, and opening the address
 // still requires pairing with that Instance.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -157,7 +157,7 @@ function open(onMessage: (msg: Buffer) => void) {
 
 /** The service name carries a short hash of the address and nothing else. */
 export function instanceName(origin: string) {
-  return 'Rinkie ' + createHash('sha256').update(origin).digest('hex').slice(0, 6) + '.' + service
+  return 'Slugs ' + createHash('sha256').update(origin).digest('hex').slice(0, 6) + '.' + service
 }
 
 function advertiseRaw(options: { origin: string; port: number; host?: string }) {

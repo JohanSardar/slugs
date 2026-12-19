@@ -3,7 +3,7 @@ import type { Tx } from '../db/index.ts'
 import type { Job } from './work.ts'
 
 // The saved grant must still be valid when an earlier receipt is used.
-// d and e are its decision and effect. $2 is the Rink, $4 its selected Computer.
+// d and e are its decision and effect. $2 is the Slug, $4 its selected Computer.
 export const receiptAvailable = `case when d.action->>'target'='computer' then
    exists(select from computers c where c.id=d.action->>'account'
      and ($4::text is null or c.id=$4)

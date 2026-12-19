@@ -104,7 +104,7 @@ export function fileInfo(state: InstanceState, ref: Ref) {
   return state.files.find((f) => f.file === ref.file && f.version === ref.version)
 }
 export function caption(t: Token) {
-  return t.label || (t.type === 'file' ? 'Attachment' : t.type === 'quote' ? t.text : 'Rink')
+  return t.label || (t.type === 'file' ? 'Attachment' : t.type === 'quote' ? t.text : 'Slug')
 }
 export function cite(m: Message, text?: string): Citation {
   return {

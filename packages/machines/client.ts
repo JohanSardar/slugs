@@ -116,7 +116,7 @@ async function sendBridgeRequest(
 
   const headers: Record<string, string> = {
     authorization: `Bearer ${machine.token}`,
-    'user-agent': 'Rinkie-Machine-Client',
+    'user-agent': 'Slugs-Machine-Client',
   }
   let payload: Buffer | undefined
   if (body !== undefined) {

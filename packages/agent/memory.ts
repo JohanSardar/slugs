@@ -51,7 +51,7 @@ export async function page(db: Query, rink: string, query: string, room: number,
   return { memories, more, next: more ? (last ? last.at + '|' + last.id : after) : undefined }
 }
 
-// Lock the named memories so a concurrent change or removal cannot interleave, then confirm each is still this Rink's own.
+// Lock the named memories so a concurrent change or removal cannot interleave, then confirm each is still this Slug's own.
 async function own(tx: Tx, j: Job, ids: string[]) {
   const unique = [...new Set(ids)]
   const rows = await tx.all<Row & { rink: string }>(
@@ -65,7 +65,7 @@ async function own(tx: Tx, j: Job, ids: string[]) {
       throw new Problem(
         'Memory ' +
           key +
-          ' belongs to another Rink. Only that Rink can change it. Save your own memory if the owner corrected it, and tell the owner which Rink still holds the old one.',
+          ' belongs to another Slug. Only that Slug can change it. Save your own memory if the owner corrected it, and tell the owner which Slug still holds the old one.',
       )
   }
   return rows

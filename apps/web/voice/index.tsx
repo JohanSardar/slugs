@@ -37,8 +37,8 @@ export function Timer() {
 export function microphoneError(error: unknown) {
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-      return window.rinkieDesktop?.platform === 'darwin'
-        ? 'Allow Rinkie in System Settings → Privacy & Security → Microphone. If needed, quit and reopen Rinkie.'
+      return window.slugsDesktop?.platform === 'darwin'
+        ? 'Allow Slugs in System Settings → Privacy & Security → Microphone. If needed, quit and reopen Slugs.'
         : 'Allow microphone access in your privacy settings, then try again.'
     if (error.name === 'NotFoundError') return 'Connect a microphone, then try again.'
     if (error.name === 'NotReadableError')
@@ -248,8 +248,8 @@ function Review({ clip, interrupted, silent, insert, onFile, onClose }: Props & 
     return (
       <Disclosure summary="Dictation isn’t set up" bodyClassName="rk-voice-setup">
         <p>
-          Dictation turns a recording into text on the computer that runs Rinkie. The person who
-          manages that computer can add it using the Rinkie voice guide. You can still attach this
+          Dictation turns a recording into text on the computer that runs Slugs. The person who
+          manages that computer can add it using the Slugs voice guide. You can still attach this
           recording.
         </p>
         <Button size="small" variant="quiet" disabled={!!busy} onClick={check}>

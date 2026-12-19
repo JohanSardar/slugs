@@ -21,10 +21,10 @@ export const categories = {
   lifestyle: 'Travel and lifestyle',
 } as const
 
-// An OAuth client Rinkie ships for a server without registration. An installed-app
+// An OAuth client Slugs ships for a server without registration. An installed-app
 // client carries a secret the provider documents as not confidential and accepts
 // only loopback callbacks, so it signs in from an Instance opened on this computer.
-// A relayed client's secret is confidential: Rinkie's relay (relay.ts) receives its
+// A relayed client's secret is confidential: Slugs' relay (relay.ts) receives its
 // callback and adds the secret to requests for its token endpoint.
 export type ShippedClient = {
   id: string
@@ -49,7 +49,7 @@ export type CatalogEntry = {
   client?: ShippedClient
 }
 
-// Keep the gallery and a Rink's catalog search in agreement.
+// Keep the gallery and a Slug's catalog search in agreement.
 export function catalogSearch(query: string) {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
   return (entry: CatalogEntry) => {

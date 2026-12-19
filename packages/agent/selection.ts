@@ -1,7 +1,7 @@
 import type { Api, AssistantMessage, Context, Model } from '@earendil-works/pi-ai'
 import { user } from './context.ts'
 
-// The Rink's primary model judges which authorized model fits a run. Code only
+// The Slug's primary model judges which authorized model fits a run. Code only
 // supplies facts about the request and the candidates, and checks that the
 // answer names one of them.
 const system =

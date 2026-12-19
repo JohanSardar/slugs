@@ -137,7 +137,7 @@ export function accountRoutes(app: App, db: DB) {
         const access = grants.parse(body.grants)
         const list = Object.keys(access)
         if ((await tx.all('select id from rinks where id=any($1)', [list])).length !== list.length)
-          throw new Problem('Unknown Rink')
+          throw new Problem('Unknown Slug')
         const reset = table === 'connections' ? ",personal_access=null,revoked_personal='{}'" : ''
         const updated = await tx.first(
           `update ${table} set grants=$2,version=version+1${reset} where id=$1 and version=$3 returning id`,
@@ -220,7 +220,7 @@ function coseKey(map: Map<unknown, unknown>): Key {
   if (kty === 1 && alg === -8 && map.get(-1) === 6)
     return { alg, jwk: { kty: 'OKP', crv: 'Ed25519', x: bytes(-2) } }
   if (kty === 3 && alg === -257) return { alg, jwk: { kty: 'RSA', n: bytes(-1), e: bytes(-2) } }
-  throw new Problem('This passkey uses an algorithm Rinkie does not support.')
+  throw new Problem('This passkey uses an algorithm Slugs does not support.')
 }
 
 function verifySignature(key: Key, data: Buffer, signature: Buffer) {
@@ -390,7 +390,7 @@ async function verifyIdToken(
   return { subject: claims.iss + ' ' + claims.sub, email: claims.email }
 }
 const notice = (message: string, home = false) =>
-  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark">${home ? '<meta http-equiv="refresh" content="0;url=/">' : ''}<title>Rinkie</title><p style="font:16px/1.5 system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem">${message}</p>`
+  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark">${home ? '<meta http-equiv="refresh" content="0;url=/">' : ''}<title>Slugs</title><p style="font:16px/1.5 system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem">${message}</p>`
 
 const passkeyResponse = z.object({
   id: z.string().min(1),
@@ -468,8 +468,8 @@ function localSignIn(app: App, db: DB) {
     )
     return c.json({
       challenge: begin({ origin: origin(c), device: c.get('device') }),
-      rp: { id: rpId(c), name: 'Rinkie' },
-      user: { id: handle, name: 'owner', displayName: 'Rinkie owner' },
+      rp: { id: rpId(c), name: 'Slugs' },
+      user: { id: handle, name: 'owner', displayName: 'Slugs owner' },
       pubKeyCredParams: [-7, -8, -257].map((alg) => ({ type: 'public-key', alg })),
       timeout: ceremony,
       attestation: 'none',
@@ -644,7 +644,7 @@ function localSignIn(app: App, db: DB) {
     try {
       saved = JSON.parse(unseal(sealed ?? '', 'oidc'))
     } catch {
-      return c.html(notice('This sign-in is no longer active. Start again from Rinkie.'), 400)
+      return c.html(notice('This sign-in is no longer active. Start again from Slugs.'), 400)
     }
     const code = c.req.query('code')
     if (
@@ -653,7 +653,7 @@ function localSignIn(app: App, db: DB) {
       c.req.query('state') !== saved.state ||
       saved.redirect !== origin(c) + '/auth/oidc/callback'
     )
-      return c.html(notice('This sign-in did not finish. Start again from Rinkie.'), 400)
+      return c.html(notice('This sign-in did not finish. Start again from Slugs.'), 400)
     try {
       const found = await discoverIssuer(config, c.req.raw.signal)
       const tokens = await getJson<{ id_token?: string }>(found.token_endpoint, {
@@ -719,7 +719,7 @@ function localSignIn(app: App, db: DB) {
           403,
         )
       await signInDevice(c, db, saved.name ?? 'Signed in with your provider')
-      return c.html(notice('Signed in. Opening Rinkie…', true))
+      return c.html(notice('Signed in. Opening Slugs…', true))
     } catch (error) {
       if (error instanceof Problem) return c.html(notice(error.message), error.status as 400)
       throw error

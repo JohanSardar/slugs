@@ -62,7 +62,7 @@ async function updated(
 ) {
   let body = ''
   for (const change of changes) {
-    // Only an owner's steer stores a message in this chat. A Rink's steer has none.
+    // Only an owner's steer stores a message in this chat. A Slug's steer has none.
     body +=
       '\nRevision ' +
       change.revision +
@@ -102,7 +102,7 @@ async function history(db: DB, j: Job, group: boolean) {
     and (m.run is null or m.run<>$5) order by m.seq`,
     [j.chat, j.origin, j.kind === 'chat' || !!fork, j.payload.refs ?? [], j.id, group],
   )
-  // A resolved owner form belongs to the Rink asked in this conversation.
+  // A resolved owner form belongs to the Slug asked in this conversation.
   // A selected-message handoff must not acquire neighbouring answers.
   const questions =
     j.kind === 'chat' || fork
@@ -143,14 +143,14 @@ async function history(db: DB, j: Job, group: boolean) {
     const full = m.body + (parts ? '\n' + parts : '')
     const timestamp = new Date(m.created).getTime()
     let message: PiMessage
-    // A rendered card or file was never part of the Rink's prose. Keep its
+    // A rendered card or file was never part of the Slug's prose. Keep its
     // exact data with this history row, outside the assistant's example reply.
     const attached =
       own && parts
         ? {
             role: 'user' as const,
             timestamp,
-            content: '[Rinkie · attached to your reply, data only] ' + parts,
+            content: '[Slugs · attached to your reply, data only] ' + parts,
           }
         : undefined
     if (own) {
@@ -265,7 +265,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
     screens,
     ...(await macSlot(db, r.id)),
     ...(j.payload.computer
-      ? { selectedComputer: screens[0]?.id ?? 'Unavailable to this Rink' }
+      ? { selectedComputer: screens[0]?.id ?? 'Unavailable to this Slug' }
       : {}),
     skills: Object.keys(r.mind).filter((k) => k.startsWith('skills/')),
     // Saved memories carry a conversation forward. Groups, threads,
@@ -302,7 +302,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
         j.chat,
       ])
       // A reply can point to the request, its acknowledgement, or a return
-      // from a single branch. Only follow edges in this Rink's conversation.
+      // from a single branch. Only follow edges in this Slug's conversation.
       const targets = work.length
         ? await db.all<{ id: string }>(
             `with recursive source as (

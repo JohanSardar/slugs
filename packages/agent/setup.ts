@@ -15,7 +15,7 @@ export async function setupRequest(
   write?: boolean,
 ): Promise<ChatSetup> {
   if (!(await tx.first('select id from owner_personal_rinks where id=$1', [j.rink])))
-    throw new Problem('Setup is available in a personal Rink’s conversation.')
+    throw new Problem('Setup is available in a personal Slug’s conversation.')
   const key = name.trim().toLowerCase()
   if (key === 'computer') {
     return {
@@ -53,7 +53,7 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
         and ($3::text is null or id=$3) for share`,
       [selected, j.rink, j.payload.computer],
     )
-    if (!computer) throw new Problem('Choose a running computer this Rink can use.', 409)
+    if (!computer) throw new Problem('Choose a running computer this Slug can use.', 409)
     return 'The computer is ready.'
   }
   if (setup.kind === 'machine') {
@@ -65,7 +65,7 @@ export async function setupAnswer(tx: Tx, j: Job, setup: ChatSetup, selected: st
   const account = (await allowed(tx, j)).find((a) => a.id === selected)
   const app = catalog.find((c) => c.id === setup.id)
   if (!account || account.error || !account.capabilities.length)
-    throw new Problem('This Rink can’t use the account yet. Check its connection and access.', 409)
+    throw new Problem('This Slug can’t use the account yet. Check its connection and access.', 409)
   const matches =
     setup.kind === 'custom' ||
     (setup.kind === 'account' ? account.id === setup.id : account.url === app?.url)

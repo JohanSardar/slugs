@@ -87,7 +87,7 @@ function quietNow(quiet: AlertOptions['quiet']) {
 }
 
 // This is an identifier only. A click cannot supply a URL, shell command or decision.
-const route = z.tuple([z.literal('rinkie'), z.string(), z.string(), z.string()])
+const route = z.tuple([z.literal('slugs'), z.string(), z.string(), z.string()])
 export function desktopNotices(wiring: Wiring) {
   const subscriptions = new Map<Session, ReturnType<typeof watch>>()
   const pending = new WeakMap<WebContents, symbol>()
@@ -225,7 +225,7 @@ export function desktopNotices(wiring: Wiring) {
             const item = data.notices.find((n) => n.id === key)
             const rink = data.runs.find((r) => r.id === item?.run)?.rink
             const { preview, quiet, rinks } = config.options
-            const identifier = JSON.stringify(['rinkie', id, config.device, key])
+            const identifier = JSON.stringify(['slugs', id, config.device, key])
             if (
               item &&
               !item.seen &&
@@ -243,7 +243,7 @@ export function desktopNotices(wiring: Wiring) {
                   preview && name && sender?.name !== item.title && name !== item.title
                     ? item.title
                     : '',
-                body: preview ? item.body : 'Open Rinkie to see the details.',
+                body: preview ? item.body : 'Open Slugs to see the details.',
               })
               listen(n)
               n.once('failed', () => {
@@ -305,7 +305,7 @@ export function desktopNotices(wiring: Wiring) {
           if (!active()) return read(device)
           if (stale()) return read(device, conflict)
           if (next.rinks?.some((key) => !data.rinks.some((r) => r.id === key)))
-            return read(device, 'Check the selected Rinks.')
+            return read(device, 'Check the selected Slugs.')
           const cursor =
             current?.device === device && current.enabled ? current.cursor : data.cursor
           persist({ device, revision: randomUUID(), enabled: true, options: next, cursor })
@@ -353,7 +353,7 @@ export function desktopNotices(wiring: Wiring) {
   ipcMain.handle('alerts:settings', (event) => {
     from(event)
     return shell.openExternal(
-      'x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=com.rinkie.desktop',
+      'x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=com.slugs.desktop',
     )
   })
   app.once('will-quit', () => {

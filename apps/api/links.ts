@@ -210,7 +210,7 @@ async function stop(db: DB, key: string, credential: string) {
     .catch(() => {})
 }
 
-// Optional reachability the owner turns on in the Instance environment. Rinkie
+// Optional reachability the owner turns on in the Instance environment. Slugs
 // Connect needs a relay and the Instance's HTTPS address. Bonjour needs an HTTPS
 // address that devices on this network can reach. Neither one grants access:
 // every client still pairs with this Instance.
@@ -305,7 +305,7 @@ function controlRoute(app: App, db: DB) {
       [key, c.get('device')],
     )
     if (!row)
-      throw new Problem('Only a Mac sharing a folder from the Rinkie app can be controlled.', 404)
+      throw new Problem('Only a Mac sharing a folder from the Slugs app can be controlled.', 404)
     if (!row.url) throw new Problem('The Mac is offline. Nothing was sent.', 409)
     try {
       const result = await machineControl(
@@ -332,7 +332,7 @@ export function acceptLinks(
 ) {
   const { https, relay } = reachability()
   if (relay) {
-    if (!https) throw new Error('Rinkie Connect needs an HTTPS RINKIE_ORIGIN.')
+    if (!https) throw new Error('Slugs Connect needs an HTTPS RINKIE_ORIGIN.')
     // The relay carries the browser's own TLS to this Instance's HTTPS front.
     const [host, port] = (
       process.env.RINKIE_CONNECT_TARGET || '127.0.0.1:' + (https.port || '443')

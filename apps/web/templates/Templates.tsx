@@ -65,11 +65,11 @@ function RinkList({
   const [query, search] = useState('')
   return (
     <SearchList
-      label="Find a Rink"
-      placeholder="Find a Rink"
+      label="Find a Slug"
+      placeholder="Find a Slug"
       query={query}
       onQuery={search}
-      empty="No matching Rinks."
+      empty="No matching Slugs."
       items={rinks
         .filter((r) => rinkName(r, rinks).toLowerCase().includes(query.trim().toLowerCase()))
         .map((r) => ({
@@ -99,7 +99,7 @@ function Review({
           type="checkbox"
           checked={keys.has(key)}
           onKeyDown={(e) => {
-            // Enter on a checkbox must not submit the surrounding New Rink form.
+            // Enter on a checkbox must not submit the surrounding New Slug form.
             if (e.key === 'Enter') e.preventDefault()
           }}
           onChange={(e) => {
@@ -193,7 +193,7 @@ export function Templates({ rinks, models, draft, apply, children }: Props) {
       if (reading.current === file) open({ name: file.name, settings })
     } catch {
       if (reading.current === file)
-        fail('Couldn’t read this template. Choose a Rink template in JSON format.')
+        fail('Couldn’t read this template. Choose a Slug template in JSON format.')
     }
   }
   return (
@@ -201,7 +201,7 @@ export function Templates({ rinks, models, draft, apply, children }: Props) {
       {error && <div role="alert">{error}</div>}
       <div ref={actions} className="rk-template-actions">
         <ActionMenu
-          label="Rink"
+          label="Slug"
           iconOnly={false}
           trigger={
             <>
@@ -212,7 +212,7 @@ export function Templates({ rinks, models, draft, apply, children }: Props) {
             ...(rinks.length
               ? [
                   {
-                    label: 'Duplicate a Rink',
+                    label: 'Duplicate a Slug',
                     icon: <Copy />,
                     panel: (close: () => void) => (
                       <RinkList
@@ -245,7 +245,7 @@ export function Templates({ rinks, models, draft, apply, children }: Props) {
           hidden
           type="file"
           accept=".json,application/json"
-          aria-label="Open Rink template"
+          aria-label="Open Slug template"
           onChange={(e) => {
             const file = e.target.files?.[0]
             e.target.value = ''

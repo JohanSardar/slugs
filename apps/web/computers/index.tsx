@@ -63,8 +63,8 @@ export function Computers({ id, onSelect }: ComputersProps) {
   useEffect(() => {
     onSelect?.(active?.id)
   }, [active?.id, onSelect])
-  // A new Rink gets a starter row. Older workspaces can have several for
-  // one owner, and two different Rinks may also share a display name.
+  // A new Slug gets a starter row. Older workspaces can have several for
+  // one owner, and two different Slugs may also share a display name.
   const starters = new Map<string, Computer>()
   for (const c of state.computers) {
     if (c.location === 'unconfigured' && (!starters.has(c.owner) || c === active))
@@ -269,7 +269,7 @@ function Details({
         {label && (
           <>
             {control ? <MousePointer2 size={14} aria-hidden /> : <Eye size={15} aria-hidden />}
-            <span role="status" title={control ? 'Rink input is paused' : computerName(c, state)}>
+            <span role="status" title={control ? 'Slug input is paused' : computerName(c, state)}>
               {label}
             </span>
           </>
@@ -278,7 +278,7 @@ function Details({
           <Button
             size="small"
             variant="quiet"
-            title="Hand control back to the Rink"
+            title="Hand control back to the Slug"
             aria-disabled={!!busy}
             onClick={() => !busy && change('release')}
           >

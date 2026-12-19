@@ -687,7 +687,7 @@ export function ChatPane({ chat, port, openThread, jump }: Props) {
                   t.rink === r.id && !placed.has(t.id) && !decisions.some((d) => d.run === t.id),
               )
               const crew = own.filter(inBackground)
-              // A Rink waiting for its Helpers has nothing to add to their rows.
+              // A Slug waiting for its Helpers has nothing to add to their rows.
               const talk = own.filter(
                 (t) =>
                   !inBackground(t) &&

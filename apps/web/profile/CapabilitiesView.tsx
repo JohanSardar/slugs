@@ -12,7 +12,7 @@ const computerState: Record<string, string> = {
 }
 
 /**
- * What this Rink can do right now. Each line comes from the same facts the
+ * What this Slug can do right now. Each line comes from the same facts the
  * server enforces: account grants, each tool's read-only flag, approval
  * settings, Computer access and state, and the model catalog.
  */

@@ -202,7 +202,7 @@ function Browser({ initialApp, setupFor, onConnected }: Props) {
             </div>
           )}
           {'custom' in page && onConnected ? (
-            page.custom.kind === 'machine' && window.rinkieDesktop?.shareFolder ? (
+            page.custom.kind === 'machine' && window.slugsDesktop?.shareFolder ? (
               <>
                 <div className="oa-actions">
                   <FolderAction added={(id) => void run(() => added(id))} />
@@ -309,7 +309,7 @@ function AccountDetail({
       ) : (
         account.error && (
           <div>
-            <Problem>Rinkie couldn’t use this connection. Reconnect to try again.</Problem>
+            <Problem>Slugs couldn’t use this connection. Reconnect to try again.</Problem>
             <Disclosure summary="Error details">
               <p>{account.error}</p>
             </Disclosure>
@@ -340,7 +340,7 @@ function AccountDetail({
             )}
             <Remove
               label="Disconnect"
-              warning={'Disconnect ' + account.name + ' for all Rinks?'}
+              warning={'Disconnect ' + account.name + ' for all Slugs?'}
               remove={async () => {
                 await api(path, 'DELETE')
                 await refresh()
@@ -377,10 +377,10 @@ function PersonalAccess({ account, path }: { account: Connection; path: string }
     <div>
       <div className="oa-line">
         <span className="oa-grow">
-          {account.error ? 'Saved personal access' : 'Your personal Rinks'}
+          {account.error ? 'Saved personal access' : 'Your personal Slugs'}
         </span>
         <ChoiceMenu
-          label="Personal Rink access"
+          label="Personal Slug access"
           disabled={busy}
           value={mixed ? 'mixed' : value}
           placeholder="Mixed access"
@@ -414,7 +414,7 @@ function PersonalAccess({ account, path }: { account: Connection; path: string }
                   : 'No access'}
             </small>
           ))}
-          <p>Changing access applies to all current and future personal Rinks.</p>
+          <p>Changing access applies to all current and future personal Slugs.</p>
         </Disclosure>
       )}
       {error}
@@ -568,7 +568,7 @@ function Setup({
           <Disclosure summary="Sign-in options">
             <div className="oa-stack oa-indent">
               <TextField
-                label="Account name in Rinkie"
+                label="Account name in Slugs"
                 name="name"
                 defaultValue={draft.name ?? service}
               />
@@ -580,10 +580,10 @@ function Setup({
             {listed?.auth === 'none'
               ? account
                 ? 'No sign-in needed.'
-                : 'No sign-in needed. Your personal Rinks ask before changing anything.'
+                : 'No sign-in needed. Your personal Slugs ask before changing anything.'
               : account
                 ? 'Sign in to the same account to keep its permissions.'
-                : 'Your personal Rinks ask before changing anything.'}
+                : 'Your personal Slugs ask before changing anything.'}
           </p>
         )}
         <div className="oa-line">
@@ -691,7 +691,7 @@ function SignIn({
         <>
           <p role="status">
             {offline
-              ? 'Waiting for Rinkie to reconnect…'
+              ? 'Waiting for Slugs to reconnect…'
               : reconnecting
                 ? 'Sign in to the same account to keep its permissions.'
                 : 'Return here after signing in. This page updates automatically.'}
@@ -731,7 +731,7 @@ function AskFirst({ account, path }: { account: Connection; path: string }) {
   const help =
     unverified === account
       ? 'Refresh to check whether this was saved.'
-      : 'Rinks always ask before anything the app marks as destructive.'
+      : 'Slugs always ask before anything the app marks as destructive.'
   async function change(askFirst: boolean) {
     try {
       await api(path + '/approval', 'PATCH', {
@@ -827,15 +827,15 @@ function Storage({ account, setupFor }: { account: Machine; setupFor?: string })
       {account.url && <small>{account.url}</small>}
       {machine?.folder && <FolderDetails folder={machine.folder} />}
       <strong>
-        {machine?.folder && !machine.folder.active ? 'Saved Rink access' : 'Rink access'}
+        {machine?.folder && !machine.folder.active ? 'Saved Slug access' : 'Slug access'}
       </strong>
       {machine && (
         <p>
-          Read only lets a Rink list, read and copy files here and in subfolders. Its model can see
+          Read only lets a Slug list, read and copy files here and in subfolders. Its model can see
           what it reads. Read and write also lets it create and overwrite files.
         </p>
       )}
-      {!state.rinks.length && <p>Create a Rink to grant access.</p>}
+      {!state.rinks.length && <p>Create a Slug to grant access.</p>}
       {state.rinks
         .filter((rink) => !setupFor || rink.id === setupFor)
         .map((rink) => (
@@ -870,8 +870,8 @@ function Storage({ account, setupFor }: { account: Machine; setupFor?: string })
               machine
                 ? 'Disconnect ' +
                   account.name +
-                  ' and remove its saved access for all Rinks? The files stay on the Mac.'
-                : 'Disconnect ' + account.name + ' for all Rinks?'
+                  ' and remove its saved access for all Slugs? The files stay on the Mac.'
+                : 'Disconnect ' + account.name + ' for all Slugs?'
             }
             remove={async () => {
               await api(path, 'DELETE')

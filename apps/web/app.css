@@ -637,7 +637,7 @@
     opacity: 0;
   }
 }
-/* The compact rail exposes the same Rinks and topics in the same order.
+/* The compact rail exposes the same Slugs and topics in the same order.
    Labels remain the accessible names of the controls. */
 [data-compact] .rk-rail-scroll {
   scrollbar-width: none;
@@ -654,7 +654,7 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-[data-compact] .rk-rail :is(.rk-focus > .gh-button, .rk-section [aria-label='New Rink']) {
+[data-compact] .rk-rail :is(.rk-focus > .gh-button, .rk-section [aria-label='New Slug']) {
   display: none;
 }
 [data-compact] .rk-jobs {

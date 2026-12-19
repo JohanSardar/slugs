@@ -23,7 +23,7 @@ const unreachable = {
   error: 'Couldn’t reach this Instance. Check the network on this Mac and try again.',
 }
 const unreadable = { error: 'Couldn’t open this folder. Check Mac permissions and try again.' }
-// One process per folder shared with a remote Instance, until Rinkie quits.
+// One process per folder shared with a remote Instance, until Slugs quits.
 const links = new Map<string, ChildProcess>()
 // Mac control for each link. Every capability starts off and ends with the link.
 type Control = { origin: string; name: string; enabled: Set<Capability> }
@@ -189,7 +189,7 @@ async function link(
   }
 }
 
-/** Tell every Instance that sharing stops because Rinkie is quitting. */
+/** Tell every Instance that sharing stops because Slugs is quitting. */
 export function quitLinks() {
   if (!links.size) return
   return Promise.all(
@@ -245,10 +245,10 @@ export function folderPicker(
     try {
       const snapshot = await state()
       let message = instance
-        ? 'Share a folder with your local Instance. No Rink has access until you grant it in Connections.'
+        ? 'Share a folder with your local Instance. No Slug has access until you grant it in Connections.'
         : 'Share a folder with the Instance at ' +
           new URL(origin).host +
-          '. No Rink has access until you grant it in Connections.'
+          '. No Slug has access until you grant it in Connections.'
       if (resume) {
         const machine = snapshot.machines.find((m) => m.id === resume.id)
         const folder = machine?.folder
@@ -276,12 +276,12 @@ export function folderPicker(
           (instance ? '. ' : ' to share it with ' + new URL(origin).host + '. ') +
           (grants.length
             ? 'Access will resume for ' + grants.join(', ') + '.'
-            : 'No Rink has access.')
+            : 'No Slug has access.')
       }
       if (!sender.isFocused()) return unavailable
       const result = await dialog.showOpenDialog(win, {
         message,
-        buttonLabel: 'Share until you quit Rinkie',
+        buttonLabel: 'Share until you quit Slugs',
         properties: ['openDirectory', 'noResolveAliases'],
       })
       if (result.canceled || !result.filePaths[0] || !current()) return 'cancelled'

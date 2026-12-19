@@ -57,7 +57,7 @@ export function Mark({
       width={size}
       height={size}
       role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : (rink?.name ?? 'Rinkie')}
+      aria-label={decorative ? undefined : (rink?.name ?? 'Slugs')}
       aria-hidden={decorative}
       className="rk-mark"
       data-face={key}

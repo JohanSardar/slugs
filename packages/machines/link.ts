@@ -32,7 +32,7 @@ export const ended = {
   4002: 'removed',
   4003: 'revoked',
 } as const
-/** Close code the Mac sends when the owner quits Rinkie. */
+/** Close code the Mac sends when the owner quits Slugs. */
 export const quitCode = 4100
 
 type Parent =

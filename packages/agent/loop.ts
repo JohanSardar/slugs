@@ -716,7 +716,7 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
           )
         if (!failed(result)) {
           if (assign)
-            throw new Problem('Could not choose a Rink. Retry or mention who should reply.')
+            throw new Problem('Could not choose a Slug. Retry or mention who should reply.')
           return await finish(db, j, body(result))
         }
         error =

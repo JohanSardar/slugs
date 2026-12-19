@@ -66,7 +66,7 @@ export const views: Record<View, [string, LucideIcon]> = {
   search: ['Search', Search],
   needs: ['Needs you', Inbox],
   activity: ['Activity', Activity],
-  rink: ['Rink', SlidersHorizontal],
+  rink: ['Slug', SlidersHorizontal],
   library: ['Library', Library],
   computers: ['Computers', Monitor],
   connections: ['Connections', Link2],
@@ -82,7 +82,7 @@ export const views: Record<View, [string, LucideIcon]> = {
   setup: ['Setup', SlidersHorizontal],
   bookmarks: ['Saved messages', Bookmark],
   new: ['New conversation', SquarePen],
-  create: ['New Rink', Plus],
+  create: ['New Slug', Plus],
   group: ['New group', UsersRound],
 }
 export const profileViews: View[] = ['mind', 'context', 'memory', 'routines', 'setup']
@@ -332,14 +332,14 @@ export function Sidebar({ current, view, rename }: NavProps) {
             extra={pending ? <small>{pending}</small> : null}
           />
         </div>
-        <section aria-label="Rinks">
+        <section aria-label="Slugs">
           <div className="rk-section">
-            <span>Rinks</span>
+            <span>Slugs</span>
             <button
               className="rk-icon"
               type="button"
-              aria-label="New Rink"
-              title="New Rink"
+              aria-label="New Slug"
+              title="New Slug"
               onClick={() => open('create')}
             >
               <Plus size={16} />
@@ -496,18 +496,18 @@ export function NewDialog({
                 ))}
               </div>
               <button type="button" className="rk-command" onClick={() => add(true)}>
-                <Plus size={15} aria-hidden /> Create another Rink
+                <Plus size={15} aria-hidden /> Create another Slug
               </button>
               <small>
-                Everyone selected can read this group. Mention a Rink to choose who answers.
+                Everyone selected can read this group. Mention a Slug to choose who answers.
               </small>
             </div>
           ) : (
             <>
               <div className="rk-field">
-                <span aria-hidden>Rink</span>
+                <span aria-hidden>Slug</span>
                 <Select
-                  label="Rink"
+                  label="Slug"
                   block
                   value={members[0]}
                   onChange={(id) => pick([id])}
@@ -526,7 +526,7 @@ export function NewDialog({
                   value={kind}
                   onChange={change}
                   options={[
-                    { value: 'chat', label: 'Use this Rink’s memory' },
+                    { value: 'chat', label: 'Use this Slug’s memory' },
                     { value: 'isolated', label: 'Isolated conversation' },
                     { value: 'temporary', label: 'Temporary conversation' },
                   ]}
@@ -655,14 +655,14 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
         {
           id: 'action:new:' + r.id,
           label: 'Start a new chat with ' + rinkName(r, state.rinks),
-          detail: 'Rink',
+          detail: 'Slug',
           icon: <SquarePen size={16} />,
           onSelect: () => open('new', r.id),
         },
         ...(['library', 'routines', 'skills', 'settings'] as const).map((area) => ({
           id: 'action:' + area + ':' + r.id,
           label: 'Open ' + rinkName(r, state.rinks) + '’s ' + area,
-          detail: 'Rink',
+          detail: 'Slug',
           icon: mark,
           onSelect: () => open('rink', r.id + '/' + area),
         })),
@@ -721,7 +721,7 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
       .map((r) => ({
         id: 'rink:' + r.id,
         label: rinkName(r, state.rinks),
-        detail: 'Rink',
+        detail: 'Slug',
         icon: <Mark rink={r} size={16} decorative />,
         onSelect: () => open('rink', profileDetail(state.device, r.id)),
       })),
@@ -775,7 +775,7 @@ export function CommandBar({ port }: { port: RefObject<ComposerPort | null> }) {
             onSelect: () => goChat(m.chat, m.id),
           }))
       : []),
-    // Anything else goes to a Rink as a request. It decides what to do with its own tools.
+    // Anything else goes to a Slug as a request. It decides what to do with its own tools.
     ...(q
       ? [current, ...state.rinks.filter((r) => r.id !== current.id)].flatMap((r) => {
           const main = mainOf(r)
