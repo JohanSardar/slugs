@@ -114,17 +114,12 @@ export type View =
   | 'appearance'
   | 'models'
   | 'devices'
-  | 'mind'
-  | 'setup'
-  | 'routines'
-  | 'memory'
   | 'needs'
   | 'search'
   | 'bookmarks'
   | 'new'
   | 'group'
   | 'create'
-  | 'context'
 export type Catalog = { models: ModelOption[]; providers: Provider[] }
 export type Workspace = Catalog & {
   state: InstanceState

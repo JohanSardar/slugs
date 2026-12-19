@@ -20,7 +20,6 @@ import {
   Rename,
   Sidebar,
   views,
-  profileViews,
   startupScreens,
   Toast,
 } from './navigation.tsx'
@@ -83,11 +82,7 @@ function startup(pref: string, state: InstanceState): LastScreen | undefined {
   const view = startupScreens.find((v) => v === choice)
   if (view) return { chat: last.chat, view }
   if (last.view && startupScreens.includes(last.view)) return { chat: last.chat, view: last.view }
-  if (
-    last.view &&
-    (last.view === 'slug' || profileViews.includes(last.view)) &&
-    typeof last.id === 'string'
-  ) {
+  if (last.view === 'slug' && typeof last.id === 'string') {
     const owner = last.id.split('/')[0]
     if (state.slugs.some((r) => r.id === owner)) return last
   }
@@ -396,10 +391,7 @@ function Room({ instance, state, appearance }: Props) {
     if (detached || modal) return
     function remember() {
       if (!document.hasFocus()) return
-      const id =
-        view === 'slug' || (view && profileViews.includes(view))
-          ? panel?.id?.split('/').slice(0, 2).join('/')
-          : undefined
+      const id = view === 'slug' ? panel?.id?.split('/').slice(0, 2).join('/') : undefined
       writeLocal(pref + 'last', { chat: active.id, view, id })
     }
     remember()

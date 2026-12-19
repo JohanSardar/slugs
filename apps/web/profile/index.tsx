@@ -9,7 +9,6 @@ import { isSkill } from './mind.ts'
 
 export type ProfileView = 'routines' | 'skills' | 'settings' | 'file' | 'history'
 
-/** Links saved before these pages moved keep working. */
 export function profileRoute(
   area: string | undefined,
   detail?: string,
@@ -20,15 +19,8 @@ export function profileRoute(
     case 'skills':
     case 'settings':
     case 'history':
-      return { tab: area, detail }
     case 'file':
-    case 'mind':
-      return detail ? { tab: 'file', detail } : { tab: 'settings' }
-    case 'memory':
-    case 'context':
-      return { tab: 'settings', detail: area }
-    case 'setup':
-      return { tab: 'settings', detail }
+      return { tab: area, detail }
     default:
       return { tab: 'activity', detail }
   }
