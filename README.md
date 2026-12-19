@@ -10,4 +10,3 @@ The repository includes the TypeScript API, worker, web client and Electron desk
 - [Design review and open questions](docs/review.md)
 - [Grok Bot comparison and file transfers](docs/grok-bot.md)
 - [Glossary](GLOSSARY.md)
-- [Architecture decisions](docs/adr/)

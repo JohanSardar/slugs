@@ -1,6 +1,6 @@
 # Persistent Computers
 
-**Rules this adds** — The owner confirmed these seven choices on 2026-12-12. They extend the [original Computer decision](adr/0005-one-computer-per-rink.md). No provider has been selected or benchmarked.
+**Rules this adds** — The owner confirmed these seven choices on 2026-12-12. No provider has been selected or benchmarked.
 
 ## Confirmed choices
 
