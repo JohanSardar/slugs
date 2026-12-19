@@ -50,7 +50,7 @@ export const card = z
           .optional()
           .describe('Places or steps in order, for an itinerary, route or sequence.'),
       })
-      .describe('An illustrated story or plan, optionally with ordered stops.'),
+      .describe('A story or plan under a title cover, optionally with ordered stops.'),
     z
       .object({
         type: z.literal('explore'),
