@@ -1,9 +1,30 @@
 # Rinkie
 
-Rinkie is a personal assistant system under development. Each Rink can keep talking with you while its Helpers work in parallel. The first target is a self-hosted Instance on a VPS.
+Rinkie is a personal assistant you run yourself. You talk with a Rink in chat. It can search, use apps you connect, work on its own computer, remember you, and keep going in the background while you keep talking.
 
-The repository includes the TypeScript API, worker, web client and Electron desktop app. For a private test Instance, follow the [self-hosting guide](docs/self-host.md).
+![Rinkie chat with Atlas](docs/rinkie.webp)
 
-- [Product plan](docs/plan.md)
+## Run it on a Mac
+
+You need Node 24.12 or newer.
+
+```sh
+git clone https://github.com/JohanSardar/slugs rinkie && cd rinkie
+npm ci
+npm start
+```
+
+Open <http://127.0.0.1:7465> and paste the pairing code from `~/.rinkie/pairing.txt`. Then add a model in Settings → Models and create your first Rink.
+
+The desktop window is `npm run desktop`.
+
+## Run it on a VPS
+
+Follow the [self-host guide](docs/self-host.md). The short path is `docker compose up -d --build`, then pair with the code the container prints.
+
+## Read next
+
+- [What Rinkie does](docs/plan.md)
+- [Words Rinkie uses](GLOSSARY.md)
 - [Frontend guide](docs/frontend.md)
-- [Glossary](GLOSSARY.md)
+- [Self-host guide](docs/self-host.md)
