@@ -60,8 +60,7 @@
   color: var(--muted);
   text-wrap: pretty;
 }
-.rk-routine-pair,
-.rk-routine-dates {
+.rk-routine-pair {
   display: grid;
   gap: 16px 10px;
 }
@@ -97,14 +96,27 @@
   justify-content: start;
   gap: 10px;
 }
+.rk-routine-form .rk-gh-disclosure-trigger {
+  margin-inline-start: -4px;
+  font-size: inherit;
+  font-weight: 400;
+}
+.rk-routine-form .rk-gh-disclosure-trigger:hover {
+  color: var(--ink);
+  background: transparent;
+}
+.rk-routine-form .rk-gh-disclosure-trigger:hover svg {
+  color: var(--ink);
+}
 .rk-routine-advanced {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 .rk-routine-dates {
-  justify-items: start;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
 .rk-routine-dates > .gh-button {
   margin-inline-start: -8px;
