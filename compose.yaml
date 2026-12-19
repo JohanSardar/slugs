@@ -1,59 +1,21 @@
+# One container. PostgreSQL runs inside it and keeps its data on the volume.
+# Optional settings (model endpoint, app sign-in, computers) go in a `.env` file next to this one.
 services:
-  db:
-    image: postgres:18-bookworm
-    user: postgres
-    environment:
-      POSTGRES_USER: rinkie
-      POSTGRES_PASSWORD: ${RINKIE_DB_PASSWORD:?Set a random hex password}
-    volumes:
-      - postgres:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "rinkie"]
-      interval: 5s
-      start_interval: 1s
-      start_period: 30s
-
   rinkie:
     build: .
     init: true
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgresql://rinkie:${RINKIE_DB_PASSWORD:?Set a random hex password}@db/rinkie
-      RINKIE_HOME: ${RINKIE_CONTAINER_HOME:-/home/node/.rinkie}
-      RINKIE_ORIGIN: ${RINKIE_ORIGIN:-}
-      RINKIE_ACCOUNT_URL:
-      RINKIE_ACCOUNT_KEY:
-      RINKIE_INSTANCE_NAME:
-      RINKIE_LOCAL_BASE_URL: ${RINKIE_LOCAL_BASE_URL:-}
-      RINKIE_LOCAL_MODEL: ${RINKIE_LOCAL_MODEL:-}
-      # A missing setting stays unset. GitHub distinguishes that from SCOPES=.
-      RINKIE_LOCAL_API_KEY:
-      RINKIE_LOCAL_CONTEXT_WINDOW:
-      RINKIE_LOCAL_MCP_URLS:
-      RINKIE_LOCAL_WEBDAV_URLS:
-      RINKIE_GOOGLE_CLIENT_ID:
-      RINKIE_GOOGLE_CLIENT_SECRET:
-      RINKIE_GOOGLE_SCOPES:
-      RINKIE_GITHUB_CLIENT_ID:
-      RINKIE_GITHUB_CLIENT_SECRET:
-      RINKIE_GITHUB_SCOPES:
-      RINKIE_MICROSOFT_CLIENT_ID:
-      RINKIE_MICROSOFT_CLIENT_SECRET:
-      RINKIE_MICROSOFT_SCOPES:
-      RINKIE_SLACK_CLIENT_ID:
-      RINKIE_SLACK_CLIENT_SECRET:
-      RINKIE_SLACK_SCOPES:
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
     ports:
       - "127.0.0.1:7465:7465"
     volumes:
-      - instance:/home/node/.rinkie
+      - rinkie:/home/node/.rinkie
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7465/health').then(r => process.exit(r.ok ? 0 : 1))"]
-      start_period: 30s
+      start_period: 60s
       start_interval: 1s
 
 volumes:
-  postgres:
-  instance:
+  rinkie:
