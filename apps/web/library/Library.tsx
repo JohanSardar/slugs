@@ -47,6 +47,7 @@ import {
 import { KindIcon } from './KindIcon.tsx'
 import { useLibraryAttachment } from './CopyDialog.tsx'
 import { emptyFilters, SearchFilters, useSearch } from './Search.tsx'
+import { Segmented } from '../ghoul/index.ts'
 import { SearchField } from '../SearchField.tsx'
 import './library.css'
 
@@ -622,22 +623,15 @@ function Browser({
           </IconButton>
         </div>
         <div className="rk-lib-layout">
-          <div className="rk-lib-pills" role="group" aria-label="Show" data-glide>
-            {['All', 'Pages', 'Media', 'Files'].map((name) => (
-              <Button
-                key={name}
-                variant="quiet"
-                size="small"
-                aria-pressed={name === category}
-                onClick={() => {
-                  onFolder(null)
-                  setCategory(name)
-                }}
-              >
-                {name}
-              </Button>
-            ))}
-          </div>
+          <Segmented
+            label="Show"
+            value={folder ? '' : category}
+            options={['All', 'Pages', 'Media', 'Files'].map((value) => ({ value, label: value }))}
+            onChange={(name) => {
+              onFolder(null)
+              setCategory(name)
+            }}
+          />
           <IconButton
             label={gallery ? 'Show as list' : 'Show as gallery'}
             title={gallery ? 'Show as list' : 'Show as gallery'}

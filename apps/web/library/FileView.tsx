@@ -15,13 +15,10 @@ import {
   ExternalLink,
   Files,
   History,
-  Link2,
   MessageCircle,
   Paperclip,
   PenLine,
   RotateCcw,
-  Share,
-  Share2,
   X,
 } from 'lucide-react'
 import type { LibraryFile } from '../../../packages/contracts/index.ts'
@@ -57,7 +54,7 @@ export function download(row: LibraryFile) {
   link.click()
 }
 
-/** Opens this exact version in a Rinkie window. It works only for people with access here. */
+/** Opens this exact version in a separate Rinkie window. */
 const fileLink = (row: LibraryFile) =>
   location.origin +
   '/?' +
@@ -317,36 +314,6 @@ export function FileView({
   const leaveRef = useRef(() => {})
   leaveRef.current = () => (mode === 'preview' || mode === 'page' ? leave(onBack) : undefined)
 
-  const share: ActionMenuItem[] = [
-    {
-      label: 'Copy link',
-      icon: <Link2 />,
-      description: 'Opens on your own devices',
-      onSelect: () =>
-        void navigator.clipboard.writeText(fileLink(row)).then(
-          () => app.toast('Link copied'),
-          () => app.toast('Clipboard unavailable.'),
-        ),
-    },
-    { label: 'Download', icon: <Download />, onSelect: () => download(source) },
-  ]
-  if (typeof navigator.share === 'function')
-    share.push({
-      label: 'Send a copy…',
-      icon: <Share2 />,
-      onSelect: async () => {
-        try {
-          const blob = await (await fetch(filePath(row), { credentials: 'same-origin' })).blob()
-          const files = [new File([blob], row.name, { type: row.mime })]
-          if (!navigator.canShare?.({ files }))
-            return app.toast('This device can’t share this kind of file. Download it instead.')
-          await navigator.share({ files, title: name })
-        } catch (cause) {
-          if ((cause as Error).name !== 'AbortError') app.toast(describe(cause))
-        }
-      },
-    })
-
   type MenuItem = ComponentProps<typeof ActionMenu>['items'][number]
   const more: MenuItem[] = []
   if (!missing) {
@@ -473,19 +440,14 @@ export function FileView({
                 </Button>
               )}
               {!missing && (
-                <ActionMenu
-                  label="Share"
+                <IconButton
+                  label="Download"
+                  variant="quiet"
                   size="small"
-                  iconOnly={false}
-                  align="end"
-                  trigger={
-                    <>
-                      <Share size={15} aria-hidden />
-                      <span className="rk-reader-word">Share</span>
-                    </>
-                  }
-                  items={share}
-                />
+                  onClick={() => download(source)}
+                >
+                  <Download size={15} aria-hidden />
+                </IconButton>
               )}
               {more.length > 0 && (
                 <span onPointerDown={(event) => event.preventDefault()}>
@@ -845,16 +807,12 @@ function Preview({
 
 function Pdf({ row }: { row: LibraryFile }) {
   const url = useObjectUrl(row, 'application/pdf')
-  if (url.error)
-    return (
-      <Notice title={url.error}>
-        <Button size="small" variant="quiet" onClick={url.retry}>
-          Try again
-        </Button>
-      </Notice>
-    )
-  if (!url.value) return <p className="rk-lib-note">Opening…</p>
-  return <iframe className="rk-lib-pdf" src={url.value} title={row.name} />
+  return (
+    <Loading
+      state={[url]}
+      render={() => <iframe className="rk-lib-pdf" src={url.value} title={row.name} />}
+    />
+  )
 }
 
 function CompareHeading({

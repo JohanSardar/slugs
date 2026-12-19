@@ -665,20 +665,9 @@ button.rk-att-row:hover {
   align-items: center;
   gap: 4px;
 }
-.rk-lib-pills {
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
+.rk-lib-layout > .rk-segmented {
   margin-inline-end: auto;
-}
-.rk-lib-pills .gh-button {
-  color: var(--muted);
-}
-.rk-lib-pills .gh-button[aria-pressed='true'] {
-  background: var(--hover);
-  color: var(--ink);
-  font-weight: 600;
+  flex-wrap: wrap;
 }
 .rk-lib-layout > .gh-button[aria-expanded='true'] {
   background: var(--hover);
@@ -699,8 +688,8 @@ button.rk-att-row:hover {
   padding: 3px;
 }
 @container rk-lib (max-width: 350px) {
-  .rk-lib-pills .gh-button[data-size='small'] {
-    --pad: 5px;
+  .rk-lib-layout .rk-segmented > button {
+    padding-inline: 5px;
   }
 }
 @container rk-lib (max-width: 380px) {
@@ -853,12 +842,12 @@ button.rk-att-row:hover {
   position: absolute;
   inset: 8px 10px auto;
   z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+  display: flex;
+  justify-content: space-between;
   gap: 8px;
   pointer-events: none;
 }
-:is(.rk-reader-title, .rk-reader-actions, .rk-reader-hint, .rk-reply, .rk-reader-answer) {
+:is(.rk-reader-hint, .rk-reply, .rk-reader-answer) {
   background: var(--gh-surface);
   border: 1px solid color-mix(in srgb, var(--gh-edge) 60%, transparent);
   border-radius: 12px;
@@ -870,10 +859,10 @@ button.rk-att-row:hover {
   display: flex;
   align-items: center;
   height: 38px;
+  pointer-events: auto;
   min-width: 0;
 }
 .rk-reader-title {
-  grid-column: 2;
   gap: 8px;
   padding-inline: 12px;
 }
@@ -892,8 +881,7 @@ button.rk-att-row:hover {
   font-size: var(--gh-sm);
 }
 .rk-reader-actions {
-  grid-column: 3;
-  justify-self: end;
+  flex: none;
   gap: 2px;
   padding-inline: 3px;
 }
@@ -1118,19 +1106,6 @@ button.rk-att-row:hover {
 .rk-reader-open:hover {
   background: var(--hover);
   color: var(--ink);
-}
-@container rk-lib (max-width: 720px) {
-  .rk-reader-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .rk-reader-title {
-    grid-column: 1;
-    justify-self: start;
-    max-width: 100%;
-  }
-  .rk-reader-actions {
-    grid-column: 2;
-  }
 }
 .rk-reader-short {
   display: none;
