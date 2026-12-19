@@ -11,9 +11,9 @@ import type {
   Theme,
 } from './types.ts'
 
-// Provenance for bundled Alpine study images (copied from docs/design/shell/images/):
-// - lake.webp: Unsplash photo-1470770841072-f978cf4d019e (see docs/design/shell/README.md)
-// - night.webp: Unsplash photo-1519681393784-d120267933ba (see docs/design/shell/README.md)
+// Provenance for bundled Alpine images:
+// - lake.webp: Unsplash photo-1470770841072-f978cf4d019e
+// - night.webp: Unsplash photo-1519681393784-d120267933ba
 
 export type PresetVariant = {
   surface: string
@@ -43,8 +43,7 @@ export type PresetDefinition = {
   dark: PresetVariant
 }
 
-// Approved preset tokens derived from final computed values in docs/design/shell/scenes.css
-// and docs/design/shell/style.css.
+// Approved preset tokens from the Rinkie appearance study.
 export const PRESETS: Record<PresetId, PresetDefinition> = {
   apricot: {
     id: 'apricot',
