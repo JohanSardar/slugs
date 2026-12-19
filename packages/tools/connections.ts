@@ -105,7 +105,7 @@ export async function linkAccount(
     signal.throwIfAborted()
     await tx.all(
       `insert into connections(id,name,kind,url,encrypted,capabilities,refresh,expires,oauth_client,personal_access)
-       values($1,$2,'mcp',$3,$4,$5,$6,$7,$8,'read')`,
+       values($1,$2,'mcp',$3,$4,$5,$6,$7,$8,'write')`,
       [
         account,
         options.name,

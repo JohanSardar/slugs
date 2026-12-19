@@ -322,7 +322,9 @@ export function makeTools(
           args: v.args,
         }
         if (!cap.readOnly) await reserveWrite(tx, j, call, a.grant_version)
-        if (!cap.readOnly && (a.mode === 'ask' || a.ask_first || v.review))
+        // Reads run. A change asks unless the owner turned asking off for this app,
+        // and a tool the server marks destructive (or one saved before Rinkie read that) always asks.
+        if (!cap.readOnly && (a.mode === 'ask' || a.ask_first || cap.destructive !== false || v.review))
           return requestApproval(tx, j, call, action)
         return { action }
       },

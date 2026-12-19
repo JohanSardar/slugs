@@ -43,6 +43,7 @@ export async function answerDecision(
   key: string,
   answer: string | undefined,
   setupId?: string,
+  edits?: Record<string, string>,
 ) {
   const info = await tx.first('select run from decisions where id=$1', [key])
   if (!info) throw new Problem('Request not found.', 404)
@@ -58,6 +59,22 @@ export async function answerDecision(
   if (!answer?.trim()) throw new Problem('An answer is required.')
   if (d.kind === 'approval' && !['approve', 'decline'].includes(answer))
     throw new Problem('Use the approval controls for this exact action.')
+  // The owner may rewrite the text fields of a connected app's action before approving it.
+  if (edits) {
+    const args = d.action?.args as Record<string, unknown> | undefined
+    if (
+      answer !== 'approve' ||
+      (d.action?.target ?? 'connector') !== 'connector' ||
+      !args ||
+      Object.keys(edits).some((name) => typeof args[name] !== 'string')
+    )
+      throw new Problem('Only the text of a connected app’s action can be edited.')
+    await tx.all(
+      `update decisions set action=jsonb_set(action,'{args}',action->'args' || $2::jsonb)
+         || jsonb_build_object('edited',true) where id=$1`,
+      [key, edits],
+    )
+  }
   // Commit local profile edits and their receipts with the owner's answer.
   // Recovery can relay this outcome without dispatching the action a second time.
   if (d.kind === 'approval' && answer === 'approve' && d.action?.target === 'rink') {

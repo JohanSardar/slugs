@@ -374,12 +374,15 @@ export function workspaceRoutes(app: App, db: DB) {
   })
   app.post('/api/decisions/:id', async (c) => {
     const input = z
-      .union([z.object({ answer: text }), z.strictObject({ setupId: text })])
+      .union([
+        z.strictObject({ answer: text, args: z.record(z.string(), z.string()).optional() }),
+        z.strictObject({ setupId: text }),
+      ])
       .parse(await c.req.json())
     await db.tx((tx) =>
       'setupId' in input
         ? answerDecision(tx, c.req.param('id'), undefined, input.setupId)
-        : answerDecision(tx, c.req.param('id'), input.answer),
+        : answerDecision(tx, c.req.param('id'), input.answer, undefined, input.args),
     )
     return c.json({ ok: true })
   })
