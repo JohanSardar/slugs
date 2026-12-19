@@ -392,6 +392,18 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
+    id: 'box',
+    name: 'Box',
+    category: 'productivity',
+    description: 'Search, read and summarize files and folders in Box.',
+    url: 'https://mcp.box.com',
+    auth: 'oauth',
+    client: {
+      id: '0dp58bo3af9pgqi98e6p6hxexff48vyz',
+      relay: { token: 'https://api.box.com/oauth2/token', auth: 'client_secret_basic' },
+    },
+  },
+  {
     id: 'braintrust',
     name: 'Braintrust',
     category: 'observability',
@@ -1351,6 +1363,18 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
+    id: 'hubspot',
+    name: 'HubSpot',
+    category: 'sales',
+    description: 'Search and update HubSpot contacts, companies, deals and tickets.',
+    url: 'https://mcp.hubspot.com/',
+    auth: 'oauth',
+    client: {
+      id: '94d036dc-ad35-47d7-9ac9-2963f55c9d8f',
+      relay: { token: 'https://mcp.hubspot.com/oauth/v3/token', auth: 'client_secret_post' },
+    },
+  },
+  {
     id: 'hugging-face',
     name: 'Hugging Face',
     category: 'developer',
@@ -1453,6 +1477,18 @@ export const catalog: CatalogEntry[] = [
       'Notes your team and their agents build on together: write, share, comment and edit.',
     url: 'https://www.jetpost.com/mcp',
     auth: 'oauth',
+  },
+  {
+    id: 'jobber',
+    name: 'Jobber',
+    category: 'operations',
+    description: 'Work with Jobber clients, requests, quotes, jobs, visits and invoices.',
+    url: 'https://mcp.getjobber.com/mcp',
+    auth: 'oauth',
+    client: {
+      id: '556d84e6-2c5c-4789-a0bf-8fddcd5cef9c',
+      relay: { token: 'https://api.getjobber.com/api/oauth/token', auth: 'client_secret_post' },
+    },
   },
   {
     id: 'jotform',
@@ -2589,6 +2625,18 @@ export const catalog: CatalogEntry[] = [
     auth: 'oauth',
   },
   {
+    id: 'slack',
+    name: 'Slack',
+    category: 'communication',
+    description: 'Search and read Slack messages, channels and files, and send messages.',
+    url: 'https://mcp.slack.com/mcp',
+    auth: 'oauth',
+    client: {
+      id: '12956933410070.12960787645425',
+      relay: { token: 'https://slack.com/api/oauth.v2.user.access', auth: 'client_secret_post' },
+    },
+  },
+  {
     id: 'slides-com',
     name: 'Slides.com',
     category: 'productivity',
@@ -3116,5 +3164,17 @@ export const catalog: CatalogEntry[] = [
       'Marketing infrastructure for agents: posting, inbox, ads, analytics, SMS/WhatsApp/calls, conversions',
     url: 'https://mcp.zernio.com/mcp',
     auth: 'oauth',
+  },
+  {
+    id: 'zoom',
+    name: 'Zoom',
+    category: 'communication',
+    description: 'Schedule, change and find Zoom meetings, and read their recordings.',
+    url: 'https://mcp.zoom.us/mcp/meeting/streamable',
+    auth: 'oauth',
+    client: {
+      id: 'sAvB5vpnSium4InrQSDA5w',
+      relay: { token: 'https://zoom.us/oauth/token', auth: 'client_secret_basic' },
+    },
   },
 ]
