@@ -19,8 +19,6 @@ import { closeFolders, desktopFolders } from './folders.ts'
 import { acceptLinks, closeLinks, remoteFolders, revokeLinks } from './links.ts'
 import { workspaceRoutes } from './workspace.ts'
 import { inviteRedemption, memberGuard, workspaceAdmin } from './people.ts'
-import { accountRoutes as rinkieAccountRoutes, accountSignIn } from './rinkie-account.ts'
-import { instanceAccount } from '../../packages/access/account.ts'
 import { feed } from './stream.ts'
 import { frameRoute } from './frame.ts'
 import { fileURLToPath } from 'node:url'
@@ -61,8 +59,6 @@ app.onError((error, c) => {
 const known = (host?: string, origin?: string) =>
   !!host && [...origins].some((o) => new URL(o).host === host) && (!origin || origins.has(origin))
 const addressOf = (host?: string) => [...origins].find((o) => new URL(o).host === host)!
-// The optional Rinkie account service is the only other origin a page may call.
-const accountService = instanceAccount()?.url
 app.use('*', async (c, next) => {
   if (!known(c.req.header('host'), c.req.header('origin')))
     return c.json({ error: 'Unknown Instance address.' }, 403)
@@ -70,9 +66,7 @@ app.use('*', async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff')
   c.header(
     'Content-Security-Policy',
-    "default-src 'self'; connect-src 'self'" +
-      (accountService ? ' ' + accountService : '') +
-      "; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' blob:",
+    "default-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' blob:",
   )
   if (c.req.path.startsWith('/api/')) c.header('Cache-Control', 'no-store')
   // A packaged update can start at the previous address with new asset hashes.
@@ -93,7 +87,6 @@ app.post('/api/redeem', async (c) => {
   })
   return c.json({ device })
 })
-accountSignIn(app, db, addressOf)
 app.use('/api/*', async (c, next) => {
   const bearer = c.req.header('Authorization')
   const token = (bearer?.startsWith('Bearer ') ? bearer.slice(7) : getCookie(c, 'rinkie')) ?? ''
@@ -121,7 +114,6 @@ app.get('/api/events', (c) => bus.open(c, c.get('token')))
 voiceRoutes(app)
 diagnosticRoutes(app, db)
 workspaceRoutes(app, db)
-rinkieAccountRoutes(app, db, addressOf)
 computerRoutes(app, db)
 capabilityRoutes(app, db)
 await libraryRoutes(app, db)

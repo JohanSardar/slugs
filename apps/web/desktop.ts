@@ -41,31 +41,6 @@ export type DesktopBridge = {
   setup?: () => Promise<LaunchState>
   connect?: (address: string, pi: boolean) => Promise<{ error?: string }>
   shareFolder?(device: string, resume?: { id: string; version: number }): Promise<FolderResult>
-  // An Instance window asks the start window's Rinkie account to claim this Instance.
-  account?: { claim(): Promise<{ error?: string }> }
-  // The start window only.
-  launcherAccount?: LauncherAccount
-}
-export type LauncherAccountState = {
-  configured: boolean
-  methods: ('apple' | 'google' | 'email')[]
-  email?: string
-  ended?: boolean
-  error?: string
-  instances?: {
-    id: string
-    name: string
-    address: string | null
-    status: 'online' | 'offline' | 'elsewhere'
-  }[]
-}
-export type LauncherAccount = {
-  state(): Promise<LauncherAccountState>
-  sendCode(email: string): Promise<{ error?: string }>
-  verify(email: string, code: string): Promise<{ error?: string }>
-  provider(kind: 'apple' | 'google'): Promise<{ error?: string }>
-  signOut(): Promise<void>
-  open(id: string): Promise<{ error?: string }>
 }
 export type FolderResult = { id: string } | { error: string } | 'cancelled'
 declare global {

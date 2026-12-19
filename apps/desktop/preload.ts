@@ -20,18 +20,8 @@ if (process.isMainFrame) {
           setup: () => ipcRenderer.invoke('desktop:setup'),
           connect: (address: string, pi: boolean) =>
             ipcRenderer.invoke('desktop:connect', address, pi),
-          launcherAccount: {
-            state: () => ipcRenderer.invoke('account:state'),
-            sendCode: (email) => ipcRenderer.invoke('account:send', email),
-            verify: (email, code) => ipcRenderer.invoke('account:verify', email, code),
-            provider: (kind) => ipcRenderer.invoke('account:provider', kind),
-            signOut: () => ipcRenderer.invoke('account:sign-out'),
-            open: (id) => ipcRenderer.invoke('account:open', id),
-          },
         }
-      : process.argv.includes('--rinkie-window')
-        ? { account: { claim: () => ipcRenderer.invoke('account:claim') } }
-        : {}),
+      : {}),
   }
   if (!launch && process.platform === 'darwin') {
     // A notification can open a window before its workspace has finished loading.

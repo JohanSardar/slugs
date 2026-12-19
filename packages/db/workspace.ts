@@ -324,7 +324,7 @@ export function snapshot(db: DB, device: string) {
       ),
       machines: await machines(tx, device),
       devices: await rows<'devices'>(
-        'select id,name,created,account is not null account from devices where revoked is null order by created',
+        'select id,name,created from devices where revoked is null order by created',
       ),
     } satisfies InstanceState
   })

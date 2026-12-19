@@ -162,10 +162,6 @@ function instance() {
     ...globSync(['apps/web/dist/assets/*', 'apps/web/dist/services/*']),
   ])
     copy(file, join(root, file))
-  // Official builds name the dedicated Rinkie account project. Both values are public.
-  const url = process.env.RINKIE_ACCOUNT_URL?.trim()
-  const key = process.env.RINKIE_ACCOUNT_KEY?.trim()
-  if (url && key) writeFileSync(join(root, 'account.json'), JSON.stringify({ url, key }))
 }
 
 try {
@@ -176,15 +172,7 @@ try {
   copy(resolve(dirname(process.execPath), '../LICENSE'), join(resources, 'LICENSE.node'))
   copy(process.execPath, join(resources, 'node'))
   const app = join(resources, 'app')
-  for (const file of [
-    'main.mjs',
-    'preload.cjs',
-    'notices.js',
-    'folders.js',
-    'account.js',
-    'supabase.js',
-    'identity.js',
-  ])
+  for (const file of ['main.mjs', 'preload.cjs', 'notices.js', 'folders.js', 'identity.js'])
     copy(join('apps/desktop/dist', file), join(app, file))
   // Query permission in the signed process, using the official Node headers.
   run(

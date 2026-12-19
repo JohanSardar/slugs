@@ -6,7 +6,6 @@ import { api, post, useApp } from '../client.ts'
 import { SettingGroup } from '../settings/Rows.tsx'
 import { Code, Remove, useRequest } from './common.tsx'
 import './accounts.css'
-import { AccountPanel } from '../rinkie-account/Panel.tsx'
 import { usePlace } from '../workspaces/place.tsx'
 export { Connections } from './connections.tsx'
 export { Models } from './models.tsx'
@@ -25,7 +24,7 @@ function byName(devices: Device[], current: string) {
 }
 
 const since = (d: Device) =>
-  (d.account ? 'Signed in ' : 'Paired ') +
+  'Paired ' +
   new Date(d.created).toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -43,11 +42,6 @@ export function Devices() {
   const { instanceOwner } = usePlace()
   return (
     <>
-      {instanceOwner && (
-        <div className="oa">
-          <AccountPanel />
-        </div>
-      )}
       <SettingGroup
         title="Your devices"
         description="Each one can open Rinkie."
@@ -201,14 +195,8 @@ function Revoke({ device: d }: { device: Device }) {
       label="Revoke"
       warning={
         current
-          ? d.account
-            ? 'Revoke this device? You’ll be signed out and need to sign in again to return.'
-            : 'Revoke this device? You’ll be signed out and need a new code to return.'
-          : 'Revoke this access for ' +
-            d.name +
-            (d.account
-              ? '? It will need to sign in to your Rinkie account again.'
-              : '? It will need a new pairing code.')
+          ? 'Revoke this device? You’ll need a new pairing code to return.'
+          : 'Revoke this access for ' + d.name + '? It will need a new pairing code.'
       }
       remove={async () => {
         await api('devices/' + encodeURIComponent(d.id), 'DELETE')

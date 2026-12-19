@@ -235,7 +235,7 @@ export type Connection = {
   error: string | null
   version: number
 }
-export type Device = { id: string; name: string; created: string; account: boolean }
+export type Device = { id: string; name: string; created: string }
 export type InstanceState = {
   cursor: string
   device: string
