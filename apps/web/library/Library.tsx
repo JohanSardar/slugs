@@ -18,8 +18,6 @@ import {
   File as FileIcon,
   Folder,
   FolderInput,
-  LayoutGrid,
-  List,
   LoaderCircle,
   MessageSquare,
   Paperclip,
@@ -27,7 +25,6 @@ import {
   Pin,
   PinOff,
   RotateCw,
-  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -46,7 +43,7 @@ import {
 } from './kinds.ts'
 import { KindIcon } from './KindIcon.tsx'
 import { useLibraryAttachment } from './CopyDialog.tsx'
-import { emptyFilters, SearchFilters, useSearch } from './Search.tsx'
+import { useSearch } from './Search.tsx'
 import { Segmented } from '../ghoul/index.ts'
 import { SearchField } from '../SearchField.tsx'
 import './library.css'
@@ -76,11 +73,8 @@ function parseTarget(id?: string): Target | null {
 type LibraryLocation = {
   target?: Target | null
   folder?: string | null
-  filters?: typeof emptyFilters
   query?: string
-  gallery?: boolean
   category?: string
-  expanded?: boolean
   limits?: Record<string, number>
   top?: number
   positions: Map<string, number>
@@ -102,7 +96,6 @@ function LibraryPanel({ id, slug, onSelect, scope }: LibraryProps & { scope: str
   const app = useApp()
   const { attach, dialog } = useLibraryAttachment()
   const [saved] = useState<LibraryLocation>(() => locations.get(scope) ?? { positions: new Map() })
-  const [filters, setFilters] = useState(saved.filters ?? emptyFilters)
   const all = useMemo(
     () => entries(slug ? app.state.files.filter((f) => f.slug === slug) : app.state.files),
     [app.state.files, slug],
@@ -125,9 +118,9 @@ function LibraryPanel({ id, slug, onSelect, scope }: LibraryProps & { scope: str
   const picker = useRef<HTMLInputElement>(null)
 
   useLayoutEffect(() => {
-    Object.assign(saved, { folder, query, filters })
+    Object.assign(saved, { folder, query })
     locations.set(scope, saved)
-  }, [scope, saved, folder, query, filters])
+  }, [scope, saved, folder, query])
 
   const folders = useMemo(() => {
     const map = new Map<string, Entry[]>()
@@ -390,8 +383,6 @@ function LibraryPanel({ id, slug, onSelect, scope }: LibraryProps & { scope: str
         pending={pending}
         onQuery={setQuery}
         onFolder={setFolder}
-        filters={filters}
-        onFilters={setFilters}
         onOpen={(button, entry, version) => {
           origin.current = button
           setTarget({ file: entry.file, version, preview: true })
@@ -450,8 +441,6 @@ function Browser({
   query,
   pending,
   onQuery,
-  filters,
-  onFilters,
   onFolder,
   onOpen,
   onUpload,
@@ -468,8 +457,6 @@ function Browser({
   pending: Pending[]
   onQuery(value: string): void
   onFolder(value: string | null): void
-  filters: typeof emptyFilters
-  onFilters(next: typeof emptyFilters): void
   onOpen(button: HTMLButtonElement, entry: Entry, version?: number): void
   onUpload(): void
   onRetry(item: Pending): void
@@ -477,14 +464,11 @@ function Browser({
   menu(entry: Entry, row: Entry['latest']): ActionMenuItem[]
 }) {
   const app = useApp()
-  const [gallery, setGallery] = useState(saved.gallery ?? false)
   const [category, setCategory] = useState(saved.category ?? 'All')
   const list = [...all.values()].filter(
     (entry) => category === 'All' || libraryType(entry.latest) === category,
   )
-  const filtered = Object.values(filters).some(Boolean)
-  const [expanded, expand] = useState(saved.expanded ?? filtered)
-  const { searching, results, busy, error, retry } = useSearch(query, list, filters)
+  const { searching, results, busy, error, retry } = useSearch(query, list)
   const inFolder = folder ? list.filter((e) => e.folder === folder).sort(newestFirst) : []
   const pinned = list.filter((e) => e.pinned).sort(newestFirst)
   const loose = list.filter((e) => (category !== 'All' || !e.folder) && !e.pinned).sort(newestFirst)
@@ -509,7 +493,6 @@ function Browser({
         version={version}
         result={searching}
         duplicate={duplicate}
-        gallery={gallery}
         detail={[
           searching && entry.versions.length > 1 && `Version ${version.version}`,
           content && 'Contents',
@@ -533,12 +516,12 @@ function Browser({
   const [limits, setLimits] = useState<Record<string, number>>(saved.limits ?? {})
   const listRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    Object.assign(saved, { gallery, category, expanded, limits })
-  }, [saved, gallery, category, expanded, limits])
+    Object.assign(saved, { category, limits })
+  }, [saved, category, limits])
   useLayoutEffect(() => {
     if (!hidden && !busy) listRef.current!.scrollTop = saved.top ?? 0
   }, [hidden, busy, saved])
-  const sections: { title: string; body: ReactNode; folders?: boolean; more?: boolean }[] = []
+  const sections: { title: string; body: ReactNode; more?: boolean }[] = []
   // Grok Bot's Library shows five at a time. Search and folders stay complete.
   function group(title: string, files: Entry[]) {
     const count = limits[title] ?? 5
@@ -562,7 +545,6 @@ function Browser({
     if (folders.length && category === 'All')
       sections.push({
         title: 'Folders',
-        folders: true,
         body: folders.map(([name, items]) => (
           <li key={'folder:' + name} className="rk-lib-row">
             <button type="button" className="rk-lib-open" onClick={() => onFolder(name)}>
@@ -631,36 +613,7 @@ function Browser({
               setCategory(name)
             }}
           />
-          <IconButton
-            label={gallery ? 'Show as list' : 'Show as gallery'}
-            title={gallery ? 'Show as list' : 'Show as gallery'}
-            variant="quiet"
-            size="small"
-            onClick={() => setGallery(!gallery)}
-          >
-            {gallery ? <List size={16} aria-hidden /> : <LayoutGrid size={16} aria-hidden />}
-          </IconButton>
-          <IconButton
-            label="Filter files"
-            title="Filter files"
-            aria-expanded={expanded}
-            variant="quiet"
-            size="small"
-            onClick={() => expand(!expanded)}
-          >
-            <SlidersHorizontal size={16} aria-hidden />
-          </IconButton>
         </div>
-        <div className="rk-lib-filter-drawer" inert={!expanded}>
-          <div>
-            <SearchFilters value={filters} change={onFilters} list={list} />
-          </div>
-        </div>
-        {!expanded && filtered && (
-          <Button variant="quiet" size="small" onClick={() => onFilters(emptyFilters)}>
-            Clear filters
-          </Button>
-        )}
       </header>
       <div
         className="rk-lib-doc"
@@ -729,9 +682,7 @@ function Browser({
         {sections.map((section) => (
           <section key={section.title} className="rk-lib-section" aria-label={section.title}>
             <h3 className="rk-lib-heading">{section.title}</h3>
-            <ul className="rk-lib-list" data-gallery={(gallery && !section.folders) || undefined}>
-              {section.body}
-            </ul>
+            <ul className="rk-lib-list">{section.body}</ul>
             {section.more && (
               <Button
                 size="small"
@@ -750,7 +701,9 @@ function Browser({
           <div className="rk-lib-notice">
             {searching || category !== 'All' ? (
               <p className="rk-lib-notice-title">
-                {query.trim() ? `No files match “${query.trim()}”` : 'No files match these filters'}
+                {query.trim()
+                  ? `No files match “${query.trim()}”`
+                  : `No ${category.toLowerCase()} yet`}
               </p>
             ) : (
               <>
@@ -771,7 +724,6 @@ function Browser({
 
 function Row({
   title,
-  gallery,
   duplicate,
   result,
   version,
@@ -781,7 +733,6 @@ function Row({
   onOpen,
 }: {
   title: string
-  gallery: boolean
   duplicate: boolean
   result: boolean
   version: Entry['latest']
@@ -790,7 +741,7 @@ function Row({
   menu: ActionMenuItem[]
   onOpen(button: HTMLButtonElement): void
 }) {
-  const stacked = result || gallery || duplicate
+  const stacked = result || duplicate
   const kind = kindOf(version)
   const [broken, setBroken] = useState(false)
   return (
@@ -812,7 +763,7 @@ function Row({
             onError={() => setBroken(true)}
           />
         ) : (
-          <KindIcon kind={kind} size={gallery ? 36 : 16} />
+          <KindIcon kind={kind} size={16} />
         )}
         {stacked ? (
           <span className="rk-lib-result">

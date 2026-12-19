@@ -4,28 +4,16 @@ import {
   useRef,
   useState,
   type ComponentProps,
-  type CSSProperties,
   type ReactNode,
 } from 'react'
 import { ActionMenu, Button, Dialog, IconButton } from '@ghoul/ui'
 import type { ActionMenuItem } from '@ghoul/ui'
-import {
-  Code,
-  Download,
-  ExternalLink,
-  Files,
-  History,
-  MessageCircle,
-  Paperclip,
-  PenLine,
-  RotateCcw,
-  X,
-} from 'lucide-react'
+import { Code, Download, Files, History, Paperclip, PenLine, RotateCcw, X } from 'lucide-react'
 import type { LibraryFile } from '../../../packages/contracts/index.ts'
 import { RequestError, describe, filePath, post, upload, useApp } from '../client.ts'
 import { AudioPlayer } from '../rich/index.tsx'
 import { KindIcon } from './KindIcon.tsx'
-import { ReplyBar, ReplyField, useFileChat } from './Reply.tsx'
+import { ReplyBar, useFileChat } from './Reply.tsx'
 import { Diff, Markdown, Table, fetchBytes, useFile, useText } from './content.tsx'
 import { Page } from './Page.tsx'
 import { loadOffice, Office } from './office.tsx'
@@ -44,9 +32,7 @@ import {
   type Entry,
 } from './kinds.ts'
 
-type Mode = 'preview' | 'page' | 'edit' | 'compare'
-type FrameProps = Pick<ComponentProps<typeof Page>, 'picking' | 'onPick' | 'onEscape'>
-type Picked = { text: string; top: number; left: number; width: number }
+type Mode = 'preview' | 'page' | 'edit'
 
 function saveAs(href: string, name: string) {
   const link = document.createElement('a')
@@ -55,14 +41,6 @@ function saveAs(href: string, name: string) {
   link.click()
 }
 export const download = (row: LibraryFile) => saveAs(filePath(row), row.name)
-
-/** Opens this exact version in a separate Slugs window. */
-const fileLink = (row: LibraryFile) =>
-  location.origin +
-  '/?' +
-  new URLSearchParams({ panel: 'library', detail: `${row.file}:${row.version}:page` }) +
-  '#' +
-  encodeURIComponent(row.chat)
 
 export function FileView({
   positions,
@@ -99,10 +77,7 @@ export function FileView({
   const html = isHtml(row)
   const doc = isDocument(row)
   const prose = kind === 'markdown' || kind === 'text'
-  const canCompare = entry.versions.length > 1 && (text || kind === 'image')
   const [mode, setMode] = useState<Mode>(preview && html ? 'page' : 'preview')
-  const [commenting, setCommenting] = useState(false)
-  const [pick, setPick] = useState<Picked | null>(null)
   const talk = useFileChat(row)
   const [draft, setDraft] = useState<string | null>(null)
   const [conflict, setConflict] = useState('')
@@ -114,7 +89,6 @@ export function FileView({
   const [problem, setProblem] = useState('')
   const [discard, setDiscard] = useState<(() => void) | null>(null)
   const [selection, setSelection] = useState('')
-  const [against, setAgainst] = useState<number>()
   const docRef = useRef<HTMLDivElement>(null)
   const isLatest = row.version === entry.latest.version
   const dirty = mode === 'edit' && draft !== null
@@ -153,10 +127,9 @@ export function FileView({
   }, [mode])
   useEffect(() => setSelection(''), [row.file, row.version, mode])
   useEffect(() => {
-    if (!canCompare && mode === 'compare') setMode(html ? 'page' : 'preview')
     if (!text && mode === 'edit') setMode('preview')
     if (!html && mode === 'page') setMode('preview')
-  }, [canCompare, text, html, mode])
+  }, [text, html, mode])
 
   const home: Mode = html ? 'page' : 'preview'
   const source = mode === 'edit' && start ? start.row : row
@@ -166,12 +139,6 @@ export function FileView({
     onSelect?.(detail)
   }, [detail, onSelect])
   const content = useText(text && !missing ? source : undefined)
-  const other = canCompare
-    ? (entry.versions.find((v) => v.version === against && v.version !== row.version) ??
-      entry.versions.filter((v) => v.version < row.version).at(-1) ??
-      entry.versions.find((v) => v.version > row.version))
-    : undefined
-  const otherText = useText(mode === 'compare' && text ? other : undefined)
   const latestText = useText(review && !removed ? entry.latest : undefined)
 
   function downloadDraft() {
@@ -273,44 +240,16 @@ export function FileView({
       box.removeEventListener('scroll', remember)
     }
   }, [ready, positions, detail])
-  const canComment = reading && doc && !!talk.chat && (mode === 'page' || kind === 'markdown')
-  useEffect(() => {
-    if (!canComment) setCommenting(false)
-  }, [canComment])
-  useEffect(() => {
-    if (!commenting) setPick(null)
-  }, [commenting])
-
-  /** Places the comment field under a part of the page. */
-  function pickAt(text: string, rect: { left: number; bottom: number; width: number }) {
-    const box = docRef.current
-    if (!box || !text.trim()) return
-    const frame = box.getBoundingClientRect()
-    setPick({
-      text: text.trim(),
-      top: rect.bottom - frame.top + box.scrollTop + 6,
-      left: rect.left - frame.left,
-      width: rect.width,
-    })
-  }
-  function comment() {
-    if (commenting) return setCommenting(false)
-    setCommenting(true)
-    const range = document.getSelection()
-    if (selection && range?.rangeCount)
-      pickAt(selection, range.getRangeAt(0).getBoundingClientRect())
-  }
   useEffect(() => {
     const leave = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       if (document.querySelector('dialog[open],:popover-open') || document.fullscreenElement) return
       event.preventDefault()
-      if (commenting) setCommenting(false)
-      else leaveRef.current()
+      leaveRef.current()
     }
     document.addEventListener('keydown', leave)
     return () => document.removeEventListener('keydown', leave)
-  }, [commenting])
+  }, [])
   const leaveRef = useRef(() => {})
   leaveRef.current = () => (mode === 'preview' || mode === 'page' ? leave(onBack) : undefined)
 
@@ -344,18 +283,6 @@ export function FileView({
               onVersion(v.version)
             }),
         })),
-      })
-    if (canCompare)
-      more.push({
-        label: 'Compare versions',
-        icon: <Files />,
-        onSelect: () => switchMode('compare'),
-      })
-    if (!new URLSearchParams(location.search).get('panel'))
-      more.push({
-        label: 'Open in new window',
-        icon: <ExternalLink />,
-        onSelect: () => window.open(fileLink(row), '_blank', 'popup,noopener,width=840,height=760'),
       })
     more.push(...menu(source).map((item, i) => (i ? item : { ...item, separator: true })))
   }
@@ -409,11 +336,6 @@ export function FileView({
             </>
           ) : (
             <>
-              {mode === 'compare' && (
-                <Button size="small" variant="quiet" onClick={() => switchMode(home)}>
-                  Done
-                </Button>
-              )}
               {reading && !isLatest && (
                 <Button
                   size="small"
@@ -424,19 +346,6 @@ export function FileView({
                 >
                   <RotateCcw size={14} aria-hidden />
                   <span className="rk-reader-word">Restore</span>
-                </Button>
-              )}
-              {canComment && (
-                <Button
-                  size="small"
-                  variant="quiet"
-                  aria-label={commenting ? 'Stop commenting' : 'Comment'}
-                  aria-pressed={commenting}
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={comment}
-                >
-                  <MessageCircle size={15} aria-hidden />
-                  <span className="rk-reader-word">{commenting ? 'Commenting' : 'Comment'}</span>
                 </Button>
               )}
               {!missing && (
@@ -492,58 +401,14 @@ export function FileView({
             </Button>
           </div>
         )}
-        {commenting && !pick && (
-          <p className="rk-reader-hint" role="status">
-            Choose a part of the page to comment on
-          </p>
-        )}
       </div>
-      <div
-        className="rk-lib-doc"
-        ref={docRef}
-        data-mode={mode}
-        data-kind={doc ? 'document' : kind}
-        data-commenting={(commenting && mode === 'preview') || undefined}
-        onClickCapture={(event) => {
-          if (!commenting || mode !== 'preview') return
-          const block = blockOf(event.target, docRef.current)
-          if (!block) return
-          event.preventDefault()
-          event.stopPropagation()
-          pickAt(block.innerText, block.getBoundingClientRect())
-        }}
-        onKeyDown={(event) => {
-          if (!commenting || (event.key !== 'Enter' && event.key !== ' ')) return
-          const block = blockOf(event.target, docRef.current)
-          if (block !== event.target) return
-          event.preventDefault()
-          pickAt(block!.innerText, block!.getBoundingClientRect())
-        }}
-      >
+      <div className="rk-lib-doc" ref={docRef} data-mode={mode} data-kind={doc ? 'document' : kind}>
         {missing && !removed ? (
           <Notice title={`Version ${version} is not available`}>
             <Button size="small" variant="quiet" onClick={() => onVersion(entry.latest.version)}>
               Show the latest version
             </Button>
           </Notice>
-        ) : mode === 'compare' && other ? (
-          kind === 'image' ? (
-            <ImageCompare a={row} b={other} />
-          ) : (
-            <>
-              <CompareHeading row={row} other={other} items={entry.versions} onPick={setAgainst} />
-              <Loading
-                state={[content, otherText]}
-                render={() => {
-                  const [older, newer] =
-                    other.version < row.version
-                      ? [otherText.value!, content.value!]
-                      : [content.value!, otherText.value!]
-                  return <Diff before={older} after={newer} wrap={prose} />
-                }}
-              />
-            </>
-          )
         ) : mode === 'edit' ? (
           <Loading
             state={removed ? [] : [content]}
@@ -573,36 +438,8 @@ export function FileView({
             onVersion={onVersion}
             text={content}
             page={page}
-            picking={commenting}
-            onEscape={() => (commenting ? setCommenting(false) : leaveRef.current())}
-            onPick={(at) => {
-              const frame = docRef.current?.querySelector('iframe')?.getBoundingClientRect()
-              if (frame)
-                pickAt(at.text, {
-                  left: frame.left + at.left,
-                  bottom: frame.top + at.top + at.height,
-                  width: at.width,
-                })
-            }}
+            onEscape={() => leaveRef.current()}
           />
-        )}
-        {pick && (
-          <div
-            className="rk-reader-comment"
-            key={pick.top + pick.text}
-            style={{ top: pick.top, '--at': pick.left + 'px' } as CSSProperties}
-          >
-            <ReplyField
-              label="Add a comment"
-              autoFocus
-              onCancel={() => setPick(null)}
-              onSend={async (body) => {
-                const sent = await talk.send(body, pick.text)
-                if (sent) setCommenting(false)
-                return sent
-              }}
-            />
-          </div>
         )}
       </div>
       {reading && talk.chat && (
@@ -722,13 +559,6 @@ function Loading({
   return <>{render()}</>
 }
 
-/** The part of a Markdown page that a comment is about. */
-function blockOf(target: EventTarget | null, root: HTMLElement | null) {
-  const page = root?.querySelector('.rk-lib-md')
-  if (!(target instanceof HTMLElement) || !page?.contains(target) || target === page) return null
-  return target.closest<HTMLElement>('.rk-lib-md :is(li, tr), .rk-lib-md > *')
-}
-
 function Preview({
   row,
   isLatest,
@@ -736,7 +566,7 @@ function Preview({
   onVersion,
   text,
   page,
-  ...frame
+  onEscape,
 }: {
   row: LibraryFile
   isLatest: boolean
@@ -745,7 +575,8 @@ function Preview({
   onVersion(version: number): void
   text: { value?: string; error?: string; retry(): void }
   page: boolean
-} & FrameProps) {
+  onEscape(): void
+}) {
   const kind = kindOf(row)
   const src = filePath(row)
   if (row.bytes === 0 && previous)
@@ -790,10 +621,10 @@ function Preview({
               source={value}
               title={displayName(row)}
               fill={Math.max(360, window.innerHeight - 170)}
-              {...frame}
+              onEscape={onEscape}
             />
           )
-        if (kind === 'markdown') return <Markdown text={value} pickable={frame.picking} />
+        if (kind === 'markdown') return <Markdown text={value} />
         if (kind === 'table') return <Table text={value} tab={extension(row.name) === 'tsv'} />
         return (
           <pre className="rk-lib-code" data-wrap={kind === 'text'}>
@@ -832,57 +663,4 @@ function Pdf({ blob, title }: { blob: Blob; title: string }) {
     return () => URL.revokeObjectURL(url)
   }, [blob])
   return <iframe ref={frame} className="rk-lib-pdf" title={title} />
-}
-
-function CompareHeading({
-  row,
-  other,
-  items,
-  onPick,
-}: {
-  row: LibraryFile
-  other: LibraryFile
-  items: LibraryFile[]
-  onPick(version: number): void
-}) {
-  const choices = items
-    .filter((v) => v.version !== row.version)
-    .reverse()
-    .map((v) => ({
-      label: `Version ${v.version}`,
-      selected: v.version === other.version,
-      detail: when(v.created),
-      onSelect: () => onPick(v.version),
-    }))
-  return (
-    <div className="rk-lib-compare-head">
-      <span>Version {row.version} compared with</span>
-      {choices.length > 1 ? (
-        <ActionMenu
-          label="Compare with version"
-          size="small"
-          trigger={`Version ${other.version}`}
-          items={choices}
-        />
-      ) : (
-        <span>version {other.version}</span>
-      )}
-    </div>
-  )
-}
-
-function ImageCompare({ a, b }: { a: LibraryFile; b: LibraryFile }) {
-  const [older, newer] = a.version < b.version ? [a, b] : [b, a]
-  return (
-    <div className="rk-lib-image-compare">
-      {[older, newer].map((v) => (
-        <figure key={v.version}>
-          <img src={filePath(v)} alt={`${v.name}, version ${v.version}`} />
-          <figcaption>
-            Version {v.version} · {when(v.created)}
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-  )
 }

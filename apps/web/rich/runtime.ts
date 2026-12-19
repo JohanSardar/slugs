@@ -8,7 +8,6 @@ export type FrameMessage =
   | { slugs: 'link'; href: string }
   | { slugs: 'scroll'; top: number }
   | { slugs: 'escape' }
-  | { slugs: 'pick'; text: string; top: number; left: number; width: number; height: number }
 
 /**
  * Runs inside the isolated frame before the page's own scripts. It is sent as source
@@ -105,34 +104,6 @@ export function runtime() {
     else click.call(this)
   }
 
-  let picking = false
-  let hovered: HTMLElement | null = null
-  const blocks = 'p,li,tr,h1,h2,h3,h4,h5,h6,blockquote,pre,figure,dt,dd,td,button,label,svg,canvas'
-  const block = (target: EventTarget | null) =>
-    target instanceof Element
-      ? (target.closest<HTMLElement>(blocks) ?? (target as HTMLElement))
-      : null
-  const highlight = (el: HTMLElement | null) => {
-    hovered?.removeAttribute('data-slugs-pick')
-    hovered = el === document.body || el === document.documentElement ? null : el
-    hovered?.setAttribute('data-slugs-pick', '')
-  }
-  addEventListener('pointermove', (event) => picking && highlight(block(event.target)), true)
-  document.documentElement.addEventListener('pointerleave', () => highlight(null))
-  addEventListener(
-    'click',
-    (event) => {
-      if (!picking) return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      const el = block(event.target)
-      if (!el) return
-      const { top, left, width, height } = el.getBoundingClientRect()
-      const text = (el.innerText ?? el.textContent ?? '').trim()
-      send({ slugs: 'pick', text, top, left, width, height })
-    },
-    true,
-  )
   // After the page's own handlers, which often set the address of an export link.
   addEventListener('click', (event) => {
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null
@@ -156,14 +127,9 @@ export function runtime() {
   })
   addEventListener('message', (event) => {
     if (event.source !== parent || !event.data || typeof event.data !== 'object') return
-    const { theme, pick, ping } = event.data as { theme?: string; pick?: boolean; ping?: boolean }
+    const { theme, ping } = event.data as { theme?: string; ping?: boolean }
     if (ping) send({ slugs: 'alive' })
     if (typeof theme === 'string') document.getElementById('slugs-theme')!.textContent = theme
-    if (typeof pick === 'boolean') {
-      picking = pick
-      document.documentElement.toggleAttribute('data-slugs-picking', pick)
-      if (!pick) highlight(null)
-    }
   })
 
   // Report the content's height. A page that sizes itself from the window would grow with
