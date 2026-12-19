@@ -42,7 +42,7 @@ export function Devices() {
     <>
       <SettingGroup
         title="Your devices"
-        description="Each one can open Rinkie."
+        description="Each one can open Slugs."
         action={
           <div className="rk-setting-control">
             <button
@@ -67,7 +67,7 @@ export function Devices() {
               <strong>Pair {pair.name}</strong>
               <p>
                 Open {location.origin} on that device and enter this single-use code. Anyone with
-                the code can access Rinkie.
+                the code can access Slugs.
               </p>
               <Code value={pair.code} />
               <div>

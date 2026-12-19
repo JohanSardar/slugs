@@ -54,7 +54,7 @@ export function download(row: LibraryFile) {
   link.click()
 }
 
-/** Opens this exact version in a separate Rinkie window. */
+/** Opens this exact version in a separate Slugs window. */
 const fileLink = (row: LibraryFile) =>
   location.origin +
   '/?' +

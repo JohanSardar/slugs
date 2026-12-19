@@ -367,7 +367,7 @@ export function Diagnostics() {
     return () => abort.abort()
   }, [changed, attempt])
   const rinkName = (key: string | null) =>
-    state.rinks.find((r) => r.id === key)?.name ?? 'Unknown Rink'
+    state.rinks.find((r) => r.id === key)?.name ?? 'Unknown Slug'
   return (
     <div className="dg-diagnostics">
       <div className="dg-intro">
@@ -428,7 +428,7 @@ export function Diagnostics() {
                 rows={data.kinds}
                 name={(key) => (key && kindLabels[key as Run['kind']]) || 'Unknown'}
               />
-              <Usages title="By Rink" rows={data.rinks} name={rinkName} />
+              <Usages title="By Slug" rows={data.rinks} name={rinkName} />
             </section>
           )}
         </>

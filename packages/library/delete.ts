@@ -18,7 +18,7 @@ async function finishDelete(db: DB, file: string) {
 export async function finishDeletions(db: DB) {
   for (const { file } of await db.all<{ file: string }>('select distinct file from file_deletions'))
     await finishDelete(db, file).catch(() =>
-      console.error('Library deletion incomplete. Check storage access and restart Rinkie.'),
+      console.error('Library deletion incomplete. Check storage access and restart Slugs.'),
     )
 }
 
@@ -63,7 +63,7 @@ export async function deleteFile(db: DB, { file, version, name }: FileRef & { na
     await finishDelete(db, file)
   } catch {
     throw new Problem(
-      'Removed from the Library. Check storage access, then retry cleanup or restart Rinkie.',
+      'Removed from the Library. Check storage access, then retry cleanup or restart Slugs.',
       503,
     )
   }

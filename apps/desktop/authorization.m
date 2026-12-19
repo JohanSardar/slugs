@@ -1,5 +1,5 @@
 // Electron's Notification.isSupported() reports platform support, not permission.
-// Ask UserNotifications in Rinkie's signed process so the system uses its bundle ID.
+// Ask UserNotifications in Slugs' signed process so the system uses its bundle ID.
 #import <UserNotifications/UserNotifications.h>
 #include <node_api.h>
 

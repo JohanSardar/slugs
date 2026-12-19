@@ -120,7 +120,7 @@ await remoteFolders(app, db)
 modelRoutes(app, access, db)
 app.use('*', serveStatic({ root: fileURLToPath(new URL('../web/dist/', import.meta.url)) }))
 const server = serve({ fetch: app.fetch, port, hostname }, () => {
-  console.log('Rinkie listening on ' + hostname + ':' + port)
+  console.log('Slugs listening on ' + hostname + ':' + port)
   process.send?.('ready')
 })
 acceptLinks(db, server as import('node:http').Server, known)

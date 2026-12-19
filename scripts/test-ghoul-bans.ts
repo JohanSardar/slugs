@@ -404,7 +404,7 @@ const good: Good[] = [
     'export const go = (dialog: { confirm(): void }) => dialog.confirm()',
   ],
   ['confirm in prose', tsx, view('Confirm the alert before you prompt Atlas.')],
-  ['plain setup copy', tsx, view('Connect a server you own. Rinkie sets it up for you.')],
+  ['plain setup copy', tsx, view('Connect a server you own. Slugs sets it up for you.')],
   ['error code', tsx, "export const denied = (code: string) => code === 'ACCESS_DENIED'"],
   ['reading a build variable', tsx, 'export const url = import.meta.env.VITE_API_URL'],
   ['placeholder that shows a format', tsx, view('<textarea placeholder="API_KEY=value" />')],

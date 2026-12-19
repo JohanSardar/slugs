@@ -116,7 +116,7 @@ export function ClipboardMenu({ computer, disabled, paste }: Props) {
             </label>
             {!view && (
               <p className="rk-computer-note">
-                Apps and Rinks on {name} can use this text. It replaces the current clipboard.
+                Apps and Slugs on {name} can use this text. It replaces the current clipboard.
               </p>
             )}
             {error && (

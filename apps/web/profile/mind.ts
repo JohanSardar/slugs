@@ -15,7 +15,7 @@ const useEdits = profileEditor<Edits>(
     Object.keys(drafts).length > 0 || Object.keys(skillDrafts).length > 0,
 )
 
-/** Unsaved file edits for one Rink, shared by its file editor and both file lists. */
+/** Unsaved file edits for one Slug, shared by its file editor and both file lists. */
 export function useMind(app: Workspace, rink: Rink) {
   const editor = useEdits(app, rink, () => ({ drafts: {}, skillDrafts: {}, positions: new Map() }))
   const { base, drafts } = editor.state
@@ -64,7 +64,7 @@ const standard: Record<string, [title: string, hint: string, about: string]> = {
 }
 export const fileTitle = (file: string) =>
   isSkill(file) ? file.slice('skills/'.length).replace(/\.md$/, '') : (standard[file]?.[0] ?? file)
-export const fileHint = (file: string) => standard[file]?.[1] ?? 'Saved with this Rink'
+export const fileHint = (file: string) => standard[file]?.[1] ?? 'Saved with this Slug'
 /** What a standard file is for, in a list. */
 export const fileAbout = (file: string) => standard[file]?.[2]
 

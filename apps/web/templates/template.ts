@@ -9,7 +9,7 @@ function portable(name: string) {
 }
 
 // Project both a live profile and an imported file onto the same small set of fields.
-// Never spread a Rink or untrusted JSON into a draft, request or download.
+// Never spread a Slug or untrusted JSON into a draft, request or download.
 export function select({ mark, model, mind }: Settings, keys?: Set<string>): Settings {
   const wants = (key: string) => !keys || keys.has(key)
   return {
@@ -33,7 +33,7 @@ export async function readTemplate(file: File): Promise<Settings> {
   const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
   if (!record(value) || value.format !== format) throw Error('Invalid template')
   const { mark, model, mind = {} } = value
-  // Rinks store a nonnegative PostgreSQL integer. Several IDs can share a glyph.
+  // Slugs store a nonnegative PostgreSQL integer. Several IDs can share a glyph.
   if (
     mark !== undefined &&
     (typeof mark !== 'number' || !Number.isInteger(mark) || mark < 0 || mark > 2_147_483_647)
@@ -59,7 +59,7 @@ export function download(settings: Settings) {
   })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)
-  link.download = 'Rink template.json'
+  link.download = 'Slug template.json'
   link.click()
   URL.revokeObjectURL(link.href)
 }

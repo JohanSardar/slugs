@@ -366,7 +366,7 @@ button.rk-setting-link > svg:last-child {
   color: var(--muted);
 }
 
-/* A Rink's panel is narrow. A short label keeps its control beside it. */
+/* A Slug's panel is narrow. A short label keeps its control beside it. */
 .rk-rink .rk-setting-text {
   flex-basis: 96px;
 }

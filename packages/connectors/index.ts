@@ -21,12 +21,12 @@ export type Capability = {
   inputSchema: Record<string, unknown>
   /** The server's annotations.readOnlyHint. */
   readOnly: boolean
-  /** The server's annotations.destructiveHint. Absent on tools saved before Rinkie read it. */
+  /** The server's annotations.destructiveHint. Absent on tools saved before Slugs read it. */
   destructive?: boolean
 }
 
 // MCP Apps (io.modelcontextprotocol/ui): a tool whose visibility leaves out the
-// model is only for the server's own app view, which Rinkie does not show.
+// model is only for the server's own app view, which Slugs does not show.
 const uiMeta = z
   .looseObject({
     ui: z.looseObject({ visibility: z.unknown().optional() }).optional().catch(undefined),

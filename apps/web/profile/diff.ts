@@ -6,7 +6,7 @@ export type SnapshotFieldDiff = {
   field: string
   before: string
   after: string
-  /** Set for the Rink mark, so the panel can show the marks themselves. */
+  /** Set for the Slug mark, so the panel can show the marks themselves. */
   marks?: { before: number; after: number }
 }
 
@@ -34,7 +34,7 @@ function sameList(a: string[], b: string[]): boolean {
 
 /**
  * Lists what differs from `current` to `target`. For a restore preview, `current` is the live
- * Rink and `target` the selected revision. For the changes a revision made, `current` is the
+ * Slug and `target` the selected revision. For the changes a revision made, `current` is the
  * revision before it. A file missing on one side is added or removed, even when it is empty.
  */
 export function compareSnapshots(current: RinkSnapshot, target: RinkSnapshot): SnapshotComparison {

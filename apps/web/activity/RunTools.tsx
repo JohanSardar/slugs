@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from 'react'
 import { Monitor, Pause, Play, Reply, RotateCcw, Square } from 'lucide-react'
 import type { Run, RunAction } from '../../../packages/contracts/index.ts'
 
-// One labeled row of controls for a piece of work, shared by Activity and the Rink profile.
+// One labeled row of controls for a piece of work, shared by Activity and the Slug profile.
 export function RunTools({
   run,
   busy,

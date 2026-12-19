@@ -4,7 +4,7 @@ import { api, describe, RequestError, type Workspace } from '../client.ts'
 
 type Status = { base: Rink; saving: boolean; error: string | null; conflict: boolean }
 
-// Inspector routes remount. Keep one in-window edit per device and Rink so a
+// Inspector routes remount. Keep one in-window edit per device and Slug so a
 // response always updates the draft it belongs to, even after a tab switch.
 export function profileEditor<T extends object>(dirty: (draft: T & Status) => boolean) {
   type State = T & Status

@@ -62,7 +62,7 @@ export async function send(
   const headers = new Headers(init.headers)
   // Node flushes headers immediately for Expect, before the send callback.
   if (guard && headers.has('expect')) throw Error('Unexpected request header')
-  headers.set('user-agent', 'Rinkie')
+  headers.set('user-agent', 'Slugs')
   if (token) headers.set('authorization', 'Bearer ' + token)
   const request = url.protocol === 'https:' ? https : http
   return new Promise<Response>((resolve, reject) => {

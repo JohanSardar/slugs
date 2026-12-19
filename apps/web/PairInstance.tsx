@@ -17,7 +17,7 @@ function PairInstance({ setup }: { setup: LaunchState }) {
     setBusy(true)
     setError(undefined)
     try {
-      setError((await window.rinkieDesktop!.connect!(target, pi)).error)
+      setError((await window.slugsDesktop!.connect!(target, pi)).error)
     } catch {
       setError('Couldn’t open this Instance. Check the connection and try again.')
     } finally {
@@ -27,7 +27,7 @@ function PairInstance({ setup }: { setup: LaunchState }) {
   return (
     <main
       className="rk-app"
-      data-desktop={window.rinkieDesktop?.platform}
+      data-desktop={window.slugsDesktop?.platform}
       style={style}
       data-ghoul={dark ? 'dark' : 'light'}
     >
@@ -35,7 +35,7 @@ function PairInstance({ setup }: { setup: LaunchState }) {
       <div className="rk-welcome">
         <section className="rk-first">
           <Mark size={38} working={busy} />
-          <h1>Connect to Rinkie</h1>
+          <h1>Connect to Slugs</h1>
           <p>Enter your Instance address to pair this device.</p>
           <form
             className="rk-stack"
@@ -88,7 +88,7 @@ function PairInstance({ setup }: { setup: LaunchState }) {
     </main>
   )
 }
-void window.rinkieDesktop
+void window.slugsDesktop
   ?.setup?.()
   .then((setup) =>
     createRoot(document.getElementById('root')!).render(<PairInstance setup={setup} />),

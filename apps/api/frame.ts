@@ -1,7 +1,7 @@
 import type { App } from './models.ts'
 
 /**
- * Two fixed pages that run HTML a Rink wrote. The workspace frames the relay, the relay
+ * Two fixed pages that run HTML a Slug wrote. The workspace frames the relay, the relay
  * frames the page, and the workspace sends the page one document.
  *
  * The page needs its own address: a srcdoc, blob: or data: frame inherits the workspace

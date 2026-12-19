@@ -1,4 +1,4 @@
-// The Rinkie Connect relay. It pairs client sessions with the Instance that
+// The Slugs Connect relay. It pairs client sessions with the Instance that
 // proved it holds the key behind a Connect id, and forwards opaque records.
 // It keeps no directory, accounts or names, and it cannot read or end the
 // private session: that is encrypted between the client and the Instance.
@@ -119,7 +119,7 @@ if (invoked && import.meta.url === pathToFileURL(resolve(invoked)).href) {
     process.env.RINKIE_RELAY_HOST || '127.0.0.1',
     () =>
       console.log(
-        'Rinkie Connect relay listening on port ' + (server.address() as AddressInfo).port,
+        'Slugs Connect relay listening on port ' + (server.address() as AddressInfo).port,
       ),
   )
 }

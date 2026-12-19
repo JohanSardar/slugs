@@ -10,7 +10,7 @@ export type Rule = Omit<SavedRule, 'id' | 'next_at' | 'last_at'> & { id?: string
 type Schedule = Omit<Rule, keyof Dates> & Dates & { id: string }
 type Routine = Schedule & { next_at: Date | null; spent_at: Date | null; version: number }
 
-// A Rink copied before 021 has no ledger. An enabled one-shot with no
+// A Slug copied before 021 has no ledger. An enabled one-shot with no
 // remaining instant was already admitted. Recover it before pausing the copy.
 export function spentOneOff(
   rule: Pick<Rule, 'enabled' | 'trigger' | 'zone'> & {
@@ -80,7 +80,7 @@ export async function saveRule(tx: Tx, rule: Rule, now = new Date()) {
       rule.rink,
     ]))
   )
-    throw new Problem('Routine chat must include this Rink')
+    throw new Problem('Routine chat must include this Slug')
 
   const computer = rule.computer === undefined ? old?.computer : rule.computer
   if (computer && (old?.computer !== computer || old.rink !== rule.rink))
@@ -386,11 +386,11 @@ export async function tick(db: DB, now?: Date) {
         if (!once) next = nextCron(row, row.next_at)
       } catch {
         // A stored trigger this version cannot read, such as one from an edited
-        // Rink copy, runs its due instant and stops. It must not hold up other Routines.
+        // Slug copy, runs its due instant and stops. It must not hold up other Routines.
         tx.emit(
           'routine.ended',
           { chat: row.chat },
-          { routine: row.id, error: 'Rinkie cannot read this schedule. Edit its trigger.' },
+          { routine: row.id, error: 'Slugs cannot read this schedule. Edit its trigger.' },
         )
       }
       const valid = inside(row, row.next_at)

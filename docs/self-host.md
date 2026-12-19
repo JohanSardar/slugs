@@ -1,4 +1,4 @@
-# Run Rinkie on a server
+# Run Slugs on a server
 
 Any Linux box with Docker Engine 28+ and Compose 2.24+ can run an always-on Instance. Routines and background work keep going when your laptop is closed. Your Mac, phone and browser are windows into it.
 
@@ -24,7 +24,7 @@ Pick one. Both keep the port private.
 ssh -N -L 7465:127.0.0.1:7465 you@your-server
 ```
 
-Open <http://127.0.0.1:7465>, or enter that address in the desktop app, and paste the pairing code. If something on your computer already uses port 7465 (such as a local Rinkie), forward another port, for example `-L 17465:127.0.0.1:7465`, add `RINKIE_ORIGIN=http://127.0.0.1:17465` to the server's `.env`, run `docker compose up -d` and open that address.
+Open <http://127.0.0.1:7465>, or enter that address in the desktop app, and paste the pairing code. If something on your computer already uses port 7465 (such as a local Slugs), forward another port, for example `-L 17465:127.0.0.1:7465`, add `RINKIE_ORIGIN=http://127.0.0.1:17465` to the server's `.env`, run `docker compose up -d` and open that address.
 
 **Tailscale.** Gives every device on your tailnet an HTTPS address, including your phone. Install Tailscale on the server, sign in, and enable MagicDNS and HTTPS in the admin console. Then:
 
@@ -40,18 +40,18 @@ Open that address anywhere on your tailnet. Keep Funnel off, because Funnel puts
 
 Add a model in Settings → Models. Everything else is optional. Put `NAME=value` lines in a private `.env` file next to `compose.yaml` and run `docker compose up -d`. It is passed to the container as-is and is git-ignored. For a local model, set `RINKIE_LOCAL_BASE_URL` and `RINKIE_LOCAL_MODEL`. See [model authentication](../packages/models/README.md).
 
-## Give Rinks a Computer
+## Give Slugs a Computer
 
 On a Mac, start Docker Desktop or Colima. You can also choose a Docker host over SSH in Computer settings.
 
-On a Linux server, the Instance needs permission to create sibling containers. Only enable this on a trusted server. Access to its Docker socket gives the Instance root-level control of the host. The Rink’s own container gets no socket or host mounts.
+On a Linux server, the Instance needs permission to create sibling containers. Only enable this on a trusted server. Access to its Docker socket gives the Instance root-level control of the host. The Slug’s own container gets no socket or host mounts.
 
 ```sh
 export DOCKER_GID=$(stat -c %g /var/run/docker.sock)
 docker compose -f compose.yaml -f compose.computers.yaml up -d --build
 ```
 
-Use the same environment variable and both files for updates. Open the Rink’s Computer and choose Start. The first screen installs Firefox and Screen Relay inside the Computer.
+Use the same environment variable and both files for updates. Open the Slug’s Computer and choose Start. The first screen installs Firefox and Screen Relay inside the Computer.
 
 ## Operate
 

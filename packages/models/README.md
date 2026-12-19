@@ -11,7 +11,7 @@ Keep `models`, `resolve(id)`, sign-in responses and raw SDK errors on the server
   does not verify account access, billing, or availability of every model.
 - `setKey(provider, key)` saves a literal API key. Providers requiring other
   settings, such as Cloudflare account and gateway IDs, need more than a key.
-- `disconnect(provider)` removes Rinkie's credential and prevents fallback to a
+- `disconnect(provider)` removes Slugs' credential and prevents fallback to a
   configured external credential. It does not revoke the account at the issuer.
   Sign in or set a key to reconnect.
 
@@ -60,7 +60,7 @@ By default the adapter ignores ambient provider keys and cloud profiles.
 `RINKIE_USE_PI=1` enables read-only use of literal keys and unexpired OAuth
 access tokens from `~/.pi/agent/auth.json`. Commands and environment references
 are skipped. Pi remains responsible for refreshing its credentials. The
-adapter rereads the file on later requests. Rinkie sign-ins take precedence.
+adapter rereads the file on later requests. Slugs sign-ins take precedence.
 
 For a self-hosted OpenAI-compatible chat endpoint, set both variables on the
 API and worker. This example uses a server on the same machine.
@@ -83,7 +83,7 @@ denotes unknown. The endpoint controls its output limit.
 
 Use a local filesystem supporting SQLite locking and hard links. The
 `home/models` directory is private (0700). Its installation key and per-provider
-SQLite files are owner-only (0600). Rinkie encrypts credentials with AES-256-GCM
+SQLite files are owner-only (0600). Slugs encrypts credentials with AES-256-GCM
 and serializes refreshes per provider across processes. Back up the key and
 databases together under separate backup encryption. Access to both the key
 and the databases allows decryption.

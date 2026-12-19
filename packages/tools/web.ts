@@ -43,7 +43,7 @@ async function page(input: string, signal: AbortSignal, maxBytes: number) {
           {
             agent: false,
             signal,
-            headers: { 'User-Agent': 'Rinkie', 'Accept-Encoding': 'identity' },
+            headers: { 'User-Agent': 'Slugs', 'Accept-Encoding': 'identity' },
             lookup(host, options, done) {
               lookup(host, { all: true }, (error, addresses) => {
                 if (error || !addresses.length || addresses.some((a) => !isPublic(a.address)))

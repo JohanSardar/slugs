@@ -66,7 +66,7 @@ export function computerRoutes(app: App, db: DB) {
     try {
       saveDockerHost(host || null)
     } catch {
-      throw new Problem('Couldn’t save the Docker host. Check access to Rinkie settings.', 503)
+      throw new Problem('Couldn’t save the Docker host. Check access to Slugs settings.', 503)
     }
     return c.json(await dockerSetup(c.req.raw.signal))
   })
@@ -105,7 +105,7 @@ export function computerRoutes(app: App, db: DB) {
         members &&
         (await tx.all('select id from rinks where id=any($1)', [members])).length !== members.length
       )
-        throw new Problem('Choose existing Rinks.')
+        throw new Problem('Choose existing Slugs.')
       await tx.all(
         `update computers set name=$2,mode=coalesce($3,mode),members=coalesce($4,members),
          idle_seconds=$5,settings_version=settings_version+1,updated=clock_timestamp() where id=$1`,

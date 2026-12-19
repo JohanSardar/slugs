@@ -52,7 +52,7 @@ export function UsageView({ rink }: { rink: Rink }) {
   const [data, setData] = useState<RinkUsage>()
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
-  // Read again when this Rink's work starts, calls a tool, changes state or finishes.
+  // Read again when this Slug's work starts, calls a tool, changes state or finishes.
   const changed = state.runs
     .filter((r) => r.rink === rink.id)
     .map((r) => [r.id, r.state, r.updated, r.revision, r.operations?.length].join(':'))
@@ -98,7 +98,7 @@ export function UsageView({ rink }: { rink: Rink }) {
   return (
     <>
       <p className="rk-pr-hint">
-        Each model call this Rink made, including its Helpers and Routines. Read from this
+        Each model call this Slug made, including its Helpers and Routines. Read from this
         Instance’s saved records.
       </p>
       {error && (

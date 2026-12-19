@@ -271,7 +271,7 @@ export const verbs: Record<Run['state'], string> = {
   paused: 'Paused',
 }
 export function progress(r: Run, state: InstanceState): string {
-  if (r.routing && (r.state === 'running' || r.state === 'queued')) return 'Choosing a Rink'
+  if (r.routing && (r.state === 'running' || r.state === 'queued')) return 'Choosing a Slug'
   const operation = r.operations?.at(-1)
   if (operation)
     return (

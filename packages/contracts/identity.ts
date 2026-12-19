@@ -1,4 +1,4 @@
-// Keep a Rink's chosen name intact. When names collide, the mark distinguishes
+// Keep a Slug's chosen name intact. When names collide, the mark distinguishes
 // them. Peers with the same mark use their creation order, never a database ID.
 export const markNames = ['Face', 'Star', 'Waves', 'Flower', 'Cat']
 type Identity = { id: string; name: string; mark: number }

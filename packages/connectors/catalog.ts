@@ -2,7 +2,7 @@
 // manifests and a live protocol probe.
 import type { CatalogEntry, ShippedClient } from './catalog-types.ts'
 
-// Rinkie's Google Desktop app client. Google documents a Desktop client's secret
+// Slugs' Google Desktop app client. Google documents a Desktop client's secret
 // as not confidential. Offline access returns a refresh token.
 const google: ShippedClient = {
   id: '759014128353-cntv1oneoane7fpg8d21o1vjjrr5t8sj.apps.googleusercontent.com',

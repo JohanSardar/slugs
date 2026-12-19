@@ -1961,7 +1961,7 @@ button.rk-stop[aria-expanded='true'] {
   }
 }
 
-/* ── Task lists: real checkboxes, shown as the Rink wrote them. */
+/* ── Task lists: real checkboxes, shown as the Slug wrote them. */
 .rk-md li.rk-md-task {
   display: flex;
   align-items: flex-start;

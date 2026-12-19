@@ -120,7 +120,7 @@ function WorkDetails({ rink, id }: { rink: string; id?: string }) {
 }
 
 /**
- * What happened for this Rink since this device last left its Activity.
+ * What happened for this Slug since this device last left its Activity.
  * Only recorded facts: finished work, open questions, saved files and memories.
  */
 // Opening work from the summary remounts the profile. Keep the same starting

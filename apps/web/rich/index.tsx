@@ -48,7 +48,7 @@ export function Rich({ card, selected, onChoose, onReference }: RichProps) {
       return typeof title === 'string' ? (
         <section className="rk-rich" data-type="unknown">
           <h3 className="rk-rich-title">{title}</h3>
-          <p className="rk-rich-empty">This version of Rinkie can’t show this card.</p>
+          <p className="rk-rich-empty">This version of Slugs can’t show this card.</p>
         </section>
       ) : null
     }

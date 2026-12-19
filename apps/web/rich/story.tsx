@@ -45,7 +45,7 @@ function roving(count: number, at: number, go: (index: number) => void) {
   }
 }
 
-/** Says that a photo the Rink chose couldn't be opened, where the photo would have been. */
+/** Says that a photo the Slug chose couldn't be opened, where the photo would have been. */
 const missing = (
   <p className="rk-photo-missing">
     <ImageOff size={14} aria-hidden="true" /> Photo unavailable

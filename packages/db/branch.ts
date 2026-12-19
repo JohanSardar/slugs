@@ -13,7 +13,7 @@ const refs = (p: Part): Ref[] =>
 /**
  * Points parts copied from `from` at their copies in `to`. A quote follows its message when that
  * message was copied. Library scope in group, isolated, temporary and thread chats is the files
- * saved there, so a file the Rinks could open in `from` is copied into `to` with its versions up to
+ * saved there, so a file the Slugs could open in `from` is copied into `to` with its versions up to
  * the one referenced. Files `from` could not open stay as they were and remain unreadable.
  */
 export async function carry(tx: Tx, from: Chat, to: Chat, lists: Part[][], copied: Set<string>) {

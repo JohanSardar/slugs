@@ -8,7 +8,7 @@ import { usePartial } from '../instance.ts'
 import { Markdown } from '../rich/index.tsx'
 import { displayName } from './kinds.ts'
 
-/** Messages about one file go to the Rink that saved it, in the conversation it came from. */
+/** Messages about one file go to the Slug that saved it, in the conversation it came from. */
 export function useFileChat(row: LibraryFile) {
   const app = useApp()
   const chat = app.state.chats.find((c) => c.id === row.chat)
@@ -118,7 +118,7 @@ export function ReplyField({
   )
 }
 
-/** The bar at the bottom of a page, with the Rink's answer to the last question above it. */
+/** The bar at the bottom of a page, with the Slug's answer to the last question above it. */
 export function ReplyBar({ talk, label }: { talk: Talk; label: string }) {
   const { state, goChat } = useApp()
   const [open, setOpen] = useState(true)
@@ -152,7 +152,7 @@ export function ReplyBar({ talk, label }: { talk: Talk; label: string }) {
               <span role="status">
                 {answer || stopped
                   ? (talk.rink?.name ?? 'Answer')
-                  : `${talk.rink?.name ?? 'Your Rink'} is reading this`}
+                  : `${talk.rink?.name ?? 'Your Slug'} is reading this`}
               </span>
               <ChevronDown size={15} aria-hidden />
             </button>

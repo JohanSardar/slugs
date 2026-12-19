@@ -13,7 +13,7 @@ type SearchFieldProps = {
 }
 
 /**
- * The one search field for Rinkie screens: a flat rounded field with a muted,
+ * The one search field for Slugs screens: a flat rounded field with a muted,
  * unframed icon, a neutral focus ring and a clear button. Escape clears the text
  * first; the next Escape reaches the surrounding view. Use SearchList from Ghoul
  * when the field filters a list that arrow keys move through.

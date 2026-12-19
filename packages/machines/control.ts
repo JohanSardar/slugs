@@ -163,7 +163,7 @@ async function capture(args: string[], signal: AbortSignal) {
         code === 0 ? 409 : 503,
         code === 0
           ? 'cancelled on the Mac'
-          : 'macOS refused the screenshot. Check Screen Recording for Rinkie in System Settings',
+          : 'macOS refused the screenshot. Check Screen Recording for Slugs in System Settings',
       )
     return png.toString('base64')
   } finally {
@@ -222,7 +222,7 @@ export async function control(
     throw new ControlRefused(
       403,
       capabilityLabel[approval.capability] +
-        ' is off for this Machine. Turn it on in Rinkie on the Mac',
+        ' is off for this Machine. Turn it on in Slugs on the Mac',
     )
   if (!(await policy.approve(approval, signal))) {
     signal.throwIfAborted()

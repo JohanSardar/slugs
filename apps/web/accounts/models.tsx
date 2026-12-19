@@ -180,10 +180,10 @@ export function Models({ models, providers, refresh, onDraft }: Props) {
                   label="Disconnect"
                   warning={
                     p.local
-                      ? 'Disconnect this model and remove its saved key? Rinks using it may lose access.'
+                      ? 'Disconnect this model and remove its saved key? Slugs using it may lose access.'
                       : 'Remove saved credentials for ' +
                         p.name +
-                        '? Rinks using this provider may lose access.'
+                        '? Slugs using this provider may lose access.'
                   }
                   remove={async () => {
                     await api(
@@ -194,7 +194,7 @@ export function Models({ models, providers, refresh, onDraft }: Props) {
                     setStatus(
                       p.local
                         ? 'Local model disconnected.'
-                        : 'Saved credentials removed. Rinkie may still have access through its server settings.',
+                        : 'Saved credentials removed. Slugs may still have access through its server settings.',
                     )
                     await refresh()
                   }}
@@ -203,7 +203,7 @@ export function Models({ models, providers, refresh, onDraft }: Props) {
             </div>
             {p.local && <small>Local model · {p.local.address}</small>}
             {p.local?.restricted ? (
-              <small>Finish setup on the computer running Rinkie.</small>
+              <small>Finish setup on the computer running Slugs.</small>
             ) : !options.length ? (
               <small>No models available.</small>
             ) : (
@@ -261,9 +261,9 @@ export function LocalSetup({
   const { revision, managed, address, model, loopback, hasKey, override } = current
   const changed = settings.revision !== revision
   const host =
-    window.rinkieDesktop?.localInstance && window.rinkieDesktop.platform === 'darwin'
+    window.slugsDesktop?.localInstance && window.slugsDesktop.platform === 'darwin'
       ? 'this Mac'
-      : 'the computer running Rinkie at ' + location.host
+      : 'the computer running Slugs at ' + location.host
   const retain = !managed && hasKey && address === settings.address && !changed
   const { busy } = request
   const action =
@@ -298,7 +298,7 @@ export function LocalSetup({
     >
       {managed ? (
         <small>
-          {model} at {address}. Rinkie sets this address and model. A loopback address points to{' '}
+          {model} at {address}. Slugs sets this address and model. A loopback address points to{' '}
           {host}.
         </small>
       ) : (
@@ -306,13 +306,13 @@ export function LocalSetup({
           <small>
             {loopback
               ? 'Enter the API address of your model server. Localhost means ' + host + '.'
-              : 'Rinkie runs at ' +
+              : 'Slugs runs at ' +
                 location.host +
-                '. Use a public HTTPS model server or configure a private address in Rinkie.'}
+                '. Use a public HTTPS model server or configure a private address in Slugs.'}
           </small>
           {current.restricted && (
             <Problem>
-              This address has to be set up on the computer that runs Rinkie. Ask the person who
+              This address has to be set up on the computer that runs Slugs. Ask the person who
               manages it, or enter a public HTTPS address.
             </Problem>
           )}
@@ -357,7 +357,7 @@ export function LocalSetup({
       />
       <small>The model server receives conversation context and tool results.</small>
       {connected && !changed && (model !== settings.model || address !== settings.address) && (
-        <small>Existing Rinks keep their selection. Choose the new model in chat or Setup.</small>
+        <small>Existing Slugs keep their selection. Choose the new model in chat or Setup.</small>
       )}
       {changed && !busy ? (
         <>

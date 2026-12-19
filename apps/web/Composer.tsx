@@ -129,7 +129,7 @@ export function Composer({
   const efforts = model?.efforts ?? []
   const inherited = rink.effort && efforts.includes(rink.effort) ? rink.effort : null
   const effort = draft.effort ?? inherited
-  const defaultReasoning = inherited ? 'Rink default · ' + effortLabel(inherited) : 'Model default'
+  const defaultReasoning = inherited ? 'Slug default · ' + effortLabel(inherited) : 'Model default'
   const { stop, responding, stopDialog } = useStopResponse(correction ? undefined : chat.id, () =>
     view.current?.focus(),
   )
@@ -582,7 +582,7 @@ export function Composer({
   const inserts: ActionMenuProps['items'] = [
     { label: 'Attach files', icon: <Paperclip />, onSelect: () => picker.current?.click() },
     { label: 'Library', icon: <Library />, onSelect: () => open('library') },
-    ...(window.rinkieDesktop?.selectRegion
+    ...(window.slugsDesktop?.selectRegion
       ? [{ label: 'Point and Chat', icon: <Scan data-region-picker="" />, onSelect: point }]
       : []),
     ...(citable.length ? [{ label: 'Reference a message', icon: <Quote />, panel: citable }] : []),
@@ -595,7 +595,7 @@ export function Composer({
   const dictate = {
     label: 'Dictate',
     icon: <Mic />,
-    shortcut: window.rinkieDesktop?.platform === 'darwin' ? '⌘⇧Space' : 'Ctrl Shift Space',
+    shortcut: window.slugsDesktop?.platform === 'darwin' ? '⌘⇧Space' : 'Ctrl Shift Space',
     disabled: dictation.busy,
     onSelect: () => {
       void dictation.start()
@@ -897,7 +897,7 @@ export function Composer({
           choose={choose}
           preferBelow={!state.messages.some((m) => m.chat === chat.id)}
           detail={(t) => {
-            if (t.type !== 'file') return 'Rink'
+            if (t.type !== 'file') return 'Slug'
             const from = state.files.find((f) => f.file === t.file)?.chat
             return from === chat.id
               ? 'This chat'

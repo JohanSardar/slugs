@@ -46,9 +46,9 @@ export async function createChat(tx: Tx, input: z.output<typeof newChat>, before
   const key = id(),
     members = [...new Set(input.members)]
   const available = await tx.all('select id from rinks where id=any($1)', [members])
-  if (available.length !== members.length) throw new Problem('Unknown Rink')
+  if (available.length !== members.length) throw new Problem('Unknown Slug')
   if (members.length > 1 && !['thread', 'group'].includes(input.kind))
-    throw new Problem('Multiple Rinks need a Group')
+    throw new Problem('Multiple Slugs need a Group')
   const origin = input.origin
     ? await tx.one<Message>('select * from messages where id=$1', [input.origin])
     : undefined
@@ -60,7 +60,7 @@ export async function createChat(tx: Tx, input: z.output<typeof newChat>, before
       members.length !== source.members.length ||
       members.some((r) => !source.members.includes(r))
     )
-      throw new Problem('A branch or thread keeps the Rinks of its conversation')
+      throw new Problem('A branch or thread keeps the Slugs of its conversation')
     if (branch && input.kind !== (source.kind === 'main' ? 'chat' : source.kind))
       throw new Problem('A branch keeps the kind of its conversation')
   }
@@ -277,7 +277,7 @@ export function snapshot(db: DB, device: string) {
       connections: await rows<'connections'>(
         `select id,case when kind='mcp' then 'mcp' else 'retired' end kind,name,url,personal_access "personalAccess",
           case when kind='mcp' then capabilities else '[]' end capabilities,
-          case when kind='mcp' then error else 'Rinkie no longer connects this way. Disconnect it and connect the app again.' end error,
+          case when kind='mcp' then error else 'Slugs no longer connects this way. Disconnect it and connect the app again.' end error,
           version,
           coalesce((select jsonb_object_agg(r.id,c.personal_access) from owner_personal_rinks r
             where inherits_connection(c,r.id)),'{}') || grants as grants,

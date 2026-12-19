@@ -196,7 +196,7 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
             id={id + '-about'}
             className="rk-text"
             rows={2}
-            placeholder="What should this Rink handle?"
+            placeholder="What should this Slug handle?"
             aria-describedby={id + '-about-hint'}
             value={draft.group_description}
             onChange={(e) => edit({ group_description: e.target.value })}

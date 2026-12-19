@@ -130,9 +130,9 @@ export function ChatSetupAction({
             {!!needsPermission && (
               <p role="status">
                 {folder
-                  ? 'This request needs ' + permission + ' access for this Rink.'
+                  ? 'This request needs ' + permission + ' access for this Slug.'
                   : connected.some((a) => offersSetupAction(a, setup))
-                    ? 'This request needs ' + permission + ' access for your Rinks.'
+                    ? 'This request needs ' + permission + ' access for your Slugs.'
                     : 'This sign-in doesn’t include the requested action. Check the app’s permissions.'}
               </p>
             )}

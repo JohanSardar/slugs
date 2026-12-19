@@ -198,9 +198,9 @@ export function Settings({ computer, defaultOwner, edit, onClose, select }: Sett
         )}
         {state.rinks.length > 1 && (
           <fieldset disabled={pending}>
-            <legend>Share with other Rinks</legend>
+            <legend>Share with other Slugs</legend>
             <p className="rk-computer-note">
-              These Rinks can access files, browser sessions and command-line credentials on this
+              These Slugs can access files, browser sessions and command-line credentials on this
               Computer.
             </p>
             {state.rinks

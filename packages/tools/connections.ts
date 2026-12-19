@@ -60,7 +60,7 @@ export async function reconnectTarget(db: DB, account: string, version: number) 
   if (target.version !== version) throw changed()
   if (target.kind !== 'mcp' || !target.url)
     throw new Problem(
-      'Rinkie no longer connects this way. Disconnect it and connect the app again.',
+      'Slugs no longer connects this way. Disconnect it and connect the app again.',
     )
   return { ...target, url: target.url }
 }
@@ -208,12 +208,12 @@ export async function inspect(db: Query, j: Job, account: string, tool: string) 
   )
   if (!a?.permission)
     throw new NotSent(
-      'Account ID unavailable to this Rink. Find accounts and check the exact ID. No action was sent.',
+      'Account ID unavailable to this Slug. Find accounts and check the exact ID. No action was sent.',
       403,
     )
   const cap = a.capabilities.find((c) => c.name === tool)
   if (!cap || (!cap.readOnly && a.permission !== 'write'))
-    throw new NotSent('That tool is outside this Rink’s access.', 403)
+    throw new NotSent('That tool is outside this Slug’s access.', 403)
   return { a, cap }
 }
 const staleAction = () =>

@@ -12,7 +12,7 @@ import {
 } from 'lightningcss'
 
 /*
- * Rinkie draws its own selects, date and time pickers and field surfaces. Native ones
+ * Slugs draws its own selects, date and time pickers and field surfaces. Native ones
  * bring a white box and the system's own colors into every theme. The rules here also
  * reject the other patterns the owner banned. docs/frontend.md lists them.
  */
@@ -476,7 +476,7 @@ export const fieldSurfaces: Linter.Config[] = [
       'rinkie/no-raw-motion': 'error',
     },
   },
-  // motion.css defines the tokens, and mark.css draws the Rink's face to its own clock.
+  // motion.css defines the tokens, and mark.css draws the Slug's face to its own clock.
   {
     files: ['apps/web/motion.css', 'apps/web/mark.css'],
     rules: { 'rinkie/no-raw-motion': 'off' },

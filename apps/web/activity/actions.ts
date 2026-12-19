@@ -91,7 +91,7 @@ export function describeAction(
     case 'progress':
       return 'Update progress'
     case 'configure_rink':
-      return 'Configure Rink'
+      return 'Configure Slug'
     case 'manage':
       return typeof args?.action === 'string' ? `Manage work · ${args.action}` : 'Manage work'
     case 'present':

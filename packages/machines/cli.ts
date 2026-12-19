@@ -5,7 +5,7 @@ import { startBridge } from './server.ts'
 
 const DEFAULT_PORT = 9471
 
-const USAGE = `Rinkie Machine bridge (loopback-only folder receiver)
+const USAGE = `Slugs Machine bridge (loopback-only folder receiver)
 
 Environment variables:
   RINKIE_MACHINE_FOLDER      Required. Owner-selected folder to expose.
@@ -68,7 +68,7 @@ export async function runCli(
 
   // Never log the pairing token or file contents.
   process.stdout.write(
-    `Rinkie Machine bridge listening on ${bridge.url} (folder: ${resolve(folder)})\n`,
+    `Slugs Machine bridge listening on ${bridge.url} (folder: ${resolve(folder)})\n`,
   )
 
   await new Promise<void>((resolveExit) => {
@@ -76,7 +76,7 @@ export async function runCli(
     const shutdown = () => {
       if (shuttingDown) return
       shuttingDown = true
-      process.stdout.write('Stopping Rinkie Machine bridge...\n')
+      process.stdout.write('Stopping Slugs Machine bridge...\n')
       void bridge.close().finally(() => {
         resolveExit()
       })

@@ -11,7 +11,7 @@ import { fileHint, fileTitle, isStandard, useFilePosition, useMind } from './min
 
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
-/** One of a Rink's files: its personality or another document. */
+/** One of a Slug's files: its personality or another document. */
 export function FileView({ rink, file }: { rink: Rink; file: string }) {
   const app = useApp()
   const { state, saved, all, update, read } = useMind(app, rink)

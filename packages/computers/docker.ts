@@ -259,7 +259,7 @@ export async function openDocker(id?: string, wake = true): Promise<Computer> {
   if (!info || info.Id !== id)
     throw new ComputerMissingError('docker', id, 'docker returned a different container')
   if (info.Config.Labels?.[COMPUTER_TAG] !== '1')
-    throw new ComputerMissingError('docker', id, 'container is not a Rinkie Computer')
+    throw new ComputerMissingError('docker', id, 'container is not a Slugs Computer')
   if (
     info.Mounts.length > 0 ||
     info.HostConfig.Privileged ||

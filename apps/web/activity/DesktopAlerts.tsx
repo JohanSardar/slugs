@@ -7,7 +7,7 @@ import { Field, TimeField } from '../ghoul/index.ts'
 import type { AlertOptions, AlertState, DesktopAlerts as Bridge, NoticeTarget } from '../desktop.ts'
 import './desktop-alerts.css'
 
-const bridge = window.rinkieDesktop?.alerts
+const bridge = window.slugsDesktop?.alerts
 
 // Always resolve the notice against fresh, paired workspace data. A click never
 // answers a question, approves an action or changes a notice's read state.
@@ -19,7 +19,7 @@ export function DesktopNoticeRoute({ online }: { online: boolean }) {
   useEffect(() => {
     if (!target) return
     if (!online) {
-      toast('Offline. Rinkie will open this notice after reconnecting.')
+      toast('Offline. Slugs will open this notice after reconnecting.')
       return
     }
     // The event stream can reconnect before the workspace snapshot catches up.
@@ -198,7 +198,7 @@ function Choices({
   const changed = state.revision !== revision && !busy
   const invalid =
     !selection?.length && selection !== null
-      ? 'Choose which Rinks can alert you.'
+      ? 'Choose which Slugs can alert you.'
       : quiet && (!quiet.start || !quiet.end || quiet.start === quiet.end)
         ? 'Choose a start and a different end time.'
         : ''
@@ -213,7 +213,7 @@ function Choices({
       update(saved)
       if (!saved.error && saved.enabled === !!value && saved.revision !== revision) close()
     } catch {
-      fail('Couldn’t save. Try again from the active Rinkie window.')
+      fail('Couldn’t save. Try again from the active Slugs window.')
     } finally {
       working(false)
     }
@@ -222,7 +222,7 @@ function Choices({
     <>
       <div ref={fields} className="act-alerts" aria-busy={busy}>
         <p>
-          Once you open this Instance, get new, unread notices until you quit Rinkie, even with all
+          Once you open this Instance, get new, unread notices until you quit Slugs, even with all
           its windows closed.
         </p>
         <div className="act-alert-system">
@@ -234,7 +234,7 @@ function Choices({
               onClick={() =>
                 void alerts
                   .settings()
-                  .catch(() => fail('Open System Settings → Notifications → Rinkie.'))
+                  .catch(() => fail('Open System Settings → Notifications → Slugs.'))
               }
             >
               Notification Settings <ArrowUpRight size={14} aria-hidden />
@@ -258,7 +258,7 @@ function Choices({
             </div>
             <div>
               <Switch
-                label="All Rinks, including new ones"
+                label="All Slugs, including new ones"
                 checked={selection === null}
                 disabled={busy || changed}
                 onChange={() =>
@@ -266,7 +266,7 @@ function Choices({
                 }
               />
               {selection && (
-                <div className="act-alert-rinks" role="group" aria-label="Choose Rinks">
+                <div className="act-alert-rinks" role="group" aria-label="Choose Slugs">
                   {rinks.map((r) => (
                     <label key={r.id}>
                       <input
@@ -325,7 +325,7 @@ function Choices({
           </>
         )}
         {state.offline && (
-          <p role="status">Offline. Rinkie will reconnect to check for new notices.</p>
+          <p role="status">Offline. Slugs will reconnect to check for new notices.</p>
         )}
         {changed ? (
           <p role="alert">

@@ -189,7 +189,7 @@ const choiceLabels: Record<string, string> = {
   'model.finished': 'Model choice request ended',
 }
 
-// Worded as in each Rink's Usage, so one run's calls sum to the same categories.
+// Worded as in each Slug's Usage, so one run's calls sum to the same categories.
 const costLabels: Record<Priced, string> = {
   billed: 'Billed cost',
   estimated: 'Estimated cost',

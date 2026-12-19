@@ -1,5 +1,5 @@
-// A Rink asks a linked Mac for a screenshot, the clipboard, an app or a shell
-// command. Rinkie checks the owner's grant for this Rink. The Mac then checks its
+// A Slug asks a linked Mac for a screenshot, the clipboard, an app or a shell
+// command. Slugs checks the owner's grant for this Slug. The Mac then checks its
 // own switch and asks its owner on the Mac for every request. Nothing runs before that.
 import { z } from 'zod'
 import { unseal } from '../access/index.ts'
@@ -29,7 +29,7 @@ export type MacAction = {
   args: z.output<typeof macArgs>
 }
 
-/** The owner chooses which capabilities a Rink may ask this Mac for. An empty list removes them. */
+/** The owner chooses which capabilities a Slug may ask this Mac for. An empty list removes them. */
 export async function grantControl(db: DB, machine: string, rink: string, granted: Capability[]) {
   return db.tx(async (tx) => {
     const row = await tx.first(
@@ -39,7 +39,7 @@ export async function grantControl(db: DB, machine: string, rink: string, grante
       [machine, rink, [...new Set(granted)]],
     )
     if (!row)
-      throw new Problem('Only a Mac sharing a folder from the Rinkie app can be controlled.', 404)
+      throw new Problem('Only a Mac sharing a folder from the Slugs app can be controlled.', 404)
     tx.emit('machine.changed', {}, { machine })
     return row.control_grants[rink] ?? []
   })
@@ -61,11 +61,11 @@ export async function prepareMac(
   const m = await granted(tx, v.machine, j.rink)
   const capability = capabilityOf[v.action.kind]
   if (!m?.granted?.length)
-    throw new NotSent('No linked Mac with that id grants this Rink control.', 404)
+    throw new NotSent('No linked Mac with that id grants this Slug control.', 404)
   if (!m.granted.includes(capability))
     throw new NotSent(
       capabilityLabel[capability] +
-        ' is not granted to this Rink on ' +
+        ' is not granted to this Slug on ' +
         m.name +
         '. The owner can grant it in Connections.',
       403,
@@ -91,7 +91,7 @@ export async function macCall(db: DB, j: Job, a: MacAction, signal?: AbortSignal
     const m = await granted(tx, v.machine, j.rink)
     if (!m?.granted?.includes(capability))
       throw new NotSent(
-        a.label + ' no longer grants this Rink ' + capabilityLabel[capability] + '.',
+        a.label + ' no longer grants this Slug ' + capabilityLabel[capability] + '.',
         403,
       )
     if (!m.url) throw new NotSent(a.label + ' is offline. Nothing was sent.', 409)
@@ -112,7 +112,7 @@ export async function macCall(db: DB, j: Job, a: MacAction, signal?: AbortSignal
           }),
       },
       v.action,
-      { from: 'Rink “' + rink.name + '”', signal },
+      { from: 'Slug “' + rink.name + '”', signal },
     )
     switch (result.kind) {
       case 'screenshot':

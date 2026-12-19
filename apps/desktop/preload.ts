@@ -6,7 +6,7 @@ if (process.isMainFrame) {
   const launch = location.protocol === 'file:'
   const child: DesktopBridge = {
     platform: process.platform,
-    localInstance: process.argv.includes('--rinkie-local-instance'),
+    localInstance: process.argv.includes('--slugs-local-instance'),
     onVideoSaved(callback) {
       const saved = (_event: unknown, url: string) => callback(url)
       ipcRenderer.on('desktop:video-saved', saved)
@@ -35,7 +35,7 @@ if (process.isMainFrame) {
       if (!navigator.userActivation.isActive || !document.hasFocus())
         throw Error('Choose this setting in the active window.')
     }
-    if (process.argv.includes('--rinkie-window')) {
+    if (process.argv.includes('--slugs-window')) {
       // A recent activation can outlive the gesture. Require a live, trusted click
       // (including a keyboard press on a button) and consume it only once.
       let click: MouseEvent | undefined
@@ -84,7 +84,7 @@ if (process.isMainFrame) {
       },
     }
   }
-  if (!launch && process.argv.includes('--rinkie-window') && process.platform === 'darwin') {
+  if (!launch && process.argv.includes('--slugs-window') && process.platform === 'darwin') {
     let action: MouseEvent | undefined
     window.addEventListener(
       'click',
@@ -121,7 +121,7 @@ if (process.isMainFrame) {
         },
       },
     })
-  contextBridge.exposeInMainWorld('rinkieDesktop', child)
+  contextBridge.exposeInMainWorld('slugsDesktop', child)
   function follow(e: MouseEvent) {
     if (!e.isTrusted || e.defaultPrevented || !(e.target instanceof Element)) return
     const a = e.target.closest('a[href]')

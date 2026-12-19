@@ -189,7 +189,7 @@ export function Pair({ pair }: { pair: (code: string) => Promise<void> }) {
   return (
     <Welcome>
       <Mark size={38} />
-      <h1>Connect to Rinkie</h1>
+      <h1>Connect to Slugs</h1>
       <p>Get a one-time code from Settings → Devices on a device you’ve already connected.</p>
       <form
         className="rk-stack"
@@ -225,7 +225,7 @@ export function Pair({ pair }: { pair: (code: string) => Promise<void> }) {
         </Button>
       </form>
       <Disclosure className="rk-pair-help" summary="Connecting your first device?">
-        Open the pairing file on the computer running Rinkie. The local installer saves it at{' '}
+        Open the pairing file on the computer running Slugs. The local installer saves it at{' '}
         <code>~/.rinkie/pairing.txt</code>.
       </Disclosure>
     </Welcome>
@@ -273,11 +273,11 @@ export function CreateRink({
     <div className="rk-create">
       {!previous.length && (
         <>
-          <Mark size={40} rink={{ name: name || 'Rink', mark }} />
-          <h1>{needsSetup ? 'Choose a provider' : 'Meet your first Rink'}</h1>
+          <Mark size={40} rink={{ name: name || 'Slug', mark }} />
+          <h1>{needsSetup ? 'Choose a provider' : 'Meet your first Slug'}</h1>
           <p>
             {needsSetup
-              ? 'Connect a model to start your first conversation. Rinkie encrypts your saved keys.'
+              ? 'Connect a model to start your first conversation. Slugs encrypts your saved keys.'
               : 'Choose a name and a model. You can change both later.'}
           </p>
         </>
@@ -317,7 +317,7 @@ export function CreateRink({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required={!!previous.length}
-              placeholder={previous.length ? 'Rink name' : 'Atlas'}
+              placeholder={previous.length ? 'Slug name' : 'Atlas'}
             />
             <div className="rk-inline">
               <span>Mark</span>
@@ -355,7 +355,7 @@ export function CreateRink({
               Personality <small>Optional</small>
               <textarea
                 rows={3}
-                placeholder="How should this Rink work with you?"
+                placeholder="How should this Slug work with you?"
                 value={soul.text}
                 onChange={(e) => write({ text: e.target.value, copied: false })}
               />
@@ -379,7 +379,7 @@ export function CreateRink({
                 disabled={!displayName || !model}
                 aria-disabled={busy || undefined}
               >
-                {busy ? 'Creating…' : 'Create Rink'}
+                {busy ? 'Creating…' : 'Create Slug'}
                 <ArrowRight size={15} />
               </Button>
             </Templates>
@@ -392,7 +392,7 @@ export function CreateRink({
       {!previous.length && (
         <div className="rk-privacy">
           <LockKeyhole size={13} />
-          Memory is private to this Rink.
+          Memory is private to this Slug.
         </div>
       )}
     </div>

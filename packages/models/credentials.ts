@@ -208,7 +208,7 @@ export async function openCredentials(home: string, localUrl?: string) {
       }
       const current =
         update && stored?.sealed instanceof Uint8Array ? unseal(id, stored.sealed) : undefined
-      // Refresh callbacks only see Rinkie's own credential, never Pi's.
+      // Refresh callbacks only see Slugs' own credential, never Pi's.
       const next = await update?.(current)
       if (update && !next) return stored ? current : (await external()).get(id)
       db.exec('CREATE TABLE IF NOT EXISTS auth(provider TEXT PRIMARY KEY, kind TEXT, sealed BLOB)')

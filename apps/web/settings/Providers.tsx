@@ -41,7 +41,7 @@ export function Providers() {
       <ModelRoles />
       <SettingGroup
         title="Connected providers"
-        description="Rinkie encrypts your keys and sign-in details."
+        description="Slugs encrypts your keys and sign-in details."
         action={
           <div className="rk-setting-control">
             <button
@@ -176,7 +176,7 @@ function Connection({
   const [open, setOpen] = useState(false)
   const detail = p.local
     ? p.local.restricted
-      ? 'Finish setup on the computer running Rinkie'
+      ? 'Finish setup on the computer running Slugs'
       : 'Local · ' + p.local.address
     : models.length === 1
       ? '1 model'
@@ -240,10 +240,10 @@ function Disconnect({ p, removed }: { p: Provider; removed: (message: string) =>
       label="Disconnect"
       warning={
         p.local
-          ? 'Disconnect this model and remove its saved key? Rinks using it may lose access.'
+          ? 'Disconnect this model and remove its saved key? Slugs using it may lose access.'
           : 'Remove saved credentials for ' +
             p.name +
-            '? Rinks using this provider may lose access.'
+            '? Slugs using this provider may lose access.'
       }
       remove={async () => {
         await api(
@@ -254,7 +254,7 @@ function Disconnect({ p, removed }: { p: Provider; removed: (message: string) =>
         removed(
           p.local
             ? 'Local model disconnected.'
-            : 'Saved credentials removed. Rinkie may still have access through its server settings.',
+            : 'Saved credentials removed. Slugs may still have access through its server settings.',
         )
         await refreshModels()
       }}
@@ -345,7 +345,7 @@ function Connect({
       {provider.oauth && (
         <SettingRow
           title={'Sign in with ' + provider.name}
-          description="Use your existing account or plan. Rinkie opens the provider’s sign-in page."
+          description="Use your existing account or plan. Slugs opens the provider’s sign-in page."
         >
           <Button size="small" disabled={request.busy} onClick={() => request.run(signIn)}>
             <LogIn size={14} aria-hidden />
@@ -411,7 +411,7 @@ function Connect({
 
 type Role = 'model' | 'helper_model'
 
-/** Each Rink's models, saved as soon as a choice is made. */
+/** Each Slug's models, saved as soon as a choice is made. */
 function ModelRoles() {
   const app = useApp()
   const rinks = app.state.rinks
@@ -423,14 +423,14 @@ function ModelRoles() {
       title="Default models"
       description={
         rinks.length > 1
-          ? 'Models each Rink uses. Conversations can still switch models.'
+          ? 'Models each Slug uses. Conversations can still switch models.'
           : 'Models ' + rink.name + ' uses. Conversations can still switch models.'
       }
       action={
         rinks.length > 1 && (
           <Select
             size="small"
-            label="Rink"
+            label="Slug"
             value={rink.id}
             options={rinks.map((r) => ({
               value: r.id,

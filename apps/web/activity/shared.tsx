@@ -155,7 +155,7 @@ export function describeState(value: string) {
     case 'approved':
       return 'Approved, awaiting execution'
     case 'delivered':
-      return 'Decision relayed to Rink'
+      return 'Decision relayed to Slug'
     default:
       return value
   }
@@ -163,7 +163,7 @@ export function describeState(value: string) {
 
 const uuid = /(?<![\w/=#-])[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}(?![\w-])/gi
 
-/** Shows Rinkie's own record IDs by name. Links and other services' IDs stay as they are. */
+/** Shows Slugs' own record IDs by name. Links and other services' IDs stay as they are. */
 export function useNames() {
   const { state } = useApp()
   const names = useMemo(

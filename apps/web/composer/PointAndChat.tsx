@@ -58,11 +58,11 @@ export async function attachRegions(
 }
 
 export async function pickRegion(device: string) {
-  const result = await window.rinkieDesktop?.selectRegion?.(device)
+  const result = await window.slugsDesktop?.selectRegion?.(device)
   if (result === 'cancelled') return
   if (result === 'denied')
     throw Error(
-      'Allow Rinkie in System Settings → Privacy & Security → Screen & System Audio Recording, then try again.',
+      'Allow Slugs in System Settings → Privacy & Security → Screen & System Audio Recording, then try again.',
     )
   if (!result || result === 'unavailable')
     throw Error('Couldn’t select an area. Check the connection and try again.')
@@ -182,7 +182,7 @@ export function PointAndChat({
           previous && <img src={'data:image/png;base64,' + previous.png} alt={previous.label} />
         )}
         <div className="rk-point-tools">
-          {window.rinkieDesktop?.selectRegion && (
+          {window.slugsDesktop?.selectRegion && (
             <Button size="small" variant="quiet" onClick={retake}>
               <Scan size={15} data-region-picker="" /> Retake
             </Button>

@@ -270,7 +270,7 @@ function Origin({ run, date, inChat }: { run: Run; date: string; inChat?: boolea
       : ''
   // Name the asking work before its conversation so narrow panels keep it.
   const label = [rink && rinkName(rink, state.rinks), work, chatName].filter(Boolean).join(' · ')
-  // In its own conversation the mark already names the Rink and the conversation is open.
+  // In its own conversation the mark already names the Slug and the conversation is open.
   const shown = inChat ? work : label
   return (
     <div className="act-bar act-origin">

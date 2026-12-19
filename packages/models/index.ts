@@ -101,7 +101,7 @@ export async function openModels(home: string) {
       if (!entry.auth.oauth) throw Error('This provider does not offer OAuth sign-in')
       try {
         await models.login(id, 'oauth', interaction, {
-          agentName: 'Rinkie',
+          agentName: 'Slugs',
           getDeviceId: () => deviceId,
         })
       } catch {

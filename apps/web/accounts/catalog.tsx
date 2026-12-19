@@ -15,7 +15,7 @@ import { SearchField } from '../SearchField.tsx'
 
 type Category = keyof typeof categories | ''
 
-// An installed-app client Rinkie ships accepts only loopback callbacks.
+// An installed-app client Slugs ships accepts only loopback callbacks.
 const connectable = (entry: CatalogEntry) =>
   !entry.client || !!entry.client.relay || ['localhost', '127.0.0.1'].includes(location.hostname)
 

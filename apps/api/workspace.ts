@@ -114,7 +114,7 @@ export function workspaceRoutes(app: App, db: DB) {
         ])
         if (r.revision !== revision)
           throw new Problem(
-            'Another device changed this Rink. Reopen its settings before saving.',
+            'Another device changed this Slug. Reopen its settings before saving.',
             409,
           )
         return saveProfile(tx, c.get('device'), input, c.req.param('id'))
@@ -211,7 +211,7 @@ export function workspaceRoutes(app: App, db: DB) {
         )
         const selected = input.target ? initial.find((r) => r.rink === input.target) : initial[0]
         // Editing a Group request can change the right responder. A targeted
-        // regeneration still belongs to the Rink the person selected.
+        // regeneration still belongs to the Slug the person selected.
         const targets = input.target
           ? [input.target]
           : initial[0]?.automatic
@@ -301,7 +301,7 @@ export function workspaceRoutes(app: App, db: DB) {
             : m.rink === rink
               ? 'you'
               : ((await tx.first<{ name: string }>('select name from rinks where id=$1', [m.rink]))
-                  ?.name ?? 'another Rink')
+                  ?.name ?? 'another Slug')
         const note = input.note?.trim()
         const quoted = m.body.trim() || '(This message has attachments only.)'
         const saved = await saveRule(tx, {

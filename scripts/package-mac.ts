@@ -52,13 +52,13 @@ run('npm', 'run', 'build:desktop')
 const output = resolve('dist/mac')
 mkdirSync(output, { recursive: true })
 const stage = mkdtempSync(join(output, '.package-'))
-const bundle = join(stage, 'Rinkie.app')
+const bundle = join(stage, 'Slugs.app')
 const contents = join(bundle, 'Contents')
 const resources = join(contents, 'Resources')
-const archive = join(stage, 'Rinkie.zip')
+const archive = join(stage, 'Slugs.zip')
 
 function icon() {
-  const set = join(stage, 'Rinkie.iconset')
+  const set = join(stage, 'Slugs.iconset')
   mkdirSync(set)
   for (const size of [16, 32, 128, 256, 512]) {
     for (const scale of [1, 2]) {
@@ -78,7 +78,7 @@ function icon() {
       )
     }
   }
-  run('iconutil', '-c', 'icns', set, '-o', join(resources, 'Rinkie.icns'))
+  run('iconutil', '-c', 'icns', set, '-o', join(resources, 'Slugs.icns'))
 }
 
 function brand() {
@@ -87,26 +87,26 @@ function brand() {
   rmSync(join(resources, 'default_app.asar'))
   rmSync(join(resources, 'electron.icns'))
   icon()
-  const id = 'com.rinkie.desktop'
+  const id = 'com.slugs.desktop'
   for (const [key, value] of Object.entries({
-    CFBundleName: 'Rinkie',
-    CFBundleDisplayName: 'Rinkie',
-    CFBundleExecutable: 'Rinkie',
+    CFBundleName: 'Slugs',
+    CFBundleDisplayName: 'Slugs',
+    CFBundleExecutable: 'Slugs',
     CFBundleIdentifier: id,
-    CFBundleIconFile: 'Rinkie.icns',
-    NSLocalNetworkUsageDescription: 'Find nearby Rinkie Instances on your local network.',
+    CFBundleIconFile: 'Slugs.icns',
+    NSLocalNetworkUsageDescription: 'Find nearby Slugs Instances on your local network.',
     NSMicrophoneUsageDescription: 'Record a voice message or dictate text for your draft.',
     CFBundleVersion: version,
     CFBundleShortVersionString: version,
   }))
     run('plutil', '-replace', key, '-string', value, plist)
   run('plutil', '-replace', 'NSBonjourServices', '-json', '["_rinkie._tcp"]', plist)
-  renameSync(join(contents, 'MacOS/Electron'), join(contents, 'MacOS/Rinkie'))
+  renameSync(join(contents, 'MacOS/Electron'), join(contents, 'MacOS/Slugs'))
   const frameworks = join(contents, 'Frameworks')
   for (const role of ['', 'GPU', 'Plugin', 'Renderer']) {
     const suffix = role ? ' (' + role + ')' : ''
     const old = 'Electron Helper' + suffix
-    const name = 'Rinkie Helper' + suffix
+    const name = 'Slugs Helper' + suffix
     const helper = join(frameworks, old + '.app')
     const info = join(helper, 'Contents/Info.plist')
     run('plutil', '-replace', 'CFBundleName', '-string', name, info)
@@ -194,15 +194,15 @@ try {
   writeFileSync(
     join(app, 'package.json'),
     JSON.stringify({
-      name: 'rinkie',
-      productName: 'Rinkie',
+      name: 'slugs',
+      productName: 'Slugs',
       main: 'main.mjs',
       type: 'module',
       version,
     }),
   )
   instance()
-  const entitlements = join(stage, 'Rinkie.entitlements')
+  const entitlements = join(stage, 'Slugs.entitlements')
   writeFileSync(
     entitlements,
     '<plist version="1.0"><dict><key>com.apple.security.device.audio-input</key><true/></dict></plist>',
@@ -211,11 +211,11 @@ try {
   run('codesign', '--force', '--sign', '-', '--entitlements', entitlements, bundle)
   run('codesign', '--verify', '--deep', '--strict', '--verbose=2', bundle)
   run('ditto', '-c', '-k', '--keepParent', '--norsrc', '--noextattr', bundle, archive)
-  const target = join(output, 'Rinkie.app')
+  const target = join(output, 'Slugs.app')
   rmSync(target, { recursive: true, force: true })
   renameSync(bundle, target)
-  renameSync(archive, join(output, 'Rinkie.zip'))
-  console.log('Packaged dist/mac/Rinkie.app and dist/mac/Rinkie.zip')
+  renameSync(archive, join(output, 'Slugs.zip'))
+  console.log('Packaged dist/mac/Slugs.app and dist/mac/Slugs.zip')
 } finally {
   rmSync(stage, { recursive: true, force: true })
 }
