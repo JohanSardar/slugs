@@ -64,7 +64,7 @@ export const capabilityLabel: Record<Capability, string> = {
 }
 
 /** What the owner reads before allowing a request. Show the exact command or text. */
-export function describe(action: ControlAction, from?: string): Approval {
+function describe(action: ControlAction, from?: string): Approval {
   const who = from ? from + ' wants to ' : 'Your Instance wants to '
   const capability = capabilityOf[action.kind]
   switch (action.kind) {
@@ -175,7 +175,7 @@ async function capture(args: string[], signal: AbortSignal) {
 const pointerScript =
   'ObjC.import("AppKit");var p=$.NSEvent.mouseLocation;var h=$.NSScreen.screens.objectAtIndex(0).frame.size.height;JSON.stringify({x:Math.round(p.x),y:Math.round(h-p.y)})'
 
-export const macPlatform: Platform = {
+const macPlatform: Platform = {
   screenshot: (region, signal) =>
     capture(
       region ? ['-R', [region.x, region.y, region.width, region.height].join(',')] : ['-m'],

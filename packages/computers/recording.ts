@@ -9,7 +9,7 @@ type Actor = { device: string; controlRevision?: string } | { run: string }
 const actorOf = (by: Actor) =>
   'device' in by ? 'device:' + by.device + ':' + (by.controlRevision ?? '') : 'run:' + by.run
 
-export function summary(action: Operation): string {
+function summary(action: Operation): string {
   switch (action.op) {
     case 'exec':
       return 'Ran ' + action.command

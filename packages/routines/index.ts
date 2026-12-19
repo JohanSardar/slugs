@@ -4,15 +4,15 @@ import { requireComputer } from '../db/workspace.ts'
 import type { Rule as SavedRule } from '../contracts/index.ts'
 import { boundary, inside, type Dates } from './dates.ts'
 import { nextCron } from './cron.ts'
-export { nextCron } from './cron.ts'
+export { } from './cron.ts'
 
-export type Rule = Omit<SavedRule, 'id' | 'next_at' | 'last_at'> & { id?: string }
+type Rule = Omit<SavedRule, 'id' | 'next_at' | 'last_at'> & { id?: string }
 type Schedule = Omit<Rule, keyof Dates> & Dates & { id: string }
 type Routine = Schedule & { next_at: Date | null; spent_at: Date | null; version: number }
 
 // A Slug copied before 021 has no ledger. An enabled one-shot with no
 // remaining instant was already admitted. Recover it before pausing the copy.
-export function spentOneOff(
+function spentOneOff(
   rule: Pick<Rule, 'enabled' | 'trigger' | 'zone'> & {
     next_at: string | Date | null
   },

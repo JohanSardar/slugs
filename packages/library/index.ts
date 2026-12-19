@@ -5,8 +5,8 @@ import { isText, kindOf } from './kinds.ts'
 import { dirname, join } from 'node:path'
 
 export type FileRef = { file: string; version: number }
-export type Scope = { slug: string; chat: string }
-export type FileRow = {
+type Scope = { slug: string; chat: string }
+type FileRow = {
   file: string
   version: number
   name: string

@@ -68,7 +68,7 @@ export async function resolveRootFolder(folder: string): Promise<string> {
  * Parse a client-supplied relative path into safe single-component segments.
  * Rejects absolute paths, drive prefixes, backslashes, NUL bytes, and `.` / `..` segments.
  */
-export function parseRelativePath(rawPath: string, allowRoot: boolean): string[] {
+function parseRelativePath(rawPath: string, allowRoot: boolean): string[] {
   if (typeof rawPath !== 'string') {
     throw new PathAccessError(400, 'Path must be a string')
   }

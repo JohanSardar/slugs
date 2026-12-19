@@ -21,7 +21,7 @@ export type Output = {
 type LocalOperation = (signal?: AbortSignal) => Promise<unknown>
 export type AddTool = ReturnType<typeof registry>['add']
 type Result = AgentToolResult<Output>
-export const reply = (o: Output): Result => ({
+const reply = (o: Output): Result => ({
   content: [
     {
       type: 'text',
@@ -49,7 +49,7 @@ function failure(error: unknown): Result {
     isError: true,
   }
 }
-export async function receipt(tx: Tx, j: Job, call: string, result: Result) {
+async function receipt(tx: Tx, j: Job, call: string, result: Result) {
   const { tool, ms } = await tx.one(
     `update effects set state=$4,receipt=$5,finished=clock_timestamp() where run=$1 and revision=$2 and call=$3
       returning tool,(extract(epoch from finished-started)*1000)::float8 ms`,

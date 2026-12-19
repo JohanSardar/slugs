@@ -14,7 +14,7 @@ import { guard, type Job } from '../agent/work.ts'
 import type { Output } from '../agent/effects.ts'
 import { ref } from './cards.ts'
 
-export const command = z.discriminatedUnion('op', [
+const command = z.discriminatedUnion('op', [
   ...operation.options,
   z.object({ op: z.literal('import'), path: z.string(), name: z.string(), mime: z.string() }),
   z.object({ op: z.literal('export'), path: z.string(), source: ref }),

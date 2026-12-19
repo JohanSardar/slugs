@@ -27,13 +27,13 @@ export type LinkResponse = {
   body: string
 }
 /** Close codes the Instance uses when the link itself has ended. */
-export const ended = {
+const ended = {
   4001: 'stopped',
   4002: 'removed',
   4003: 'revoked',
 } as const
 /** Close code the Mac sends when the owner quits Slugs. */
-export const quitCode = 4100
+const quitCode = 4100
 
 type Parent =
   | { type: 'select'; folder: string }
@@ -90,7 +90,7 @@ function finish(reason: string) {
 }
 
 /** Only HTTPS, or plain HTTP to this Mac's own loopback address. */
-export function linkUrl(origin: string, id: string) {
+function linkUrl(origin: string, id: string) {
   const url = new URL(origin)
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))

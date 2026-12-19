@@ -48,7 +48,7 @@ export type LibraryFile = Ref & {
   folder: string
 }
 import type { Card } from './cards.ts'
-export type { Card, Line, Place, Stop, Trip } from './cards.ts'
+export type { Card, Place, Stop, Trip } from './cards.ts'
 export type Citation = (
   ({ type: 'file' } & Ref) | { type: 'quote'; message: string; text: string }
 ) & {

@@ -12,7 +12,7 @@ import {
 } from './path.ts'
 import { control, ControlRefused, controlRequest, type ControlPolicy } from './control.ts'
 
-export type BridgeInput = {
+type BridgeInput = {
   folder: string
   token: string
   port: number
@@ -33,7 +33,7 @@ function sha256(value: string): Buffer {
   return createHash('sha256').update(value, 'utf8').digest()
 }
 
-export function validateToken(token: string): void {
+function validateToken(token: string): void {
   if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) {
     throw new Error('Bridge token must be a non-empty printable ASCII string without whitespace')
   }

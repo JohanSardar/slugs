@@ -440,7 +440,7 @@ export async function redirect(
   }
   await transition(tx, j, action === 'pause' ? 'paused' : action === 'stop' ? 'stopped' : 'queued')
 }
-export async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) {
+async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) {
   if (!body && !parts.length) return
   const key = id()
   await tx.all(
@@ -454,7 +454,7 @@ export async function publish(tx: Tx, j: Job, body: string, parts: Part[] = []) 
   ])
   tx.emit('message.created', j, { message: key })
 }
-export async function returnToSlug(tx: Tx, j: Job, message: string) {
+async function returnToSlug(tx: Tx, j: Job, message: string) {
   const parent = await tx.one<Job>('select * from runs where id=$1', [j.parent])
   if (parent.state === 'stopped') return
   return enqueue(
