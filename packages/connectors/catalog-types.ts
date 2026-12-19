@@ -48,6 +48,9 @@ export type CatalogEntry = {
   url: string
   auth: 'oauth' | 'none'
   client?: ShippedClient
+  // The scopes the server's tools need, for a server whose metadata lists every scope it
+  // accepts. Without it, sign-in asks for the server's scopes_supported.
+  scopes?: string[]
 }
 
 // Keep the gallery and a Slug's catalog search in agreement.

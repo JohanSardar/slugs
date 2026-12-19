@@ -79,11 +79,13 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
     const controller = new AbortController()
     const state = randomBytes(32).toString('base64url')
     const signal = AbortSignal.any([controller.signal, c.req.raw.signal])
+    const entry = catalog.find((e) => e.url === url)
     const signIn = await mcpSignIn(url, redirect, {
       service: name,
       state,
       answers: (host) => !!addressOf(host),
-      shipped: catalog.find((e) => e.url === url)?.client,
+      shipped: entry?.client,
+      scopes: entry?.scopes,
       signal,
     }).catch(connectorFailure)
     if (signIn.open) {
