@@ -257,14 +257,6 @@
     transform var(--motion-fast) var(--ease-out),
     background-color var(--motion-fast) var(--ease-out);
 }
-[data-motion='on'] .rk-composer-controls [data-send][aria-busy='true'] svg {
-  animation: rk-sending calc(3 * var(--motion-view)) linear infinite;
-}
-@keyframes rk-sending {
-  to {
-    rotate: 1turn;
-  }
-}
 .rk-composer-controls > .gh-button[data-send]:disabled {
   background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
   color: var(--gh-muted);
