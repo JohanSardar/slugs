@@ -1,0 +1,566 @@
+.shell .rinkProfile {
+  display: flex;
+  flex-direction: column;
+  width: 328px;
+  background: var(--nav);
+  padding: 11px 16px 18px;
+  overflow: auto;
+  font-size: 13px;
+  letter-spacing: -0.012em;
+}
+.openProfile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 34px;
+}
+.profileHead,
+.profileIdentity,
+.rinkProfile > nav,
+.profileRow,
+.routineLine,
+.detailTitle,
+.profileActions,
+.profileActions button {
+  display: flex;
+  align-items: center;
+}
+.profileHead {
+  gap: 5px;
+  min-height: 35px;
+}
+.profileHead > button,
+.detailTitle > button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--gh-muted);
+  border-radius: 6px;
+}
+.profileIdentity {
+  order: -1;
+  margin-right: auto;
+  gap: 8px;
+  font-size: 16px;
+}
+.profileIdentity b,
+.detailTitle b {
+  font-weight: 550;
+}
+.rinkProfile .profileIdentity .mark {
+  width: 28px;
+  height: 28px;
+  color: var(--gh-accent);
+  margin: 0;
+}
+.rinkProfile > nav {
+  gap: 17px;
+  border-bottom: 1px solid var(--gh-line);
+  margin: 8px 0 0;
+  flex: none;
+}
+.rinkProfile > nav button {
+  color: var(--gh-muted);
+  font-size: 13px;
+  height: 36px;
+  position: relative;
+}
+.rinkProfile > nav button[aria-pressed="true"] {
+  color: var(--gh-ink);
+  font-weight: 550;
+}
+.rinkProfile > nav button[aria-pressed="true"]:after {
+  content: "";
+  background: currentColor;
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+}
+.rinkProfile h4 {
+  font-weight: 520;
+  color: var(--gh-muted);
+  font-size: 12px;
+  margin: 22px 3px 6px;
+}
+.rinkProfile .profileRow {
+  gap: 9px;
+  min-height: 35px;
+  padding: 4px 3px;
+  width: 100%;
+  text-align: left;
+  border-radius: 6px;
+  min-width: 0;
+}
+.profileRow svg {
+  width: 16px;
+  color: var(--gh-muted);
+}
+.profileRow small,
+.profileRow select {
+  margin-left: auto;
+  color: var(--gh-muted);
+  font-size: 12px;
+}
+.profileRow select {
+  background: none;
+  border: 0;
+  font-family: inherit;
+}
+.profileRow svg:last-child {
+  width: 13px;
+  margin-left: auto;
+}
+.profileRow small + svg:last-child {
+  margin-left: 0;
+}
+.profileRow:hover,
+.profileHead > button:hover,
+.detailTitle > button:hover,
+.profileRow[aria-current="page"] {
+  background: var(--gh-soft);
+}
+.routineLine {
+  gap: 6px;
+}
+.routineLine .profileRow svg:last-child {
+  display: none;
+}
+.routineLine button[role="switch"] {
+  flex: none;
+  width: 36px;
+  height: 32px;
+  position: relative;
+}
+.routineLine button[role="switch"]:before,
+.routineLine button[role="switch"]:after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 1px;
+  border-radius: 10px;
+  width: 32px;
+  height: 18px;
+  background: var(--gh-muted);
+}
+.routineLine button[role="switch"]:after {
+  top: 10px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  background: var(--gh-surface);
+}
+.routineLine button[aria-checked="true"]:before {
+  background: var(--gh-accent);
+}
+.routineLine button[aria-checked="true"]:after {
+  left: 18px;
+}
+.routineTime {
+  color: var(--gh-muted);
+  font-size: 12px;
+  margin: -3px 0 5px 28px;
+}
+.detailTitle {
+  gap: 6px;
+  margin: 16px 0 12px;
+  font-size: 15px;
+}
+.rinkProfile .profileDetail textarea,
+.rinkProfile pre {
+  font:
+    13px/1.65 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-line);
+  border-radius: 8px;
+}
+.rinkProfile .profileDetail textarea {
+  max-height: none;
+  min-height: 175px;
+  resize: vertical;
+  field-sizing: content;
+}
+.rinkProfile textarea:focus {
+  outline: 1px solid var(--gh-accent);
+}
+.rinkProfile .routineLine + textarea {
+  margin-top: 12px;
+  font: inherit;
+  min-height: 100px;
+}
+.profileActions {
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 12px;
+}
+.profileActions button {
+  font-size: 12px;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--gh-accent);
+}
+.rinkProfile button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.rinkProfile dl div {
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--gh-line);
+}
+.rinkProfile dd {
+  margin: 3px 0;
+  color: var(--gh-muted);
+  font-size: 12px;
+}
+.rinkProfile summary {
+  cursor: pointer;
+  line-height: 2.3;
+}
+.rinkProfile[data-profile="Profile"] .profileHead {
+  position: relative;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 148px;
+}
+[data-profile="Profile"] .profileIdentity {
+  order: 0;
+  flex-direction: column;
+  margin: 10px auto 0;
+  gap: 2px;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.rinkProfile[data-profile="Profile"] .profileIdentity .mark {
+  width: 87px;
+  height: 87px;
+  animation: atlasTilt 5s ease-in-out infinite;
+}
+@keyframes atlasTilt {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  48% {
+    transform: rotate(7deg) translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rinkProfile[data-profile="Profile"] .profileIdentity .mark {
+    animation: none;
+  }
+}
+.rinkProfile[data-profile="Profile"] > nav {
+  justify-content: center;
+  gap: 2px;
+  border: none;
+  margin: 0;
+}
+[data-profile="Profile"] > nav button {
+  padding: 0 10px;
+  height: 31px;
+  border-radius: 8px;
+}
+[data-profile="Profile"] > nav button[aria-pressed="true"] {
+  background: var(--gh-soft);
+}
+[data-profile="Profile"] > nav button[aria-pressed="true"]:after {
+  display: none;
+}
+.shell .rinkProfile[data-profile="Adaptive"] {
+  width: 285px;
+}
+[data-profile="Adaptive"] > nav {
+  gap: 0;
+  justify-content: space-between;
+}
+.shell .rinkProfile[data-wide="true"] {
+  width: var(--workspace-width, 50vw);
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 46px auto minmax(0, 1fr);
+  background: var(--gh-surface);
+}
+.rinkProfile[data-wide="true"] .profileBody {
+  display: grid;
+  grid-column: 1/-1;
+  grid-row: 3;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  min-height: 0;
+}
+[data-wide="true"] .profileHome {
+  padding: 0 8px 14px;
+  overflow: auto;
+  border-right: 1px solid var(--gh-line);
+}
+[data-wide="true"] .profileRow {
+  font-size: 12px;
+  gap: 6px;
+}
+[data-wide="true"] .profileRow > svg:last-child {
+  display: none;
+}
+[data-wide="true"] .profileDetail textarea {
+  min-height: 0;
+}
+[data-wide="true"] .profileDetail {
+  min-width: 0;
+}
+[data-wide="true"] .detailTitle {
+  margin: 16px 0 12px;
+}
+.shell:has(.rinkProfile[data-wide="true"]) aside {
+  width: clamp(180px, 16vw, 230px);
+}
+@media (max-width: 1059px) {
+  .shell .rinkProfile[data-profile] {
+    width: min(365px, 100%);
+    background: var(--gh-surface);
+  }
+  .rinkProfile .profileRow,
+  .rinkProfile > nav button {
+    min-height: 39px;
+  }
+  .rinkProfile > nav {
+    justify-content: space-between;
+    gap: 2px;
+  }
+}
+
+.rinkProfile[data-wide="true"] > nav {
+  justify-content: flex-start;
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.rinkProfile .profileBody {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.rinkProfile .profileBody .profileHome {
+  min-width: 0;
+}
+.rinkProfile .profileActions button:disabled {
+  opacity: 1;
+  color: var(--gh-muted);
+}
+.rinkProfile[data-wide="true"] .profileBody[data-navigator="true"] {
+  grid-template-columns: 154px minmax(0, 1fr);
+}
+[data-wide="true"] .profileHead {
+  display: contents;
+}
+[data-wide="true"] .profileIdentity {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0 18px 0 13px;
+  gap: 6px;
+  font-size: 14px;
+}
+.rinkProfile[data-wide="true"] .profileIdentity .mark {
+  width: 22px;
+  height: 22px;
+}
+[data-wide="true"] .profileHead > button {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  margin-right: 8px;
+}
+[data-wide="true"] .profileHead > button:first-child {
+  margin-right: 40px;
+}
+.rinkProfile[data-wide="true"] > nav {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  border: 0;
+}
+.rinkProfile[data-wide="true"] > nav button {
+  height: 100%;
+}
+.rinkProfile[data-wide="true"] > nav button[aria-pressed="true"]:after {
+  bottom: 0;
+}
+.rinkProfile[data-wide="true"] .profileDetail {
+  overflow: auto;
+  padding: 0 16px 12px;
+}
+.rinkProfile[data-wide="true"] .profileHome h4 {
+  margin-top: 12px;
+}
+.rinkProfile[data-wide="true"] .profileRow {
+  min-height: 30px;
+}
+.rinkProfile[data-wide="true"] .profileBody {
+  border-top: 1px solid var(--gh-line);
+}
+.rinkProfile[data-file="true"] .profileDetail {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+  height: 100%;
+}
+.rinkProfile[data-file="true"]:not([data-wide="true"]) .profileBody {
+  flex: 1;
+  min-height: 0;
+}
+.rinkProfile[data-file="true"] .profileDetail textarea,
+.instructionPreview {
+  min-height: 0;
+  flex: 1;
+  resize: none;
+  field-sizing: fixed;
+  overflow: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 18px clamp(16px, 1.55vw, 26px);
+  font:
+    14px/1.72 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  scrollbar-width: thin;
+  tab-size: 2;
+}
+.rinkProfile[data-file="true"]:not([data-wide="true"]) .profileDetail textarea,
+.rinkProfile:not([data-wide="true"]) .instructionPreview {
+  padding: 4px;
+}
+.rinkProfile[data-file="true"] textarea:focus {
+  outline-offset: -2px;
+}
+.rinkProfile[data-file="true"] textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+.rinkProfile .profileActions {
+  margin: 0;
+  min-height: 41px;
+  border-top: 1px solid var(--gh-line);
+  padding: 0 14px;
+}
+.profileActions .readToggle {
+  margin-right: auto;
+  color: var(--gh-ink);
+}
+.profileActions svg {
+  width: 14px;
+}
+.instructionPreview {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+.instructionPreview > :first-child {
+  margin-top: 0;
+}
+.instructionPreview h1,
+.instructionPreview h2,
+.instructionPreview h3,
+.rinkProfile .instructionPreview h4 {
+  color: inherit;
+  letter-spacing: -0.02em;
+  font-weight: 560;
+  line-height: 1.3;
+  margin: 1.3em 0 0.5em;
+}
+.instructionPreview h1 {
+  font-size: 21px;
+}
+.instructionPreview h2 {
+  font-size: 18px;
+}
+.instructionPreview p {
+  margin: 0.6em 0;
+}
+.instructionPreview a {
+  color: var(--gh-accent);
+}
+.fileStrip,
+.fileNames,
+.fileStrip button {
+  display: flex;
+  align-items: center;
+}
+.fileStrip {
+  grid-column: 1/-1;
+  grid-row: 2;
+  border-top: 1px solid var(--gh-line);
+  background: color-mix(in srgb, var(--gh-soft) 45%, transparent);
+  padding: 0 5px;
+  min-width: 0;
+}
+.fileStrip button {
+  flex: none;
+  min-height: 35px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--gh-muted);
+}
+.fileStrip svg {
+  width: 14px;
+}
+.fileStrip .browseFiles {
+  gap: 6px;
+  margin-right: 5px;
+}
+.fileNames {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fileNames button {
+  font:
+    12px ui-monospace,
+    monospace;
+  padding: 0 10px;
+  position: relative;
+}
+.fileNames button span {
+  color: var(--gh-muted);
+}
+.fileStrip [aria-expanded="true"],
+.fileNames [aria-current="page"] {
+  color: var(--gh-ink);
+  background: var(--gh-surface);
+}
+.fileNames [aria-current="page"]:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 1.5px;
+  background: var(--gh-accent);
+}
+.fileStrip button:hover {
+  background: var(--gh-soft);
+  color: var(--gh-ink);
+}
+.workspaceHandle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 2;
+  touch-action: none;
+}
+.workspaceHandle:is(:hover, :focus-visible, :active) {
+  border-left: 2px solid var(--gh-accent);
+}

@@ -1,0 +1,199 @@
+.author:has(.messageBar) {
+  position: relative;
+  min-height: 26px;
+}
+.messageBar,
+.revisionNav,
+.revisionButtons,
+.messageMenu button,
+.commandMenu label,
+.messageBar button,
+.revisionButtons button {
+  display: flex;
+  align-items: center;
+}
+.messageBar {
+  margin-left: auto;
+  color: var(--gh-muted);
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: 0;
+  gap: 1px;
+}
+.messageBar button,
+.messageMenu button,
+.revisionButtons button {
+  border-radius: 7px;
+  justify-content: center;
+  width: 28px;
+  height: 27px;
+  color: inherit;
+}
+.messageBar svg,
+.messageMenu svg,
+.revisionEditor .revisionButtons svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+}
+.messageBar button:disabled {
+  opacity: 0.35;
+}
+.messageBar button:enabled:hover,
+.messageBar button[aria-expanded="true"],
+.messageMenu button:is(:hover, :focus-visible),
+.revisionButtons button:hover {
+  background: color-mix(in srgb, var(--gh-ink) 7%, transparent);
+  color: var(--gh-ink);
+}
+.messageBar .savedMark {
+  margin-inline: 6px;
+  fill: currentColor;
+}
+@media (hover: hover) and (min-width: 621px) {
+  .messageTurn:not(:hover, :focus-within)
+    .messageBar[data-open="false"]
+    > button {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .messageTurn:is(:hover, :focus-within)
+    .messageBar[data-mode="Quick"]
+    .savedMark {
+    display: none;
+  }
+}
+.messageMenu {
+  position: fixed;
+  z-index: 100;
+  display: grid;
+  gap: 1px;
+  width: 229px;
+  padding: 5px;
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-edge);
+  border-radius: 13px;
+  box-shadow:
+    0 8px 36px #1714201c,
+    0 2px 6px #1714200a;
+  max-height: 90dvh;
+  overflow: auto;
+  color: var(--gh-ink);
+}
+.messageMenu button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0 10px;
+  height: 33px;
+  font-size: 13px;
+  letter-spacing: -0.015em;
+}
+.messageMenu svg,
+.commandExcerpt {
+  color: var(--gh-muted);
+}
+.commandShade {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #13101a30;
+  backdrop-filter: blur(3px);
+}
+.commandMenu {
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 454px);
+  padding: 8px;
+  max-height: 80dvh;
+}
+.commandMenu label {
+  gap: 12px;
+  padding: 8px 11px;
+}
+.commandMenu input {
+  font: inherit;
+  font-size: 16px;
+  background: none;
+  color: inherit;
+  border: 0;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+}
+.commandMenu button {
+  height: 37px;
+  font-size: 14px;
+}
+.commandExcerpt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 3px 11px 12px;
+  font-size: 12px;
+}
+.commandMenu:has(input:focus) button:first-of-type {
+  background: var(--gh-soft);
+}
+form.revisionEditor {
+  width: 100%;
+  margin: 5px 0 10px;
+  padding: 8px;
+  background: var(--gh-surface);
+  border-radius: 12px;
+}
+.revisionEditor .promptEditor {
+  padding: 6px;
+  min-height: 52px;
+  max-height: 35vh;
+  overflow: auto;
+}
+.revisionButtons {
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--gh-muted);
+}
+.revisionButtons button {
+  width: auto;
+  padding: 0 9px;
+  gap: 5px;
+  font-size: 13px;
+}
+.revisionButtons button:last-child {
+  color: var(--gh-ink);
+  background: var(--gh-soft);
+}
+.sideOrigin button {
+  color: var(--gh-muted);
+  font-size: 13px;
+}
+.sideOrigin p,
+.bookmarkHit {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 620px), (hover: none) {
+  .messageBar .quickAction {
+    display: none;
+  }
+  .messageBar button {
+    height: 34px;
+    width: 34px;
+  }
+  .messageMenu button {
+    height: 42px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 620px) {
+  .messageMenu {
+    position: fixed;
+    top: auto !important;
+    bottom: 8px;
+    left: 8px !important;
+    width: calc(100% - 16px);
+    transform: none;
+  }
+}

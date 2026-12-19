@@ -1,0 +1,170 @@
+.thread [data-cite] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.thread ::selection,
+.promptEditor ::selection {
+  background: color-mix(in srgb, var(--gh-accent) 26%, transparent);
+  color: var(--gh-ink);
+}
+.refMenu {
+  --width: min(218px, 100vw - 20px);
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: var(--width);
+  left: clamp(
+    10px,
+    calc(var(--x) - var(--width) / 2),
+    calc(100vw - var(--width) - 10px)
+  );
+  top: clamp(8px, var(--y), calc(100dvh - 55px));
+  padding: 4px;
+  background: var(--gh-surface);
+  color: var(--gh-ink);
+  border: 1px solid var(--gh-edge);
+  box-shadow:
+    0 6px 26px #12142620,
+    0 1px 4px #1112;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.refMenu button {
+  padding: 7px 9px;
+  border-radius: 4px;
+  text-align: left;
+}
+.refMenu button:hover,
+.refMenu button:focus-visible {
+  background: var(--gh-soft);
+}
+.refMenu.picker {
+  --width: min(350px, 100vw - 20px);
+  display: block;
+  max-height: min(290px, 60dvh);
+  overflow: auto;
+  top: clamp(10px, var(--y), calc(100dvh - 300px));
+}
+.refMenu.picker button {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+}
+.picker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gh-muted);
+}
+.refMenu strong {
+  font-weight: 570;
+  color: var(--gh-accent);
+}
+/* Keep the selected hue while resolving readable foregrounds on both surfaces. */
+.shell[data-tint] {
+  --gh-accent: light-dark(
+    oklch(from var(--tint) 0.39 min(c, 0.14) h),
+    oklch(from var(--tint) 0.86 min(c, 0.12) h)
+  );
+  --accent: var(--gh-accent);
+  --gh-action: var(--gh-accent);
+  --gh-on-action: light-dark(#fff, #121316);
+  --petal0: oklch(from var(--tint) 0.77 c h);
+  --petal1: oklch(from var(--tint) 0.66 c h);
+  --petal2: oklch(from var(--tint) 0.56 c h);
+  --gh-bg: light-dark(
+    oklch(from var(--tint) 0.965 min(c, 0.022) h),
+    oklch(from var(--tint) 0.19 min(c, 0.032) h)
+  );
+  --gh-surface: light-dark(
+    oklch(from var(--tint) 0.989 min(c, 0.008) h),
+    oklch(from var(--tint) 0.23 min(c, 0.03) h)
+  );
+  --gh-ink: light-dark(#22212a, #faf9fd);
+  --gh-muted: light-dark(#50505c, #c8c7d3);
+  --msg: color-mix(in srgb, var(--gh-accent) 14%, var(--gh-surface));
+  color-scheme: light;
+}
+.shell[data-tint][data-ghoul="dark"] {
+  color-scheme: dark;
+}
+.shell[data-tint]:not(.custom) {
+  background:
+    radial-gradient(ellipse at 70% 5%, var(--gh-surface), transparent 65%),
+    linear-gradient(
+      130deg,
+      var(--gh-bg),
+      color-mix(in srgb, var(--tint) 56%, var(--gh-surface))
+    );
+}
+.shell.custom main,
+.shell[data-tint] main {
+  background: color-mix(in srgb, var(--gh-surface) 89%, transparent);
+}
+.shell.custom aside {
+  background: color-mix(in srgb, var(--gh-bg) 94%, transparent);
+}
+.refMenu:not(.picker) {
+  --width: min(190px, 100vw - 18px);
+  width: fit-content;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gh-surface) 95%, var(--gh-accent));
+  box-shadow:
+    0 3px 6px #20122a0b,
+    0 10px 30px #25182b1f,
+    inset 0 1px 0 #fff2;
+  border-color: var(--gh-line);
+}
+.refMenu:not(.picker) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  height: 32px;
+  border-radius: 8px;
+}
+.refMenu:not(.picker) .citeAction {
+  color: var(--gh-accent);
+  padding: 0 9px;
+  font-weight: 550;
+}
+.refMenu:not(.picker) .citeAction:hover {
+  background: var(--gh-soft);
+}
+.refMenu:not(.picker) svg {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  .refMenu:not(.picker) button {
+    height: 39px;
+    min-width: 40px;
+  }
+  .refMenu:not(.picker) {
+    --width: 222px;
+  }
+}
+.refMenu button {
+  white-space: nowrap;
+}
+.savedRef,
+.refNotice {
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--gh-muted);
+  max-height: 22dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.savedRef button {
+  float: right;
+}
+.savedRef strong {
+  color: var(--gh-ink);
+}

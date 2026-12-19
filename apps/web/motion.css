@@ -1,0 +1,255 @@
+/* Rinkie motion system.
+
+   One set of curves and durations for every moving surface. Use the tokens; never
+   write a raw cubic-bezier or millisecond value in a feature stylesheet.
+
+   - Entering: --ease-out (fast start, long settle). Leaving: --ease-in, shorter.
+   - Moving on screen (expand, collapse, slide): --ease-in-out.
+   - Things that pop from a trigger (menus, dialogs, floating buttons): --ease-spring
+     over --motion-spring, a real damped spring (0.78 damping, 2% overshoot) sampled
+     into linear(). It reaches 90% in about 150ms and settles by --motion-spring.
+   - --motion-press for a press, --motion-fast for hover and exits, --motion-base for
+     sections, --motion-view for views and messages, --motion-slow for the sidebar.
+   - Reduced motion (system setting or Appearance) keeps short fades and removes
+     movement and scaling. Appearance's own off switch stops all motion in app.css.
+     motion.ts reads the same switches for the active-pill glide. */
+
+.rk-app {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(
+    0,
+    0.024,
+    0.086,
+    0.171,
+    0.267,
+    0.368,
+    0.467,
+    0.56,
+    0.645,
+    0.72,
+    0.784,
+    0.839,
+    0.885,
+    0.922,
+    0.951,
+    0.973,
+    0.99,
+    1.002,
+    1.01,
+    1.016,
+    1.019,
+    1.02,
+    1.02,
+    1.019,
+    1.017,
+    1.015,
+    1.013,
+    1.011,
+    1.01,
+    1.008,
+    1.006,
+    1.005,
+    1.004,
+    1.003,
+    1.002,
+    1.001,
+    1
+  );
+  --motion-press: 100ms;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-view: 300ms;
+  --motion-slow: 280ms;
+  --motion-spring: 430ms;
+  --motion-step: 20ms;
+  /* How far things travel. Reduced motion sets these to rest. */
+  --motion-shift: 14px;
+  --motion-scale: 0.985;
+  --motion-pop: 0.93;
+  --motion-dialog-shift: 8px;
+  --motion-dialog-scale: 0.94;
+  --motion-press-scale: 0.97;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-app {
+    --motion-shift: 0px;
+    --motion-step: 0ms;
+    --motion-scale: 1;
+    --motion-pop: 1;
+    --motion-dialog-shift: 0px;
+    --motion-dialog-scale: 1;
+    --motion-press-scale: 1;
+    --ease-spring: var(--ease-out);
+  }
+}
+
+@keyframes rk-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-shift)) scale(var(--motion-scale));
+  }
+}
+@keyframes rk-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Navigation keeps the heading and the selected row still. Only the edge of
+   the rail moves, and the resize handle follows the pointer without easing. */
+@media (prefers-reduced-motion: no-preference) {
+  .rk-shell[data-ready][data-sidebar]:not(:has(.rk-divider.left:active)) > .rk-navbox {
+    transition: width var(--motion-slow) var(--ease-in-out);
+  }
+  .rk-shell[data-ready][data-sidebar]
+    :is(.rk-top, .rk-inspector > .rk-bar, .rk-settings-nav h2, .rk-settings-head) {
+    transition: padding-left var(--motion-slow) var(--ease-in-out);
+  }
+}
+.rk-app .rk-shade,
+.rk-shell[data-drawer] .rk-navbox {
+  animation: rk-fade-in var(--motion-fast) var(--ease-out);
+}
+
+/* New messages rise into the conversation as they arrive (Chat.tsx marks them).
+   History that was already there when the conversation opened stays still. */
+.rk-app :is(.rk-message[data-enter], .rk-live) {
+  animation: rk-enter var(--motion-view) var(--ease-out);
+  transform-origin: 50% 100%;
+}
+
+/* Menus, dropdowns and popovers grow from their trigger (Ghoul's anchor sets the
+   origin on the side they open from) and shrink away when they close. */
+.rk-app :is(.gh-menu, .gh-popover) {
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    transform var(--motion-spring) var(--ease-spring),
+    overlay var(--motion-fast) allow-discrete,
+    display var(--motion-fast) allow-discrete;
+}
+.rk-app :is(.gh-menu, .gh-popover):not(:popover-open) {
+  opacity: 0;
+  transform: scale(var(--motion-pop));
+  transition-timing-function: var(--ease-in);
+  transition-duration: var(--motion-fast);
+}
+@starting-style {
+  .rk-app :is(.gh-menu, .gh-popover):popover-open {
+    opacity: 0;
+    transform: scale(var(--motion-pop));
+  }
+}
+
+/* Modal dialogs, the command bar included, spring up out of a fading backdrop. */
+.rk-app .gh-dialog {
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-spring) var(--ease-spring),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+.rk-app .gh-dialog:not([open]) {
+  opacity: 0;
+  transform: scale(var(--motion-dialog-scale));
+  transition-timing-function: var(--ease-in);
+  transition-duration: var(--motion-fast);
+}
+.rk-app .gh-dialog::backdrop {
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+@starting-style {
+  .rk-app .gh-dialog[open] {
+    opacity: 0;
+    transform: translateY(var(--motion-dialog-shift)) scale(var(--motion-dialog-scale));
+  }
+  .rk-app .gh-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Floating controls that appear on demand pop in and shrink away. */
+.rk-app .rk-chat .rk-bottom {
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    transform var(--motion-spring) var(--ease-spring),
+    scale var(--motion-press) var(--ease-out),
+    display var(--motion-fast) allow-discrete;
+}
+.rk-app .rk-chat .rk-bottom[hidden] {
+  opacity: 0;
+  transform: translateY(var(--motion-dialog-shift)) scale(var(--motion-pop));
+  transition-timing-function: var(--ease-in);
+}
+@starting-style {
+  .rk-app .rk-chat .rk-bottom:not([hidden]) {
+    opacity: 0;
+    transform: translateY(var(--motion-dialog-shift)) scale(var(--motion-pop));
+  }
+}
+
+/* A press gives way under the pointer. Sidebar targets stay still. `scale` composes with any transform a
+   control already has. Controls without their own transitions ease it here; the
+   rest list `scale` beside their own transitions. */
+:where(.rk-app) :where(button, [role='button'], summary) {
+  transition: scale var(--motion-press) var(--ease-out);
+}
+.rk-app .gh-button {
+  transition:
+    background-color var(--gh-fast),
+    border-color var(--gh-fast),
+    opacity var(--gh-fast),
+    scale var(--motion-press) var(--ease-out);
+}
+.rk-app
+  :is(button, [role='button'], summary):not(
+    :disabled,
+    [aria-disabled='true'],
+    [role^='menuitem'],
+    .rk-shade,
+    .rk-chat-row,
+    .rk-rail button,
+    [data-sidebar-toggle]
+  ):active {
+  scale: var(--motion-press-scale);
+}
+
+/* The pill under the current row or tab glides to a new choice (motion.ts). */
+.rk-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Scrolled content fades under the bar above it instead of meeting a hard edge.
+   Browsers without scroll timelines keep a plain edge. */
+@property --rk-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes rk-scroll-fade {
+  to {
+    --rk-fade-top: 18px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .rk-app .rk-inspector-body {
+    mask-image: linear-gradient(transparent, #000 var(--rk-fade-top));
+    animation: rk-scroll-fade linear both;
+    animation-timeline: scroll(self);
+    animation-range: 0 24px;
+  }
+}
+@media (forced-colors: active) {
+  .rk-app .rk-inspector-body {
+    mask-image: none;
+  }
+}

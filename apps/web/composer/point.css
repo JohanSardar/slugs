@@ -1,0 +1,45 @@
+.gh-dialog:has(.rk-point) {
+  width: min(620px, 100% - 2 * var(--gh-l));
+}
+.rk-point {
+  display: grid;
+  gap: var(--gh-s);
+  color: var(--gh-muted);
+}
+.rk-point strong {
+  color: var(--gh-ink);
+  font-weight: 550;
+}
+.rk-point > button {
+  display: block;
+  cursor: crosshair;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+}
+.rk-point > img,
+.rk-point canvas {
+  display: block;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 46dvh;
+}
+.rk-point-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gh-xs);
+}
+.rk-point-tools small {
+  min-width: min(100%, 22ch);
+  margin-inline-start: auto;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.rk-ref[data-photo] img[data-region] {
+  max-width: 118px;
+  max-height: 56px;
+  object-fit: contain;
+}

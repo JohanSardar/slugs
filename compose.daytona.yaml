@@ -1,0 +1,10 @@
+# Opt in only on the Instance that should use this Daytona account.
+services:
+  rinkie:
+    environment:
+      DAYTONA_API_KEY:
+      DAYTONA_JWT_TOKEN:
+      DAYTONA_ORGANIZATION_ID:
+      DAYTONA_API_URL:
+      DAYTONA_SERVER_URL:
+      DAYTONA_TARGET:

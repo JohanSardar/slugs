@@ -1,0 +1,1898 @@
+{
+  "title": "Grok Bot practitioner evidence from X",
+  "checked": "2026-12-13",
+  "method": "Public web search for candidate posts, then every status fetched from the public FxTwitter API (api.fxtwitter.com) to confirm author handle, display name, post date, text and media types. Articles were read from the same response. No logins were used. Attached videos and images were not watched, except the videos in two posts, @ashnichrist (2118079578786681002) and @shippingwithai (2101668558040391755), which docs/evals/media-review.md reviewed on 13 Dec 2026. Their entries carry a media_review block, and their timestamps are offsets into the video, labelled as in media_evidence_labels.",
+  "rules_this_adds": "None",
+  "evidence_classes": {
+    "primary_demo": "First-person account of a workflow the author ran, with concrete steps and attached media or a screen share that shows Grok Bot doing the work. A demo of the same workflow in another tool does not count.",
+    "primary_account": "First-person and concrete, but Grok Bot is not shown doing the work: text only, or only narrated in a video.",
+    "insider_account": "First-person by Grok Bot, Cursor or SpaceXAI staff. Concrete but conflicted.",
+    "insider_demo": "Staff demo of a feature.",
+    "insider_catalog": "Staff list of use cases without links to evidence.",
+    "vendor_demo": "Produced by the vendor's own organization (here @XCreators).",
+    "vendor_tutorial": "Written by a third-party add-on vendor about its own integration.",
+    "builder_product": "A builder announcing a bot they published.",
+    "official_announcement": "@bot product announcement; used only for dates and capabilities.",
+    "guide": "Prescriptive how-to; actions recommended, outcomes mostly not shown.",
+    "story_secondhand": "Retells someone else's use.",
+    "promotional_claim": "Capability claim without demonstration.",
+    "hypothetical": "Extrapolation or framing, e.g. 'AI hedge fund'."
+  },
+  "media_evidence_labels": {
+    "visible": "Shown on screen at that timestamp.",
+    "narrated": "Said in the voiceover or captions, and not shown.",
+    "extrapolated": "The reviewer's inference, which neither of the other two confirms."
+  },
+  "scenario_keys": [
+    "video",
+    "coding",
+    "finance",
+    "design",
+    "memory",
+    "routines",
+    "combinations",
+    "months",
+    "baseline"
+  ],
+  "sources": [
+    {
+      "id": "2087224798078517251",
+      "url": "https://x.com/bot/status/2087224798078517251",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-08-11",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "baseline"
+      ],
+      "concrete_actions": [
+        "Announces early beta: Bots sign in to tools, use them like a person and return finished work."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Contents of the attached launch video."
+      ],
+      "suitability": "Dates the product (11 Aug 2026) and anchors how long any practitioner could have used it.",
+      "limitations": "Marketing. Says nothing about real workloads.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087227636590465030",
+      "url": "https://x.com/poteto/status/2087227636590465030",
+      "author_handle": "poteto",
+      "author_name": "lauren",
+      "author_profile_bio": "Grok @Bot Super Overlord at @SpaceXSI",
+      "followers_at_check": 439563,
+      "posted": "2026-08-11",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "insider_account",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "coding",
+        "routines"
+      ],
+      "concrete_actions": [
+        "Uses bots to manage calendar and ship code; personal tasks: IMAX ticket hunting, daily lunch orders, Slack emojis."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Outcomes of each task."
+      ],
+      "suitability": "Launch-day roster from the product's lead engineer.",
+      "limitations": "Insider, launch day.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087258914060664902",
+      "url": "https://x.com/ericzakariasson/status/2087258914060664902",
+      "author_handle": "ericzakariasson",
+      "author_name": "eric zakariasson",
+      "author_profile_bio": "tinkering @spacexsi, prev @cursor_ai",
+      "followers_at_check": 105018,
+      "posted": "2026-08-11",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "insider_catalog",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "coding",
+        "finance",
+        "routines",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "List of 100 use cases 'seen so far' (outbound in Gmail voice, sales plays, CRM rebuild, community ops, event applicant screening)."
+      ],
+      "outcome_claims": [
+        "e.g. CRM rebuilt in about a day and a half; community ops saves 20+ hours a week."
+      ],
+      "not_verified": [
+        "None of the 100 items link to evidence."
+      ],
+      "suitability": "Wide index of candidate scenarios to test.",
+      "limitations": "Cursor/Grok team member; claims without attribution. Use as a hypothesis list only.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087258964131979423",
+      "url": "https://x.com/ericzakariasson/status/2087258964131979423",
+      "author_handle": "ericzakariasson",
+      "author_name": "eric zakariasson",
+      "author_profile_bio": "tinkering @spacexsi, prev @cursor_ai",
+      "followers_at_check": 105018,
+      "posted": "2026-08-11",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "insider_catalog",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "coding"
+      ],
+      "concrete_actions": [
+        "Items 41-49: read Datadog flamegraphs via browser, monitor a DB migration ramp, run model evals, flag conflicting PRs, prototype on a VM and return a Vercel link."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Every item."
+      ],
+      "suitability": "Coding and ops scenario ideas.",
+      "limitations": "Same as parent list.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087501854452167103",
+      "url": "https://x.com/Daniel_Farinax/status/2087501854452167103",
+      "author_handle": "Daniel_Farinax",
+      "author_name": "Dan",
+      "author_profile_bio": "🗺️ http://xplor.sh\n🌌http://3dream.xyz\n🤖@godterm\n🎮 @stillcitygame\n@free_bots_lol\n💬http://chat.grok.me\n💻http://grokterm.com\n❄️http://snow.grok.me\n🕹️http://xgame.g",
+      "followers_at_check": 14797,
+      "posted": "2026-08-12",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Bot checks Google Flights deals by computer use and pings Slack four times a day."
+      ],
+      "outcome_claims": [
+        "'Flawless'."
+      ],
+      "not_verified": [],
+      "suitability": "Simple polling routine without an API.",
+      "limitations": "Launch week.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087591055591895148",
+      "url": "https://x.com/KettlebellDan/status/2087591055591895148",
+      "author_handle": "KettlebellDan",
+      "author_name": "Dan",
+      "author_profile_bio": "Hi I’m Dan a proud X employee and founder of the prestigious Kettlebell Krüe 🦾\n\n$150 off Starlink:\nhttps://starlink.com?referral=RC-DF-15916898-50373-11",
+      "followers_at_check": 87125,
+      "posted": "2026-08-12",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "One bot scans messages and flags what needs attention; another updates an accomplishments and two-week look-ahead doc."
+      ],
+      "outcome_claims": [],
+      "not_verified": [],
+      "suitability": "Small recurring knowledge-work routines.",
+      "limitations": "Brief.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087415205756391461",
+      "url": "https://x.com/yunta_tsai/status/2087415205756391461",
+      "author_handle": "yunta_tsai",
+      "author_name": "Yun-Ta Tsai",
+      "author_profile_bio": "Sr. Staff Engineer @TeslaSI",
+      "followers_at_check": 163287,
+      "posted": "2026-08-12",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Bot found calendar events needing reservations, chose the right time and booked on a website; instructed by voice in mixed Chinese and English."
+      ],
+      "outcome_claims": [],
+      "not_verified": [],
+      "suitability": "Calendar-to-booking chain with multilingual voice.",
+      "limitations": "Single anecdote; widely amplified.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087635639701573962",
+      "url": "https://x.com/HouseHackerJon/status/2087635639701573962",
+      "author_handle": "HouseHackerJon",
+      "author_name": "Jon ONeill",
+      "author_profile_bio": "Product Mgr & Agentic Engineer | Zero-to-One Builder | $1M to $1B Problems\nPlumbing company owner | Building software that matters. To God be the glory.",
+      "followers_at_check": 2370,
+      "posted": "2026-08-12",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Plumbing company owner automating office-manager work in the first 24 hours."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Thread replies listing the tasks were not fetched; only the opening post is verified."
+      ],
+      "suitability": "Non-technical small-business use.",
+      "limitations": "Details sit in unverified replies.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087685264617406963",
+      "url": "https://x.com/Austen/status/2087685264617406963",
+      "author_handle": "Austen",
+      "author_name": "Austen Allred",
+      "author_profile_bio": "CEO @GauntletAI: Free AI training + high-paying jobs for the smartest engineers. Will tweet as I wish and suffer the consequences. Accelerando: @kellyclaudeai",
+      "followers_at_check": 492902,
+      "posted": "2026-08-12",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Does most work through a chief-of-staff bot; cross-bot messaging; voice output."
+      ],
+      "outcome_claims": [
+        "Automations 'just work'."
+      ],
+      "not_verified": [],
+      "suitability": "Corroborates chief-of-staff pattern.",
+      "limitations": "Launch-week enthusiasm.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087631009097367877",
+      "url": "https://x.com/daniellimae/status/2087631009097367877",
+      "author_handle": "daniellimae",
+      "author_name": "daniel limae ➔ 🥑pay",
+      "author_profile_bio": "",
+      "followers_at_check": 17187,
+      "posted": "2026-08-12",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations",
+        "finance"
+      ],
+      "concrete_actions": [
+        "Bot read all emails and built a venture-deal and provider-deal CRM in Attio via MCP."
+      ],
+      "outcome_claims": [
+        "'Bizarrely well'."
+      ],
+      "not_verified": [],
+      "suitability": "Inbox-to-CRM extraction scenario.",
+      "limitations": "Portuguese; brief.",
+      "alternative_comparison": "Compares favourably with 'claw' / Hermes-style agents."
+    },
+    {
+      "id": "2087757995325419760",
+      "url": "https://x.com/mvanhorn/status/2087757995325419760",
+      "author_handle": "mvanhorn",
+      "author_name": "Matt Van Horn",
+      "author_profile_bio": "Co-founded June (“self-driving oven,” acquired by @webergrills) & co that became @Lyft. Building again, more soon. OS: @slashlast30days 82k★ @ppressdev 7k★",
+      "followers_at_check": 47568,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "primary_demo",
+      "affiliation": "independent",
+      "scenarios": [
+        "video"
+      ],
+      "concrete_actions": [
+        "Sent a 48-minute YouTube link from phone: 'cut the part that says last30days'."
+      ],
+      "outcome_claims": [
+        "Done almost perfectly in one shot."
+      ],
+      "not_verified": [
+        "Attached clip not reviewed for accuracy."
+      ],
+      "suitability": "Good single-step video task: locate and cut a segment from a long source by spoken reference.",
+      "limitations": "One-off; not a recurring workflow.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087874694162600112",
+      "url": "https://x.com/debs_obrien/status/2087874694162600112",
+      "author_handle": "debs_obrien",
+      "author_name": "Debbie O'Brien",
+      "author_profile_bio": "Helping you all learn AI, Agents, Grok Bot, MCPs and more. Twin mum 👶👶, @GoogleDevExpert, @github ⭐ alumni, prev @Microsoft http://youtube.com/c/DebbieOBrien",
+      "followers_at_check": 25180,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "primary_demo",
+      "affiliation": "independent",
+      "scenarios": [
+        "video",
+        "routines"
+      ],
+      "concrete_actions": [
+        "Asked bot to act as travel agent and book flights; recorded the attempt.",
+        "Bot edited the video: removed phone number, improved sound, removed coughs."
+      ],
+      "outcome_claims": [
+        "Booking was close but failed at the final step."
+      ],
+      "not_verified": [
+        "Attached video not watched."
+      ],
+      "suitability": "Honest partial failure plus a narrow, checkable editing task (redaction, audio cleanup).",
+      "limitations": "Launch week; capability may have changed since.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087698441568973129",
+      "url": "https://x.com/MTSlive/status/2087698441568973129",
+      "author_handle": "MTSlive",
+      "author_name": "MTS",
+      "author_profile_bio": "Chronicling the singularity\n\nOriginals @themethodshow @mediastudieshow\nMarkets @MTSmkts",
+      "followers_at_check": 607878,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "story_secondhand",
+      "affiliation": "media",
+      "scenarios": [
+        "coding"
+      ],
+      "concrete_actions": [
+        "Clip: Lauren Tan describes 'Benny', an internal Slack bot that fixed Cursor bug reports overnight, as Grok Bot's origin."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Clip not watched; quote taken from post text."
+      ],
+      "suitability": "Origin story for overnight bug-fix loops.",
+      "limitations": "Media account retelling an interview; pre-Grok Bot system.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087916871727354302",
+      "url": "https://x.com/ericzakariasson/status/2087916871727354302",
+      "author_handle": "ericzakariasson",
+      "author_name": "eric zakariasson",
+      "author_profile_bio": "tinkering @spacexsi, prev @cursor_ai",
+      "followers_at_check": 105018,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "insider_demo",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "routines",
+        "memory"
+      ],
+      "concrete_actions": [
+        "Teach a task: hit + in chat and record yourself doing it in the browser; the bot repeats it."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video not watched."
+      ],
+      "suitability": "Documents teaching by demonstration.",
+      "limitations": "Insider demo.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087880835173081411",
+      "url": "https://x.com/sethjlevy/status/2087880835173081411",
+      "author_handle": "sethjlevy",
+      "author_name": "The Reckoning 💥",
+      "author_profile_bio": "We will make America wealthy again!",
+      "followers_at_check": 75273,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Gave bot syllabus, digital textbook and Google Classroom; discussed homework style; bot curated YouTube videos (checked by him) and posted homework.",
+        "Told it to do this every week on the right days."
+      ],
+      "outcome_claims": [
+        "Teacher's assistant trained in one hour."
+      ],
+      "not_verified": [
+        "Whether the weekly routine kept working."
+      ],
+      "suitability": "Clear weekly routine in a real class with a human check.",
+      "limitations": "Launch week; no follow-up found.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087918054500188608",
+      "url": "https://x.com/HouseHackerJon/status/2087918054500188608",
+      "author_handle": "HouseHackerJon",
+      "author_name": "Jon ONeill",
+      "author_profile_bio": "Product Mgr & Agentic Engineer | Zero-to-One Builder | $1M to $1B Problems\nPlumbing company owner | Building software that matters. To God be the glory.",
+      "followers_at_check": 2370,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Fired 'Dana Dispatcher', an end-to-end dispatcher bot: slow, made mistakes; owner blames the scope."
+      ],
+      "outcome_claims": [],
+      "not_verified": [],
+      "suitability": "Rare published failure for an operational role.",
+      "limitations": "Single business.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087832375526920381",
+      "url": "https://x.com/debs_obrien/status/2087832375526920381",
+      "author_handle": "debs_obrien",
+      "author_name": "Debbie O'Brien",
+      "author_profile_bio": "Helping you all learn AI, Agents, Grok Bot, MCPs and more. Twin mum 👶👶, @GoogleDevExpert, @github ⭐ alumni, prev @Microsoft http://youtube.com/c/DebbieOBrien",
+      "followers_at_check": 25180,
+      "posted": "2026-08-13",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Asked a chief-of-staff bot to research her, review her existing bots and propose team changes."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Quality of the answer."
+      ],
+      "suitability": "Fleet self-audit scenario.",
+      "limitations": "Answer only in an image.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2087941850456076696",
+      "url": "https://x.com/mvanhorn/status/2087941850456076696",
+      "author_handle": "mvanhorn",
+      "author_name": "Matt Van Horn",
+      "author_profile_bio": "Co-founded June (“self-driving oven,” acquired by @webergrills) & co that became @Lyft. Building again, more soon. OS: @slashlast30days 82k★ @ppressdev 7k★",
+      "followers_at_check": 47568,
+      "posted": "2026-08-13",
+      "article_title": "Grok Bot: What People Are Actually Using It For (/last30days of X, Reddit, and YouTube)",
+      "media": [],
+      "evidence_class": "story_secondhand",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations",
+        "routines",
+        "video"
+      ],
+      "concrete_actions": [
+        "Aggregates highest-engagement launch posts into eight jobs with links."
+      ],
+      "outcome_claims": [],
+      "not_verified": [],
+      "suitability": "Index of launch-week receipts; most linked posts are verified separately here.",
+      "limitations": "Two days after launch.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2089379355692527813",
+      "url": "https://x.com/GavinSBaker/status/2089379355692527813",
+      "author_handle": "GavinSBaker",
+      "author_name": "Gavin Baker",
+      "author_profile_bio": "Managing Partner & CIO, @atreidesmgmt. Husband, @l3eckyy. No investment advice, views my own. https://gavin-baker.medium.com",
+      "followers_at_check": 386988,
+      "posted": "2026-08-17",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance",
+        "routines"
+      ],
+      "concrete_actions": [
+        "Built a podcast summarizer in about 15 seconds."
+      ],
+      "outcome_claims": [
+        "Better than his previous setup; personal AI usage up ~100x."
+      ],
+      "not_verified": [
+        "Summarizer quality; usage figure."
+      ],
+      "suitability": "Credible investor (Atreides Management CIO) using it for research intake.",
+      "limitations": "No artifact or workflow detail. Amplified by Elon Musk.",
+      "alternative_comparison": "Calls it 'another Claude Code moment'."
+    },
+    {
+      "id": "2089472842484363495",
+      "url": "https://x.com/aakashgupta/status/2089472842484363495",
+      "author_handle": "aakashgupta",
+      "author_name": "Aakash Gupta",
+      "author_profile_bio": "The part of the story most people missed, from Hollywood to the AI race. Ex-producer on Fortnite. AI newsletter: http://aibyaakash.com",
+      "followers_at_check": 337560,
+      "posted": "2026-08-17",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Ran a fleet for a week; links a write-up with 100 jobs."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Linked newsletter not read."
+      ],
+      "suitability": "Context: Anysphere listed as developer.",
+      "limitations": "Newsletter promotion.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2089611076224901454",
+      "url": "https://x.com/u1/status/2089611076224901454",
+      "author_handle": "u1",
+      "author_name": "Yuichi Uemura",
+      "author_profile_bio": "がん治験支援･データ活用スタートアップのCLINIALの取締役COOとして事業推進してます｡\n平行して医療スタートアップの経営顧問や公共政策･医療DXアドバイザーも実施｡\nDev/SRE/PdM/EM/CIO/CTO と開発･運用周辺域の仕事は一通り経験｡\n\nex-Henry,SBI,FOLIO,NTTcom",
+      "followers_at_check": 12282,
+      "posted": "2026-08-18",
+      "article_title": "Grok Botの動きの手懐け方と最低限まともに使うためにやったこと",
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "memory",
+        "routines"
+      ],
+      "concrete_actions": [
+        "Memory accumulated temporary judgments and contradictory instructions over time, degrading answers.",
+        "Added fixed rules plus a daily memory-cleanup routine.",
+        "Japanese output had long preambles and repetition; ended up using ChatGPT to isolate and fix issues."
+      ],
+      "outcome_claims": [
+        "Conclusion: still hard to use Grok as the everyday Japanese interface."
+      ],
+      "not_verified": [
+        "Before/after quality."
+      ],
+      "suitability": "Best verified memory-drift evidence with a concrete mitigation.",
+      "limitations": "Single user, Japanese-language context, mid-August build.",
+      "alternative_comparison": "Used ChatGPT to finish the fix."
+    },
+    {
+      "id": "2089917020087210160",
+      "url": "https://x.com/nateherk/status/2089917020087210160",
+      "author_handle": "nateherk",
+      "author_name": "Nate Herk",
+      "author_profile_bio": "Founder & CEO @ AI Automation Society\nAmazon Bestselling Author in AI\nFeatured in Forbes & Inc.\n1M on YT\nnate@smoothmedia.co",
+      "followers_at_check": 39005,
+      "posted": "2026-08-19",
+      "article_title": "A Week of Grok Bot Lessons in 10 Mins ",
+      "media": [],
+      "evidence_class": "guide",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations",
+        "memory"
+      ],
+      "concrete_actions": [
+        "Chief of staff 'Klaus' delegates to Motion, Eyes, Miner, Coffee, Views.",
+        "Imports a 'Grill Me' skill used with Claude and Codex.",
+        "Logs work in ClickUp; extends tools via Composio."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Outcomes."
+      ],
+      "suitability": "Concrete multi-bot structure with an external work log.",
+      "limitations": "Creator guide after one week.",
+      "alternative_comparison": "Same skill used in Claude and Codex."
+    },
+    {
+      "id": "2090499993442414666",
+      "url": "https://x.com/techdevnotes/status/2090499993442414666",
+      "author_handle": "techdevnotes",
+      "author_name": "Tech Dev Notes",
+      "author_profile_bio": "Notes on tech",
+      "followers_at_check": 62553,
+      "posted": "2026-08-20",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "story_secondhand",
+      "affiliation": "independent",
+      "scenarios": [
+        "coding"
+      ],
+      "concrete_actions": [
+        "Notes that Grok Bot can use Cursor Cloud Agents (screenshot)."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Screenshot not reviewed."
+      ],
+      "suitability": "Dates Cloud Agent handoff to around 20 Aug 2026.",
+      "limitations": "Short note.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2090405694755185102",
+      "url": "https://x.com/cryptorover/status/2090405694755185102",
+      "author_handle": "cryptorover",
+      "author_name": "Crypto Rover",
+      "author_profile_bio": "#Bitcoin Crypto YouTuber (200K+ SUBS) | TG: cryptoroveryt | Cryptocurrency investments are high risk, volatile, and can be dangerous. All tweets are NFA.",
+      "followers_at_check": 1622930,
+      "posted": "2026-08-20",
+      "article_title": "How I Turned Grok Bot into My Financial Advisor (Full Guide)",
+      "media": [],
+      "evidence_class": "guide",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance",
+        "routines"
+      ],
+      "concrete_actions": [
+        "'Personal CFO' bot reviewing portfolio moves each morning."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Results."
+      ],
+      "suitability": "Read-only portfolio brief pattern.",
+      "limitations": "Crypto influencer guide.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2090443377556996209",
+      "url": "https://x.com/RohOnChain/status/2090443377556996209",
+      "author_handle": "RohOnChain",
+      "author_name": "Roan",
+      "author_profile_bio": "building my life around AI agents, LLMs & quant systems for prediction markets + crypto",
+      "followers_at_check": 98471,
+      "posted": "2026-08-20",
+      "article_title": "How to Use Grok Bot to Build an AI Hedge Fund Research Desk",
+      "media": [],
+      "evidence_class": "hypothetical",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance"
+      ],
+      "concrete_actions": [
+        "'Self-improving AI research desk that runs while you sleep'."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Any performance."
+      ],
+      "suitability": "Framing only.",
+      "limitations": "Same author; same pattern.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2091205064278888667",
+      "url": "https://x.com/PaulKlayVC/status/2091205064278888667",
+      "author_handle": "PaulKlayVC",
+      "author_name": "Paul Klay",
+      "author_profile_bio": "22 | Venture Partner @BeginVC | Leading AI for @Marshmello, @Usykaa, @RealChefRush, @MrFreeman0",
+      "followers_at_check": 8497,
+      "posted": "2026-08-22",
+      "article_title": "I Built an 18-Bot Research Department For My Fund in Grok Bot. All prompts + 238 investors",
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance",
+        "routines",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "VC research desk: 18 bots, each owning one tracking line (funding rounds, exits, partner theses, operator departures, accelerator batches).",
+        "Bots run on schedules, hand work to each other, write to one shared database and send one 7am brief."
+      ],
+      "outcome_claims": [
+        "Replaces work done by five researchers."
+      ],
+      "not_verified": [
+        "Accuracy and coverage of the brief."
+      ],
+      "suitability": "Concrete multi-bot finance research routine with clear ownership.",
+      "limitations": "Self-reported by a Begin Capital venture partner; prompts published, results not.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2091518613861826677",
+      "url": "https://x.com/RohOnChain/status/2091518613861826677",
+      "author_handle": "RohOnChain",
+      "author_name": "Roan",
+      "author_profile_bio": "building my life around AI agents, LLMs & quant systems for prediction markets + crypto",
+      "followers_at_check": 98471,
+      "posted": "2026-08-23",
+      "article_title": "How to Build a One-Person AI Hedge Fund Using Grok Bot",
+      "media": [],
+      "evidence_class": "hypothetical",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance"
+      ],
+      "concrete_actions": [
+        "'One-person AI hedge fund' setup guide."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Any performance."
+      ],
+      "suitability": "Framing only.",
+      "limitations": "Engagement-bait extrapolation.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2092019324797989023",
+      "url": "https://x.com/johnbai/status/2092019324797989023",
+      "author_handle": "johnbai",
+      "author_name": "John Bai",
+      "author_profile_bio": "Designing Grok @Bot and @SpaceXSI in NYC.",
+      "followers_at_check": 22195,
+      "posted": "2026-08-24",
+      "article_title": "Designing Grok Bot with Grok Bot",
+      "media": [],
+      "evidence_class": "insider_account",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "design",
+        "combinations",
+        "memory"
+      ],
+      "concrete_actions": [
+        "Four design bots: Figma Bro (production), Motion God (motion prototyping), Experiments, Devbot; they huddle and delegate.",
+        "Experiments built three ambient-access prototypes (notch, corner peek, cursor companion), delegating motion and implementation questions.",
+        "Motion God built a localhost playground around the real animation spec file with timing, spring, easing controls, iterated by short comparative feedback.",
+        "Figma Bro filled 20 starter-bot cards from one auto-layout component and placed tool logos via the Figma MCP using exact positions."
+      ],
+      "outcome_claims": [
+        "Faster idea-to-prototype loop; none of the prototypes shipped as explored."
+      ],
+      "not_verified": [
+        "Artifacts not inspected."
+      ],
+      "suitability": "Best design evidence: concrete, honest about limits, shows multi-bot delegation on real production assets.",
+      "limitations": "Grok Bot designer (John Bai). Conflict of interest.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2092269556303556637",
+      "url": "https://x.com/XFreeze/status/2092269556303556637",
+      "author_handle": "XFreeze",
+      "author_name": "X Freeze",
+      "author_profile_bio": "",
+      "followers_at_check": 309527,
+      "posted": "2026-08-25",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "video"
+      ],
+      "concrete_actions": [
+        "From mobile, asked a dedicated video-editor bot for a Falcon 9 landing video with no inputs.",
+        "Bot pulled footage from SpaceX launch videos and free stock music and edited it."
+      ],
+      "outcome_claims": [
+        "Final video delivered."
+      ],
+      "not_verified": [
+        "Rights to reused footage; quality of the edit."
+      ],
+      "suitability": "Illustrates prompt-only video assembly from public footage.",
+      "limitations": "Fan account that posts promotional content; licensing not addressed. Story rather than a reproducible workflow.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2093106189819142172",
+      "url": "https://x.com/vidmoat/status/2093106189819142172",
+      "author_handle": "vidmoat",
+      "author_name": "Vidmoat",
+      "author_profile_bio": "AI video editor that hands back an editable timeline, not just an MP4. Edit it yourself, or let your agent drive it over MCP. Free tier, no card.",
+      "followers_at_check": 74,
+      "posted": "2026-08-27",
+      "article_title": "How Grok Bot runs a video pipeline on a timeline you can still open",
+      "media": [],
+      "evidence_class": "vendor_tutorial",
+      "affiliation": "vendor_of_add_on",
+      "scenarios": [
+        "video",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Connect Vidmoat over MCP; bot edits a hosted timeline, previews frames as images, then renders."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Any real usage."
+      ],
+      "suitability": "Pattern: return an editable timeline instead of a flat MP4 so the human can fix cuts.",
+      "limitations": "Written by the add-on vendor (74 followers). Also documents Claude Code setup.",
+      "alternative_comparison": "Same MCP server documented for Claude Code."
+    },
+    {
+      "id": "2093075278956212652",
+      "url": "https://x.com/mikepat711/status/2093075278956212652",
+      "author_handle": "mikepat711",
+      "author_name": "Mike P",
+      "author_profile_bio": "We have fun here",
+      "followers_at_check": 25089,
+      "posted": "2026-08-27",
+      "article_title": "Grok Bot: How My Bots Keep Me Healthy",
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines",
+        "memory",
+        "coding",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Bot wrote a local Python sync calling Strava and Oura APIs every 2 hours into latest.md, summary.md and daily snapshots; secrets in a locked .env, never in chat.",
+        "Google Drive 'fitness brain' folder holds plans the bot writes and updates.",
+        "6:45am daily brief, pre-workout summary by text, voice post-workout debrief."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Coaching quality."
+      ],
+      "suitability": "Strong routine plus file-backed memory pattern, with explicit 'do not invent numbers' rule and a local-machine dependency.",
+      "limitations": "Requires the Mac to stay awake.",
+      "alternative_comparison": "Replaced a 'Coach Claude' setup from July."
+    },
+    {
+      "id": "2094457600259842065",
+      "url": "https://x.com/poteto/status/2094457600259842065",
+      "author_handle": "poteto",
+      "author_name": "lauren",
+      "author_profile_bio": "Grok @Bot Super Overlord at @SpaceXSI",
+      "followers_at_check": 439564,
+      "posted": "2026-08-31",
+      "article_title": "The Complete Guide to pstack Pt. 1",
+      "media": [],
+      "evidence_class": "insider_account",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "coding",
+        "months"
+      ],
+      "concrete_actions": [
+        "Uses 'pstack' skills with a verification skill so agents check their own work.",
+        "Acts as gardener of the Grok Bot codebase: monitoring, refactoring, adding lints and checks while the team lands hundreds of PRs a day."
+      ],
+      "outcome_claims": [
+        "Ships 2,000 PRs a month to production with high confidence.",
+        "Started on Grok Bot ~2 months before (late Jun 2026)."
+      ],
+      "not_verified": [
+        "PR counts, quality and rollback rate; no inventory published."
+      ],
+      "suitability": "Strongest coding signal: sustained multi-month engineering practice built around verification.",
+      "limitations": "Grok Bot engineer (Lauren Tan). Conflict of interest. Article covers pstack and Cursor agents too, not only Grok Bot.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2094833331183759612",
+      "url": "https://x.com/Sabrina_Ramonov/status/2094833331183759612",
+      "author_handle": "Sabrina_Ramonov",
+      "author_name": "Sabrina Ramonov 🍄",
+      "author_profile_bio": "🔥 Teach 10M people AI (for free)\n🔥 4M+ followers & 33M+ monthly views\n🔥 AI-native Social Media APIs 👉  http://blotato.com",
+      "followers_at_check": 8923,
+      "posted": "2026-09-01",
+      "article_title": "How to build a one-person company with Grok Bot using my 41M+ views system. (FULL GUIDE)",
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations",
+        "video"
+      ],
+      "concrete_actions": [
+        "Rebuilt a 7-skill Claude marketing workflow (brand brief, coach, writer, grader, scheduler) as four specialist bots with approval before posting."
+      ],
+      "outcome_claims": [
+        "Workflow behind 41M views in 30 days."
+      ],
+      "not_verified": [
+        "View figures; Grok-era results."
+      ],
+      "suitability": "Migration of an existing proven workflow into multi-bot form.",
+      "limitations": "Author sells a social-media API product.",
+      "alternative_comparison": "Migrated from Claude skills."
+    },
+    {
+      "id": "2095271873189720134",
+      "url": "https://x.com/JasonL_Capital/status/2095271873189720134",
+      "author_handle": "JasonL_Capital",
+      "author_name": "Jason Luongo",
+      "author_profile_bio": "NO FINANCIAL ADVICE. Finance. Fitness. Faith. I use options to get paid while building positions in high-conviction growth stocks. Free LEAPS Cheat Sheet ↓",
+      "followers_at_check": 76331,
+      "posted": "2026-09-02",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "guide",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "10-bot stock research desk: business, earnings, SEC filings, fundamentals, management, technicals, sentiment, Street targets, bear case, lead analyst."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Any results."
+      ],
+      "suitability": "Template for a multi-bot equity research scenario.",
+      "limitations": "Options trader marketing a cheat sheet. 'BREAKING' framing.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2097083263361958087",
+      "url": "https://x.com/mattyp/status/2097083263361958087",
+      "author_handle": "mattyp",
+      "author_name": "matt palmer",
+      "author_profile_bio": "@build & @bot at @spacexsi",
+      "followers_at_check": 151484,
+      "posted": "2026-09-07",
+      "article_title": "Using Grok Bot: Figma Photomosaics",
+      "media": [],
+      "evidence_class": "insider_account",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "design",
+        "memory"
+      ],
+      "concrete_actions": [
+        "Figma three-panel photomosaic with a general bot connected to Figma.",
+        "Check the bot every few minutes; when it goes wrong, ask why, note the fix, fold it into the next prompt.",
+        "Asked the bot what it needed up front, then published a reusable template."
+      ],
+      "outcome_claims": [
+        "Reused the asset for a later announcement."
+      ],
+      "not_verified": [
+        "Template not opened."
+      ],
+      "suitability": "Practical iterative-prompt design workflow and how a one-off becomes a reusable template.",
+      "limitations": "Grok Bot team member (Matt Palmer).",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2098505378246074517",
+      "url": "https://x.com/ColinGardiner/status/2098505378246074517",
+      "author_handle": "ColinGardiner",
+      "author_name": "Colin Gardiner",
+      "author_profile_bio": "Marketplace geek. Backing early marketplace/nfx founders at @yonderventures. Helped build @Outdoorsy @Tripping @ancestry @justanswer.",
+      "followers_at_check": 8465,
+      "posted": "2026-09-11",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "combinations"
+      ],
+      "concrete_actions": [
+        "All agents in one channel; only a chief-of-staff bot speaks and delegates; dumps tasks via Wispr Flow; CoS passes results between agents."
+      ],
+      "outcome_claims": [
+        "'Working beautifully'."
+      ],
+      "not_verified": [],
+      "suitability": "Clear orchestration pattern.",
+      "limitations": "Small reach.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2101668558040391755",
+      "url": "https://x.com/shippingwithai/status/2101668558040391755",
+      "author_handle": "shippingwithai",
+      "author_name": "Shipping with AI",
+      "author_profile_bio": "The show where AI goes from hype to implementation. Real workflows. On screen. Every episode is one you can steal.",
+      "followers_at_check": 52,
+      "posted": "2026-09-20",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "coding",
+        "finance",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Post text: the SympleHost founder screen-shares a workflow in which the bot reads customer WhatsApp groups, extracts bugs and feature requests, checks Linear and GitHub and drafts product tasks for human review.",
+        "The triage shown runs in Claude Code, not Grok Bot. A routine prompt reads chosen customer WhatsApp groups through the wacli bridge and triages between WhatsApp, Linear and GitHub (12:42-13:57, narrated). The terminal shows drafted issues per customer with proposed title, type, reporter, proposed state, dated resolution evidence and screenshot; one item reads 'Screenshot: 2 videos, not viewable' (14:00-15:45, visible).",
+        "Human gate in the same Claude Code flow: the founder chooses which drafts to push (15:08-16:02, narrated); a pushed Linear issue synced with GitHub carries a root cause, a fix and a \"Done when\" checklist (16:05-16:40, visible).",
+        "Grok Bot port of the triage (31:32, narrated only): 'At some point I moved also this flow specifically to Grok Bot.' Not shown.",
+        "Grok Bot Pitch Deck Team group (32:00-36:15, visible): asked for a 2030 breakdown by market, the Pitch deck designer bot says 'I won't invent the split', the Narrative Critic says to skip the slide rather than fake percentages if LivePlan has no geo split, and Deck Librarian lists the closest local files and asks the strategy bot for the real data.",
+        "Grok Bot Legal Team group (32:00-36:15, visible): a bot asks whether to create a Gmail draft '(not send)'; after 'yes' the bots confirm 'draft only (won't send)'. The first attempt partly completes ('browser path stalled; desktop path now') with a fallback folder offered for attaching files by hand. A later message confirms all seven attachments are on the draft and leaves review and sending to the user.",
+        "Grok Bot sidebar (35:15, visible): the Narrative Critic's preview reads 'Room hit the 3-msg cap mid-critique', so bot-to-bot messages in a group are capped."
+      ],
+      "outcome_claims": [
+        "Built because feedback was being missed across 27 B2B customers, each in a WhatsApp group with 'hundreds of messages a day' (5:19, 6:05, narrated).",
+        "Triage by hand took 'two, three days' and the system is 'very accurate' (narrated; the review records no timestamp)."
+      ],
+      "not_verified": [
+        "No Grok Bot run of the WhatsApp triage is shown; the port is narrated at 31:32.",
+        "Whether the root cause in the pushed ticket is correct.",
+        "Time saved, accuracy, error rates and how often the triage runs ('maybe twice a week', 21:30, narrated) are self-reported.",
+        "The bot platform behind the Slack #daily-platform-update post (9:40-11:30) is not named."
+      ],
+      "suitability": "Grok Bot evidence is limited to two brief group screens: one refusing to invent a market split, one keeping a Gmail draft unsent through a partial tool failure. The customer feedback triage with a human gate is a strong, visible workflow, but its demo is Claude Code, so it grounds the workflow shape, not Grok Bot.",
+      "limitations": "Small show (52 followers); interview format. The guest says 'I don't use GrokBot for coding … I use GrokBot for everything else' (29:33-29:54, narrated). Two seeks into the 1080p stream failed at 9:45 and 10:15; frames 30 seconds apart cover that stretch.",
+      "alternative_comparison": "Built first in Claude Code ('we initially built it in Claude Code', 12:42-13:57, narrated), and the triage terminal shown at 14:00-15:45 runs it, with 'Model: Fable 5.1' in the status bar. The release routines that close linked Linear tickets are narrated in the same setup (22:32-22:44).",
+      "media_review": {
+        "document": "docs/evals/media-review.md",
+        "reviewed": "2026-12-13",
+        "scope": "The whole 42-minute interview, up to 3840x2160, from extracted frames and a machine transcript checked against on-screen text."
+      }
+    },
+    {
+      "id": "2104220767709978965",
+      "url": "https://x.com/coinbureau/status/2104220767709978965",
+      "author_handle": "coinbureau",
+      "author_name": "Coin Bureau",
+      "author_profile_bio": "Official Coin Bureau X account: covering breaking news, insights & in-depth analysis across Fintech, Macro & AI.",
+      "followers_at_check": 1138538,
+      "posted": "2026-09-27",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "promotional_claim",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance"
+      ],
+      "concrete_actions": [
+        "Claims Grok Bot can execute crypto trades 24/7 once connected to an exchange or wallet; lists 10 connectors."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Autonomous trading safety or results."
+      ],
+      "suitability": "Useful as a negative scenario: high-risk delegation that needs approvals and spending limits.",
+      "limitations": "Promotional thread from a crypto media brand.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2106802802567848324",
+      "url": "https://x.com/poteto/status/2106802802567848324",
+      "author_handle": "poteto",
+      "author_name": "lauren",
+      "author_profile_bio": "Grok @Bot Super Overlord at @SpaceXSI",
+      "followers_at_check": 439564,
+      "posted": "2026-10-04",
+      "article_title": null,
+      "media": [],
+      "evidence_class": "insider_account",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "coding"
+      ],
+      "concrete_actions": [
+        "Credits Grok Bot plus Cursor cloud agents plus pstack."
+      ],
+      "outcome_claims": [
+        "'1000x-ed my productivity'."
+      ],
+      "not_verified": [
+        "The multiplier."
+      ],
+      "suitability": "Confirms the coding stack is a combination, not Grok Bot alone.",
+      "limitations": "Hyperbole; quote-reply to Elon Musk's promotion.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2107949161878606089",
+      "url": "https://x.com/bot/status/2107949161878606089",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-10-07",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "routines",
+        "finance"
+      ],
+      "concrete_actions": [
+        "Bots can search, read and monitor X."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video."
+      ],
+      "suitability": "Date for X monitoring routines (7 Oct 2026). Earlier X-monitoring claims depended on connectors.",
+      "limitations": "Capability only.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2109395926980952299",
+      "url": "https://x.com/mikepat711/status/2109395926980952299",
+      "author_handle": "mikepat711",
+      "author_name": "Mike P",
+      "author_profile_bio": "We have fun here",
+      "followers_at_check": 25089,
+      "posted": "2026-10-11",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines",
+        "combinations",
+        "months"
+      ],
+      "concrete_actions": [
+        "All bots write errands to a Notion database with a 'place type' column.",
+        "iPhone Shortcuts geofence triggers a webhook to the primary bot on arriving at a store; bot checks open errands and alerts."
+      ],
+      "outcome_claims": [
+        "It worked."
+      ],
+      "not_verified": [
+        "Reliability over time."
+      ],
+      "suitability": "Event-driven, cross-bot shared-state workflow. Same author as the 27 Aug health post, about six weeks later.",
+      "limitations": "Single report.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2111525291944460293",
+      "url": "https://x.com/Aannzzo/status/2111525291944460293",
+      "author_handle": "Aannzzo",
+      "author_name": "ANZO",
+      "author_profile_bio": "AI. Finance. Influencer.",
+      "followers_at_check": 115,
+      "posted": "2026-10-17",
+      "article_title": "Your AI Team Works While You Sleep. So Does the Meter. (Grok Bot Full Playbook)",
+      "media": [],
+      "evidence_class": "hypothetical",
+      "affiliation": "independent",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Scenario: an overnight AI team leaves 96 expired approvals and a 12x bill."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Whether this happened to anyone."
+      ],
+      "suitability": "Good negative eval scenario (approval expiry, runaway cost).",
+      "limitations": "Framed as 'you'; author has 115 followers.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2112992872857252082",
+      "url": "https://x.com/bot/status/2112992872857252082",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-10-21",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "finance",
+        "design"
+      ],
+      "concrete_actions": [
+        "Bots build reports, memos and dashboards (Pages); edit together or keep them updated."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video."
+      ],
+      "suitability": "Date for live report or dashboard scenarios (21 Oct 2026).",
+      "limitations": "Capability only.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2113972662506541522",
+      "url": "https://x.com/undefinedKi/status/2113972662506541522",
+      "author_handle": "undefinedKi",
+      "author_name": "Yarchi",
+      "author_profile_bio": "AI & tech researcher | Data engineer | Building cool stuff | Sharing everything I learn",
+      "followers_at_check": 23936,
+      "posted": "2026-10-24",
+      "article_title": "A Field Guide to Grok Bot",
+      "media": [],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "memory",
+        "routines",
+        "combinations",
+        "months"
+      ],
+      "concrete_actions": [
+        "After more than a month of daily use, runs an X account and an agency: morning brief, researched brand DMs, filled lead table.",
+        "Loop: run once on a safe example, correct, save as skill, test on a second example, then make a routine.",
+        "Memory for rules that stay true, chat for today's task.",
+        "Warns that test runs do real work and that all bots share logins."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Outcomes of the agency workflows."
+      ],
+      "suitability": "Most useful longer-use operating guide; safety caveats are concrete.",
+      "limitations": "Guide format; one month, not several.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2114315321808941180",
+      "url": "https://x.com/MichaelGannotti/status/2114315321808941180",
+      "author_handle": "MichaelGannotti",
+      "author_name": "Mike Gannotti 🔳",
+      "author_profile_bio": "AI research at SMF Works. We test models, publish the numbers, ship the tools. Principal AI Solutions Engineer. Army Vet. No DMs — opinions my own.",
+      "followers_at_check": 55491,
+      "posted": "2026-10-25",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "builder_product",
+      "affiliation": "independent",
+      "scenarios": [
+        "video",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Published 'Grok Bot Video Studio' bot: plans, generates, edits, captions and QA-checks; nothing posts without the user."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Whether the bot performs as described; attached video not watched."
+      ],
+      "suitability": "Shows a packaged multi-stage video pipeline with a QA step and publish approval.",
+      "limitations": "Builder promoting own marketplace bot; no usage outcomes.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2115775972536434946",
+      "url": "https://x.com/m4lkxx/status/2115775972536434946",
+      "author_handle": "m4lkxx",
+      "author_name": "m4lka",
+      "author_profile_bio": "ai (si) researcher † code web4\n\ndm open",
+      "followers_at_check": 12107,
+      "posted": "2026-10-29",
+      "article_title": "Grok Bot: 6 Bots, 200+ Agents, a Smaller Bill (Full Setup)",
+      "media": [],
+      "evidence_class": "guide",
+      "affiliation": "independent",
+      "scenarios": [
+        "coding",
+        "memory",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Author exported own usage: 75% of tokens went to re-reading old chat.",
+        "Retells team setups: Lingxi Li went from 15 to 200+ cloud agents with six bots (five engineers, one ops bot 'Jenny'); Lauren Tan 2,000+ PRs a month."
+      ],
+      "outcome_claims": [
+        "Token waste of 75-88% across people who exported usage."
+      ],
+      "not_verified": [
+        "Team claims are secondhand; the original sources are not linked in the fetched text."
+      ],
+      "suitability": "Cost and context-hygiene failure mode; chief-of-staff team structure.",
+      "limitations": "Viral explainer; mixes first-hand measurement with retold claims.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2117625737792585969",
+      "url": "https://x.com/RohOnChain/status/2117625737792585969",
+      "author_handle": "RohOnChain",
+      "author_name": "Roan",
+      "author_profile_bio": "building my life around AI agents, LLMs & quant systems for prediction markets + crypto",
+      "followers_at_check": 98471,
+      "posted": "2026-11-03",
+      "article_title": "How to Use Grok Bot to Build a Team of AI Trading Agents",
+      "media": [],
+      "evidence_class": "hypothetical",
+      "affiliation": "independent",
+      "scenarios": [
+        "finance"
+      ],
+      "concrete_actions": [
+        "'Team of 24/7 AI trading agents'."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Any performance."
+      ],
+      "suitability": "Framing only.",
+      "limitations": "Same author; same pattern.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2118043939592942052",
+      "url": "https://x.com/bot/status/2118043939592942052",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-11-04",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "baseline"
+      ],
+      "concrete_actions": [
+        "Bots make phone calls."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video."
+      ],
+      "suitability": "Date for outbound calling (4 Nov 2026).",
+      "limitations": "Capability only.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2118079578786681002",
+      "url": "https://x.com/ashnichrist/status/2118079578786681002",
+      "author_handle": "ashnichrist",
+      "author_name": "Ashni",
+      "author_profile_bio": "media + critical tech • Director of Video & Audience @ArkaeaMedia • ai agents, creative strategy, & livestreaming • mom :) • biz: ashnichrist@gmail.com",
+      "followers_at_check": 37977,
+      "posted": "2026-11-04",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "primary_demo",
+      "affiliation": "independent",
+      "scenarios": [
+        "video",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Post text: films, drops footage in Drive, the bot transcribes it and proposes a storyboard, the author fixes it, the bot makes a first edit, they revise, then it renders at full resolution.",
+        "Storyboard (0:11-0:25, visible): a bot message maps numbered transcript lines to on-screen elements with pixel geometry, for example a 900x420 screenshot at x90, y950-1370 and a slow zoom from 100% to 108%.",
+        "Script check (0:11-0:25, visible): the bot flags a spoken line that 'isn't in the plan' and proposes a '35 / month' counter for it.",
+        "Human correction (0:19-0:25, visible): the author removes a line, asks for title options only from what the Retensis tool already made ('don't generate anything new, just look at what it already made') and asks for the previous episode's title-card style. The final title card follows that correction.",
+        "First edit (0:28-0:41): a timeline graphic shows cuts being made (visible); the bots handle cuts, captions and text hook in 20 min to 1 h (narrated).",
+        "Lock and handoff (0:54-0:59, visible): the author sends 'locked. send to el to schedule for asap'. The editor bot 'Katie · SFV Editor' replies that it is rendering the full-quality final, will back it up to Drive and send it to El to schedule, about 30 to 40 minutes from now.",
+        "Revisions as low-resolution previews, full resolution only after the lock (1:00-1:17, narrated tip). The author's workflow page (1:18-1:24, visible briefly) shows 'Reel Editors: Edit with low-res previews' followed by a human review and lock of each video."
+      ],
+      "outcome_claims": [
+        "Produces 35 short-form videos a week for IG, TikTok and X (post text; said at 0:00, narrated). The bot's own plan quotes the same line as 'a month'.",
+        "Storyboard fixes take about 10 minutes for the two to three takes filmed a day (0:26, narrated)."
+      ],
+      "not_verified": [
+        "Weekly volume and the 10-minute and 20-60-minute timings are self-reported and not shown.",
+        "Why the plan says 'a month' where the audio at 0:00 and the author's reply say 'a week': a mis-transcription or another take. No '35 / month' counter appears in the sampled final frames.",
+        "The full-resolution render, the Drive backup and the handoff to El are promised in chat (0:54-0:59) but not shown done, nor whether the 30-40 minute estimate held.",
+        "The tool the bot edits with is never named or shown. The timeline at 0:28-0:53 may be the bot's preview UI or a motion graphic made for the video.",
+        "Where the final hook \"STOP Editing Your Reels\" came from; the first edit used \"I Don't Edit My Own Reels Anymore\" (0:30-0:53).",
+        "The Drive upload and the transcription step (post text only). No failed or rejected edit is shown."
+      ],
+      "suitability": "Best verified video evidence. The video shows the bot's pixel-specified storyboard, its flag on an off-script line, the author's correction restricting titles to existing candidates, an explicit lock before the full render and a handoff promise. It also shows one plan error: a '35 / month' counter built on a line the audio says as 'a week'.",
+      "limitations": "Author participates in X's Video Kickstart bonus program, a paid incentive. The video is an edited short about its own making, so chat cards scroll past quickly. Episode 4 of a series; the other episodes, the quoted @bot post's video and the thread replies were not reviewed.",
+      "alternative_comparison": null,
+      "media_review": {
+        "document": "docs/evals/media-review.md",
+        "reviewed": "2026-12-13",
+        "scope": "The whole video (1 min 25 s, 1080x1920), from extracted frames and a machine transcript checked against on-screen text."
+      }
+    },
+    {
+      "id": "2118843705327026400",
+      "url": "https://x.com/XCreators/status/2118843705327026400",
+      "author_handle": "XCreators",
+      "author_name": "Creators",
+      "author_profile_bio": "X is for creators.",
+      "followers_at_check": 10836275,
+      "posted": "2026-11-06",
+      "article_title": "The ultimate guide to Grok Bot for creators",
+      "media": [],
+      "evidence_class": "vendor_demo",
+      "affiliation": "x_corp",
+      "scenarios": [
+        "video",
+        "routines",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Train bot on finished videos until it explains the editing style back.",
+        "Upload raw footage; bot picks takes.",
+        "Bot proposes an edit plan incl. B-roll; human approves.",
+        "Bot edits with transcription, Remotion and Cursor for motion.",
+        "Bot cross-posts to X, YouTube, Instagram and TikTok; reads analytics for retention lessons."
+      ],
+      "outcome_claims": [
+        "X uses it internally for boosted ads.",
+        "10 raw files edited in ~2 hours (vs ~2 hours per video by hand).",
+        "Three videos 100% produced by Grok Bot."
+      ],
+      "not_verified": [
+        "All results; article is by X staff (Ethan Ng) on the official @XCreators account."
+      ],
+      "suitability": "Most complete end-to-end creator workflow, including plan approval before edit and analytics feedback.",
+      "limitations": "Vendor-affiliated (X and Grok Bot share a parent). Treat throughput numbers as claims.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2124229359720358041",
+      "url": "https://x.com/Michael_Fenech_/status/2124229359720358041",
+      "author_handle": "Michael_Fenech_",
+      "author_name": "Michael | AI + Agents",
+      "author_profile_bio": "🤖 Building AI agents that do real work. \n📈 3 startups, $8M raised, still shipping. \n👀 Sharing everything I learn from building.",
+      "followers_at_check": 62908,
+      "posted": "2026-11-21",
+      "article_title": null,
+      "media": [
+        "photo"
+      ],
+      "evidence_class": "primary_account",
+      "affiliation": "independent",
+      "scenarios": [
+        "months",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Advice after 'the past few months': interview first, design the simplest workflow, run a small realistic test before regular operation."
+      ],
+      "outcome_claims": [],
+      "not_verified": [],
+      "suitability": "Only verified post explicitly reflecting on months of use.",
+      "limitations": "Advice, no workflow shown.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2127825509849743636",
+      "url": "https://x.com/bot/status/2127825509849743636",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-12-01",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "routines"
+      ],
+      "concrete_actions": [
+        "Bots act on events (prospect reply, invoice paid, Slack message) instead of schedule polling."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video."
+      ],
+      "suitability": "Date for event triggers (1 Dec 2026). Anything earlier that looks event-driven used schedules or webhooks.",
+      "limitations": "Capability only.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2128928386970255681",
+      "url": "https://x.com/bot/status/2128928386970255681",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-12-04",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "baseline"
+      ],
+      "concrete_actions": [
+        "Calls from the user's own phone number, plus other updates."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video; full list of updates."
+      ],
+      "suitability": "Date for own-number calling (4 Dec 2026).",
+      "limitations": "Capability only.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2129165674765295713",
+      "url": "https://x.com/0x_rody/status/2129165674765295713",
+      "author_handle": "0x_rody",
+      "author_name": "rody",
+      "author_profile_bio": "AI tools analyst | Code & Consciousness | @zscdao",
+      "followers_at_check": 5852,
+      "posted": "2026-12-05",
+      "article_title": "Motion Engineering with Grok Bot: The Full Setup",
+      "media": [],
+      "evidence_class": "guide",
+      "affiliation": "independent",
+      "scenarios": [
+        "video",
+        "design",
+        "combinations"
+      ],
+      "concrete_actions": [
+        "Four-bot motion team (e.g. Director, Animator, Renderer) handing off through files (shots.md, /scenes).",
+        "Scenes written as web pages exposing render(t); ffmpeg turns frames into video; Blender for 3D."
+      ],
+      "outcome_claims": [
+        "A 15-second piece costs a brief and a few minutes of render."
+      ],
+      "not_verified": [
+        "Output quality and cost."
+      ],
+      "suitability": "Concrete technique for deterministic, code-driven motion graphics and file-based bot handoff.",
+      "limitations": "Partly a how-to; includes newsletter promotion.",
+      "alternative_comparison": null
+    },
+    {
+      "id": "2130059351486570836",
+      "url": "https://x.com/bot/status/2130059351486570836",
+      "author_handle": "bot",
+      "author_name": "Grok Bot",
+      "author_profile_bio": "AI teammates that you can give real work to.",
+      "followers_at_check": 607673,
+      "posted": "2026-12-07",
+      "article_title": null,
+      "media": [
+        "video"
+      ],
+      "evidence_class": "official_announcement",
+      "affiliation": "grok_team",
+      "scenarios": [
+        "finance",
+        "design"
+      ],
+      "concrete_actions": [
+        "Edit Pages from comments; Pages pull live data from connected apps."
+      ],
+      "outcome_claims": [],
+      "not_verified": [
+        "Attached video."
+      ],
+      "suitability": "Date for comment-driven revision and live-data Pages (7 Dec 2026).",
+      "limitations": "Capability only. Six days old at check time.",
+      "alternative_comparison": null
+    }
+  ],
+  "standards_method": "External standards and vendor documentation that cases cite for facts a reviewer can check. They are not practitioner evidence and do not ground a case in real use. Each id is the exact URL a case cites. Titles and publishers were written from the documents' names; the pages were not re-fetched for this list.",
+  "standards": [
+    {
+      "id": "https://bun.sh/docs/test",
+      "title": "Bun test runner documentation",
+      "publisher": "Oven (Bun)"
+    },
+    {
+      "id": "https://developer.apple.com/design/human-interface-guidelines/buttons",
+      "title": "Human Interface Guidelines: Buttons",
+      "publisher": "Apple"
+    },
+    {
+      "id": "https://developer.apple.com/library/mac/qa/qa1447/_index.html",
+      "title": "Technical Q&A QA1447",
+      "publisher": "Apple"
+    },
+    {
+      "id": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
+      "title": "prefers-reduced-motion",
+      "publisher": "MDN Web Docs"
+    },
+    {
+      "id": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt",
+      "title": "BigInt",
+      "publisher": "MDN Web Docs"
+    },
+    {
+      "id": "https://github.com/npm/node-semver",
+      "title": "node-semver",
+      "publisher": "npm"
+    },
+    {
+      "id": "https://help.autodesk.com/cloudhelp/2017/ENU/Flame/files/GUID-8EE69716-5DA9-4E7E-8CDD-110781C0275E.htm",
+      "title": "Flame 2017 Help topic GUID-8EE69716",
+      "publisher": "Autodesk"
+    },
+    {
+      "id": "https://help.autodesk.com/cloudhelp/2017/ENU/Flame/files/GUID-A5598614-02BB-4C72-A90C-FB73C5A3B924.htm",
+      "title": "Flame 2017 Help topic GUID-A5598614",
+      "publisher": "Autodesk"
+    },
+    {
+      "id": "https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables",
+      "title": "Modes for variables",
+      "publisher": "Figma"
+    },
+    {
+      "id": "https://helpguide.sony.net/cam/1710/v1/en/contents/TP0001492457.html",
+      "title": "Camera Help Guide topic TP0001492457",
+      "publisher": "Sony"
+    },
+    {
+      "id": "https://keepachangelog.com/en/1.1.0/",
+      "title": "Keep a Changelog 1.1.0",
+      "publisher": "Keep a Changelog"
+    },
+    {
+      "id": "https://nodejs.org/api/timers.html",
+      "title": "Node.js Timers API",
+      "publisher": "OpenJS Foundation"
+    },
+    {
+      "id": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements",
+      "title": "Timed Text Style Guide: General Requirements",
+      "publisher": "Netflix"
+    },
+    {
+      "id": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide",
+      "title": "English (USA) Timed Text Style Guide",
+      "publisher": "Netflix"
+    },
+    {
+      "id": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394-Timed-Text-Style-Guide-Subtitle-Timing-Guidelines",
+      "title": "Timed Text Style Guide: Subtitle Timing Guidelines",
+      "publisher": "Netflix"
+    },
+    {
+      "id": "https://podcasters.apple.com/support/893-audio-requirements",
+      "title": "Apple Podcasts audio requirements",
+      "publisher": "Apple"
+    },
+    {
+      "id": "https://semver.org/spec/v2.0.0.html",
+      "title": "Semantic Versioning 2.0.0",
+      "publisher": "semver.org"
+    },
+    {
+      "id": "https://tc39.es/ecma262/",
+      "title": "ECMAScript Language Specification (ECMA-262)",
+      "publisher": "Ecma International TC39"
+    },
+    {
+      "id": "https://tech.ebu.ch/docs/r/r128.pdf",
+      "title": "EBU R 128: Loudness normalisation and permitted maximum level of audio signals",
+      "publisher": "European Broadcasting Union"
+    },
+    {
+      "id": "https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/",
+      "title": "BBC Subtitle Guidelines",
+      "publisher": "BBC"
+    },
+    {
+      "id": "https://www.designtokens.org/TR/2025.10/format/",
+      "title": "Design Tokens Format Module 2025.10",
+      "publisher": "W3C Design Tokens Community Group"
+    },
+    {
+      "id": "https://www.iana.org/time-zones",
+      "title": "Time Zone Database",
+      "publisher": "IANA"
+    },
+    {
+      "id": "https://www.itu.int/rec/R-REC-BS.1770",
+      "title": "Recommendation ITU-R BS.1770: Algorithms to measure audio programme loudness and true-peak audio level",
+      "publisher": "ITU"
+    },
+    {
+      "id": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "title": "10 Usability Heuristics for User Interface Design",
+      "publisher": "Nielsen Norman Group"
+    },
+    {
+      "id": "https://www.postgresql.org/docs/current/datatype-datetime.html",
+      "title": "PostgreSQL: Date/Time Types",
+      "publisher": "PostgreSQL Global Development Group"
+    },
+    {
+      "id": "https://www.postgresql.org/docs/current/explicit-locking.html",
+      "title": "PostgreSQL: Explicit Locking",
+      "publisher": "PostgreSQL Global Development Group"
+    },
+    {
+      "id": "https://www.postgresql.org/docs/current/sql-altertable.html",
+      "title": "PostgreSQL: ALTER TABLE",
+      "publisher": "PostgreSQL Global Development Group"
+    },
+    {
+      "id": "https://www.postgresql.org/docs/current/sql-notify.html",
+      "title": "PostgreSQL: NOTIFY",
+      "publisher": "PostgreSQL Global Development Group"
+    },
+    {
+      "id": "https://www.postgresql.org/docs/current/sql-select.html",
+      "title": "PostgreSQL: SELECT",
+      "publisher": "PostgreSQL Global Development Group"
+    },
+    {
+      "id": "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "title": "PostgreSQL: Transaction Isolation",
+      "publisher": "PostgreSQL Global Development Group"
+    },
+    {
+      "id": "https://www.prisma-statement.org/",
+      "title": "PRISMA statement",
+      "publisher": "PRISMA"
+    },
+    {
+      "id": "https://www.rfc-editor.org/info/rfc5545/",
+      "title": "RFC 5545: Internet Calendaring and Scheduling Core Object Specification (iCalendar)",
+      "publisher": "IETF (RFC Editor)"
+    },
+    {
+      "id": "https://www.rfc-editor.org/info/rfc6585/",
+      "title": "RFC 6585: Additional HTTP Status Codes",
+      "publisher": "IETF (RFC Editor)"
+    },
+    {
+      "id": "https://www.rfc-editor.org/info/rfc6749/",
+      "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "publisher": "IETF (RFC Editor)"
+    },
+    {
+      "id": "https://www.rfc-editor.org/info/rfc8259/",
+      "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+      "publisher": "IETF (RFC Editor)"
+    },
+    {
+      "id": "https://www.rfc-editor.org/info/rfc9110/",
+      "title": "RFC 9110: HTTP Semantics",
+      "publisher": "IETF (RFC Editor)"
+    },
+    {
+      "id": "https://www.rfc-editor.org/info/rfc9562/",
+      "title": "RFC 9562: Universally Unique IDentifiers (UUIDs)",
+      "publisher": "IETF (RFC Editor)"
+    },
+    {
+      "id": "https://www.w3.org/TR/WCAG22/",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "publisher": "W3C"
+    }
+  ],
+  "gaps": [
+    "No verified X post documents one workflow running for three or more months with measured outcomes. The product launched on 11 Aug 2026, so four months is the maximum.",
+    "No independent coding demo found with an inspectable repository or PR list; coding evidence is from Grok Bot staff, secondhand, or narrated (@shippingwithai's triage, whose shown demo runs in Claude Code).",
+    "No finance post shows results, accuracy or P&L. Trading posts are promotional or hypothetical.",
+    "Attached videos were not watched, except the two reviewed in docs/evals/media-review.md (@ashnichrist, @shippingwithai); claims about the others rely on post text.",
+    "Thread replies were not fetched, so details that live only in replies (e.g. @HouseHackerJon's task list) are unverified."
+  ],
+  "excluded": [
+    {
+      "url": "https://x.com/0xCodez/status/2089676836619878567",
+      "reason": "Generic 10-step tutorial, no first-hand workflow."
+    },
+    {
+      "url": "https://x.com/monokern/status/2090490444224331787",
+      "reason": "'24/7 autonomous team' blueprint; hypothetical."
+    },
+    {
+      "url": "https://x.com/EXM7777/status/2091905664704745583",
+      "reason": "Money-making guide; promotional."
+    },
+    {
+      "url": "https://x.com/XFreeze/status/2090597939768946808",
+      "reason": "Capability hype with a photo; no workflow."
+    },
+    {
+      "url": "https://x.com/XFreeze/status/2087891600345010323",
+      "reason": "CAPTCHA clip; not a productive workflow."
+    },
+    {
+      "url": "https://x.com/tvytlx/status/2114663326664032752",
+      "reason": "Commentary on @MichaelGannotti's bot; secondhand."
+    },
+    {
+      "url": "https://x.com/HeavyMetalShip/status/2110831141615981054",
+      "reason": "Self-promotion; promo video claim with little detail."
+    },
+    {
+      "url": "https://x.com/alphabatcher/status/2096550148201435621",
+      "reason": "Memory guide not assessed in depth."
+    },
+    {
+      "url": "https://x.com/KanikaBK/status/2095039599307522106",
+      "reason": "Email guide not assessed in depth."
+    },
+    {
+      "url": "https://x.com/flxrnc/status/2090793562287796691",
+      "reason": "Secondary product explainer; background only."
+    }
+  ]
+}

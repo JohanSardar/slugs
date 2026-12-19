@@ -1,0 +1,295 @@
+.chatSpace,
+.chatLane {
+  display: contents;
+}
+.parallelPane[hidden],
+.chatSpace .chatLane[hidden] {
+  display: none;
+}
+.chatSpace[data-parallel] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.chatSpace[data-parallel] .chatLane:not([hidden]),
+.parallelPane:not([hidden]) {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.chatSpace[data-parallel="Side"] .parallelPane {
+  flex: 0 0 clamp(340px, 32%, 425px);
+  background: color-mix(in srgb, var(--gh-surface) 45%, transparent);
+}
+.parallelPane {
+  border-left: 1px solid var(--gh-line);
+}
+[data-parallel="Tabs"] .parallelPane {
+  border: 0;
+}
+.topicTabs {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--gh-line);
+  padding: 0 14px;
+  min-height: 40px;
+  flex: none;
+  container-type: inline-size;
+}
+.topicTabs button,
+.parallelStatus,
+.parallelStatus button,
+.bringBack,
+.trainPlan > div,
+.stayPlan figcaption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.topicTabs button,
+.bringBack,
+.parallelStatus button {
+  color: var(--gh-muted);
+  font-size: 12.5px;
+  min-height: 34px;
+}
+.topicTabs button {
+  height: 100%;
+  position: relative;
+  white-space: nowrap;
+}
+.topicTabs button:hover,
+.bringBack:hover,
+.parallelStatus button:hover {
+  color: var(--gh-accent);
+}
+.topicTabs svg,
+.bringBack svg,
+.parallelStatus button svg,
+.parallelPane .line > svg {
+  width: 15px;
+  height: 15px;
+}
+.topicTabs button[aria-pressed="true"] {
+  color: var(--gh-ink);
+  font-weight: 550;
+}
+.topicTabs button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gh-accent);
+}
+.topicTabs button span:last-child {
+  display: none;
+}
+@container (max-width:410px) {
+  .topicTabs button span:nth-child(2) {
+    display: none;
+  }
+  .topicTabs button span:last-child {
+    display: inline;
+  }
+}
+.parallelLog {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.parallelText {
+  width: min(88%, 695px);
+  margin: auto;
+  padding: 32px 0 20px;
+  line-height: 1.56;
+  letter-spacing: -0.012em;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.parallelText .author {
+  margin: 22px 0 6px;
+}
+.parallelText > .author:first-child {
+  margin-top: 0;
+}
+.parallelText .author.you {
+  color: var(--gh-muted);
+  font-size: 13px;
+}
+.parallelText .author .mark {
+  width: 25px;
+  height: 25px;
+}
+.parallelPrompt {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 490;
+  white-space: pre-wrap;
+}
+.parallelText p {
+  margin: 0 0 16px;
+}
+.trainPlan {
+  border-block: 1px solid var(--gh-line);
+  padding: 6px 0;
+  font-size: 13.5px;
+}
+.trainPlan > div {
+  min-height: 33px;
+  gap: 13px;
+}
+.trainPlan time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.trainPlan small,
+.stayPlan small {
+  margin-left: auto;
+  color: var(--gh-muted);
+  font-size: 12px;
+}
+.stayPlan {
+  margin: 0;
+}
+.stayPlan img {
+  width: 100%;
+  height: clamp(100px, 27cqw, 176px);
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+.stayPlan figcaption {
+  padding-top: 7px;
+  font-weight: 520;
+  font-size: 14px;
+}
+.bringBack {
+  margin: 5px 0 12px;
+}
+.parallelStatus {
+  font-weight: 500;
+  font-size: 13px;
+}
+.parallelStatus .mark {
+  width: 21px;
+  height: 21px;
+}
+.parallelStatus button {
+  padding-inline: 8px;
+  margin-left: auto;
+}
+.parallelPane .line > svg,
+.parallelTarget {
+  color: var(--gh-muted);
+  font-size: 12px;
+}
+.parallelPane .line > svg {
+  margin: 0 3px 0 6px;
+}
+.parallelPane form .compose {
+  border: 0;
+  background: none;
+}
+.shell main:has(.chatSpace[data-parallel]) {
+  overflow: hidden;
+}
+@container (max-width:430px) {
+  .parallelText,
+  .parallelPane form {
+    width: 92%;
+  }
+  .parallelText {
+    padding: 18px 0 12px;
+    font-size: 14px;
+  }
+  .parallelPrompt {
+    font-size: 15px;
+  }
+}
+@media (max-width: 920px) {
+  .chatSpace[data-parallel="Split"] {
+    flex-direction: column;
+  }
+  [data-parallel="Split"] .parallelPane {
+    border-left: 0;
+    border-top: 1px solid var(--gh-edge);
+  }
+  .chatSpace[data-parallel="Side"] .parallelPane {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    top: 12%;
+    width: min(420px, 100%);
+    border-radius: 12px 12px 0 0;
+    background: var(--gh-surface);
+    box-shadow: 0 -8px 24px #18071614;
+    border: 1px solid var(--gh-line);
+  }
+  .chatSpace[data-parallel="Split"] form {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 480px) {
+  .topicTabs {
+    gap: 12px;
+    padding: 0 10px;
+  }
+  .topicTabs button {
+    gap: 4px;
+  }
+  .parallelPane .topicTabs button {
+    min-height: 38px;
+  }
+}
+.discussJob {
+  font-size: 12.5px;
+  color: var(--gh-accent);
+}
+.splitTitle,
+.splitTitle button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.splitTitle {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 540;
+  border-bottom: 1px solid var(--gh-line);
+}
+.splitTitle svg {
+  width: 15px;
+}
+.splitTitle button {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--gh-muted);
+  min-height: 34px;
+}
+.splitTitle button:hover {
+  color: var(--gh-ink);
+}
+.chatSpace[data-parallel="Split"] .parallelPane:first-of-type {
+  border-left: 0;
+}
+@media (max-width: 920px) {
+  [data-parallel="Split"] .parallelPane .compose {
+    padding: 5px;
+  }
+  [data-parallel="Split"] .promptEditor {
+    min-height: 30px;
+    padding-bottom: 0;
+  }
+  [data-parallel="Split"] .splitTitle {
+    min-height: 34px;
+  }
+}

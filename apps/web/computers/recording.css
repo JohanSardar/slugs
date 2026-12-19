@@ -1,0 +1,11 @@
+.gh-dialog:has(.rk-recording) {
+  width: min(960px, 100% - 2 * var(--gh-l));
+}
+.rk-recording {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 8 * var(--gh-xl));
+  object-fit: contain;
+  border-radius: var(--gh-radius);
+  margin-bottom: var(--gh-s);
+}

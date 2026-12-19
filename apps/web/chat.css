@@ -1,0 +1,1026 @@
+.rk-chat {
+  /* The height of the row of actions under a message. */
+  --speaker: 39px;
+  --foot: 28px;
+  --turn-gap: 32px;
+  --measure: min(800px, 100cqw - 2 * clamp(14px, 10cqw - 26px, 32px));
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.rk-card-error {
+  padding-block: 10px;
+  font-size: var(--size);
+}
+.rk-card-error button {
+  margin-inline-start: 12px;
+}
+.rk-card-error pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rk-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  overflow-anchor: none;
+  scroll-padding-block: 40px calc(var(--compose-height, 0px) + 40px);
+}
+.rk-chat:not([data-empty]) > .rk-scroll {
+  scrollbar-gutter: stable both-edges;
+}
+/* Messages dissolve just above the composer, so its top edge never cuts a line in half.
+   A real transparency mask keeps the wallpaper and panel tint exact in every theme. */
+.rk-chat > .rk-scroll {
+  --fade: 32px;
+  --fade-to: calc(var(--compose-height, 0px) + 8px);
+  --fade-from: calc(var(--fade-to) + var(--fade));
+  --fade-top: 0px;
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-from)),
+    rgb(0 0 0 / 0.74) calc(100% - var(--fade-from) + 0.25 * var(--fade)),
+    rgb(0 0 0 / 0.34) calc(100% - var(--fade-from) + 0.5 * var(--fade)),
+    rgb(0 0 0 / 0.09) calc(100% - var(--fade-from) + 0.75 * var(--fade)),
+    transparent calc(100% - var(--fade-to))
+  );
+}
+@supports (animation-timeline: scroll()) {
+  /* Scrolled history also fades under the title bar. */
+  .rk-chat > .rk-scroll {
+    --fade-top: var(--rk-fade-top);
+    animation: rk-scroll-fade linear both;
+    animation-timeline: scroll(self);
+    animation-range: 0 24px;
+  }
+}
+@media (forced-colors: active) {
+  .rk-chat > .rk-scroll {
+    mask-image: none;
+  }
+}
+.rk-journal,
+.rk-compose-area {
+  flex: none;
+  position: relative;
+  width: var(--measure);
+  margin-inline: auto;
+  min-width: 0;
+}
+.rk-journal {
+  padding-top: clamp(16px, 3vh, 32px);
+  /* Leaves the last message's actions clear of the fade above the composer. */
+  padding-bottom: calc(var(--compose-height, 0px) + var(--foot) + 42px);
+  display: flex;
+  flex-direction: column;
+  /* A message's actions fill the gap below it, so they never cover the next speaker. */
+  gap: var(--turn-gap);
+}
+.rk-compose-area {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding-bottom: 16px;
+}
+.rk-bottom {
+  position: absolute;
+  top: -42px;
+  inset-inline-end: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  z-index: 3;
+  background: var(--raised);
+  box-shadow: var(--gh-raise);
+  border-radius: 10px;
+}
+@container (width < 690px) {
+  .rk-bottom {
+    inset-inline-end: calc(50% - 16px);
+  }
+}
+.rk-chat[data-empty] .rk-journal {
+  width: 100%;
+  height: 100%;
+  padding: 0 0 var(--compose-height, 0px);
+}
+.rk-intro {
+  display: grid;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 0 10px 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rk-intro h1 {
+  font-size: calc(var(--size) + 12px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 13px 0;
+}
+.rk-intro p {
+  margin: 0;
+  color: var(--muted);
+}
+.rk-members {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+}
+.rk-halftone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 55%;
+  z-index: -1;
+  opacity: 0.24;
+  pointer-events: none;
+  filter: brightness(0);
+  /* The dots dissolve toward the title bar instead of starting on a line. */
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.3) 15%, #000 45%);
+}
+[data-ghoul='dark'] .rk-halftone {
+  filter: none;
+}
+.rk-origin,
+.rk-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+}
+.rk-chat > .rk-origin {
+  align-self: center;
+  padding: 5px;
+}
+.rk-origin {
+  min-width: 0;
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.rk-origin svg {
+  flex: none;
+  vertical-align: -0.15em;
+}
+.rk-turn .rk-origin {
+  border-radius: 4px;
+}
+.rk-origin strong {
+  margin-inline-end: 2px;
+}
+.rk-source {
+  margin: 2px 0 7px;
+  max-width: 100%;
+  padding-inline: 0;
+}
+.rk-source span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rk-origin:hover,
+.rk-source:hover {
+  color: var(--ink);
+}
+.rk-message {
+  position: relative;
+  min-width: 0;
+  font-size: calc(var(--size) + 2px);
+  letter-spacing: normal;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  line-height: 1.56;
+}
+.rk-turn > .rk-md,
+.rk-bubble > .rk-md,
+.rk-live > .rk-md {
+  font-size: inherit;
+  line-height: inherit;
+}
+.rk-turn > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--size);
+}
+.rk-turn > header:has(.rk-toast) {
+  flex-wrap: wrap;
+}
+.rk-turn > header .rk-toast {
+  padding: 0;
+  margin: 0;
+  gap: 2px;
+  color: var(--muted);
+  background: transparent;
+}
+.rk-turn > header .rk-toast .gh-button {
+  min-height: 24px;
+  --height: 24px;
+}
+.rk-turn > header strong {
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+  font-weight: 600;
+}
+.rk-turn > header time {
+  font-size: var(--gh-sm);
+}
+.rk-turn:has(> .rk-md, > .rk-bubble) + .rk-rich,
+.rk-turn > :is(.rk-bubble, .rk-thread-reply) + .rk-rich,
+:is(.rk-message, .rk-turn) > .rk-rich + .rk-rich,
+:is(.rk-message, .rk-turn) > .rk-att-run + .rk-rich {
+  margin-top: 18px;
+}
+/* Reserve the same mark and gutter for the first line and the live progress label. */
+.rk-chat:not(.rk-group) .assistant .rk-turn:has(> header > .rk-author) {
+  position: relative;
+  padding-inline-start: var(--speaker);
+  min-height: 26px;
+}
+.rk-chat:not(.rk-group) .assistant .rk-turn > header > .rk-author {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+}
+.rk-chat:not(.rk-group) .rk-turn > header:has(> .rk-author:only-child) {
+  min-height: 0;
+  margin: 0;
+}
+/* Your messages sit on the right in a solid pill, so the last thing you said is easy to
+   find: the theme's ink in light mode, a lifted fill in dark mode. Inside a dark pill on
+   a light page the text, links and marks take their dark-mode colors. */
+.rk-message.user {
+  --pill-tint: color-mix(in srgb, var(--ink) 14%, var(--raised));
+}
+[data-ghoul='dark']:not([data-material], [data-imported]) .rk-message.user {
+  --pill-tint: #42423f;
+}
+[data-ghoul='light']:not([data-material]) .rk-message.user {
+  --pill-tint: var(--ink);
+}
+[data-ghoul='light']:not([data-material]) .rk-message.user :is(.rk-turn > .rk-plain, .rk-bubble) {
+  --ink: var(--surface);
+  --muted: color-mix(in srgb, var(--surface) 72%, transparent);
+  --link: currentColor;
+  --accent: currentColor;
+  --line: color-mix(in srgb, var(--surface) 22%, transparent);
+  --hover: color-mix(in srgb, var(--surface) 12%, transparent);
+  color-scheme: dark;
+  color: var(--surface);
+}
+.rk-message.user .rk-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-inline-start: 16%;
+}
+.rk-message.user .rk-turn > * {
+  max-width: 100%;
+}
+.rk-message.user .rk-turn > .rk-plain {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 11px 18px;
+  border-radius: 19px 19px 6px 19px;
+  background: var(--pill-tint);
+  line-height: inherit;
+  letter-spacing: normal;
+}
+.rk-message.user .rk-turn > .rk-plain .rk-token-link:is([data-type='file'], [data-type='quote']) {
+  color: inherit;
+}
+.rk-message .rk-token-link img {
+  object-fit: cover;
+  border-radius: 4px;
+}
+.rk-message .rk-token-link small {
+  font-size: var(--gh-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rk-message.user .rk-turn > :is(.rk-att-row, .rk-att-media, .rk-att-run, .rk-rich, blockquote) {
+  margin-top: 6px;
+}
+.rk-message.user .rk-turn > .rk-att-run {
+  justify-content: flex-end;
+}
+@media (forced-colors: active) {
+  .rk-message.user .rk-turn > .rk-plain {
+    outline: 1px solid CanvasText;
+  }
+}
+.rk-turn > header:empty,
+.rk-turn > header:not(:has(> :not(.rk-author))):where(.rk-group *) {
+  min-height: 0;
+  margin: 0;
+}
+.rk-day {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-author {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+}
+/* Actions hang directly under the message they belong to, in the gap before the next
+   one, so they neither move the conversation nor sit across the column from it. */
+.rk-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--foot);
+  flex-wrap: wrap;
+  margin-bottom: calc(-1 * var(--foot));
+  color: var(--muted);
+}
+.rk-message.user > .rk-foot {
+  flex-direction: row-reverse;
+  margin-inline-start: auto;
+}
+.rk-message.assistant > .rk-foot {
+  margin-inline-start: var(--speaker);
+  max-width: calc(100% - var(--speaker));
+}
+.rk-foot:has(.rk-live-step) {
+  width: 100%;
+}
+.rk-foot-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 4px;
+}
+.rk-foot-marks:empty {
+  display: none;
+}
+.rk-msg-actions {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+  flex-wrap: wrap;
+  align-items: center;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+.rk-msg-actions time {
+  font-size: var(--gh-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-inline: 6px;
+}
+.rk-message.user .rk-msg-actions time {
+  order: -1;
+}
+.rk-msg-actions .gh-button[data-icon] {
+  --height: 26px;
+  min-height: 26px;
+  color: var(--muted);
+}
+.rk-msg-actions .gh-button:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rk-message:not(:hover, :focus-within, :has(.rk-msg-actions [aria-expanded='true']))
+    .rk-msg-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+/* Touch has no hover. The menu holds every action, so it is the only button shown. */
+@media (hover: none) {
+  .rk-msg-actions > .gh-button:not([aria-haspopup]) {
+    display: none;
+  }
+  .rk-focus:has(> .gh-button) .rk-row-head {
+    padding-right: 23px;
+  }
+}
+@media (pointer: coarse) {
+  .rk-chat {
+    --foot: 40px;
+    --turn-gap: 48px;
+  }
+  .rk-msg-actions .gh-button[data-icon] {
+    --height: 40px;
+    min-height: 40px;
+  }
+  /* The larger target spreads into the space around the mark, which stays put. */
+  .rk-turn > header > .rk-author {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    margin: -7px;
+  }
+  .rk-group .assistant .rk-turn > header > .rk-author {
+    inset-inline-start: -45px;
+    bottom: -3px;
+    margin: 0;
+  }
+}
+.rk-message .rk-plain {
+  white-space: pre-wrap;
+}
+.rk-message.event {
+  font-size: var(--size);
+}
+.rk-threads {
+  display: flex;
+  align-items: center;
+}
+.rk-threads .gh-button[data-icon] {
+  --height: 28px;
+  min-height: var(--height);
+  color: var(--muted);
+}
+.rk-threads .gh-button[data-icon]:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--ink);
+}
+.rk-thread-reply {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+.rk-thread-reply > .rk-bubble {
+  min-width: 0;
+}
+.rk-thread-reply > .rk-threads {
+  padding-block-end: 3px;
+}
+.rk-turn > header .rk-command {
+  align-self: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rk-turn > header:has(.rk-threads, .rk-origin, .rk-reply-to) {
+  flex-wrap: wrap;
+}
+.rk-group .rk-turn {
+  position: relative;
+}
+.rk-group .rk-turn > header {
+  margin-bottom: 4px;
+  min-height: 22px;
+}
+.rk-group .assistant > .rk-decision,
+.rk-group .assistant .rk-turn {
+  margin-inline-start: var(--speaker);
+}
+.rk-group .assistant .rk-author {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--speaker));
+  bottom: 3px;
+}
+.rk-bubble {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 18px 18px 18px 6px;
+  padding: 10px 14px;
+  width: fit-content;
+  max-width: 92%;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+.rk-group .user .rk-bubble .rk-token-link:is([data-type='file'], [data-type='quote']) {
+  color: inherit;
+  margin-inline-end: 0.45em;
+  font-weight: 550;
+}
+.rk-group .user .rk-bubble {
+  max-width: 100%;
+  padding: 11px 18px;
+  border-radius: 19px 19px 6px 19px;
+  background: var(--pill-tint);
+  box-shadow: none;
+}
+.rk-selection {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+  box-shadow: var(--gh-raise);
+  z-index: 15;
+}
+.rk-selection button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  border-radius: 7px;
+  font-size: var(--gh-sm);
+  font-weight: 500;
+  padding: 0 8px;
+}
+.rk-selection button:hover {
+  background: var(--hover);
+}
+.rk-progress {
+  color: var(--muted);
+  font-size: var(--size);
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 9px;
+  text-align: start;
+}
+.rk-progress > span {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+:is(.rk-progress, .rk-crew-row) > svg:last-child {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+:is(.rk-progress, .rk-crew-row):is(:hover, :focus-visible) > svg:last-child {
+  opacity: 1;
+}
+@media (hover: none) {
+  :is(.rk-progress, .rk-crew-row) > svg:last-child {
+    opacity: 0.7;
+  }
+}
+:is(.rk-progress, .rk-crew-row, .rk-job):is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+/* Live status. A soft light crosses the words while the work runs, and a new update
+   fades in over the last. Without motion it is plain muted text. */
+.rk-live-text {
+  unicode-bidi: plaintext;
+}
+[data-motion='on'] .rk-live-text {
+  animation: rk-fade-in var(--motion-view) var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-motion='on'] .rk-live-text[data-live] {
+    color: transparent;
+    background: linear-gradient(100deg, var(--muted) 40%, var(--ink) 50%, var(--muted) 60%) 100% 0 /
+      300% 100%;
+    background-clip: text;
+    animation:
+      rk-fade-in var(--motion-view) var(--ease-out),
+      rk-glint calc(8 * var(--motion-view)) linear infinite;
+  }
+}
+@keyframes rk-glint {
+  to {
+    background-position: 0 0;
+  }
+}
+/* One row per job: its name, then what it is doing right now. */
+.rk-work-line {
+  display: grid;
+  min-width: 0;
+}
+.rk-work-line > *,
+.rk-work-line small > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rk-work-line small {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  max-width: none;
+}
+/* An update may use a second line before it is cut. */
+.rk-work-line small > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.rk-live.rk-crew {
+  gap: 6px;
+}
+.rk-crew-rows {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding-inline-start: 28px;
+}
+.rk-crew-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: var(--size);
+  line-height: 1.4;
+  text-align: start;
+  color: var(--ink);
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+.rk-crew-row:hover {
+  background: var(--hover);
+}
+.rk-crew-row > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.rk-crew-row > svg:last-child {
+  margin-top: 4px;
+}
+.rk-rail .rk-job {
+  align-items: flex-start;
+  height: auto;
+  padding-block: 5px;
+}
+.rk-rail .rk-job > svg {
+  margin-top: 2px;
+}
+.rk-worked {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--size);
+  border-radius: 5px;
+}
+.rk-worked:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.rk-worked > svg {
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.rk-worked[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+/* A job's own live view, beside the conversation. */
+.rk-detail:has(> .rk-run) {
+  background: var(--rail);
+}
+.rk-run > .rk-inspector-body {
+  padding: 2px 18px 18px;
+}
+.rk-run-title {
+  margin-bottom: 8px;
+}
+.rk-run-title p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-run .rk-run-steps {
+  display: grid;
+  gap: 2px;
+  margin-block: 14px;
+}
+.rk-run-steps > li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px;
+  padding-block: 5px;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+.rk-run-steps > li > svg {
+  justify-self: center;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.rk-run-steps > li > time {
+  margin-top: 1px;
+}
+.rk-run-steps small {
+  display: block;
+  margin-top: 2px;
+}
+.rk-run-now > svg.rk-mark {
+  margin-top: 1px;
+  color: var(--face-ink);
+}
+.rk-run-output {
+  margin-block: 16px 14px;
+}
+.rk-run .rk-run-output ol {
+  list-style: decimal;
+}
+.rk-run-calls > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 3px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-run-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 10px;
+}
+.rk-live {
+  letter-spacing: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: calc(var(--size) + 2px);
+  line-height: 1.56;
+}
+.rk-live > * {
+  max-width: 100%;
+}
+.rk-lookups {
+  display: grid;
+  justify-items: start;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  margin: 6px 0 10px 10px;
+  padding-left: 15px;
+  gap: 0;
+  min-width: 0;
+}
+.rk-lookups > button {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  text-align: left;
+  gap: 8px;
+  min-height: 27px;
+  max-width: 100%;
+  padding-block: 3px;
+  font-weight: 450;
+  line-height: 1.45;
+  font-size: calc(var(--size) - 1px);
+  overflow-wrap: anywhere;
+}
+.rk-lookups :is(svg, img) {
+  flex: none;
+}
+.rk-lookups strong {
+  flex: none;
+  max-width: 100%;
+  color: var(--ink);
+  font-weight: 560;
+}
+.rk-lookups > button:is(:focus-visible, :hover) {
+  color: var(--link);
+}
+[data-ghoul='dark'] .rk-mono-service {
+  filter: invert(1);
+}
+.rk-live .rk-lookups {
+  margin-block: 0;
+}
+/* Match the final mark, lookup and text positions while streaming. */
+.rk-chat:not(.rk-group) .rk-live {
+  gap: 4px;
+}
+.rk-chat:not(.rk-group) .rk-live > .rk-live-step {
+  min-height: 30px;
+}
+.rk-chat:not(.rk-group) .rk-progress:has(> .rk-mark) {
+  gap: 13px;
+}
+.rk-chat:not(.rk-group) .rk-live .rk-lookups {
+  margin-block: 2px 6px;
+}
+.rk-group .rk-live {
+  position: relative;
+  margin-inline-start: var(--speaker);
+  gap: 4px;
+}
+.rk-group .rk-live .rk-progress {
+  padding-left: 15px;
+  color: var(--face-ink);
+  min-height: 22px;
+}
+.rk-group .rk-live[data-routing] {
+  margin-left: 0;
+}
+.rk-group .rk-live[data-routing] .rk-progress {
+  padding-left: 0;
+  color: var(--muted);
+}
+.rk-group .rk-live > .rk-live-step > .rk-progress > .rk-mark {
+  position: absolute;
+  left: -39px;
+  bottom: 4px;
+}
+/* Alone, the working line centers its avatar on the label. */
+.rk-group .rk-live > .rk-live-step:only-child > .rk-progress > .rk-mark {
+  bottom: calc(50% - 13px);
+}
+@container (width >= 540px) {
+  .rk-group .rk-live .rk-bubble {
+    max-width: 92%;
+  }
+}
+.rk-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: absolute;
+  inset: 8px;
+  z-index: 10;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px dashed var(--gh-focus-ink);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.rk-problem {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--gh-xs) var(--gh-m);
+  text-align: start;
+  color: var(--ink);
+  font-size: var(--size);
+  line-height: 1.5;
+}
+.rk-problem [role='alert'] {
+  color: inherit;
+  font-size: inherit;
+}
+.rk-problem svg {
+  color: var(--muted);
+  vertical-align: -0.18em;
+}
+.rk-problem [role='alert'] svg {
+  margin-inline-end: var(--gh-s);
+}
+.rk-problem > :last-child {
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+  font-weight: 500;
+}
+.rk-problem:is(:hover, :focus-visible) > :last-child {
+  color: var(--ink);
+}
+/* A split or inspected conversation can be phone-width on a desktop. */
+@container (width < 540px) {
+  .rk-bubble {
+    max-width: 100%;
+  }
+  .rk-group .rk-turn > header {
+    flex-wrap: wrap;
+  }
+}
+
+.rk-live-step {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+.rk-live-step > .gh-button {
+  margin-block: -2px;
+  margin-inline-start: auto;
+  color: var(--muted);
+  flex: none;
+}
+.rk-live-step .rk-progress {
+  min-width: 0;
+}
+.rk-background {
+  align-self: flex-start;
+}
+.rk-cite-topic {
+  margin-inline-start: var(--speaker);
+  margin-block: 0 -11px;
+}
+.rk-cite-topic > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(var(--size) - 1.5px);
+  min-height: 34px;
+  color: var(--muted);
+}
+.rk-cite-topic > button:hover {
+  color: var(--accent);
+}
+.rk-quote-review {
+  white-space: pre-wrap;
+  max-height: 45dvh;
+  margin: 16px 0;
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 12px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.rk-chat[data-topic] .rk-md table {
+  font-size: calc(var(--size) - 0.5px);
+  line-height: 1.45;
+}
+.rk-chat[data-topic] .rk-md :is(td, th) {
+  text-wrap: pretty;
+  overflow-wrap: normal;
+  min-width: 0;
+  padding-block: 5px;
+}
+.rk-chat[data-topic] .rk-md :is(td, th):not(:last-child) {
+  padding-inline-end: 8px;
+}
+.rk-chat[data-topic] .rk-md th {
+  white-space: nowrap;
+}
+.rk-chat[data-topic] .rk-journal {
+  padding-top: 20px;
+}
+@container (width < 430px) {
+  .rk-chat[data-topic] .rk-journal {
+    padding-top: 18px;
+  }
+  .rk-chat[data-topic] .rk-journal,
+  .rk-chat[data-topic] .rk-compose-area {
+    width: min(92cqw, 100%);
+  }
+}
+
+.rk-forget {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-forget li {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s);
+  padding-block: var(--gh-s);
+  border-top: 1px solid var(--line);
+}
+.rk-forget li > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rk-forget small {
+  font-size: var(--gh-sm);
+}
+/* Your reaction sits in the message header like Pin, as a bare emoji. */
+.rk-reaction {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--gh-radius);
+  background: transparent;
+  font: inherit;
+  font-size: var(--size);
+  line-height: 1;
+  cursor: pointer;
+}
+.rk-reaction:hover {
+  background: var(--hover);
+}
+.rk-thread-reply > .rk-reaction {
+  margin-block-end: 3px;
+}
+.rk-quick-react {
+  display: contents;
+}
+/* Touch keeps React in the message menu so the always-visible row stays short. */
+@media (hover: none) {
+  .rk-quick-react {
+    display: none;
+  }
+}

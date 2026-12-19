@@ -1,0 +1,61 @@
+/* Helper identities are shared between group chat, the rail and Activity. */
+svg.rk-helper-icon[data-helper='0'] {
+  color: light-dark(#18749b, #8ecff7);
+}
+svg.rk-helper-icon[data-helper='1'] {
+  color: light-dark(#8850bc, #c2a5ea);
+}
+svg.rk-helper-icon[data-helper='2'] {
+  color: light-dark(#0b7a65, #80e2c4);
+}
+svg.rk-helper-icon[data-helper='3'] {
+  color: light-dark(#b03e63, #ff9ebe);
+}
+.rk-crew .rk-helper-links {
+  display: flex;
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.rk-helper-links button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--row);
+  min-height: var(--row);
+  border-radius: 6px;
+  outline-offset: -2px;
+}
+.rk-helper-links button:is(:focus-visible, :hover) {
+  background: var(--hover);
+}
+.rk-crew .rk-progress {
+  min-height: var(--row);
+}
+@media (pointer: coarse) {
+  .rk-crew .rk-progress,
+  .rk-helper-links button {
+    min-height: 40px;
+  }
+  .rk-helper-links button {
+    min-width: 40px;
+  }
+}
+
+.rk-run .rk-run-output .rk-md {
+  font-size: calc(var(--size) + 2px);
+  line-height: 1.56;
+}
+.rk-run .rk-run-output .rk-md-table {
+  overflow-wrap: normal;
+}
+.rk-run .rk-run-output .rk-md :is(th, td) {
+  min-width: auto;
+}
+.rk-crew .rk-progress > svg {
+  flex: none;
+}
+.rk-crew .rk-live-step {
+  gap: 0;
+}

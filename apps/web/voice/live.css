@@ -1,0 +1,175 @@
+/* Give the session its own row. Keep the sidebar and panels inside the remaining space. */
+.rk-app:has(> .rk-live-voice) {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.rk-shell:has(+ .rk-live-voice) {
+  position: relative;
+  min-height: 0;
+  padding-bottom: var(--gh-xs);
+  box-shadow: none;
+}
+.rk-shell:has(+ .rk-live-voice) .rk-chat {
+  container-type: size;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* A tall draft must never collapse the conversation's scroll area to zero. */
+.rk-shell:has(+ .rk-live-voice) .rk-chat > .rk-scroll {
+  min-height: min(40%, 3lh);
+}
+@container (height < 26em) {
+  .rk-shell:has(+ .rk-live-voice) .rk-chat > .rk-scroll {
+    margin-bottom: var(--gh-xs);
+  }
+  .rk-shell:has(+ .rk-live-voice) .rk-compose-area {
+    padding-bottom: var(--gh-s);
+  }
+  .rk-shell:has(+ .rk-live-voice) .rk-draft:not([data-expanded]) .rk-compose {
+    padding-block: var(--gh-s);
+  }
+  .rk-shell:has(+ .rk-live-voice) .rk-draft:not([data-expanded]) .rk-edit .ProseMirror {
+    min-height: 1lh;
+    max-height: round(down, 20cqh, 1lh);
+    padding-block: 0;
+    margin-bottom: var(--gh-s);
+  }
+}
+.rk-live-voice {
+  min-width: 0;
+  max-height: 50dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 0 var(--gh-s) var(--gh-s);
+  padding: var(--gh-s) var(--gh-m);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gh-s);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--gh-radius-large);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--size);
+  backdrop-filter: blur(32px);
+  overflow-wrap: anywhere;
+}
+.rk-live-voice-row,
+.rk-live-voice-actions,
+.rk-live-voice-review,
+.rk-live-voice-route button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: var(--gh-s);
+}
+.rk-live-voice-route {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  margin-right: var(--gh-m);
+}
+.rk-live-voice-route button {
+  flex-wrap: nowrap;
+  gap: var(--gh-xs);
+  border-radius: var(--gh-radius);
+  text-align: start;
+}
+.rk-live-voice-route button:hover {
+  background: var(--hover);
+}
+.rk-live-voice-route button span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rk-live-voice-route small {
+  padding-inline-start: calc(20px + var(--gh-xs));
+}
+.rk-live-voice-hint {
+  flex: 1 1 12em;
+  text-wrap: pretty;
+}
+.rk-live-voice .gh-button[data-speaker][aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--ink);
+}
+.rk-live-voice-actions:empty {
+  display: none;
+}
+.rk-live-voice-review audio {
+  height: 38px;
+  min-width: 0;
+  max-width: 100%;
+}
+.rk-live-voice-review audio::-webkit-media-controls-enclosure {
+  background: var(--gh-soft);
+  border-radius: var(--gh-radius);
+}
+.rk-live-voice-review textarea {
+  flex: 1 1 18em;
+  min-width: 0;
+}
+.rk-live-voice-review .rk-live-voice-actions {
+  margin-inline-start: auto;
+}
+.rk-live-voice [role='alert'] {
+  color: var(--ink);
+}
+@media (max-width: 790px) {
+  .rk-live-voice {
+    margin: 0 var(--gh-xs) var(--gh-xs);
+    padding: var(--gh-s);
+  }
+  .rk-live-voice-route {
+    margin: 0;
+    flex: 1 1 7em;
+  }
+  .rk-live-voice,
+  .rk-live-voice-row,
+  .rk-live-voice-review,
+  .rk-live-voice-actions {
+    gap: var(--gh-xs);
+  }
+  .rk-live-voice-hint {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .rk-live-voice .gh-button:not([data-icon]) {
+    padding-inline: var(--gh-s);
+  }
+  .rk-live-voice [data-speaker] span,
+  .rk-live-voice [data-talk] svg {
+    display: none;
+  }
+  .rk-live-voice-row .rk-live-voice-actions {
+    order: 2;
+    margin-inline-start: auto;
+  }
+  .rk-live-voice-review audio {
+    flex: 1 1 6rem;
+  }
+  .rk-live-voice-review textarea {
+    flex-basis: 100%;
+    order: -1;
+    margin-block: var(--gh-xs);
+    padding-block: var(--gh-xs);
+  }
+}
+dialog:has(> .rk-live-voice-dialog) {
+  flex-direction: column;
+}
+.rk-live-voice-dialog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gh-s);
+  padding: var(--gh-s) var(--inset, var(--gh-l));
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.rk-live-voice-dialog small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

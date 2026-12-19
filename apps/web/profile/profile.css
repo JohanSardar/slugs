@@ -1,0 +1,1158 @@
+/* Scoped strictly to individual Rink inspector (.rk-pr*). Uses appearance tokens only. */
+
+.rk-pr {
+  box-sizing: border-box;
+  container-type: inline-size;
+  container-name: rk-profile;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--size);
+  line-height: 1.45;
+  background: transparent;
+}
+
+.rk-pr *,
+.rk-pr *::before,
+.rk-pr *::after {
+  box-sizing: border-box;
+}
+
+/* Main flex regions */
+.rk-pr-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rk-pr-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
+  /* Content fades at the edges instead of meeting a hard line. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 10px,
+    #000 calc(100% - 12px),
+    transparent
+  );
+  padding: 12px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Sticky compact action bar at top of view */
+.rk-pr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rk-pr-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.rk-pr-meta {
+  font-size: var(--gh-sm, 12px);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-pr-notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s);
+  margin: var(--gh-s) 14px;
+  flex-wrap: wrap;
+}
+.rk-pr-scroll > .rk-pr-notice,
+.rk-pr-sharing > .rk-pr-notice {
+  margin: 0;
+}
+
+.rk-pr-notice [role='alert'] {
+  display: flex;
+  gap: var(--gh-s);
+  flex: 1 1 13em;
+  align-items: flex-start;
+  color: var(--ink);
+  font-size: calc(var(--size) - 1px);
+  line-height: 1.5;
+}
+.rk-pr-notice [role='alert'] svg {
+  margin-block-start: calc(0.75em - 7px);
+  color: var(--muted);
+}
+.rk-pr [data-open-view][data-size] {
+  gap: var(--gh-xs);
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  vertical-align: baseline;
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+  font-weight: 500;
+  text-align: start;
+  line-height: 1.4;
+}
+.rk-pr [data-open-view]:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.rk-pr [data-open-view] > svg {
+  color: var(--muted);
+}
+
+.rk-pr-editor,
+.rk-pr-preview {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  resize: none;
+  padding: 12px 16px 18px;
+  background: transparent;
+  color: var(--ink);
+  overflow: auto;
+  scrollbar-width: thin;
+  /* Reflow while Browse is open must not change a saved scroll position. */
+  overflow-anchor: none;
+  tab-size: 2;
+}
+
+.rk-pr-editor {
+  font:
+    var(--size)/1.72 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  letter-spacing: normal;
+}
+
+.rk-pr-editor::placeholder {
+  color: var(--muted);
+}
+
+.rk-pr-preview {
+  font-size: calc(var(--size) + 1px);
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+
+.rk-pr-preview img {
+  max-width: 100%;
+  height: auto;
+}
+
+.rk-pr-preview table {
+  display: block;
+  overflow-x: auto;
+}
+
+.rk-pr-preview h1,
+.rk-pr-preview h2,
+.rk-pr-preview h3 {
+  margin: 1em 0 0.45em;
+  line-height: 1.3;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.rk-pr-preview h1 {
+  font-size: calc(var(--size) * 1.5);
+}
+
+.rk-pr-preview h2 {
+  font-size: calc(var(--size) + 4px);
+}
+
+.rk-pr-preview h1:first-child,
+.rk-pr-preview h2:first-child,
+.rk-pr-preview h3:first-child,
+.rk-pr-preview p:first-child {
+  margin-top: 0;
+}
+
+.rk-pr-preview p {
+  margin: 0 0 0.75em;
+}
+
+.rk-pr-preview ul,
+.rk-pr-preview ol {
+  margin: 0 0 0.75em;
+  padding-left: 1.35em;
+}
+
+.rk-pr-preview code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+.rk-pr-preview pre {
+  margin: 0 0 0.85em;
+  padding: 10px 12px;
+  border-radius: var(--gh-radius, 8px);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.rk-pr-preview pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.rk-pr-preview a {
+  color: var(--link);
+}
+
+.rk-pr-preview blockquote {
+  margin: 0 0 0.75em;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+
+/* Sections & Linear-style aligned rows */
+.rk-pr-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rk-pr-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rk-pr-section-title {
+  margin: 0;
+  font-size: var(--gh-sm, 12px);
+  font-weight: 520;
+  color: var(--muted);
+}
+
+.rk-pr-label-text {
+  font-size: var(--size);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.rk-pr-hint {
+  font-size: var(--gh-sm, 12px);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.rk-pr-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rk-pr-grow {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+/* A soft tint of the ink, like every other field. */
+
+.rk-pr-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  padding: 8px 10px;
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-radius, 8px);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--size);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Flat lists (no repetitive cards) */
+.rk-pr-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rk-pr-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.rk-pr-item:last-child {
+  border-bottom: none;
+}
+
+.rk-pr-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rk-pr-item .gh-switch {
+  flex: none;
+}
+
+.rk-pr-item-title {
+  font-weight: 550;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rk-pr-item-body {
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.rk-pr-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.gh-dialog:has(.rk-pr-sharing) {
+  --inset: 20px;
+  letter-spacing: normal;
+}
+
+.rk-app .gh-dialog:has(.rk-pr-sharing) h2 {
+  font-size: calc(var(--size) + 1px);
+  line-height: 1.45;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+}
+
+.gh-dialog-body:has(> .rk-pr-sharing) {
+  padding-top: var(--gh-s);
+}
+
+.rk-pr-sharing {
+  color: var(--ink);
+  font-size: var(--size);
+  line-height: 1.45;
+}
+
+.rk-pr-sharing p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.rk-pr-sharing p + p,
+.rk-pr-sharing > .rk-pr-notice:not(:first-child) {
+  margin-top: var(--gh-m);
+}
+.rk-pr-share-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rk-pr-readers {
+  container: readers / inline-size;
+  margin-block: var(--gh-l) var(--gh-m);
+  padding-block: var(--gh-xs);
+  border-block: 1px solid var(--line);
+}
+
+.rk-pr-reader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(48%);
+  align-items: center;
+  column-gap: 10px;
+  padding-block: var(--gh-xs);
+}
+
+.rk-pr-reader-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px var(--gh-s);
+  font-size: calc(var(--size) - 1px);
+}
+
+.rk-pr-reader-info > :first-child {
+  font-weight: 500;
+}
+
+.rk-pr-reader .gh-button[data-size] {
+  background: transparent;
+  justify-self: end;
+  padding-inline: var(--gh-s);
+  font-size: calc(var(--size) - 1px);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: normal;
+}
+
+.rk-pr-reader .gh-button[data-size]:hover {
+  background: var(--hover);
+}
+
+.rk-pr-reader-info [role='status']:empty {
+  display: none;
+}
+
+.rk-pr-reader-info [role],
+.rk-pr-share-help {
+  font-size: calc(var(--size) - 1px);
+  color: var(--muted);
+}
+
+.rk-pr-reader-info [role='alert'] {
+  color: var(--ink);
+}
+.rk-pr-reader-info [role='alert'] svg {
+  color: var(--muted);
+  display: inline;
+  vertical-align: -0.17em;
+  margin-inline-end: var(--gh-xs);
+}
+
+.rk-pr-peer-id {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: var(--gh-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rk-pr-reader:has(.rk-pr-peer-id) .rk-pr-reader-info {
+  gap: var(--gh-xs);
+}
+.rk-pr-reader .rk-pr-peer-id {
+  flex-basis: 100%;
+}
+@container readers (width < 22em) {
+  .rk-pr-reader {
+    row-gap: var(--gh-xs);
+    font-size: calc(var(--size) - 1px);
+  }
+  .rk-pr-reader-info {
+    display: contents;
+  }
+  .rk-pr-reader-info > :not(:first-child) {
+    grid-column: 2 / -1;
+  }
+  .rk-pr-reader .gh-button[data-size] {
+    grid-area: 1 / 3;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+.rk-pr-memory-meta {
+  gap: var(--gh-xs) var(--gh-m);
+}
+
+.rk-pr-memory-meta button {
+  overflow-wrap: anywhere;
+}
+
+@container rk-profile (max-width: 520px) {
+  .rk-pr-memory-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rk-pr-memory-tools .rk-pr-toolbar-group,
+  .rk-pr-memory:has(.rk-pr-item-actions) .rk-pr-item-main {
+    display: contents;
+  }
+
+  .rk-pr-memory:has(.rk-pr-item-actions) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--gh-xs) var(--gh-s);
+  }
+
+  .rk-pr-memory .rk-pr-item-body {
+    grid-column: 1 / -1;
+  }
+}
+
+.rk-pr-mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--gh-sm, 12px);
+}
+
+/* History & Diff panel. The revision list keeps a readable width and grows with a wide panel. */
+.rk-pr-history-layout {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rk-pr-history-list {
+  width: clamp(max(154px, 11em), 24cqi, 17em);
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rk-pr-history-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rk-pr-rev-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: var(--gh-radius, 8px);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rk-pr-rev-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.rk-pr-rev-btn[aria-current='true'] {
+  background: var(--selected);
+  color: var(--ink);
+}
+
+/* Revision and time stack in a narrow list and share a line once the list is wide. */
+.rk-pr-rev-head {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--gh-sm, 12px);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-pr-rev-head .rk-pr-meta {
+  font-weight: 400;
+}
+
+.rk-pr-rev-current {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+@container rk-profile (max-width: 560px) {
+  .rk-pr-history-layout {
+    flex-direction: column;
+  }
+
+  .rk-pr-history-list {
+    width: 100%;
+    max-height: min(196px, 34%);
+    border-right: none;
+  }
+
+  .rk-pr-rev-head {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rk-pr-history-detail {
+    padding-inline: 14px;
+  }
+}
+
+.rk-pr-history-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rk-pr-history-views > button {
+  appearance: none;
+  min-height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--gh-radius, 8px);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--gh-sm, 12px);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rk-pr-history-views > button:hover {
+  color: var(--ink);
+}
+
+.rk-pr-history-views > [aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rk-pr-history-direction {
+  margin: 0;
+  color: var(--ink);
+}
+
+.rk-pr-history-key {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rk-pr-history-key > [data-kind],
+.rk-pr-diff-sigil {
+  display: inline-block;
+  width: 1.1em;
+  border-radius: 3px;
+  font-weight: 700;
+  text-align: center;
+  user-select: none;
+}
+
+.rk-pr-history-key > [data-kind] {
+  margin-inline-start: 6px;
+}
+
+.rk-pr-history-file {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rk-pr-diff {
+  margin: 0;
+  padding: 6px 0;
+  border-radius: var(--gh-radius, 8px);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.rk-pr-diff-empty {
+  padding: 8px 12px;
+  color: var(--muted);
+  font-family: inherit;
+}
+
+.rk-pr-diff-line {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 0 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Fill tells the sides apart only when the accent differs from danger. The sigil and the
+   struck-through removal keep + and − distinct with warm or imported accents. */
+.rk-pr-diff-line[data-kind='add'] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.rk-pr-diff-line[data-kind='remove'] {
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+}
+
+.rk-pr-diff-line[data-kind='remove'] .rk-pr-diff-text {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+.rk-pr-diff-sigil {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+[data-kind='add'] > .rk-pr-diff-sigil,
+.rk-pr-history-key > [data-kind='add'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+[data-kind='remove'] > .rk-pr-diff-sigil,
+.rk-pr-history-key > [data-kind='remove'] {
+  box-shadow: inset 0 0 0 1px var(--danger);
+  color: var(--danger);
+}
+
+.rk-pr-diff-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rk-pr-history-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.rk-pr-history-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: var(--gh-sm, 12px);
+}
+
+.rk-pr-history-summary p {
+  margin: 0;
+}
+
+.rk-pr-history-effects {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--gh-sm, 12px);
+  color: var(--ink);
+}
+
+.rk-pr-history-effects .rk-pr-kv-val {
+  text-align: start;
+}
+
+.rk-pr-history-stale {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* Preformatted blocks for Context inspection */
+.rk-pr-codeblock {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--gh-radius, 8px);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.rk-pr-empty {
+  padding: 18px 0;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+
+.rk-pr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rk-pr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rk-pr-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--gh-sm, 12px);
+  min-width: 0;
+}
+
+.rk-pr-kv:last-child {
+  border-bottom: none;
+}
+
+.rk-pr-kv-key {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.rk-pr-kv-val {
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Model and reasoning choices: quiet values beside hairline rows */
+
+.rk-pr-usage {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk-pr-usage li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rk-pr-usage li:last-child {
+  border-bottom: none;
+}
+
+.rk-pr-usage small {
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+
+.rk-pr-capabilities .rk-pr-section-title {
+  margin-top: 12px;
+}
+.rk-pr-capability {
+  border-bottom: 1px solid var(--line);
+  font-size: var(--gh-sm, 12px);
+}
+.rk-pr-capability > button {
+  width: 100%;
+  padding-inline: 0;
+  color: var(--ink);
+}
+.rk-pr-capability > button > :last-child {
+  color: var(--ink);
+  text-align: end;
+}
+.rk-pr-capability ul {
+  margin: 0 0 6px;
+  padding-left: 32px;
+  color: var(--muted);
+}
+
+/* A page inside the panel: a back button that names its place, then the content. */
+.rk-page-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 36px;
+  padding: 2px 10px 2px 11px;
+}
+.rk-page-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--size);
+  font-weight: 550;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-page-head .gh-button {
+  color: var(--muted);
+  font-weight: 400;
+}
+.rk-page-head .gh-button:hover {
+  color: var(--ink);
+}
+.rk-page-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 16px 28px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 10px,
+    #000 calc(100% - 12px),
+    transparent
+  );
+}
+.rk-page-save {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 16px 12px;
+}
+.rk-page-save > span {
+  margin-inline-end: auto;
+  color: var(--muted);
+}
+.rk-rink-settings,
+.rk-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-inline: auto;
+  max-width: 680px;
+}
+.rk-rink-settings > .rk-pr-hint {
+  margin: 0;
+  text-wrap: pretty;
+}
+.rk-skills {
+  gap: 6px;
+}
+.rk-skills > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rk-skills > header .gh-button {
+  flex: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+.rk-skills .rk-setting-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-file {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.rk-file-hint {
+  flex: none;
+  margin: 0;
+  padding: 2px 16px 0;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-model-rows {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.rk-model-rows > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+.rk-model-rows > li > span:not(.rk-brandmark) {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 6px;
+  overflow-wrap: anywhere;
+}
+.rk-model-rows .gh-button {
+  color: var(--muted);
+}
+.rk-pr-section > [data-open-view] {
+  align-self: flex-start;
+}
+
+.rk-rink-row.rk-hub-computer {
+  padding: 11px;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.rk-hub-computer + .rk-hub-computer {
+  margin-top: 8px;
+}
+
+.rk-hub-screen {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 42px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: linear-gradient(145deg, var(--hover), var(--selected));
+  border: 1px solid var(--line);
+}
+
+.rk-hub-computer > span small {
+  display: block;
+  margin: 2px 0 0;
+  max-width: none;
+  text-align: start;
+}
+
+.rk-rink :is(.rk-skills, .rk-rink-settings) .rk-setting-text {
+  font-size: calc(var(--size) + 0.5px);
+}
+.rk-rink :is(.rk-skills, .rk-rink-settings) .rk-setting-text small {
+  font-size: calc(var(--size) - 1px);
+}
+.rk-hub-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--muted);
+  margin: 16px 4px 0;
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+
+/* Keep floating feedback clear of the persistent save controls. */
+.rk-detail .rk-rink:has(.rk-page-save) > .rk-toast {
+  bottom: calc(4em + 12px);
+}
+.rk-pr .rk-page-save {
+  flex-wrap: wrap;
+}
+.rk-pr .rk-page-save > span {
+  font-size: var(--gh-sm);
+}
+.rk-pr :is(.rk-rink-settings, .rk-skills) .rk-setting-list {
+  padding: 3px 12px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: none;
+  border-radius: 10px;
+}
+.rk-rink-settings .rk-setting-group-head h3,
+.rk-skills > header span {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  font-weight: 500;
+  padding-inline-start: 4px;
+}
+.rk-rink-settings .rk-setting {
+  min-height: 44px;
+  gap: 6px 9px;
+  padding-block: 8px;
+}
+.rk-pr :is(.rk-rink-settings, .rk-skills) .rk-setting-list > .rk-setting-link {
+  box-shadow: none;
+}
+.rk-rink-settings .rk-setting-link,
+.rk-skills .rk-setting-link {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.rk-rink-settings .rk-setting-link > svg,
+.rk-skills .rk-setting-link > svg {
+  flex: none;
+}
+.rk-profile-marks {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.rk-profile-marks .gh-button[aria-pressed='true'] {
+  background: var(--selected);
+  outline: 1px solid var(--muted);
+  outline-offset: -1px;
+}
+.rk-profile-marks .gh-button:focus-visible {
+  box-shadow: var(--gh-focus-field);
+}
+.gh-dialog:has(.rk-skill-form) {
+  width: min(540px, 100vw - 24px);
+}
+.rk-skill-form .rk-control-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.rk-skill-tools {
+  display: flex;
+  grid-area: 1 / 2;
+}
+.rk-skill-tools .gh-button {
+  color: var(--muted);
+}
+.rk-skill-form :is(textarea.rk-text, .rk-pr-preview) {
+  grid-column: 1 / -1;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  height: clamp(8em, 26dvh, 18em);
+  width: 100%;
+  resize: vertical;
+  line-height: 1.55;
+  padding: 10px 12px;
+  font-size: var(--size);
+}
+.gh-dialog .gh-button[data-skill-remove] {
+  margin-inline-end: auto;
+  color: var(--danger);
+}

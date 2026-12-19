@@ -1,0 +1,2294 @@
+/* Rich reply content. Scoped to .rk-rich (cards) and .rk-md (Markdown). Colors come from the
+   appearance tokens so palettes, accents and wallpapers keep the same structure. */
+
+.rk-rich,
+.rk-md {
+  --rk-pad: var(--gh-l, 16px);
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--size);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+.rk-rich *,
+.rk-md * {
+  box-sizing: border-box;
+}
+.rk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Separate cards with fill and spacing. */
+.rk-rich {
+  position: relative;
+  container: rk-card / inline-size;
+  width: 100%;
+  max-width: 740px;
+  padding: var(--gh-m, 12px) var(--rk-pad) var(--rk-pad);
+  border-radius: var(--gh-radius-large, 12px);
+  background: var(--raised);
+}
+/* Row lists carry their own padding, so the card closes with a smaller gap below them. */
+.rk-rich:is(
+    [data-type='compare'],
+    [data-type='chart'],
+    [data-type='choice'],
+    [data-type='explore']
+  ):has(.rk-compare, .rk-chart, .rk-choice, .rk-explore > li) {
+  padding-bottom: var(--gh-s, 8px);
+}
+.rk-rich-title {
+  margin: 0 0 var(--gh-s, 8px);
+  font-size: calc(var(--size) + 1px);
+  font-weight: 620;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.rk-rich-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Rows bleed slightly past the padding so hover and focus feel generous without a frame. */
+.rk-rich-row {
+  position: relative;
+  border-radius: var(--gh-radius, 8px);
+  outline: none;
+  transition: background-color var(--motion);
+}
+.rk-cite {
+  display: inline-flex;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--motion);
+}
+.rk-rich-row:hover > .rk-cite,
+.rk-rich-row:focus-within .rk-cite,
+.rk-rich-row:hover .rk-story-head .rk-cite,
+.rk-rich-row:hover .rk-compare-cite .rk-cite {
+  opacity: 1;
+}
+.rk-cite:hover {
+  color: var(--ink);
+}
+
+/* ── Compare */
+.rk-compare {
+  margin-inline: calc(var(--gh-s, 8px) * -1);
+  overflow-x: auto;
+}
+.rk-compare table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rk-compare :is(th, td) {
+  padding: var(--gh-s, 8px);
+  text-align: start;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+}
+.rk-compare thead :is(th, td) {
+  border-top: 0;
+  padding-block: 2px 6px;
+}
+.rk-compare tbody th {
+  font-weight: 600;
+  min-width: 6em;
+  overflow-wrap: break-word;
+}
+.rk-compare tbody td:not(.rk-compare-cite) {
+  min-width: 7em;
+}
+.rk-compare tbody tr:hover > * {
+  background: var(--hover);
+}
+.rk-compare tbody tr:hover > *,
+.rk-compare tbody tr:hover + tr > * {
+  border-top-color: transparent;
+}
+.rk-compare tbody tr:hover > :first-child {
+  border-start-start-radius: var(--gh-radius, 8px);
+  border-end-start-radius: var(--gh-radius, 8px);
+}
+.rk-compare tbody tr:hover > :last-child {
+  border-start-end-radius: var(--gh-radius, 8px);
+  border-end-end-radius: var(--gh-radius, 8px);
+}
+.rk-compare thead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--gh-sm, 12px);
+  font-weight: 550;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    color var(--motion),
+    background-color var(--motion);
+}
+.rk-compare thead button:hover,
+.rk-compare th[aria-sort] button {
+  color: var(--ink);
+}
+.rk-sort {
+  display: flex;
+  opacity: 0;
+  transition: opacity var(--motion);
+}
+.rk-compare thead button:is(:hover, :focus-visible) .rk-sort {
+  opacity: 0.6;
+}
+.rk-compare th[aria-sort] .rk-sort {
+  opacity: 1;
+}
+.rk-compare .rk-compare-cite {
+  width: 1px;
+  padding: 3px 4px 0 0;
+}
+.rk-blank {
+  color: var(--muted);
+}
+.rk-compare a,
+.rk-explore-detail a {
+  color: var(--link);
+}
+.rk-compare code,
+.rk-explore-detail code,
+.rk-chart-label code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* Narrow: each row becomes a short record, with its column names beside the values. */
+.rk-compare[data-layout='stacked'] :is(table, thead, tbody, tr, th, td) {
+  display: block;
+}
+.rk-compare[data-layout='stacked'] thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rk-compare[data-layout='stacked'] tbody tr {
+  padding: 10px var(--gh-s, 8px);
+  border-top: 1px solid var(--line);
+}
+.rk-compare[data-layout='stacked'] tbody tr:first-child {
+  border-top: 0;
+}
+.rk-compare[data-layout='stacked'] tbody tr:not(:hover, :focus-within) {
+  border-radius: 0;
+}
+.rk-compare[data-layout='stacked'] tbody tr:hover {
+  background: var(--hover);
+}
+.rk-compare[data-layout='stacked'] tbody tr:is(:hover, :focus-within),
+.rk-compare[data-layout='stacked'] tbody tr:is(:hover, :focus-within) + tr {
+  border-top-color: transparent;
+}
+.rk-compare[data-layout='stacked'] tbody tr:hover > * {
+  background: none;
+}
+.rk-compare[data-layout='stacked'] :is(th, td) {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.rk-compare[data-layout='stacked'] tbody th {
+  padding-inline-end: 36px;
+  margin-bottom: 4px;
+}
+.rk-compare[data-layout='stacked'] tbody td:not(.rk-compare-cite) {
+  display: grid;
+  grid-template-columns: minmax(5.5em, 32%) 1fr;
+  gap: 12px;
+  padding-block: 2px;
+}
+.rk-compare[data-layout='stacked'] tbody td:not(.rk-compare-cite)::before {
+  content: attr(data-label);
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  line-height: calc(var(--size) * 1.55);
+}
+.rk-compare[data-layout='stacked'] tbody td[data-unlabeled] {
+  display: none;
+}
+.rk-compare[data-layout='stacked'] .rk-compare-cite {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 4px;
+  width: auto;
+}
+
+/* ── Chart: label and value on one line, a quiet track below. Wraps cleanly at any width. */
+.rk-chart {
+  display: grid;
+  gap: 2px;
+  margin: 0 calc(var(--gh-s, 8px) * -1);
+  padding: 0;
+  list-style: none;
+}
+.rk-chart > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--gh-s, 8px);
+  padding: 5px var(--gh-s, 8px) 8px;
+}
+.rk-chart > li:hover {
+  background: var(--hover);
+}
+.rk-chart-caption {
+  margin: -6px 0 var(--gh-s, 8px);
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+.rk-chart-label {
+  flex: 1 1 9em;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.rk-chart-value {
+  flex: 0 1 auto;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+}
+.rk-chart-value > span:first-child {
+  white-space: nowrap;
+}
+.rk-chart-unit {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: var(--gh-sm, 12px);
+}
+.rk-chart > li > .rk-cite {
+  margin-block: -6px;
+}
+.rk-chart-track {
+  position: relative;
+  flex: 1 0 100%;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.rk-chart[data-signed] .rk-chart-track::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  inset-inline-start: calc(var(--rk-zero) * 100%);
+  width: 1px;
+  background: var(--muted);
+}
+.rk-chart-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--rk-from) * 100%);
+  width: max(calc(var(--rk-size) * 100%), 3px);
+  border-radius: 3px;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: rk-grow var(--motion-view) var(--ease-out) both;
+  animation-delay: calc(var(--rk-i) * var(--motion-step));
+  transition: opacity var(--motion);
+}
+.rk-chart-bar:dir(rtl) {
+  transform-origin: right center;
+}
+[data-sign='negative'] > .rk-chart-bar {
+  transform-origin: right center;
+  background: color-mix(in srgb, var(--accent) 55%, var(--muted));
+}
+[data-sign='zero'] > .rk-chart-bar {
+  width: 0;
+}
+.rk-chart:has(> li:hover) > li:not(:hover) .rk-chart-bar {
+  opacity: 0.4;
+}
+@keyframes rk-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Choice: a quiet list of replies, not chips. */
+.rk-choice {
+  display: grid;
+  margin: 2px calc(var(--gh-s, 8px) * -1) 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-choice button {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-m, 12px);
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 7px var(--gh-s, 8px);
+  border: 0;
+  border-radius: var(--gh-radius, 8px);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 480;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion),
+    opacity var(--motion-base),
+    scale var(--motion-press) var(--ease-out);
+}
+.rk-choice button:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+.rk-choice-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--muted);
+  font: 600 calc(var(--size) - 2px) / 1 var(--font);
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+.rk-choice button:is(:hover, :focus-visible) .rk-choice-key {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  color: var(--ink);
+}
+.rk-choice-text {
+  flex: 1;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.rk-choice-mark {
+  display: flex;
+  flex-shrink: 0;
+  animation: rk-pop var(--motion-spring) var(--ease-spring);
+}
+.rk-choice[data-chosen] button:not([data-chosen], :hover, :focus-visible) {
+  opacity: 0.6;
+}
+.rk-choice button[data-chosen] {
+  font-weight: 600;
+}
+.rk-choice button[data-chosen] .rk-choice-key {
+  background: var(--gh-action);
+  color: var(--gh-on-action);
+}
+@keyframes rk-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) {
+  :is(.rk-md-code > figcaption, .rk-html-head) > .gh-button {
+    --height: 40px;
+  }
+  .rk-html-head > .gh-button {
+    margin: -9px -11px 0 0;
+  }
+}
+@media (hover: none) {
+  .rk-choice button {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .rk-choice-key {
+    border: 1px solid;
+  }
+}
+
+/* ── A part that opens in place. */
+.rk-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-in-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+.rk-fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.rk-fold > div {
+  min-height: 0;
+  overflow: clip;
+}
+
+/* ── HTML: a working page in an isolated frame. */
+.rk-html-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gh-s, 8px);
+}
+.rk-html-head .gh-button {
+  margin: -4px -6px 0 0;
+  color: var(--muted);
+}
+.rk-html-body {
+  position: relative;
+  height: var(--rk-html-height);
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.rk-html-body[data-smooth] {
+  transition: height var(--motion-base) var(--ease-out);
+}
+.rk-html-body > iframe {
+  display: block;
+  width: 100%;
+  height: var(--rk-html-height);
+  border: 0;
+  background: none;
+  transition: opacity var(--motion-view) var(--ease-out);
+}
+/* A preview is scaled, so its edges land between pixels and the frame's own white shows
+   as a hairline. Trim that edge and draw one quiet rim. */
+.rk-html-body:has(> iframe[inert]) {
+  border-radius: 12px;
+}
+.rk-html-body > iframe[inert] {
+  clip-path: inset(2px round 12px);
+}
+.rk-html-body:has(> iframe[inert])::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1.7px color-mix(in srgb, var(--ink) 10%, transparent);
+  pointer-events: none;
+}
+.rk-html-body[data-waiting] > iframe {
+  opacity: 0;
+}
+.rk-html-body > .rk-rich-empty {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.rk-html-link {
+  max-height: 30vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.rk-rich[data-large] {
+  position: fixed;
+  inset: 16px;
+  width: auto;
+  height: fit-content;
+  max-width: 1120px;
+  max-height: calc(100dvh - 32px);
+  margin: 0 auto;
+  overflow: auto;
+  border: 0;
+  background: var(--gh-surface);
+  box-shadow: var(--gh-raise);
+  animation: rk-enter var(--motion-view) var(--ease-out);
+}
+.rk-rich[data-large] > .rk-html-head {
+  position: sticky;
+  top: calc(var(--gh-m, 12px) * -1);
+  z-index: 1;
+  margin: calc(var(--gh-m, 12px) * -1) calc(var(--rk-pad) * -1) 0;
+  padding: var(--gh-m, 12px) var(--rk-pad) 2px;
+  background: var(--gh-surface);
+}
+.rk-rich[data-large]::backdrop {
+  background: var(--gh-scrim);
+  animation: rk-fade-in var(--motion-base) var(--ease-out);
+}
+
+/* ── Audio */
+.rk-rich[data-type='audio'] {
+  max-width: 440px;
+}
+.rk-audio {
+  width: min(100%, 440px);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--font);
+}
+:not(.rk-rich) > .rk-audio {
+  margin-block: 8px;
+  padding: 6px 10px 6px 6px;
+  background: var(--raised);
+}
+.rk-rich > .rk-audio {
+  margin: -4px 0 -6px -9px;
+  width: calc(100% + 13px);
+}
+.rk-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rk-audio button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--size) - 1px);
+  cursor: pointer;
+}
+.rk-audio button:hover {
+  background: var(--hover);
+}
+.rk-audio .rk-audio-speed {
+  min-width: 38px;
+  font-variant-numeric: tabular-nums;
+}
+.rk-audio .rk-audio-more {
+  color: var(--muted);
+}
+.rk-audio-more svg {
+  transition: rotate var(--motion-base) var(--ease-in-out);
+}
+.rk-audio-more[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.rk-audio-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  margin-inline: 4px;
+}
+.rk-audio-track > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.rk-audio-track > [data-played] {
+  color: var(--accent);
+  clip-path: inset(0 calc((1 - var(--rk-at)) * 100%) 0 0);
+}
+.rk-audio-track i {
+  width: 2px;
+  height: calc(3px + var(--rk-peak) * 21px);
+  border-radius: 1px;
+  background: currentColor;
+  transition: height var(--motion-view) var(--ease-out);
+}
+/* The sound drawn at half the detail when space is short. */
+@container (max-width: 330px) {
+  .rk-audio-track i:nth-child(even) {
+    display: none;
+  }
+}
+.rk-audio-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rk-audio-track:has(input:focus-visible) {
+  border-radius: 6px;
+  box-shadow: var(--gh-focus-field);
+}
+.rk-audio-time {
+  min-width: 2.7em;
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.rk-audio-transcript {
+  margin: 0;
+  padding: 6px 8px 8px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+@media (forced-colors: active) {
+  .rk-audio-track i {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .rk-audio-track > [data-played] i {
+    background: Highlight;
+  }
+}
+
+/* ── Draft */
+.rk-rich[data-type='draft'] {
+  padding-block: 6px 10px;
+}
+.rk-draft-field {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-inline: calc(var(--gh-s, 8px) * -1);
+  padding-inline: var(--gh-s, 8px);
+  border-bottom: 1px solid var(--line);
+}
+.rk-draft-field > span {
+  flex: none;
+  color: var(--muted);
+}
+.rk-draft-field input,
+.rk-draft-body {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-overflow: ellipsis;
+  outline: none;
+}
+/* A focused line gets the same even ring as any other field, never a heavier rule. */
+.rk-draft-field:focus-within {
+  border-color: transparent;
+  border-radius: var(--gh-radius, 8px);
+  box-shadow: var(--gh-focus-field);
+}
+.rk-draft-body {
+  display: block;
+  width: calc(100% + 2 * var(--gh-s, 8px));
+  max-width: none;
+  min-height: 4em;
+  max-height: 60vh;
+  margin-inline: calc(var(--gh-s, 8px) * -1);
+  padding: 12px var(--gh-s, 8px);
+  resize: none;
+  field-sizing: content;
+}
+.rk-rich .rk-draft-field input:focus-visible {
+  box-shadow: none;
+}
+.rk-rich .rk-draft-body:focus-visible {
+  border-radius: var(--gh-radius, 8px);
+  box-shadow: var(--gh-focus-field);
+}
+.rk-draft-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-draft-files > li {
+  min-width: 0;
+}
+.rk-draft-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 12px 4px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--size) - 1px);
+}
+button.rk-draft-file {
+  cursor: pointer;
+}
+button.rk-draft-file:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.rk-draft-file > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-draft-file > img {
+  width: 26px;
+  height: 26px;
+  margin-inline-start: -5px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.rk-draft-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+}
+.rk-draft-space {
+  flex: 1;
+}
+.rk-draft-foot > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+}
+.rk-rich[data-answered] :is(.rk-draft-field, .rk-draft-body, .rk-draft-files) {
+  opacity: 0.72;
+}
+
+/* ── Booking */
+.rk-booking-sub {
+  margin: -6px 0 var(--gh-s, 8px);
+  color: var(--muted);
+  font-size: calc(var(--size) - 1px);
+}
+.rk-trips {
+  display: grid;
+  gap: 2px;
+  margin: 0 calc(var(--gh-s, 8px) * -1);
+  padding: 0;
+  list-style: none;
+}
+.rk-trips > li {
+  border-radius: var(--gh-radius, 8px);
+  transition: background-color var(--motion);
+}
+.rk-trips > li:is([data-open], [data-chosen]) {
+  background: var(--hover);
+}
+.rk-trips[data-mode='itinerary'] > li + li {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.rk-trip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 9px var(--gh-s, 8px);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+button.rk-trip {
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  cursor: pointer;
+}
+button.rk-trip:hover {
+  background: var(--hover);
+}
+.rk-trip small {
+  color: var(--muted);
+  font-size: calc(var(--size) - 2px);
+}
+.rk-trip-name {
+  font-weight: 560;
+}
+.rk-trip-name small {
+  margin-inline-start: 6px;
+  font-weight: 450;
+}
+.rk-trip-price {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.rk-trip-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 9px;
+}
+.rk-trip-route > svg {
+  flex: none;
+  color: var(--muted);
+}
+.rk-trip-place {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.rk-trip-place > :is(b, b + small) {
+  white-space: nowrap;
+}
+.rk-trip-place b {
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.rk-trip-facts {
+  color: var(--muted);
+  font-size: calc(var(--size) - 2px);
+  text-align: end;
+}
+.rk-trip-mark {
+  grid-area: 1 / 3 / 3 / 4;
+  align-self: center;
+  display: flex;
+  color: var(--muted);
+  transition: rotate var(--motion-base) var(--ease-in-out);
+}
+[data-open]:not([data-chosen]) > .rk-trip .rk-trip-mark {
+  rotate: 180deg;
+}
+[data-chosen] > .rk-trip .rk-trip-mark {
+  color: var(--ink);
+}
+.rk-trip-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px var(--gh-s, 8px) 10px;
+}
+.rk-trip-detail > p {
+  margin: 0;
+  color: var(--muted);
+}
+.rk-trip-detail > .gh-button {
+  margin-inline-start: auto;
+}
+.rk-trip-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+}
+.rk-trips > li > .rk-trip-more {
+  padding: 0 var(--gh-s, 8px) 11px;
+}
+.rk-trip-more dt {
+  color: var(--muted);
+  font-size: calc(var(--size) - 2px);
+}
+.rk-trip-more dd {
+  margin: 0;
+}
+.rk-booking-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.rk-booking-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rk-booking-foot b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@container rk-card (max-width: 400px) {
+  .rk-trip-route,
+  .rk-trip-facts {
+    grid-column: 1 / 3;
+    text-align: start;
+  }
+  .rk-trip-place {
+    flex-wrap: wrap;
+    column-gap: 5px;
+    row-gap: 0;
+  }
+  .rk-trip-mark {
+    grid-row-end: 4;
+  }
+}
+
+/* ── Explore */
+.rk-explore {
+  display: grid;
+  margin: 0 calc(var(--gh-s, 8px) * -1);
+  padding: 0;
+  list-style: none;
+}
+.rk-explore > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gh-s, 8px);
+  padding: 9px var(--gh-s, 8px);
+}
+.rk-explore > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: var(--gh-s, 8px);
+  border-top: 1px solid var(--line);
+}
+.rk-explore > li:hover {
+  background: var(--hover);
+}
+.rk-explore > li:hover::before,
+.rk-explore > li:hover + li::before {
+  opacity: 0;
+}
+.rk-explore-body {
+  flex: 1;
+  min-width: 0;
+}
+.rk-explore-name {
+  font-weight: 600;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+a.rk-explore-name {
+  text-decoration: none;
+}
+a.rk-explore-name svg {
+  margin-inline-start: 3px;
+  vertical-align: -1px;
+  color: var(--muted);
+  transition:
+    transform var(--motion),
+    color var(--motion);
+}
+a.rk-explore-name:hover {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+a.rk-explore-name:hover svg {
+  color: var(--link);
+  transform: translate(1px, -1px);
+}
+a.rk-explore-name:focus-visible {
+  border-radius: 3px;
+}
+.rk-explore-detail {
+  margin: 2px 0 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.rk-explore-host {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.rk-explore > li > .rk-cite {
+  margin: -4px -4px -4px 0;
+}
+
+/* ── Markdown */
+.rk-md {
+  line-height: 1.6;
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+.rk-md :is(p, ul, ol, blockquote, figure, .rk-md-table, hr) {
+  margin: 0 0 0.75em;
+}
+.rk-md :is(h3, h4, h5, h6) {
+  margin: 1.3em 0 0.4em;
+  font-size: var(--size);
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* After the block rules above, which have the same specificity. */
+.rk-md > :first-child {
+  margin-top: 0;
+}
+.rk-md > :last-child {
+  margin-bottom: 0;
+}
+.rk-md [data-level='1'] {
+  font-size: calc(var(--size) * 1.3);
+  letter-spacing: -0.02em;
+}
+.rk-md [data-level='2'] {
+  font-size: calc(var(--size) * 1.14);
+}
+.rk-md :is([data-level='5'], [data-level='6']) {
+  color: var(--muted);
+}
+.rk-md :is(ul, ol) {
+  padding-inline-start: 1.35em;
+}
+.rk-md li {
+  margin: 0.2em 0;
+  padding-inline-start: 0.15em;
+}
+.rk-md li::marker {
+  color: var(--muted);
+}
+.rk-md ol > li::marker {
+  font-variant-numeric: tabular-nums;
+}
+.rk-md li > :is(ul, ol) {
+  margin: 0.2em 0 0;
+}
+.rk-md li > p {
+  margin-bottom: 0.4em;
+}
+.rk-md strong {
+  font-weight: 640;
+}
+.rk-md a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--motion);
+}
+.rk-md a:hover {
+  text-decoration-color: currentColor;
+}
+.rk-md a:focus-visible {
+  border-radius: 2px;
+}
+.rk-md blockquote {
+  padding-inline-start: 0.9em;
+  border-inline-start: 2px solid var(--line);
+  color: var(--muted);
+}
+.rk-md hr {
+  height: 1px;
+  border: 0;
+  background: var(--line);
+  margin-block: 1.2em;
+}
+.rk-md img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--gh-radius, 8px);
+}
+.rk-md :not(pre) > code {
+  padding: 0.1em 0.32em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+/* Code: one quiet well, the language and copy above the code. */
+.rk-md-code {
+  overflow: hidden;
+  border-radius: var(--gh-radius, 8px);
+  background: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.rk-md-code figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s, 8px);
+  min-height: 32px;
+  padding: 1px 2px 0 12px;
+  color: var(--muted);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--gh-sm, 12px);
+}
+.rk-md-code figcaption > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-md-copied {
+  font-family: var(--font);
+}
+.rk-md-code[data-state='copied'] .gh-button {
+  color: var(--ink);
+}
+.rk-md-code .gh-button {
+  color: var(--muted);
+}
+.rk-md-code pre {
+  margin: 0;
+  padding: 2px 14px 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: calc(var(--size) - 1px);
+  line-height: 1.55;
+  tab-size: 2;
+  overflow-wrap: normal;
+}
+.rk-md-code pre:focus-visible {
+  border-radius: var(--gh-radius, 8px);
+}
+
+/* Tables in prose scroll on their own rather than stretching the message. */
+.rk-md-table {
+  overflow-x: auto;
+  border-radius: 2px;
+}
+.rk-md table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rk-md :is(th, td) {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  min-width: 6em;
+}
+.rk-md :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+.rk-md th {
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.rk-md tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ── Editorial pieces shared by story, explore and estimate. */
+.rk-rich {
+  --rk-display: 'Iowan Old Style', 'New York', Georgia, Cambria, serif;
+}
+.rk-rich-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--link);
+  font-size: var(--gh-sm, 12px);
+  text-decoration: none;
+}
+.rk-rich-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rk-rich-link:focus-visible {
+  border-radius: 3px;
+}
+.gh-dialog:has(.rk-story-full) {
+  width: min(960px, 100% - 2 * var(--gh-l, 16px));
+}
+.gh-dialog:has(.rk-story-open) {
+  width: min(720px, 100% - 2 * var(--gh-l, 16px));
+}
+.rk-story-open-meta {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+.rk-story-open .rk-stop-detail {
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  animation: none;
+}
+.rk-story-full {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 140px);
+  object-fit: contain;
+  border-radius: var(--gh-radius, 8px);
+}
+
+/* The illustration takes its hues from the accent: warm light, cool shade. */
+.rk-scene {
+  --a: var(--accent);
+  display: block;
+}
+.rk-sky-0 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.83 0.06 calc(h + 245)),
+    oklch(from var(--a) 0.3 0.06 calc(h + 245))
+  );
+}
+.rk-sky-1 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.9 0.06 calc(h + 20)),
+    oklch(from var(--a) 0.42 0.08 calc(h + 10))
+  );
+}
+.rk-sky-2 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.82 0.1 calc(h + 5)),
+    oklch(from var(--a) 0.5 0.11 h)
+  );
+}
+.rk-sun {
+  /* The sun stays warm on every palette; a cool accent would read as a moon. */
+  fill: light-dark(oklch(0.7 0.17 33), oklch(0.72 0.14 40));
+}
+.rk-cloud {
+  fill: light-dark(oklch(from var(--a) 0.96 0.03 h), oklch(from var(--a) 0.7 0.06 h));
+  opacity: 0.65;
+}
+.rk-ridge-0 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.8 0.1 calc(h + 5)),
+    oklch(from var(--a) 0.48 0.09 h)
+  );
+}
+.rk-ridge-1 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.6 0.09 calc(h + 245)),
+    oklch(from var(--a) 0.34 0.07 calc(h + 245))
+  );
+}
+.rk-peak-shade {
+  fill: light-dark(
+    oklch(from var(--a) 0.45 0.08 calc(h + 245)),
+    oklch(from var(--a) 0.2 0.05 calc(h + 245))
+  );
+  opacity: 0.48;
+}
+.rk-snow {
+  fill: light-dark(oklch(from var(--a) 0.97 0.02 calc(h + 20)), oklch(from var(--a) 0.86 0.02 h));
+}
+.rk-hill-0 {
+  fill: light-dark(
+    oklch(from var(--a) 0.6 0.08 calc(h + 320)),
+    oklch(from var(--a) 0.3 0.06 calc(h + 300))
+  );
+}
+.rk-water-0 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.85 0.07 calc(h + 10)),
+    oklch(from var(--a) 0.46 0.08 h)
+  );
+}
+.rk-water-1 {
+  stop-color: light-dark(
+    oklch(from var(--a) 0.76 0.05 calc(h + 245)),
+    oklch(from var(--a) 0.3 0.05 calc(h + 245))
+  );
+}
+.rk-hill-1 {
+  fill: light-dark(
+    oklch(from var(--a) 0.36 0.06 calc(h + 260)),
+    oklch(from var(--a) 0.2 0.04 calc(h + 260))
+  );
+}
+.rk-birds {
+  fill: none;
+  stroke: light-dark(
+    oklch(from var(--a) 0.38 0.05 calc(h + 280)),
+    oklch(from var(--a) 0.85 0.03 h)
+  );
+  stroke-width: 1.6;
+}
+.rk-grain {
+  fill: light-dark(#503051, #000);
+  opacity: 0.2;
+}
+
+.rk-photo-missing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+.rk-cover .rk-photo-missing {
+  margin-top: 6px;
+}
+.rk-postcard .rk-photo-missing {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 14px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: #fff;
+  background: #120e22a8;
+}
+
+/* ── Story: a cover with the title, optional prose, then the stops in order. */
+.rk-rich[data-type='story'] {
+  padding: 0;
+  overflow: hidden;
+}
+.rk-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-height: 126px;
+  padding: 14px 18px;
+  overflow: hidden;
+  background: linear-gradient(
+    110deg,
+    light-dark(
+      oklch(from var(--accent) 0.95 0.03 calc(h + 20)),
+      oklch(from var(--accent) 0.28 0.04 calc(h + 245))
+    ),
+    light-dark(
+      oklch(from var(--accent) 0.92 0.05 calc(h + 15)),
+      oklch(from var(--accent) 0.36 0.06 h)
+    )
+  );
+}
+.rk-cover[data-art='scene'] {
+  align-items: flex-start;
+  .rk-cover-text {
+    max-width: min(36ch, 56%, 100% - 66px);
+    position: relative;
+  }
+}
+/* The landscape stays beside the title as the inspector opens. */
+.rk-cover > .rk-scene {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(100%, 466px);
+  height: 100%;
+  mask-image: linear-gradient(
+    90deg,
+    transparent max(0px, 100% - 63cqi),
+    #000 max(204px, 100% - 27cqi)
+  );
+}
+.rk-cover > .rk-scene:dir(rtl) {
+  transform: scaleX(-1);
+}
+.rk-cover[data-art='photo'] {
+  justify-content: flex-end;
+  min-height: 150px;
+  color: #fff;
+  background: #1c1a1f;
+}
+.rk-cover-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.rk-cover-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 54%;
+}
+.rk-cover-media:focus-visible {
+  border-radius: var(--gh-radius-large, 12px) var(--gh-radius-large, 12px) 0 0;
+}
+.rk-cover-text {
+  pointer-events: none;
+  max-width: 36ch;
+}
+.rk-cover[data-art='photo'] .rk-cover-text {
+  padding-top: 30px;
+  max-width: 48ch;
+}
+.rk-cover[data-art='photo'] .rk-cover-text,
+.rk-postcard-text {
+  position: relative;
+  isolation: isolate;
+}
+.rk-cover[data-art='photo'] .rk-cover-text::before,
+.rk-postcard-text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -84px -100cqi -24px;
+  background: linear-gradient(transparent, #070e189c 84px, #070e18bf);
+  pointer-events: none;
+}
+.rk-cover[data-art='photo'] .rk-cover-text::before {
+  inset-block-start: -54px;
+}
+.rk-cover[data-art='photo'] + .rk-cover-tools .gh-button {
+  background: #070e18ad;
+  color: white;
+  &:hover {
+    background: #070e18df;
+  }
+}
+.rk-cover-title {
+  margin: 0;
+  font-family: var(--rk-display);
+  font-size: clamp(23px, 4.4cqi, 30px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.rk-cover-meta {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  line-height: 1.5;
+}
+.rk-sep {
+  padding: 0 4px;
+  opacity: 0.55;
+}
+.rk-cover[data-art='photo'] .rk-cover-meta {
+  color: #fff;
+}
+/* Quote on hover or focus, and the open arrow, which stays visible. */
+.rk-cover-tools {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rk-rich:hover > .rk-cover-tools .rk-cite,
+.rk-cover-tools .rk-cite:focus-within {
+  opacity: 1;
+}
+.rk-cover-tools .gh-button {
+  color: #fff;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+.rk-cover-tools .gh-button:hover {
+  color: #fff;
+  background: #070e18ad;
+}
+.rk-cover[data-art='scene'] + .rk-cover-tools .gh-button {
+  color: light-dark(#433241, #fffcfa);
+  filter: none;
+  &:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--raised) 86%, transparent);
+  }
+}
+.rk-story-body {
+  margin: 0;
+  padding: 14px 18px 2px;
+}
+.rk-story-body .rk-md {
+  max-width: 64ch;
+}
+.rk-stops {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 18px;
+  list-style: none;
+  overflow-x: auto;
+  overflow-wrap: break-word;
+  scrollbar-width: thin;
+}
+/* Each stop takes at least its own width, so a longer name gets more of the row. The arrows
+   keep a small minimum gap and center in whatever space is left. */
+.rk-stops > li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
+  outline: none;
+}
+/* In a row each name and date keeps to one line; the list takes over when they don't fit. */
+.rk-stops:not([data-flow='column']) .rk-stop-name > * {
+  white-space: nowrap;
+}
+.rk-stops[data-flow='column'] {
+  flex-direction: column;
+  gap: 10px;
+}
+.rk-stops[data-flow='column'] > li {
+  flex: none;
+}
+.rk-stops[data-flow='column'] .rk-stop {
+  width: calc(100% + 8px);
+}
+.rk-stops[data-flow='column'] .rk-stop-arrow {
+  display: none;
+}
+.rk-stops > li:last-child {
+  flex-grow: 0.76;
+}
+.rk-stop {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: -4px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
+  border-radius: calc(var(--gh-radius, 8px) + 2px);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+button.rk-stop {
+  cursor: pointer;
+  transition: background-color var(--motion);
+}
+button.rk-stop:hover,
+button.rk-stop[aria-expanded='true'] {
+  background: var(--hover);
+}
+.rk-stop-thumb {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--gh-radius, 8px);
+  object-fit: cover;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.rk-stop-name {
+  display: grid;
+  min-width: 0;
+  line-height: 1.45;
+}
+.rk-stop-name b {
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.rk-stop-name small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  line-height: 1.3;
+}
+.rk-stop-arrow {
+  flex-shrink: 0;
+  margin-inline: auto;
+  color: var(--muted);
+}
+.rk-stop-arrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+.rk-stop-region:empty {
+  display: none;
+}
+.rk-stop-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0 10px 10px;
+  padding: 12px 8px 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  animation: rk-rise var(--motion-view) var(--ease-out);
+}
+.rk-stop-photo {
+  flex-shrink: 0;
+  width: min(42%, 260px);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--gh-radius, 8px);
+  object-fit: cover;
+}
+.rk-stop-text {
+  flex: 1;
+  min-width: 0;
+}
+.rk-stop-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.rk-stop-eyebrow {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+}
+.rk-stop-head .rk-cite {
+  margin: -4px -6px -4px 0;
+}
+.rk-stop-eyebrow span {
+  display: inline-block;
+  margin-inline-start: 0.25em;
+  color: var(--muted);
+  font-weight: 400;
+}
+.rk-stop-text .rk-md {
+  margin-bottom: 6px;
+}
+@keyframes rk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@container rk-card (max-width: 570px) {
+  .rk-cover[data-art='scene'] {
+    min-height: 83px;
+    padding: 10px 12px;
+    .rk-cover-title {
+      font-size: 22px;
+    }
+    > .rk-scene {
+      mask-image: linear-gradient(90deg, transparent 46%, #000 74%);
+    }
+  }
+  .rk-cover-tools .gh-button svg {
+    width: 14px;
+  }
+  :where(.rk-rich:not([data-trip='story'] [data-tiles], [data-scene='graphite'] [data-tiles]))
+    .rk-stops {
+    padding: 8px 12px;
+    gap: 8px;
+    &:not([data-flow='column']) .rk-stop-thumb {
+      display: none;
+    }
+  }
+}
+@container rk-card (max-width: 505px) {
+  .rk-cover[data-art='scene'] {
+    padding-inline: 10px;
+  }
+  .rk-stop-arrow {
+    display: none;
+  }
+  .rk-stops > li:last-child {
+    flex-grow: 1;
+  }
+  .rk-stop-name small {
+    font-size: 11px;
+  }
+}
+@container rk-card (max-width: 520px) {
+  .rk-stop-detail {
+    flex-direction: column;
+  }
+  .rk-stop-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Graphite's illustrated trips use a plain title. Photo tiles keep all
+   their text when a long route or a large type size needs more space. */
+[data-scene='graphite'] :where(.rk-rich:not([data-trip='story'] [data-tiles])) {
+  .rk-cover[data-art='scene'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    column-gap: 12px;
+    min-height: 0;
+    padding: 14px 18px 12px;
+    padding-inline-end: 78px;
+    background: none;
+    > .rk-scene {
+      display: none;
+    }
+    .rk-cover-text {
+      display: contents;
+    }
+    .rk-cover-title {
+      font: 570 calc(var(--size) + 2px) / 1.12 var(--font);
+      letter-spacing: -0.02em;
+    }
+    .rk-cover-meta {
+      margin: 0;
+    }
+  }
+}
+[data-scene='graphite']:where([data-trip='original']) .rk-rich[data-tiles] {
+  .rk-stops {
+    gap: 7px;
+    padding: 12px;
+    > li {
+      flex: 1 1 0;
+      align-items: stretch;
+    }
+  }
+  .rk-stop {
+    position: relative;
+    isolation: isolate;
+    align-items: flex-end;
+    width: 100%;
+    min-height: 94px;
+    margin: 0;
+    padding: 9px;
+    overflow: hidden;
+    border-radius: 6px;
+    color: #fff;
+    background: #26272c;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(#090b1099, #090b10e0);
+    }
+    &:hover .rk-stop-thumb {
+      transform: scale(1.03);
+    }
+    &[aria-expanded='true'] {
+      box-shadow: 0 0 0 1.5px var(--gh-focus-ink);
+    }
+  }
+  .rk-stop-thumb {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    transition: transform var(--motion-view) var(--ease-out);
+  }
+  .rk-stop-name {
+    overflow-wrap: anywhere;
+    small {
+      color: #eee;
+    }
+  }
+  .rk-stop-arrow {
+    display: none;
+  }
+}
+
+/* ── A single photo answer: the photo framed on its own, the caption and words below it. */
+.rk-rich.rk-figure {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.rk-figure-media {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gh-radius, 8px);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  cursor: zoom-in;
+}
+.rk-figure-media img {
+  display: block;
+  width: 100%;
+  /* The split view's approved framing, kept at every width; the full photo opens on click. */
+  aspect-ratio: 510 / 156;
+  object-fit: cover;
+}
+.rk-figure-text {
+  margin: 0 calc(var(--gh-s, 8px) * -1);
+  padding: 7px var(--gh-s, 8px) 2px;
+}
+.rk-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+.rk-figure-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 520;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.rk-figure figcaption small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+.rk-figure-name {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+.rk-figure-text > p,
+.rk-figure-text > .rk-md {
+  margin-top: 4px;
+}
+.rk-figure-text > p {
+  margin-bottom: 4px;
+}
+.rk-figure > .rk-photo-missing {
+  padding: 10px 0 0;
+}
+
+/* ── Explore with pictures: one postcard at a time, the route below. */
+.rk-postcard {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: clamp(200px, 38cqi, 280px);
+  margin: 0 calc(var(--rk-pad) * -1 + 4px);
+  padding: 18px;
+  overflow: hidden;
+  border-radius: calc(var(--gh-radius-large, 12px) - 4px);
+  color: #fff;
+  outline: none;
+  background: #1c1a1f;
+}
+.rk-postcard > :is(img, .rk-scene) {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  animation: rk-fade var(--motion-view) var(--ease-out);
+}
+.rk-postcard-text small {
+  color: inherit;
+  font-size: var(--gh-sm, 12px);
+  text-shadow: 0 1px 2px #0008;
+}
+.rk-postcard-text h4 {
+  margin: 3px 0 0;
+  font-family: var(--rk-display);
+  font-size: clamp(24px, 5cqi, 34px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.rk-postcard nav {
+  position: relative;
+  display: flex;
+  gap: 2px;
+}
+.rk-postcard nav .gh-button {
+  color: #fff;
+  background: #070e18ad;
+}
+.rk-postcard nav .gh-button:hover {
+  color: #fff;
+  background: #070e18df;
+}
+.rk-route {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rk-route button {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--gh-radius, 8px);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(var(--size) - 1px);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+.rk-route button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.rk-route button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  font-weight: 550;
+}
+.rk-route-note {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(var(--gh-s, 8px) * -1);
+  padding: 10px var(--gh-s, 8px) 2px;
+}
+.rk-route-note > div {
+  flex: 1;
+  min-width: 0;
+}
+.rk-route-note p {
+  margin: 0 0 4px;
+  text-wrap: pretty;
+}
+.rk-route-note a:not(.rk-rich-link) {
+  color: var(--link);
+}
+.rk-explore-when {
+  margin-inline-start: 8px;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+@keyframes rk-fade {
+  from {
+    opacity: 0;
+  }
+}
+@container rk-card (max-width: 480px) {
+  .rk-postcard {
+    display: block;
+    align-content: end;
+    padding: 14px;
+  }
+  .rk-postcard nav {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+  }
+  .rk-postcard nav .gh-button {
+    background: #120e22a8;
+  }
+}
+
+/* ── Estimate: the total first, a band of shares, the lines, the arithmetic on request. */
+.rk-est-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  margin-top: 4px;
+}
+.rk-est-head .rk-rich-title {
+  order: 2;
+  flex: 1 1 6em;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  font-weight: 450;
+}
+.rk-est-total {
+  order: 1;
+  font-size: clamp(23px, 4.6cqi, 29px);
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.rk-est-amount {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font-size: var(--gh-sm, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.rk-est-amount > span {
+  min-width: 4.5em;
+  text-align: center;
+}
+.rk-est-band {
+  display: flex;
+  gap: 3px;
+  height: 26px;
+  margin: 12px 0 10px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.rk-est-band > span {
+  display: grid;
+  place-items: center;
+  min-width: 3px;
+  overflow: hidden;
+  background: light-dark(
+    oklch(from var(--accent) 0.5 0.1 calc(h - var(--rk-i) * 100)),
+    oklch(from var(--accent) 0.78 0.09 calc(h - var(--rk-i) * 100))
+  );
+  transition: flex-grow var(--motion-view) var(--ease-out);
+}
+.rk-est-band small {
+  max-width: 100%;
+  padding: 0 6px;
+  overflow: hidden;
+  color: light-dark(#fff, #18141f);
+  font-size: var(--gh-sm, 12px);
+  font-weight: 560;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.rk-est-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.rk-est-table :is(th, td) {
+  padding: 8px 0 8px 8px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.rk-est-table thead :is(th, td) {
+  padding-block: 4px 6px;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+  font-weight: 500;
+}
+.rk-est-table :is(th, td):first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.rk-est-table tbody th > span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.rk-est-table tbody :is(th, td:nth-last-child(2)) {
+  font-weight: 560;
+}
+.rk-est-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.rk-est-table .rk-compare-cite {
+  width: 1px;
+  padding: 3px 0 0 4px;
+}
+.rk-est-thumb {
+  flex-shrink: 0;
+  width: 40px;
+  height: 30px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.rk-est-math {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--gh-sm, 12px);
+}
+.rk-est-math .rk-md {
+  margin: 2px 0 6px;
+}
+.rk-est-math pre {
+  margin: 0;
+  padding: 2px 0 4px;
+  color: var(--ink);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--gh-sm, 12px);
+  white-space: pre-wrap;
+}
+@container rk-card (max-width: 480px) {
+  .rk-est-thumb {
+    display: none;
+  }
+  .rk-est-table {
+    font-size: var(--gh-sm, 12px);
+  }
+  .rk-est-amount .gh-button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+/* ── Task lists: real checkboxes, shown as the Rink wrote them. */
+.rk-md li.rk-md-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  list-style: none;
+  margin-inline-start: -1.35em;
+}
+.rk-md-task > input {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0.28em 0 0;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 4px;
+  appearance: none;
+  background: none;
+}
+.rk-md-task > input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.rk-md-task > input:checked::after {
+  content: '';
+  width: 0.28em;
+  height: 0.52em;
+  margin-top: -0.12em;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.rk-md-task > div {
+  flex: 1;
+  min-width: 0;
+}
+.rk-md-task[data-done] > div {
+  color: var(--muted);
+}
+.rk-md-task > div > :is(ul, ol) {
+  color: var(--ink);
+}
+
+/* Inline formats share the reply's text column. Real cover photos stay openable. */
+.rk-rich:is([data-type='estimate'], [data-view='postcard']),
+[data-trip='story'] .rk-rich[data-tiles] {
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.rk-rich[data-view='postcard'] .rk-postcard {
+  margin: 0;
+  border-radius: var(--gh-radius-large, 12px);
+}
+
+[data-trip='story'] .rk-rich[data-tiles] {
+  .rk-cover {
+    border-radius: var(--gh-radius-large, 12px);
+  }
+  .rk-cover[data-art='scene'] {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    padding-inline-end: 72px;
+    overflow: visible;
+    background: none;
+    > .rk-scene {
+      display: none;
+    }
+    .rk-cover-text {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    .rk-cover-title {
+      font-size: clamp(25px, 5cqi, 35px);
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+    }
+    + .rk-cover-tools {
+      top: 0;
+      inset-inline-end: 0;
+      .gh-button {
+        color: var(--muted);
+        filter: none;
+        &:hover {
+          color: var(--ink);
+          background: var(--hover);
+        }
+      }
+    }
+  }
+  .rk-story-body,
+  .rk-stop-region > .rk-stop-detail {
+    margin: 10px calc(var(--gh-s, 8px) * -1) 0;
+    padding: 0 var(--gh-s, 8px);
+    border-top: 0;
+  }
+  .rk-stops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9.5em, 100%), 1fr));
+    gap: 9px;
+    padding: 14px 0 0;
+    overflow: visible;
+    &:has(> li:nth-child(3):last-child) {
+      grid-template-columns: 1fr 1.36fr 1fr;
+    }
+    > li {
+      display: block;
+      min-width: 0;
+    }
+    .rk-stop {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border-radius: 10px;
+      background: none;
+      overflow-wrap: anywhere;
+      &:is(:hover, [aria-expanded='true']) .rk-stop-name b {
+        color: var(--accent);
+      }
+    }
+    .rk-stop-thumb {
+      width: 100%;
+      height: clamp(95px, 21cqi, 158px);
+      margin-bottom: 7px;
+      border-radius: 9px;
+      transition: filter var(--motion);
+    }
+    button.rk-stop:hover .rk-stop-thumb {
+      filter: brightness(0.94);
+    }
+    .rk-stop-name > * {
+      white-space: normal;
+    }
+    .rk-stop-name b {
+      font-size: var(--size);
+      font-weight: 550;
+      transition: color var(--motion);
+    }
+    .rk-stop-name small {
+      font-size: calc(var(--size) - 2px);
+    }
+    .rk-stop-arrow {
+      display: none;
+    }
+  }
+  /* Keep a larger version for a photo-only stop. All photos stay in the full view. */
+  .rk-stop-region .rk-stop-detail:has(.rk-md, a) .rk-stop-photo {
+    display: none;
+  }
+  @container rk-card (max-width: 480px) {
+    .rk-stops {
+      gap: 5px;
+    }
+    .rk-stops .rk-stop-name b {
+      font-size: calc(var(--size) - 2px);
+    }
+    .rk-stops .rk-stop-name small {
+      font-size: calc(var(--size) - 3px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-rich *,
+  .rk-md * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

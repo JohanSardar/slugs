@@ -1,0 +1,5 @@
+# Select only for an externally managed key, including during recovery.
+services:
+  rinkie:
+    environment:
+      RINKIE_VAULT_KEY: ${RINKIE_VAULT_KEY:?Supply the external vault key or omit compose.vault.yaml}

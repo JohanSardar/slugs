@@ -1,0 +1,68 @@
+/* Compact inspectors keep their smaller heading. */
+.rk-inspector:not(.rk-rink) > .rk-bar > strong {
+  font-size: calc(var(--size) + 2px);
+  font-weight: 600;
+}
+.rk-shell[data-full] .rk-inspector:not(.rk-rink) > .rk-bar {
+  height: 56px;
+  padding-inline: max(15px, var(--window-clearance)) 15px;
+}
+.rk-shell[data-full] .rk-inspector:not(.rk-rink) > .rk-bar > strong {
+  font-size: calc(var(--size) + 8px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.rk-shell[data-full] .rk-detail .gh-button[data-variant='solid']:not([data-icon]) {
+  min-height: 40px;
+  font-size: calc(var(--size) + 0.5px);
+}
+.rk-shell[data-full] .rk-detail :is(.rk-search-field, .gh-search-field) {
+  min-height: 44px;
+}
+.rk-shell[data-full] .rk-detail :is(.rk-search-field, .gh-search-field) input {
+  font-size: calc(var(--size) + 1px);
+}
+/* Saved messages starts level with the full pages once it fills the window. */
+.rk-shell[data-single]:not([data-full]) .rk-inspector-body > .rk-stack {
+  padding-top: 16px;
+}
+/* Long lists fade at the end of the page as they do under the title. */
+.rk-app .rk-inspector-body:has(> .rk-activity) {
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--rk-fade-top),
+    #000 calc(100% - 32px),
+    transparent
+  );
+}
+.rk-rink > .rk-rink-overview,
+.rk-lib-browser > .rk-lib-doc {
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+}
+@media (forced-colors: active) {
+  .rk-app .rk-inspector-body:has(> .rk-activity),
+  .rk-rink > .rk-rink-overview,
+  .rk-lib-browser > .rk-lib-doc {
+    mask-image: none;
+  }
+}
+.rk-inspector-body:has(> [data-full-page]),
+:is(.rk-activity, .rk-lib) :is(pre, .gh-menu, .rk-lib-doc, .rk-lib-head) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 42%, transparent) transparent;
+}
+:is(.rk-lib-layout, .rk-lib-filters, .act-filters) > .gh-button {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 400;
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  > svg {
+    color: var(--muted);
+    flex: none;
+  }
+}

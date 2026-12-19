@@ -1,0 +1,124 @@
+.rk-mark {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+}
+[data-face='0'] {
+  --face-ink: var(--accent);
+}
+[data-face='1'] {
+  --face-ink: light-dark(#8850bc, #c2a5ea);
+}
+[data-face='2'] {
+  --face-ink: light-dark(#18749b, #8ecff7);
+}
+[data-face='3'] {
+  --face-ink: light-dark(#0b7a65, #80e2c4);
+}
+[data-face='4'] {
+  --face-ink: light-dark(#b03e63, #ff9ebe);
+}
+.rk-mark,
+.rk-identity {
+  color: var(--face-ink);
+}
+.rk-group [data-face='0'] {
+  --face-ink: light-dark(#105fa5, #99cdff);
+}
+.rk-group [data-face='1'] {
+  --face-ink: light-dark(#007264, #8bedd9);
+}
+.rk-group [data-face='2'] {
+  --face-ink: light-dark(#833aa2, #d3b4ff);
+}
+.rk-group :is(.draft-token, .rk-token-link):has([data-face='0']) {
+  color: light-dark(#105fa5, #99cdff);
+}
+.rk-group :is(.draft-token, .rk-token-link):has([data-face='1']) {
+  color: light-dark(#007264, #8bedd9);
+}
+.rk-group :is(.draft-token, .rk-token-link):has([data-face='2']) {
+  color: light-dark(#833aa2, #d3b4ff);
+}
+.rk-group :is(.draft-token, .rk-token-link):has([data-face='3']) {
+  color: light-dark(#0b7a65, #80e2c4);
+}
+.rk-group :is(.draft-token, .rk-token-link):has([data-face='4']) {
+  color: light-dark(#b03e63, #ff9ebe);
+}
+.rk-identity {
+  font-weight: 550;
+  white-space: nowrap;
+}
+.rk-identity .rk-mark {
+  vertical-align: -0.23em;
+  margin-right: 0.26em;
+}
+.rk-mark circle {
+  opacity: 0;
+}
+[data-motion='on'] .rk-mark[data-working] > g {
+  transform-origin: 50% 56%;
+  animation: rk-face 3.2s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+[data-motion='on'] .rk-mark[data-working] circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rk-move 3.2s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+[data-motion='on'] .rk-mark[data-working] circle:nth-child(2) {
+  --into: 10px;
+}
+[data-motion='on'] .rk-mark[data-working] circle:nth-child(3) {
+  animation-delay: 0.07s;
+}
+[data-motion='on'] .rk-mark[data-working] circle:nth-child(4) {
+  --into: -10px;
+  animation-delay: 0.14s;
+}
+@keyframes rk-face {
+  0%,
+  26%,
+  92%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  12% {
+    transform: translateY(-1px) rotate(-7deg);
+  }
+  33%,
+  85% {
+    transform: translateY(1px) scale(0.96, 0.86);
+    opacity: 1;
+  }
+  40%,
+  79% {
+    transform: scale(0.32, 0.28);
+    opacity: 0;
+  }
+}
+@keyframes rk-move {
+  0%,
+  34%,
+  82%,
+  100% {
+    transform: translateX(var(--into, 0));
+    opacity: 0;
+  }
+  42%,
+  72% {
+    transform: translate(0);
+    opacity: 1;
+  }
+  52%,
+  65% {
+    transform: translateY(-3.5px);
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

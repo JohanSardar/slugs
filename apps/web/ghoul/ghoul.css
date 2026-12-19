@@ -1,0 +1,251 @@
+/* Shared form controls. Every field is a soft tint of the ink on whatever surface
+   holds it, so it follows each theme and wallpaper. Never a white box. */
+.rk-control-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.rk-control-field > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  text-wrap: pretty;
+}
+.rk-control-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(var(--size) - 1px);
+  font-weight: 500;
+}
+
+.rk-segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: var(--gh-radius);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.rk-segmented > button {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: calc(var(--gh-radius) - 2px);
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  line-height: 1.25;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+.rk-segmented[data-block] {
+  align-self: stretch;
+}
+.rk-segmented[data-block] > button {
+  flex: 1 1 auto;
+}
+.rk-segmented > button:hover {
+  color: var(--ink);
+}
+.rk-segmented > [aria-checked='true'] {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.rk-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rk-days > button {
+  flex: 1 1 38px;
+  min-height: 30px;
+  padding: 0 4px;
+  border-radius: var(--gh-radius);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+.rk-days > button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+.rk-days > [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.rk-moment > .gh-button svg {
+  color: var(--muted);
+}
+.rk-datetime {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.gh-popover:has(> .rk-calendar) {
+  width: auto;
+}
+.gh-popover:has(> .rk-times) {
+  width: min(224px, 100vw - 16px);
+}
+.rk-calendar > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 6px 8px;
+}
+.rk-calendar > header strong {
+  flex: 1;
+  font-size: calc(var(--size) - 1px);
+  font-weight: 550;
+}
+.rk-calendar > header .gh-button {
+  color: var(--muted);
+}
+.rk-calendar [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(7, 34px);
+}
+.rk-calendar [role='columnheader'] {
+  padding-block: 4px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  text-align: center;
+}
+.rk-calendar [role='gridcell'] > button {
+  width: 34px;
+  height: 32px;
+  border-radius: var(--gh-radius);
+  font-size: calc(var(--size) - 1px);
+  font-variant-numeric: tabular-nums;
+}
+.rk-calendar [role='gridcell'] > button:hover {
+  background: var(--hover);
+}
+.rk-calendar [data-outside] {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.rk-calendar [aria-current='date'] {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-weight: 600;
+}
+.rk-calendar [aria-selected='true'] > button {
+  background: var(--gh-action);
+  color: var(--gh-on-action);
+  opacity: 1;
+}
+.rk-calendar > footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+.rk-calendar > footer .gh-button {
+  font-weight: 400;
+}
+
+.rk-gh-disclosure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rk-gh-disclosure-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--gh-radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+.rk-gh-disclosure-trigger:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.rk-gh-disclosure[data-open] > .rk-gh-disclosure-trigger {
+  color: var(--ink);
+}
+.rk-gh-disclosure-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.rk-gh-disclosure[data-open] > .rk-gh-disclosure-trigger > .rk-gh-disclosure-chevron {
+  transform: rotate(90deg);
+}
+.rk-gh-disclosure-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rk-gh-disclosure-trailing {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+.rk-gh-disclosure-region {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-in-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+.rk-gh-disclosure[data-open] > .rk-gh-disclosure-region {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.rk-gh-disclosure-body {
+  min-height: 0;
+  overflow: hidden;
+}
+.rk-gh-disclosure[data-open] > .rk-gh-disclosure-region > .rk-gh-disclosure-body {
+  padding-top: 8px;
+}
+@media (pointer: coarse) {
+  .rk-segmented > button,
+  .rk-days > button,
+  .rk-gh-disclosure-trigger {
+    min-height: 44px;
+  }
+  .rk-calendar [role='row'] {
+    grid-template-columns: repeat(7, 42px);
+  }
+  .rk-calendar [role='gridcell'] > button {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (forced-colors: active) {
+  .rk-segmented,
+  .rk-days > button {
+    border: 1px solid CanvasText;
+  }
+  .rk-segmented > [aria-checked='true'],
+  .rk-days > [aria-pressed='true'],
+  .rk-calendar [aria-selected='true'] > button {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

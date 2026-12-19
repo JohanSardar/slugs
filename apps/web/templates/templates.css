@@ -1,0 +1,101 @@
+.rk-template-actions {
+  scroll-margin-block: var(--gh-s);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gh-s);
+}
+.rk-template-actions > .gh-button[aria-haspopup] {
+  gap: var(--gh-xs);
+  padding-inline: var(--gh-s);
+  margin-inline-start: calc(-1 * var(--gh-s));
+  color: var(--muted);
+}
+.rk-template-actions > .gh-button[type='submit'] {
+  margin-inline-start: auto;
+}
+.rk-create .rk-inline:has([aria-pressed]) {
+  --selected: var(--gh-tint);
+}
+@media (max-width: 480px) {
+  .rk-welcome:has(.rk-template-actions),
+  .rk-first:has(.rk-template-actions) {
+    padding-inline: var(--gh-l);
+  }
+}
+/* Keep the focused choice above the controls, including when the actions wrap. */
+.gh-dialog-body:has(> .rk-template-review) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.rk-template-review + footer:last-child {
+  position: static;
+  margin: 0;
+  flex: none;
+}
+.rk-template-review {
+  display: grid;
+  overflow: auto;
+  scroll-padding-block: var(--gh-s);
+  padding: var(--gh-m) var(--inset) var(--gh-s);
+  gap: var(--gh-s);
+  grid-template-columns: minmax(0, 1fr);
+}
+.rk-template-review label {
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gh-s);
+  min-height: var(--row);
+  cursor: pointer;
+}
+.rk-template-review input {
+  width: var(--gh-l);
+  height: var(--gh-l);
+  margin: 0;
+}
+.rk-template-review label span {
+  font-weight: 500;
+}
+.rk-template-review label > :last-child {
+  justify-self: end;
+  text-align: end;
+}
+.rk-template-text {
+  margin-inline-start: var(--gh-xl);
+  white-space: pre-wrap;
+  max-height: 12em;
+  overflow: auto;
+}
+@media (pointer: coarse) {
+  .rk-template-actions > .gh-button,
+  .rk-template-review + footer button,
+  .rk-template-review label,
+  .rk-create .rk-template-file summary {
+    min-height: 44px;
+  }
+}
+.rk-template-file summary {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-xs);
+  min-height: var(--row);
+  padding-block: var(--gh-xs);
+  cursor: pointer;
+}
+.rk-template-file[open] summary svg {
+  transform: rotate(90deg);
+}
+.rk-template-file summary::-webkit-details-marker {
+  display: none;
+}
+.rk-template-file textarea {
+  margin-block: var(--gh-xs);
+}
+.rk-template-file bdi,
+.rk-create small {
+  overflow-wrap: anywhere;
+}

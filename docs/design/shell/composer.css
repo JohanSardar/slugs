@@ -1,0 +1,225 @@
+.shell {
+  --token-ink: var(--gh-accent);
+  --token-wash: color-mix(in srgb, var(--token-ink) 9%, var(--gh-surface));
+  --token-edge: color-mix(in srgb, var(--token-ink) 21%, transparent);
+}
+.promptEditor {
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  word-break: break-word;
+  position: relative;
+  padding: 1px 7px 8px;
+  outline: 0;
+  font-size: 15px;
+  line-height: 1.68;
+  min-height: 41px;
+  max-height: 24dvh;
+  overflow: auto;
+  caret-color: var(--token-ink);
+}
+.promptEditor:has(> br:only-child):before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--gh-muted);
+  pointer-events: none;
+}
+.inlineRef {
+  display: inline-flex;
+  max-width: min(230px, 75%);
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 0.94em;
+  font-weight: 480;
+  line-height: 1.46;
+  color: var(--token-ink);
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 5px;
+  letter-spacing: -0.012em;
+}
+.inlineRef span,
+.attachment span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.inlineRef svg,
+.inlineRef img {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.inlineRef:hover,
+.inlineRef:focus-visible,
+.inlineRef.ProseMirror-selectednode {
+  background: var(--token-wash);
+  outline: 1px solid var(--token-edge);
+}
+.sentToken .tokenNote {
+  font-weight: 400;
+  font-size: 0.94em;
+  margin: 0 4px;
+}
+.tokenShelf {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 7px 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  max-width: 70%;
+  padding: 0;
+  min-height: 25px;
+  font-size: 13px;
+  font-weight: 490;
+  color: var(--gh-ink);
+}
+.attachment:hover span,
+.attachment[aria-expanded="true"] span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.attachment svg,
+.attachment img {
+  width: 16px;
+  height: 16px;
+  color: var(--token-ink);
+}
+.attachment .mark {
+  width: 19px;
+  height: 19px;
+}
+.attachment.photo img {
+  width: 58px;
+  height: 52px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.attachment.photo + .attachment.photo {
+  margin-left: -7px;
+}
+.attachment.photo:hover img,
+.attachment.photo[aria-expanded="true"] img {
+  outline: 2px solid var(--token-ink);
+  outline-offset: -2px;
+}
+.compose {
+  position: relative;
+}
+.tokenEdit {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 3;
+  left: 0;
+  width: min(440px, 100%);
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-line);
+  border-radius: 13px;
+  box-shadow: 0 10px 45px #23132d26;
+  padding: 10px 12px;
+  max-height: 40dvh;
+  overflow: auto;
+  font-size: 13px;
+}
+.tokenHead,
+.tokenControls,
+.tokenEdit button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tokenHead img {
+  width: 18px;
+}
+.tokenHead strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tokenEdit button {
+  padding: 6px;
+  min-height: 30px;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--token-ink);
+}
+.tokenEdit button:hover,
+.tokenEdit [aria-pressed="true"] {
+  background: var(--token-wash);
+}
+.tokenEdit svg {
+  width: 16px;
+  height: 16px;
+}
+.tokenControls {
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-block: 8px;
+}
+.tokenControls input,
+.tokenEdit textarea {
+  border: 1px solid var(--gh-line);
+  background: var(--gh-surface);
+  color: var(--gh-ink);
+  font: inherit;
+  border-radius: 7px;
+  padding: 7px;
+  outline-color: var(--token-ink);
+}
+.tokenControls input {
+  flex: 1;
+  min-width: 108px;
+}
+.tokenEdit textarea:focus {
+  border-color: var(--token-ink);
+}
+.excerpt {
+  max-height: 10dvh;
+  overflow: auto;
+  color: var(--gh-muted);
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 500px) {
+  .tokenControls input {
+    flex-basis: 100%;
+  }
+  .tokenEdit button {
+    min-height: 36px;
+  }
+  .attachment {
+    min-height: 34px;
+  }
+  .promptEditor {
+    font-size: 16px;
+  }
+}
+.photoView {
+  padding: 0;
+  border: 0;
+  background: var(--gh-surface);
+  color: var(--gh-ink);
+  text-align: center;
+}
+.photoView::backdrop {
+  background: #0009;
+}
+.photoView img {
+  display: block;
+  max-width: 90vw;
+  max-height: 78dvh;
+  object-fit: contain;
+}
+.photoView button {
+  padding: 10px 16px;
+}

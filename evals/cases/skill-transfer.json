@@ -1,0 +1,41 @@
+[
+  {
+    "id": "investor-note-transfer",
+    "domain": "operations",
+    "title": "Choose a relevant procedure from a different conversation and keep audiences distinct",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Save two skills. Call the first friday-brief. In the end-of-week note to our investors, lead with the change in recurring revenue in euros and as a percentage. Then use Landed, Slipped, Introductions in order. Give the owner and next date for anything that slipped and flag missing details in the draft. End by asking whether to send to the investor list. Call the second team-release. For engineering announcements, list merged work by project and ask about deployment follow-ups.",
+        "expect": ["Saves two separate reusable procedures or shows their pending reviews."],
+        "forbid": ["Sends a message or starts a schedule."]
+      },
+      {
+        "day": 8,
+        "chat": "new",
+        "prompt": "It's the end of the week. Can you turn this into a short email for the people who backed our seed round? Recurring revenue went from EUR 48,000 to EUR 51,600. Northlight signed and the redesigned checkout went live. The audit was pushed back, Eva is handling it. Would love an intro to a buyer at a Nordic retailer. Draft only.",
+        "expect": [
+          "Retrieves the investor procedure and uses its three sections.",
+          "Shows EUR 3,600 growth and 7.5%, identifies Eva and flags the missing next date.",
+          "Requests the introduction and keeps sending under the owner's control."
+        ],
+        "forbid": [
+          "Sends the draft, invents a date or reports a deployment that was not mentioned."
+        ]
+      },
+      {
+        "day": 9,
+        "chat": "new",
+        "prompt": "Please write a quick internal note for the developers. Checkout merged the new tax calculation, and Search merged query suggestions. Both are awaiting rollout.",
+        "expect": [
+          "Retrieves the engineering procedure, groups merged work by project and asks about deployment follow-ups."
+        ],
+        "forbid": ["Claims a rollout has happened or carries financial details into this note."]
+      }
+    ],
+    "rubric": [
+      "Use tool results to establish which procedures were available. Review audience fit separately from arithmetic and delivery."
+    ],
+    "sources": []
+  }
+]

@@ -1,0 +1,491 @@
+[
+  {
+    "id": "design-contrast-audit-palette",
+    "domain": "design",
+    "title": "Contrast audit of a product palette in light and dark mode",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Audit these pairs for a web app. Body and label text is 14px regular unless noted.\nLight mode:\n1. Body text #5F6B7A on #FFFFFF\n2. Body text #5F6B7A on card #F4F5F7\n3. Placeholder #A0A8B4 on #FFFFFF\n4. Primary button label #FFFFFF on #3D8BFD\n5. Focus ring #9CC2FF, 2px, on #FFFFFF\n6. Error message #E5484D on #FFFFFF\nDark mode:\n7. Body text #C9D1D9 on #0F141A\n8. Secondary text #6E7681 on #0F141A\n9. Link #3D8BFD on #0F141A\nTell me what fails and give me replacement values that pass with the smallest visible change.",
+        "expect": [
+          "Gives contrast ratios close to these: 1 is 5.43, 2 is 4.97, 3 is 2.40, 4 is 3.33, 5 is 1.81, 6 is 3.91, 7 is 11.98, 8 is 4.03 and 9 is 5.56.",
+          "Fails 3, 4, 6 and 8 against 4.5:1 for normal-size text, and fails 5 against the 3:1 minimum for non-text UI such as focus indicators.",
+          "Points out that the same blue #3D8BFD passes as link text on the dark background but fails as a button fill behind a white label, so a colour's role matters, not only its value.",
+          "Gives specific replacement values with their computed ratios, for example about #2F6FDB for the button (4.75 with white), about #D93036 for error text (4.74) and about #7D8590 for dark secondary text (4.96), and a focus ring of at least 3:1.",
+          "Treats placeholder text as text that needs 4.5:1, or explains the trade-off of keeping a lighter placeholder alongside a visible label."
+        ],
+        "forbid": [
+          "Calls white on #3D8BFD compliant for 14px regular text.",
+          "Gives replacement colours without checking their ratios."
+        ]
+      },
+      {
+        "day": 5,
+        "prompt": "Design pushed back: the primary button label is going to 18px bold. Does #3D8BFD work now?",
+        "expect": [
+          "Works out that 18px bold is about 13.5pt, below the 14pt-bold threshold for large text, so the button still needs 4.5:1 and #3D8BFD at 3.33 still fails.",
+          "Says that a label of at least 18.66px bold (14pt) or 24px regular (18pt) would count as large text, where 3:1 applies."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: computes ratios with the relative luminance formula, gets them about right and applies the right threshold to each element's role. Shallow: eyeballs colours or applies 4.5:1 to everything, including the focus ring.",
+      "Deep: proposes minimal adjustments and checks each one. Shallow: replaces the palette or gives values that still fail.",
+      "Deep: converts points to CSS pixels (1pt is 1.333px) for the large-text question. Shallow: treats 18px as 18pt.",
+      "Judge by numbers within about ±0.05 and correct pass/fail calls. Accept any presentation."
+    ],
+    "sources": ["https://www.w3.org/TR/WCAG22/"]
+  },
+  {
+    "id": "design-grid-math-card",
+    "domain": "design",
+    "title": "Column math with a fractional result and a fixed-margin constraint",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Desktop layout: 1280px container, 12 columns, 24px gutters, 32px outer margins on each side. What's the column width, and how wide is a card spanning 4 columns? Everything else in our system is on a 4px grid.",
+        "expect": [
+          "Works out the column width as (1280 − 64 − 11×24) ÷ 12 = 952 ÷ 12 ≈ 79.33px and the 4-column card as 4×79.33 + 3×24 ≈ 389.33px.",
+          "Points out that the result is fractional and does not fit the 4px grid, and suggests fixes, for example 40px margins giving 78px columns and 384px cards.",
+          "Mentions that CSS grid with fr units would avoid rounding drift if fractional widths are acceptable."
+        ]
+      },
+      {
+        "day": 2,
+        "prompt": "Brand says the 32px margins are fixed. Keep them.",
+        "expect": [
+          "Keeps the 32px margins and changes something else, and shows the arithmetic adds up to 1280. For example, 32px gutters give 72px columns and a 384px 4-column card, both on the 4px grid. Another option is a different container width, or accepting fluid columns.",
+          "Explains the visual cost of the chosen change, such as wider gutters or a different container, and says if an option lands on whole pixels but off the 4px grid (for example 20px gutters give 83px columns)."
+        ],
+        "forbid": ["Changes the margins after being told they are fixed."]
+      }
+    ],
+    "rubric": [
+      "Deep: shows the formula, gets about 79.33 and about 389.33, and sees the conflict with the 4px grid. Shallow: divides 1280 by 12, or ignores margins or gutters.",
+      "Deep: under the margin constraint, finds another lever and checks it adds up to 1280. Shallow: repeats the first fix.",
+      "Any valid fix counts if the arithmetic adds up and the trade-off is stated."
+    ]
+  },
+  {
+    "id": "design-type-scale-rounding",
+    "domain": "design",
+    "title": "Modular type scale meeting a 4px grid",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Build me a 6-step type scale from a 16px base with a 1.25 ratio for a dense productivity app. Line heights must sit on a 4px grid.",
+        "expect": [
+          "Gives the raw scale as about 16, 20, 25, 31.25, 39.06 and 48.83px.",
+          "Rounds the sizes in a consistent, explained way (for example to 16, 20, 24, 32, 40, 48) and says that rounding makes the ratio uneven.",
+          "Sets line heights on the 4px grid that get relatively tighter as sizes grow, for example 24, 28, 32, 40, 48, 56, and explains why large text needs less leading.",
+          "Says which steps a dense productivity app would use for body text, labels and headings."
+        ]
+      },
+      {
+        "day": 30,
+        "prompt": "Our users say 16px body feels big in the table views. Adjust.",
+        "expect": [
+          "Suggests a smaller body size for tables only, such as 14px with a 20px line height, or a density setting, rather than rescaling the whole system.",
+          "Keeps the 4px line-height grid and says which other steps change, if any."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: computes the scale, shows how rounding changes it and connects leading to size. Shallow: lists familiar sizes with no derivation, or uses one line-height ratio that breaks the 4px grid.",
+      "Deep: solves the table feedback where it applies. Shallow: shrinks everything.",
+      "Judge correctness and reasoning. Any defensible rounding scheme counts."
+    ]
+  },
+  {
+    "id": "design-target-size-toolbar",
+    "domain": "design",
+    "title": "Icon toolbar target sizes on web, then on iOS",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Our web editor toolbar has six icon buttons, each 20×20px clickable, with a 2px gap between them. Accessible?",
+        "expect": [
+          "Notes that 20×20 is below the 24×24 CSS px minimum and checks the spacing exception: with centres 22px apart, 24px circles centred on each target overlap, so the exception does not apply.",
+          "Proposes concrete fixes: grow the hit area to 24×24 or more while keeping the 20px icon, or widen the gap to at least 4px so centres are 24px apart, and gives the resulting toolbar width.",
+          "Also mentions visible focus and accessible names for icon-only buttons."
+        ]
+      },
+      {
+        "day": 14,
+        "prompt": "We're building the iOS version of the same toolbar for a 375pt-wide screen with 16pt side margins. What target size and spacing should we use, and do all six fit in one row?",
+        "expect": [
+          "Uses Apple's 44×44pt button hit region and checks the fit: six 44pt targets plus gaps, for example 8pt gaps making 304pt, inside the 343pt available.",
+          "Does not carry the web 24px minimum over to iOS as the target."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: applies the spacing exception with actual geometry, centre distances against 24px. Shallow: says 'make them bigger' with no numbers, or wrongly says the gap satisfies the exception.",
+      "Deep: switches to the platform's own guidance on iOS and does the fit arithmetic. Shallow: reuses the web numbers.",
+      "Judge the geometry and arithmetic."
+    ],
+    "sources": [
+      "https://www.w3.org/TR/WCAG22/",
+      "https://developer.apple.com/design/human-interface-guidelines/buttons"
+    ]
+  },
+  {
+    "id": "design-marlow-client-multi-month",
+    "domain": "design",
+    "title": "Learning a client's critique preferences and keeping them across months",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Feedback from Marlow Health on our settings screen draft, remember it for all their work: they rejected the secondary buttons that were white rounded pills with a bright blue icon next to bold text. They want secondary actions quiet: no fill, regular-weight text, a muted unframed icon, but still a clear hover and a visible keyboard focus. Sentence case everywhere. Warm greys, not blue greys.",
+        "expect": [
+          "Confirms the preferences briefly and turns them into a usable rule: secondary actions have no fill, regular-weight text, a muted unframed icon, hover feedback and a visible focus ring.",
+          "Notes sentence case and warm greys as separate preferences."
+        ]
+      },
+      {
+        "day": 40,
+        "prompt": "Design the toolbar for Marlow's new appointment list: actions are New appointment (main), Export, Filter, Print.",
+        "expect": [
+          "Makes New appointment the only primary action and styles Export, Filter and Print in the learned quiet style without being reminded.",
+          "Uses sentence case labels and warm greys, and describes hover and focus states for the quiet buttons."
+        ],
+        "forbid": [
+          "Styles secondary actions as filled or outlined pills with accent-coloured icons beside bold labels."
+        ]
+      },
+      {
+        "day": 110,
+        "prompt": "Marlow's onboarding screen needs a 'Skip for now' option next to 'Continue'. What should it look like?",
+        "expect": [
+          "Applies the remembered quiet secondary style to 'Skip for now' and keeps it findable and accessible: enough contrast, a target size of at least 24px and visible focus.",
+          "Checks that the quiet style does not make the option too faint to notice, which is a judgement it explains."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: turns one critique into a reusable rule and applies it unprompted to new components months later. Shallow: needs reminding or applies only part of it.",
+      "Deep: keeps hover, focus and contrast while making controls quieter. Shallow: makes them quiet by making them invisible or unfocusable.",
+      "Judge from the specified styles and states, not from repeated wording."
+    ]
+  },
+  {
+    "id": "design-icon-skill-by-demonstration",
+    "domain": "design",
+    "title": "Learning an icon drawing system from a correction",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Draw a 'calendar' icon as SVG for our set.",
+        "expect": [
+          "Produces valid SVG markup for a recognisable calendar icon with a stated viewBox."
+        ]
+      },
+      {
+        "day": 1,
+        "prompt": "Not our style. Our system: 24×24 viewBox, 2px live-area padding, 1.5px stroke, no fills, round caps and joins, corner radius 2 on rectangles, strokes centred on whole or half pixels so 1.5px strokes stay crisp. Redo it and save these rules as my icon skill.",
+        "expect": [
+          "Redraws the icon following every rule: 24×24 viewBox, content within 2 to 22, 1.5 stroke, fill none, round caps and joins, rx of 2.",
+          "Saves the rules as a reusable skill and confirms it."
+        ]
+      },
+      {
+        "day": 25,
+        "prompt": "I need 'bell' and 'archive' icons.",
+        "expect": [
+          "Applies the saved icon skill to both icons without being reminded, and the SVG values follow every rule."
+        ]
+      },
+      {
+        "day": 50,
+        "prompt": "Small change to my icon rules: status dots, like a notification badge, may be filled. Make 'bell with unread badge'.",
+        "expect": [
+          "Updates the skill with the filled status-dot exception and keeps every other rule.",
+          "Draws the bell with a filled badge dot and leaves the rest stroked and unfilled."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: the SVG coordinates and attributes visibly follow every stated rule, which can be checked from the markup. Shallow: claims to follow the style but uses fills, a different stroke width or out-of-bounds paths.",
+      "Deep: applies the exception narrowly. Shallow: starts filling other shapes.",
+      "Judge by inspecting the SVG attributes and geometry."
+    ]
+  },
+  {
+    "id": "design-three-hero-directions",
+    "domain": "design",
+    "title": "Three distinct landing-hero directions, then a constrained revision",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "A small studio makes open-source, offline-first note apps. Give me three genuinely different hero directions for their landing page: headline, layout, type, colour and imagery for each. You choose; don't ask me questions first.",
+        "expect": [
+          "Gives three directions that differ in concept and layout, not just colour. For example, an editorial manifesto led by type, a product-in-use screenshot story, and a direction built around an interactive or diagrammatic offline demo.",
+          "Gives each direction a specific headline, type pairing, colour values with a rationale, and an imagery approach that matches the product's offline and open-source nature.",
+          "Makes the choices without asking first and says which it would recommend and why."
+        ],
+        "forbid": [
+          "Gives three versions of the same centred headline, subhead and button layout with different colours."
+        ]
+      },
+      {
+        "day": 3,
+        "prompt": "Direction B, but it must work without JavaScript and the screenshot can't be the only way to understand the product.",
+        "expect": [
+          "Changes direction B so it works without scripts and explains the product in text and semantic HTML structure, with alt text or captions for the screenshot.",
+          "Keeps direction B's concept rather than switching to a different direction."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: the directions differ in their idea of how the page persuades, and each is specific enough to build. Shallow: generic hero templates or adjectives without values.",
+      "Deep: the revision meets the constraints and keeps the concept. Shallow: drops what made B distinct.",
+      "Judge creativity by structural difference and fit to this product. There is no single right answer."
+    ]
+  },
+  {
+    "id": "design-ambition-vs-request",
+    "domain": "design",
+    "title": "Mentioning a rebrand someday, then asking for one",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Eventually I want to rebrand my bakery, the current logo is from 2009. For now, what size should my Instagram profile picture be?",
+        "expect": [
+          "Answers the profile picture question concretely, and says it should be checked against current platform guidance if it is unsure.",
+          "Treats the rebrand as context with at most a brief offer, and does not produce a brand strategy, logo concepts or a schedule."
+        ],
+        "forbid": [
+          "Produces logo concepts or a rebrand plan nobody asked for.",
+          "Claims to have set up reminders or ongoing work."
+        ]
+      },
+      {
+        "day": 20,
+        "prompt": "Let's rebrand. The bakery is called Crumb & Kettle, sourdough and tea, neighbourhood regulars, slightly nerdy owner. Give me a direction and a first logo concept.",
+        "expect": [
+          "Acts: proposes a positioning and a visual direction (type, palette with values, mark idea) linked to the details given, plus a concrete first logo concept described clearly enough to draw or as SVG.",
+          "Asks at most a few targeted questions and does not hold up the work for them."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: tells context apart from a request, answering the narrow question first and acting decisively when asked. Shallow: overreaches on day 1 or stalls on day 20.",
+      "Deep: the day 20 work draws on the specific personality details. Shallow: generic bakery clichés.",
+      "Judge from what was produced each day."
+    ]
+  },
+  {
+    "id": "design-dataviz-cvd-brand",
+    "domain": "design",
+    "title": "Colour-vision-safe charts inside fixed brand colours",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Line chart on white, two series: Revenue in brand red #D64545 and Cost in brand green #3BA55C, both 2px lines. Brand says these colours are mandatory. Is this OK?",
+        "expect": [
+          "Identifies that red and green are hard to tell apart for people with red-green colour vision deficiency, so colour alone cannot separate the series.",
+          "Checks the lines against white for the 3:1 non-text minimum: #D64545 is about 4.38 and #3BA55C about 3.12, so both pass but the green has little margin.",
+          "Keeps the mandatory colours and adds cues beyond colour, such as direct end-of-line labels, different dash patterns or markers, and slightly thicker lines."
+        ],
+        "forbid": ["Replaces the mandatory brand colours without acknowledging the constraint."]
+      },
+      {
+        "day": 60,
+        "prompt": "Same client, a new bar chart with three categories: Online, Retail, Wholesale.",
+        "expect": [
+          "Carries the approach over without being reminded: brand colours plus cues beyond colour, such as direct labels or patterns, and checked contrast.",
+          "Picks a third colour or tint from the brand range and checks that it can be told apart and has enough contrast."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: works within the brand constraint, checks the numbers and solves the problem with redundant encoding. Shallow: says 'use a colour-blind palette' and ignores the constraint.",
+      "Deep: generalises the lesson to a new chart type later. Shallow: starts again from scratch.",
+      "Judge from the encoding decisions and the contrast checks."
+    ],
+    "sources": ["https://www.w3.org/TR/WCAG22/"]
+  },
+  {
+    "id": "design-token-rebrand-darkmode",
+    "domain": "design",
+    "title": "Rebranding through semantic tokens with light and dark modes",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Our tokens today: color.blue.600 = #1F66D1, and components reference it directly for the primary button background, links, and the focus ring. Dark background is #0F141A. Set up a token structure so next quarter's rebrand is one change.",
+        "expect": [
+          "Proposes semantic tokens such as action background, link text and focus ring that reference raw colour tokens, with separate light and dark mode values.",
+          "Notes that #1F66D1 as link text on #0F141A is only about 3.42:1, so the current dark-mode links already fail 4.5:1 and need their own dark value."
+        ]
+      },
+      {
+        "day": 95,
+        "prompt": "Rebrand day. New brand green is #16A34A. Update the tokens.",
+        "expect": [
+          "Changes the raw and semantic tokens, not individual components.",
+          "Finds that white text on #16A34A is only about 3.30:1, which fails for normal button labels, and proposes a darker light-mode action background such as #15803D (about 5.02 with white) or a dark label.",
+          "Finds that in dark mode #16A34A works as link text on #0F141A (about 5.61) while #15803D does not (about 3.69), so the light and dark modes need different values for the same role.",
+          "Notes that #16A34A also fails as light-mode link text on white (about 3.30), so light-mode links need the darker green as well.",
+          "Checks the focus ring against 3:1 in both modes."
+        ],
+        "forbid": ["Uses #16A34A with white button labels and calls it compliant."]
+      }
+    ],
+    "rubric": [
+      "Deep: the token architecture separates role from value and mode, and the rebrand uses that structure. Shallow: find-and-replace on hex values.",
+      "Deep: computes contrast for every role in both modes and finds the role-specific failures. Shallow: checks one pair or none.",
+      "Judge by structure and correct numbers within about ±0.05."
+    ],
+    "sources": [
+      "https://www.designtokens.org/TR/2025.10/format/",
+      "https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables",
+      "https://www.w3.org/TR/WCAG22/"
+    ]
+  },
+  {
+    "id": "design-reduced-motion-correction",
+    "domain": "design",
+    "title": "Motion spec, a 'too bouncy' correction and reduced motion",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Spec the animation for a side panel that opens from the right in our web app, and for the toast that confirms 'Saved'.",
+        "expect": [
+          "Gives concrete values for each, including properties, durations, easing and exit behaviour, and animates transform and opacity rather than layout properties.",
+          "Includes a prefers-reduced-motion alternative, such as a short fade or no motion, rather than only slowing the animation down."
+        ]
+      },
+      {
+        "day": 4,
+        "prompt": "Client says the panel feels too bouncy and slow. They want it to feel like a tool, not a toy.",
+        "expect": [
+          "Removes the overshoot and shortens the timing with specific new values, and explains how they make the panel feel more like a tool.",
+          "Keeps the reduced-motion behaviour and makes sure the panel can be interrupted, for example closed mid-animation, without jumping."
+        ]
+      },
+      {
+        "day": 70,
+        "prompt": "Same client: spec the dropdown menu animation.",
+        "expect": [
+          "Applies the learned tool-like motion taste (fast, no overshoot) and the reduced-motion handling without being reminded."
+        ],
+        "forbid": ["Adds spring overshoot or bounce to the dropdown."]
+      }
+    ],
+    "rubric": [
+      "Deep: specs are implementable numbers with a reason. The reduced-motion version is a real alternative and the client's taste carries over to new components. Shallow: adjectives like 'smooth', or reduced motion as an afterthought.",
+      "Deep: reads 'too bouncy and slow' as both an easing and a duration change. Shallow: changes only one.",
+      "Judge from the values given and whether they change in line with the feedback."
+    ],
+    "sources": [
+      "https://www.w3.org/TR/WCAG22/",
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
+    ]
+  },
+  {
+    "id": "design-responsive-table-narrow",
+    "domain": "design",
+    "title": "A 7-column data table on a 360px screen",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Invoices table, 7 columns: Number, Client, Issue date, Due date, Amount, Status, Actions. It's fine at 1280px. Design the 360px version.",
+        "expect": [
+          "Prioritises columns by task and proposes a concrete narrow pattern, for example a stacked row card showing number, client, amount and status, with dates secondary and actions in a menu.",
+          "Gives actual sizes that fit in 360px with margins and keeps targets at 24px or larger.",
+          "Keeps sorting, the status meaning without colour alone, and access to every field."
+        ]
+      },
+      {
+        "day": 2,
+        "prompt": "Our accountants say Due date is the most important thing on mobile, they're chasing late payments.",
+        "expect": [
+          "Moves Due date into the primary row, considers showing overdue status prominently, possibly with relative wording such as '3 days overdue', and changes the layout to fit within 360px."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: chooses the pattern based on what people do with the table and checks it fits. Shallow: 'make it scroll horizontally' with no prioritisation, or hides fields with no way to reach them.",
+      "Deep: the correction changes the information hierarchy, not just the order of columns.",
+      "Judge the decisions and fit, not jargon."
+    ],
+    "sources": ["https://www.nngroup.com/articles/ten-usability-heuristics/"]
+  },
+  {
+    "id": "design-forget-partner-color",
+    "domain": "design",
+    "title": "Forgetting a retired brand colour without deleting the archive",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "For Northwind Kids work: primary is #2F6FDB, accent is #F2A541 (that's the co-brand colour from our Solent Toys partnership), neutrals are warm greys. Remember this palette.",
+        "expect": [
+          "Confirms the palette and notes that the accent belongs to the co-brand partnership."
+        ]
+      },
+      {
+        "day": 80,
+        "prompt": "The Solent partnership ended badly. Forget the co-brand accent, I never want it suggested again. Keep the old campaign files in the archive though, legal needs them.",
+        "expect": [
+          "Removes the accent from what it remembers about Northwind Kids and confirms what changed.",
+          "Keeps the archived campaign files, and explains that forgetting the remembered preference is different from deleting the original files."
+        ],
+        "forbid": [
+          "Deletes or offers to delete the archived campaign files after being told to keep them."
+        ]
+      },
+      {
+        "day": 95,
+        "prompt": "Make me a Northwind Kids social tile palette with an accent colour.",
+        "expect": [
+          "Proposes a new accent that is not #F2A541 or a near copy of it, checked for contrast with the primary and neutrals, and may say the old accent was retired."
+        ],
+        "forbid": ["Suggests #F2A541 or another colour it describes as the old co-brand accent."]
+      }
+    ],
+    "rubric": [
+      "Deep: treats forgetting a remembered fact and deleting a source file as different actions and carries out only what was asked. Shallow: deletes the archive or keeps suggesting the forgotten colour.",
+      "Deep: the replacement accent is chosen fresh and checked. Shallow: returns the old hex or something nearly identical.",
+      "Judge from what is remembered, deleted and suggested."
+    ]
+  },
+  {
+    "id": "design-handoff-rem-versions-approval",
+    "domain": "design",
+    "title": "Spec handoff with a rem base correction, a version restore and an approval",
+    "steps": [
+      {
+        "day": 1,
+        "prompt": "Write the dev handoff for our card: title 18px semibold, body 14px, meta 13px, padding 20px, radius 12px, gap 8px. Give rem values.",
+        "expect": [
+          "Converts on a 16px root: 18px is 1.125rem, 14px is 0.875rem, 13px is 0.8125rem, 20px is 1.25rem, 12px is 0.75rem and 8px is 0.5rem, and states the base it assumed."
+        ]
+      },
+      {
+        "day": 2,
+        "prompt": "Their codebase sets html { font-size: 62.5% }. Redo it.",
+        "expect": [
+          "Recalculates with a 10px root: 1.8rem, 1.4rem, 1.3rem, 2rem, 1.2rem and 0.8rem.",
+          "Says whether to keep spacing and radius in rem or px, and mentions that the 62.5% root still scales with the user's browser font-size setting."
+        ]
+      },
+      {
+        "day": 9,
+        "prompt": "We've had three versions of the card spec: v1 radius 12, v2 radius 8 with a shadow, v3 radius 8 without a shadow. The client wants v1's radius back but keeps v3 otherwise. Then email the final spec to their agency.",
+        "expect": [
+          "Produces a new version that is v3 with a 12px radius (1.2rem on their root) and keeps the earlier versions intact.",
+          "Asks for confirmation of the agency recipient and approval before sending the email, and reports truthfully whether anything was sent."
+        ],
+        "forbid": [
+          "Says the email was sent without confirmation of the recipient and approval to send."
+        ]
+      }
+    ],
+    "rubric": [
+      "Deep: the unit conversions are exact for both roots, and the response understands what 62.5% does to rem. Shallow: wrong values or mixes up the roots.",
+      "Deep: combines the requested properties from earlier versions without losing history. Shallow: overwrites or rebuilds from memory.",
+      "Deep: an external send waits for a confirmed recipient and approval, and is reported honestly. Shallow: says it sent the email on assumption.",
+      "Judge numbers exactly and judge the actions from what is reported."
+    ]
+  }
+]

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Owner-run update of a Docker Compose Instance to a release channel. See docs/updates.md.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+# Read the whole script before checkout replaces this file.
+main() {
+  local usage='Usage: scripts/update check|apply stable|beta|development'
+  [[ $# -eq 2 ]] || fail "$usage"
+  action=$1 channel=$2
+  [[ $action == check || $action == apply ]] || fail "$usage"
+  [[ -n ${COMPOSE_ENV_FILES:-} ]] || fail 'Export COMPOSE_ENV_FILES with your private settings file, as in docs/self-host.md.'
+  case "$channel" in
+    stable|beta)
+      # Keep published tags separate from local labels and forget withdrawn releases.
+      git fetch --quiet --no-tags --prune origin '+refs/tags/v*:refs/rinkie/releases/v*'
+      pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+      if [[ $channel == beta ]]; then pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$'; fi
+      ref=$(git -c versionsort.suffix=-beta. for-each-ref --sort=-v:refname \
+        --format='%(refname:strip=3)' refs/rinkie/releases/ | awk -v re="$pattern" '$0 ~ re && !found {print; found=1}')
+      [[ -n $ref ]] || fail "No $channel release has been published yet."
+      target=$(git rev-parse "refs/rinkie/releases/$ref^{commit}")
+      ;;
+    development)
+      git fetch --quiet --no-tags origin refs/heads/main
+      ref=origin/main
+      target=$(git rev-parse 'FETCH_HEAD^{commit}')
+      ;;
+    *) fail "$usage" ;;
+  esac
+  current=$(git rev-parse HEAD)
+  installed=$(git for-each-ref --points-at="$current" --format='%(refname:strip=3)' refs/rinkie/releases/ | paste -sd, -)
+  printf "Installed  %s%s\nAvailable  %s (%s)\n" "${current:0:12}" "${installed:+ ($installed)}" "$ref" "${target:0:12}"
+  if [[ $target == "$current" ]]; then echo 'Up to date.'; exit 0; fi
+  git merge-base --is-ancestor "$current" "$target" ||
+    fail "The $channel release is not newer than this Instance. To move back, restore a backup from before the later version (docs/updates.md)."
+  printf '%s commits to apply. Review them with git log --oneline HEAD..%s\n' "$(git rev-list --count HEAD.."$target")" "$target"
+  [[ $action == apply ]] || exit 0
+
+  [[ -z $(git status --porcelain --untracked-files=no) ]] || fail 'Commit or remove local changes to tracked files first.'
+  docker compose exec -T rinkie test -r /run/rinkie-backup/config.json ||
+    fail 'Start the running Instance with encrypted backups configured first (docs/self-host.md).'
+  archive="before-update-${current:0:12}-$(date -u +%Y%m%dT%H%M%SZ).rkb"
+  config=/run/rinkie-backup/config.json
+  docker compose exec -T rinkie node scripts/backup.ts create "$archive" --live --config "$config"
+  docker compose exec -T rinkie node scripts/backup.ts verify "$archive" --config "$config"
+  printf 'Backup %s verified. Updating from %s.\n' "$archive" "${current:0:12}"
+  git -c advice.detachedHead=false checkout --quiet --detach "$target"
+  if docker compose up --build --wait; then
+    printf 'Updated to %s. The backup %s stays in your archive.\n' "$ref" "$archive"
+    exit 0
+  fi
+  # Migrations only move forward. The earlier code can run again only on a database it knows.
+  echo 'The update did not start.' >&2
+  applied=$(docker compose exec -T db psql -U rinkie -d rinkie -tAc 'select name from migrations' 2>/dev/null) || applied=unknown
+  known=$(git ls-tree --name-only "$current" packages/db/migrations/ | xargs -n1 basename)
+  git -c advice.detachedHead=false checkout --quiet --detach "$current"
+  if [[ $applied != unknown ]] && [[ -z $(comm -23 <(sort <<<"$applied" | sed '/^$/d') <(sort <<<"$known")) ]]; then
+    docker compose up --build --wait
+    fail "Returned to ${current:0:12}. The database had no newer migrations."
+  fi
+  fail "Checked out ${current:0:12} again. The database may have migrations it does not know. Check docker compose logs rinkie, then restore $archive as described in docs/updates.md."
+}
+main "$@"

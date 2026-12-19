@@ -1,0 +1,9 @@
+# Opt in only on the Instance that should use this E2B account.
+services:
+  rinkie:
+    environment:
+      E2B_API_KEY:
+      E2B_API_URL:
+      E2B_DOMAIN:
+      E2B_SANDBOX_URL:
+      RINKIE_E2B_DESKTOP:

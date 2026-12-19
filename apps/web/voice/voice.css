@@ -1,0 +1,67 @@
+.rk-voice-status {
+  color: var(--muted);
+}
+.rk-voice-time {
+  color: var(--ink);
+  margin-inline-start: var(--gh-s);
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.rk-voice-review audio {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.rk-voice-review audio::-webkit-media-controls-enclosure {
+  background: var(--gh-soft);
+  border-radius: var(--gh-radius);
+}
+.rk-voice-setup {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-voice-setup p {
+  margin-block: 0 var(--gh-s);
+}
+.rk-voice-dictate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gh-m);
+}
+.rk-voice-dictate small {
+  flex: 1 1 12em;
+}
+.rk-voice-name {
+  display: grid;
+  gap: var(--gh-xs);
+}
+/* Dictation in the composer: one quiet row above the controls. */
+.rk-dictation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gh-xs);
+  margin: -4px 0 6px;
+  padding-inline-start: 7px;
+  min-width: 0;
+  font-size: var(--gh-sm);
+  color: var(--gh-muted);
+}
+.rk-dictation > span {
+  flex: 1 1 16em;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.rk-dictation > div {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-xs);
+  margin-inline-start: auto;
+}
+.rk-dictation [role='alert'] {
+  color: var(--ink);
+}
+.rk-dictation .rk-voice-time {
+  margin-inline-start: var(--gh-xs);
+}

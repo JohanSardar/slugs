@@ -1,0 +1,703 @@
+/* Keep context and optional pins above the writing line. */
+.rk-draft {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  background: color-mix(in srgb, var(--raised) 84%, transparent);
+  backdrop-filter: blur(26px) saturate(135%);
+  border: 1px solid var(--gh-edge);
+  border-radius: 20px;
+  container-type: inline-size;
+  transition: border-color var(--gh-fast);
+}
+/* Keep the typing state on the card that holds the caret: the composer, or its inner card under a rail. */
+.rk-draft:not([data-rail]):has(.ProseMirror:focus),
+.rk-draft[data-rail]:has(.ProseMirror:focus) .rk-compose {
+  border-color: color-mix(in srgb, var(--gh-focus-ink) 40%, var(--gh-edge));
+}
+.rk-draft[data-rail] {
+  background: var(--gh-soft);
+  padding: 0 3px 3px;
+}
+.rk-compose {
+  padding: 6px 8px;
+}
+.rk-compose:has(> :not(.rk-compose-line)) {
+  padding-top: 12px;
+}
+/* Wrap the controls as a unit once the text no longer fits beside them.
+   The + stays on the bottom line, including during a paste or resize. */
+.rk-compose .rk-compose-line {
+  position: relative;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.rk-compose-line > .gh-button[data-icon] {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+}
+.rk-draft[data-expanded] .rk-edit,
+.rk-edit:has(.ProseMirror > p + p) {
+  flex-basis: 100%;
+  margin-inline-start: 4px;
+}
+.rk-draft[data-rail] .rk-compose {
+  background: color-mix(in srgb, var(--raised) 78%, transparent);
+  border: 1px solid var(--gh-line);
+  border-radius: 14px;
+  transition: border-color var(--gh-fast);
+}
+.rk-composer-rail {
+  gap: 5px;
+  padding: 2px 3px;
+}
+
+/* Draft */
+.rk-draft[data-correction] {
+  margin-block: 9px;
+  scroll-margin-block: 9px;
+  box-shadow: none;
+}
+.rk-correction-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 7px 8px;
+  color: var(--gh-muted);
+  font-size: var(--gh-sm);
+}
+.rk-correction-state :is(p, strong) {
+  width: 100%;
+}
+.rk-correction-state p {
+  color: var(--gh-ink);
+}
+.rk-edit {
+  position: relative;
+  cursor: text;
+  flex: 1 1 max-content;
+  margin-inline-start: calc(var(--control-size, 36px) + 4px);
+  min-width: min(7em, 100% - var(--control-size, 36px) - 4px);
+  --draft-padding: max(2px, (var(--control-size, 36px) - 1lh) / 2);
+}
+.rk-edit[data-empty]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  inset: var(--draft-padding) 3px auto;
+  color: var(--gh-muted);
+  font-size: calc(var(--size) + 2px);
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rk-edit .ProseMirror {
+  min-height: var(--control-size, 36px);
+  max-height: 24dvh;
+  padding: var(--draft-padding) 3px;
+  font-size: calc(var(--size) + 2px);
+  line-height: 1.5;
+  outline: none;
+  box-shadow: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  caret-color: var(--link);
+  scrollbar-width: thin;
+}
+.rk-draft[data-expanded] .rk-edit .ProseMirror {
+  min-height: 36dvh;
+  max-height: 45dvh;
+}
+.rk-edit p {
+  margin: 0;
+}
+
+/* Inline references: text in the reference color, tinted only on hover or selection. */
+.draft-token,
+.rk-token-link {
+  display: inline;
+  color: var(--link);
+  font-size: 0.94em;
+  font-weight: 480;
+  line-height: inherit;
+  letter-spacing: -0.012em;
+  cursor: pointer;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+.draft-token:not([data-type='mention']) {
+  border-radius: 5px;
+  padding: 1px 4px;
+}
+.draft-token:hover,
+.draft-token.ProseMirror-selectednode {
+  box-shadow: var(--gh-focus-fill);
+}
+/* Mentions: the member's mark and name at text size on the text baseline, @ kept for assistive tech. */
+:is(.draft-token, .rk-token-link)[data-type='mention'] {
+  font-size: 1em;
+  font-weight: 550;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.draft-token[data-type='mention'] [data-reference-icon] svg,
+.rk-token-link[data-type='mention'] svg {
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0 0.26em 0 0;
+  vertical-align: -0.2em;
+}
+.rk-at {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.draft-token[data-type='quote'] {
+  display: inline-block;
+  max-width: min(230px, 75%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* A clipped inline-block has no text baseline. Its text sits on the line's baseline from the top;
+     the end margin cancels the 1px block padding so the line keeps its height. */
+  vertical-align: top;
+  margin-block-end: -2px;
+}
+.draft-token [data-reference-icon] :is(svg, img) {
+  width: 15px;
+  height: 15px;
+  vertical-align: -0.17em;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.rk-token-link svg,
+.rk-token-link img {
+  vertical-align: -0.19em;
+  margin-inline: 3px;
+}
+.rk-token-link:is([data-type='file'], [data-type='quote']) {
+  text-align: start;
+  margin-inline-end: 0.25em;
+  overflow-wrap: anywhere;
+}
+.rk-token-link:hover {
+  text-decoration: underline;
+}
+
+/* Controls */
+.rk-composer-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.rk-send-controls {
+  max-width: calc(100% - var(--control-size, 36px) - 4px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  gap: inherit;
+}
+.rk-composer-controls > .gh-button[data-size] {
+  --height: 36px;
+  min-width: 0;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: 9px;
+  /* 13px at the default 14px text; follows the text-size preference at half rate. */
+  font-size: calc(var(--size) / 2 + 6px);
+  font-weight: 400;
+  color: var(--gh-muted);
+  white-space: nowrap;
+}
+.rk-composer-controls > .gh-button[data-icon] {
+  flex: none;
+  width: 36px;
+  padding: 0;
+}
+.rk-composer-controls
+  > .gh-button:where(:hover:enabled, [aria-expanded='true'], [aria-pressed='true']) {
+  background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
+  color: var(--gh-ink);
+}
+.rk-composer-controls > .gh-button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rk-composer-controls [data-chevron] {
+  width: 12px;
+}
+.rk-composer-controls > .gh-button[data-model] {
+  flex-shrink: 1;
+  min-width: 44px;
+  max-width: min(210px, 31cqw);
+}
+.rk-composer-controls [data-model-icon] {
+  display: none;
+}
+.rk-composer-controls > .gh-button[data-model] > svg:last-child {
+  width: 12px;
+}
+.rk-composer-controls > .gh-button[data-send][data-size] {
+  --height: 36px;
+  width: 36px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+.rk-composer-controls > .gh-button[data-send]:disabled {
+  background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
+  color: var(--gh-muted);
+}
+.rk-composer-controls > .gh-button[data-send]:active:enabled {
+  transform: scale(0.96);
+}
+.rk-picker-reasoning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 12px 2px;
+  font-size: var(--gh-sm);
+  color: var(--muted);
+}
+.rk-picker-reasoning > .rk-select {
+  margin-left: auto;
+}
+
+/* Context above the draft */
+.rk-compose .rk-dictation > div {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.rk-composer-alert,
+.rk-address {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -4px 0 8px;
+  padding: 0 0 0 7px;
+  font-size: var(--gh-sm);
+  color: var(--gh-muted);
+}
+.rk-composer-alert {
+  color: var(--ink);
+  font-size: calc(var(--size) - 1px);
+}
+.rk-composer-alert span {
+  flex: 1;
+  min-width: 0;
+}
+.rk-address strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--gh-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is(.rk-composer-alert, .rk-address) button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 6px;
+  color: var(--gh-muted);
+}
+:is(.rk-composer-alert, .rk-address) button:hover {
+  background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
+  color: var(--gh-ink);
+}
+.rk-file-retries {
+  overflow: auto;
+  max-height: 30vh;
+  margin-bottom: var(--gh-s);
+  font-size: var(--gh-sm);
+}
+.rk-file-retries [role='alert'] {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-left: var(--gh-s);
+}
+.rk-composer-status {
+  margin: 0 7px 6px;
+  font-size: var(--gh-sm);
+  color: var(--gh-muted);
+}
+
+/* Reference shelf: icon and name directly on the card, photos as thumbnails. */
+.rk-refs {
+  display: flex;
+  align-items: center;
+  gap: 4px 15px;
+  padding: 0 7px 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.rk-ref {
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: 70%;
+}
+.rk-ref button:first-child {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 25px;
+  font-size: calc(var(--size) - 1px);
+  font-weight: 500;
+  color: var(--muted);
+  text-align: start;
+}
+.rk-ref button:first-child > :is(svg, img) {
+  flex: none;
+}
+.rk-ref button:first-child:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--ink);
+}
+.rk-ref[data-photo] img {
+  border-radius: 7px;
+  object-fit: cover;
+}
+.rk-ref[data-photo] button:first-child:is(:hover, [aria-expanded='true']) img {
+  filter: brightness(0.88);
+}
+.rk-ref img {
+  border-radius: 4px;
+  object-fit: cover;
+}
+.rk-ref span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rk-ref .rk-x {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 5px;
+  color: var(--gh-muted);
+}
+.rk-ref .rk-x:hover {
+  background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
+  color: var(--gh-ink);
+}
+@media (hover: hover) {
+  .rk-ref:not(:hover, :focus-within) .rk-x {
+    opacity: 0;
+  }
+}
+
+/* Reference editor, anchored above the composer */
+.rk-ref-edit {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 4;
+  width: min(440px, 100%);
+  max-height: 40dvh;
+  overflow: auto;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--gh-surface) 62%, transparent);
+  border: 1px solid var(--gh-line);
+  border-radius: 13px;
+  box-shadow: var(--gh-raise);
+}
+.rk-ref-head,
+.rk-ref-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rk-ref-head strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.rk-ref-head > :is(svg, img) {
+  flex: none;
+  color: var(--muted);
+}
+.rk-ref-edit button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rk-ref-edit button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--ink);
+  background: var(--hover);
+}
+.rk-ref-excerpt {
+  max-height: 10dvh;
+  overflow: auto;
+  margin: 5px 0;
+  color: var(--gh-muted);
+  overflow-wrap: anywhere;
+}
+.rk-ref-controls {
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-block: 8px;
+}
+.rk-ref-controls input,
+.rk-ref-edit textarea {
+  padding: 7px;
+  font: inherit;
+  color: var(--gh-ink);
+  background: color-mix(in srgb, var(--gh-surface) 62%, transparent);
+  border: 1px solid var(--gh-line);
+  border-radius: 7px;
+}
+.rk-ref-controls input {
+  flex: 1;
+  min-width: 108px;
+}
+.rk-ref-edit textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  field-sizing: content;
+  max-height: 120px;
+}
+.rk-ref-edit textarea:focus {
+  border-color: var(--gh-focus-ink);
+}
+
+/* @ suggestions */
+.rk-suggest {
+  position: absolute;
+  max-height: min(36dvh, 335px);
+  left: 0;
+  z-index: 4;
+  width: min(330px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  background: color-mix(in srgb, var(--gh-surface) 62%, transparent);
+  border: 1px solid var(--gh-line);
+  border-radius: 11px;
+  box-shadow: var(--gh-raise);
+}
+.rk-suggest[data-side='top'] {
+  bottom: calc(100% + 6px);
+}
+.rk-suggest[data-side='bottom'] {
+  top: calc(100% + 6px);
+}
+.rk-suggest [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--gh-ink);
+  cursor: pointer;
+}
+.rk-suggest [role='option'] > :is(svg, img) {
+  flex: none;
+}
+.rk-suggest [role='option'] span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-suggest small {
+  font-size: 12px;
+  color: var(--gh-muted);
+}
+.rk-suggest [aria-selected='true'] {
+  background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
+}
+
+.rk-draft .gh-menu[aria-label='Add to message'] {
+  width: min(274px, 100vw - 16px);
+}
+/* Models sit under their provider's name. Assistive technology reads it with each model. */
+.gh-search-list:has([data-model-group]) {
+  scroll-padding-block: 30px;
+}
+.gh-search [role='option']:has([data-model-group]) {
+  position: relative;
+}
+.gh-search [role='option']:has([data-model-group]) [data-slot='icon'] {
+  display: contents;
+}
+.gh-search [role='option']:has([data-model-group]) [data-slot='detail'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.gh-search [role='option']:has([data-model-group]:not(:empty)) {
+  margin-top: 28px;
+}
+.gh-search [role='option'] [data-model-group]:not(:empty) {
+  position: absolute;
+  inset: -24px var(--gh-s) auto;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  font-weight: 500;
+  line-height: 20px;
+  pointer-events: none;
+}
+.gh-search [data-model-group]:empty {
+  display: none;
+}
+@media (pointer: fine) {
+  .rk-draft .gh-menu [role^='menuitem'] {
+    min-height: 34px;
+  }
+}
+
+.gh-menu[aria-label='Reference a message'] {
+  width: min(360px, 100vw - 16px);
+}
+/* The full excerpt is part of the menu item’s accessible name. */
+.gh-menu[aria-label='Reference a message'] [role='menuitem'] {
+  padding-block: 6px;
+}
+.gh-menu[aria-label='Reference a message'] [data-slot='label'] {
+  font-weight: 570;
+  color: var(--ink);
+}
+.gh-menu[aria-label='Reference a message'] [data-slot='description'] {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Leave space for the caret in a split pane, including while Stop is visible. */
+@container (width < 480px) {
+  .rk-composer-controls {
+    gap: 0;
+  }
+  .rk-composer-controls > .gh-button[data-size] {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .rk-composer-controls > .gh-button[data-model] {
+    width: var(--control-size, 36px);
+    min-width: 0;
+    padding: 0;
+  }
+  .rk-composer-controls [data-model-icon] {
+    display: block;
+  }
+  .rk-composer-controls > [data-model] :is(span, svg:last-child),
+  .rk-composer-rail .gh-button[title='Library'] span {
+    display: none;
+  }
+}
+@container (width < 360px) {
+  .rk-composer-rail .gh-button :is(span, [data-chevron]) {
+    display: none;
+  }
+  .rk-composer-rail > .gh-button[data-size] {
+    width: var(--control-size, 36px);
+  }
+}
+@media (pointer: coarse) {
+  .rk-composer-controls {
+    --control-size: 40px;
+  }
+  .rk-composer-controls > .gh-button[data-size] {
+    --height: 40px;
+  }
+  .rk-composer-controls > .gh-button[data-icon],
+  .rk-composer-controls > .gh-button[data-send][data-size] {
+    --height: 40px;
+    width: 40px;
+  }
+}
+@media (max-width: 500px) {
+  .rk-ref-controls input {
+    flex-basis: 100%;
+  }
+}
+/* Phones: 16px text keeps mobile browsers from zooming into the draft, plus larger touch targets.
+   A narrow desktop window keeps the chosen text size. */
+@media (max-width: 500px) and (pointer: coarse) {
+  .rk-edit .ProseMirror,
+  .rk-edit[data-empty]::before {
+    font-size: max(16px, calc(var(--size) + 2px));
+  }
+  .rk-ref-edit button {
+    min-height: 36px;
+  }
+  .rk-ref button:first-child {
+    min-height: 34px;
+  }
+}
+
+.rk-stop-response {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-m);
+  padding-block: var(--gh-m);
+}
+.rk-stop-response + .rk-stop-response {
+  border-top: 1px solid var(--line);
+}
+.rk-stop-response > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rk-stop-request {
+  overflow-wrap: anywhere;
+  margin-top: var(--gh-xs);
+  white-space: pre-wrap;
+}
+.rk-topic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 4px;
+  max-width: 25cqw;
+  min-width: 0;
+  font-size: var(--gh-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rk-topic-label > svg {
+  flex: none;
+}
+.rk-topic-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

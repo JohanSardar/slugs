@@ -1,0 +1,1280 @@
+/* Library panel (.rk-lib*) and inline attachments (.rk-att*). */
+
+.rk-lib {
+  container: rk-lib / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--size);
+  line-height: 1.45;
+}
+.rk-lib *,
+.rk-lib *::before,
+.rk-lib *::after {
+  box-sizing: border-box;
+}
+.rk-lib-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.rk-lib-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+}
+.rk-lib-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.rk-lib-doc {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 16px;
+}
+.rk-lib-doc[data-mode='edit'] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.rk-lib-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* Lists */
+.rk-lib-section + .rk-lib-section,
+.rk-lib-list + .rk-lib-section {
+  margin-top: 12px;
+}
+.rk-lib-heading {
+  margin: 4px 8px 4px;
+  font-size: var(--gh-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.rk-lib-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rk-lib-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  min-width: 0;
+}
+.rk-lib-row:hover,
+.rk-lib-row:focus-within {
+  background: var(--hover);
+}
+.rk-lib-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: calc(var(--row) + 4px);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.rk-lib-open {
+  cursor: pointer;
+}
+.rk-lib-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-lib-detail {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-lib-row[data-error] .rk-lib-detail {
+  color: var(--ink);
+  font-size: calc(var(--size) - 1px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rk-lib-thumb {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.rk-lib-open > svg.rk-lib-icon {
+  margin-inline: 2px;
+}
+/* The menu sits over the date and appears on hover or focus. */
+.rk-lib-actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 2px;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+}
+.rk-lib-row:is(:hover, :focus-within) .rk-lib-actions,
+.rk-lib-actions:has([aria-expanded='true']) {
+  opacity: 1;
+}
+.rk-lib-row:has(.rk-lib-actions):is(:hover, :focus-within) .rk-lib-detail,
+.rk-lib-row:has([aria-expanded='true']) .rk-lib-detail {
+  visibility: hidden;
+}
+/* In a narrow panel, details go under the name so the name keeps its width. */
+@container rk-lib (max-width: 460px) {
+  .rk-lib-open {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding-block: 5px;
+  }
+  .rk-lib-open > :first-child {
+    grid-row: 1 / span 2;
+    justify-self: center;
+  }
+  .rk-lib-open > :is(.rk-lib-name, .rk-lib-result, .rk-lib-detail) {
+    grid-column: 2;
+  }
+  .rk-lib-open > .rk-lib-result {
+    grid-row: 1 / span 2;
+  }
+  .rk-lib-open > .rk-lib-detail {
+    margin: 0;
+    max-width: none;
+  }
+  .rk-lib-open > svg:not(:first-child) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .rk-lib-row:has(.rk-lib-actions) .rk-lib-open {
+    padding-inline-end: 36px;
+  }
+  .rk-lib-row:has(.rk-lib-actions) .rk-lib-detail {
+    visibility: visible;
+  }
+}
+@media (any-pointer: coarse) {
+  [data-gallery] .rk-lib-actions {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .rk-lib-actions {
+    opacity: 1;
+  }
+  .rk-lib-row:has(.rk-lib-actions) .rk-lib-open {
+    padding-inline-end: 40px;
+  }
+  .rk-lib-row:has(.rk-lib-actions) .rk-lib-detail {
+    visibility: visible;
+  }
+}
+.rk-lib-spin {
+  animation: rk-lib-spin calc(var(--motion-slow) * 3) linear infinite;
+}
+@keyframes rk-lib-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-lib-spin {
+    animation: none;
+  }
+}
+
+/* Empty and error notes */
+.rk-lib-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px 8px;
+  max-width: 44ch;
+}
+.rk-lib-notice > .gh-button {
+  margin-inline-start: calc(-1 * var(--gh-m));
+}
+.rk-lib-notice-title {
+  margin: 0;
+  font-weight: 600;
+}
+.rk-lib-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-lib-hint {
+  margin-top: 8px;
+}
+.rk-lib-problem {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(var(--size) - 1px);
+}
+
+/* Previews */
+.rk-lib-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 8px auto;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.rk-lib-media {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: #000;
+}
+.rk-lib-audio {
+  width: min(100%, 440px);
+  margin: 24px auto 0;
+}
+.rk-lib-pdf {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border: 0;
+  border-radius: 6px;
+}
+.rk-lib-code,
+.rk-lib-diff pre,
+.rk-lib-editor {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--gh-sm);
+  line-height: 1.6;
+  tab-size: 2;
+}
+.rk-lib-code {
+  margin: 4px 0 0;
+  white-space: pre;
+  overflow-x: auto;
+}
+.rk-lib-code[data-wrap='true'] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rk-lib-editor {
+  flex: 1;
+  width: 100%;
+  min-height: 240px;
+  margin: 0;
+  padding: 12px 14px 24px;
+  border: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+.rk-lib-editor[data-prose] {
+  font-family: var(--font);
+  font-size: var(--size);
+}
+/* The caret shows focus. A ring around a whole page of text only adds noise. */
+.rk-lib .rk-lib-editor:focus-visible {
+  box-shadow: none;
+}
+
+/* Markdown */
+.rk-lib-md {
+  padding: 4px 2px;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.rk-lib-md > :first-child {
+  margin-top: 0;
+}
+.rk-lib-md :is(h1, h2, h3, h4) {
+  margin: 1.4em 0 0.4em;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.rk-lib-md h1 {
+  font-size: 1.75em;
+  letter-spacing: -0.022em;
+}
+.rk-lib-md h2 {
+  font-size: 1.3em;
+}
+.rk-lib-md h3 {
+  font-size: 1.05em;
+}
+.rk-lib-md :is(p, ul, ol, blockquote, pre, table) {
+  margin: 0 0 0.8em;
+}
+.rk-lib-md :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+.rk-lib-md li + li {
+  margin-top: 0.2em;
+}
+.rk-lib-md a {
+  color: var(--link);
+}
+.rk-lib-md blockquote {
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--line);
+  color: var(--muted);
+}
+.rk-lib-md code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--hover);
+}
+.rk-lib-md pre {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--hover);
+  overflow-x: auto;
+}
+.rk-lib-md pre code {
+  padding: 0;
+  background: none;
+}
+.rk-lib-md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.4em 0;
+}
+.rk-lib-md img {
+  max-width: 100%;
+}
+.rk-lib-md table,
+.rk-lib-table table {
+  border-collapse: collapse;
+  font-size: var(--gh-sm);
+}
+.rk-lib-md :is(th, td),
+.rk-lib-table :is(th, td) {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.rk-lib-md th,
+.rk-lib-table th {
+  font-weight: 600;
+}
+.rk-lib-table {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+.rk-lib-table td {
+  white-space: nowrap;
+}
+
+/* Compare */
+.rk-lib-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-lib-compare-head .gh-button {
+  color: var(--ink);
+}
+.rk-lib-diff pre {
+  margin: 8px 0 0;
+  overflow-x: auto;
+}
+.rk-lib-line {
+  display: grid;
+  grid-template-columns: auto auto 1.4em 1fr;
+  min-width: max-content;
+  border-radius: 3px;
+}
+.rk-lib-diff {
+  /* Additions need a hue no theme uses for danger; light-dark follows the theme's color scheme. */
+  --rk-lib-add: light-dark(#1a7f37, #4fd17f);
+}
+.rk-lib-line[data-type='add'] {
+  background: color-mix(in srgb, var(--rk-lib-add) 13%, transparent);
+}
+.rk-lib-line[data-type='remove'] {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.rk-lib-gutter {
+  min-width: 3ch;
+  padding-inline: 4px;
+  text-align: end;
+  color: var(--muted);
+  opacity: 0.7;
+  user-select: none;
+}
+.rk-lib-sign {
+  text-align: center;
+  user-select: none;
+}
+.rk-lib-line[data-type='add'] .rk-lib-sign,
+.rk-lib-added {
+  color: var(--rk-lib-add);
+}
+.rk-lib-line[data-type='remove'] .rk-lib-sign,
+.rk-lib-removed {
+  color: var(--danger);
+}
+.rk-lib-line code {
+  white-space: pre;
+  padding-inline-end: 8px;
+}
+.rk-lib-diff[data-wrap] pre {
+  font-family: var(--font);
+}
+.rk-lib-diff[data-wrap] .rk-lib-line {
+  grid-template-columns: auto auto 1.4em minmax(0, 1fr);
+  min-width: 0;
+}
+.rk-lib-diff[data-wrap] .rk-lib-line code {
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rk-lib-image-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+.rk-lib-image-compare figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rk-lib-image-compare img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.rk-lib-image-compare figcaption {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+
+/* Drop target */
+.rk-lib-drop {
+  position: absolute;
+  inset: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--gh-focus-ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  color: var(--ink);
+  font-weight: 550;
+  pointer-events: none;
+}
+
+/* Inline attachments */
+.rk-att-media,
+.rk-att-row {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+.rk-att-media {
+  display: block;
+  max-width: min(100%, 440px);
+  border-radius: 10px;
+  line-height: 0;
+}
+.rk-att-media img,
+.rk-att-media video {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  transition: filter var(--motion);
+}
+.rk-att-media:hover :is(img, video) {
+  filter: brightness(0.94);
+}
+/* An SVG with only a viewBox has no width of its own, so size it from the decoded image. */
+.rk-att-media[data-vector] {
+  width: min(100%, 440px, calc(var(--w, 440) * 1px), calc(var(--r, 1.5) * 320px));
+}
+/* Adjacent photos share justified rows instead of stacking at full size. */
+.rk-att-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: min(100%, 440px);
+}
+.rk-att-run > .rk-att-media {
+  flex: var(--r, 1.5) 1 calc(var(--r, 1.5) * 100px);
+  max-width: min(100%, calc(var(--r, 1.5) * 150px));
+}
+.rk-att-run > .rk-att-media img {
+  width: 100%;
+  max-height: none;
+}
+.rk-att-run > .rk-att-row {
+  flex-basis: 100%;
+}
+.rk-att-video {
+  line-height: 1.45;
+}
+.rk-att-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-att-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  margin-inline-start: -8px;
+  border-radius: 8px;
+  transition: background-color var(--motion);
+}
+span.rk-att-row {
+  cursor: default;
+  color: var(--muted);
+}
+button.rk-att-row:hover {
+  background: var(--hover);
+}
+.rk-att-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.rk-att-caption .rk-att-name {
+  font-weight: 400;
+}
+.rk-att-meta {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-att-row .rk-lib-icon {
+  color: var(--muted);
+}
+.rk-lib-copy {
+  overflow-wrap: anywhere;
+}
+.rk-lib-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.rk-lib-result {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.rk-lib-row:has(.rk-lib-actions) .rk-lib-open:has(.rk-lib-result) {
+  padding-inline-end: 36px;
+}
+.rk-lib-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.rk-lib-conflict .gh-button {
+  margin-inline-start: auto;
+}
+.rk-lib-meta {
+  font-size: var(--gh-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.rk-lib-copy + .rk-lib-copy {
+  margin-top: 8px;
+}
+
+.rk-lib-browser {
+  font-size: calc(var(--size) - 1px);
+}
+.rk-lib-browser[hidden] {
+  display: none;
+}
+.rk-lib-browser > :is(.rk-lib-head, .rk-lib-doc) {
+  width: 100%;
+  /* The same column as every other workspace page. */
+  padding-inline: max(14px, calc((100% - 760px) / 2));
+}
+.rk-lib-browser > .rk-lib-head {
+  padding-block: 10px 0;
+  gap: 10px;
+  overflow: auto;
+  max-height: 65%;
+}
+.rk-lib-titlebar > .rk-search-field {
+  flex: 1;
+}
+.rk-lib-layout {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rk-lib-pills {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-inline-end: auto;
+}
+.rk-lib-pills .gh-button {
+  color: var(--muted);
+}
+.rk-lib-pills .gh-button[aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--ink);
+  font-weight: 600;
+}
+.rk-lib-layout > .gh-button[aria-expanded='true'] {
+  background: var(--hover);
+}
+.rk-lib-filter-drawer {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.rk-lib-filter-drawer[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.rk-lib-filter-drawer > div {
+  min-height: 0;
+  overflow: clip;
+}
+.rk-lib-filters {
+  padding: 3px;
+}
+@container rk-lib (max-width: 350px) {
+  .rk-lib-pills .gh-button[data-size='small'] {
+    --pad: 5px;
+  }
+}
+@container rk-lib (max-width: 380px) {
+  .rk-lib-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rk-lib-filters > .gh-button {
+    justify-content: space-between;
+  }
+  .rk-lib-filters > .gh-button:not([aria-haspopup]) {
+    order: 1;
+    justify-self: start;
+  }
+}
+@container rk-lib (min-width: 600px) {
+  .rk-lib-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    > .gh-button:not([aria-haspopup]) {
+      grid-column: 3;
+      grid-row: 2;
+      align-self: end;
+    }
+  }
+  .rk-lib-section + .rk-lib-section {
+    margin-top: 24px;
+  }
+  .rk-lib-heading {
+    margin-bottom: 4px;
+  }
+  .rk-lib-list:not([data-gallery]) .rk-lib-open {
+    padding-block: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rk-lib-filter-drawer {
+    transition:
+      grid-template-rows var(--motion-base) var(--ease-in-out),
+      opacity var(--motion-fast) var(--ease-out);
+  }
+}
+.rk-lib-list[data-gallery] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 8px 16px;
+}
+@container rk-lib (max-width: 460px) {
+  .rk-lib-list[data-gallery] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Share the preview and caption tracks so menus align even beside wrapped names. */
+[data-gallery] .rk-lib-row {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 10px;
+}
+.rk-lib-list[data-gallery] .rk-lib-row .rk-lib-open {
+  display: grid;
+  grid-area: 1 / 1 / 3 / 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 0;
+  padding: 0;
+  align-items: start;
+}
+[data-gallery] .rk-lib-open > :first-child {
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: center;
+}
+[data-gallery] .rk-lib-open > .rk-lib-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.46;
+  border-radius: 10px;
+}
+[data-gallery] .rk-lib-open > svg:first-child {
+  margin-block: 14px;
+}
+[data-gallery] .rk-lib-open > .rk-lib-result {
+  grid-area: 2 / 1 / 3 / -1;
+  gap: 4px;
+}
+[data-gallery] .rk-lib-open > svg:not(:first-child) {
+  grid-area: 2 / 2;
+  margin-block-start: 3px;
+  margin-inline-end: 36px;
+}
+[data-gallery] .rk-lib-open:has(svg:not(:first-child)) .rk-lib-name {
+  padding-inline-end: 54px;
+}
+[data-gallery] .rk-lib-open .rk-lib-name {
+  padding-inline-end: 36px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--size);
+  line-height: 1.25;
+  font-weight: 550;
+}
+@container rk-lib (max-width: 460px) {
+  [data-gallery] .rk-lib-open .rk-lib-name {
+    font-size: inherit;
+  }
+}
+[data-gallery] .rk-lib-actions {
+  position: static;
+  grid-area: 2 / 1;
+  place-self: start end;
+  margin-top: -5px;
+}
+
+/* Word, Excel and PowerPoint previews */
+.rk-lib-office-tabs {
+  margin-bottom: var(--gh-s);
+}
+.rk-lib-office .rk-lib-table + p,
+.rk-lib-office p + .rk-lib-table {
+  margin-top: var(--gh-s);
+}
+.rk-lib-office p {
+  white-space: pre-wrap;
+}
+.rk-lib-slides {
+  display: grid;
+  gap: var(--gh-m);
+  max-width: 72ch;
+  margin: 0;
+  padding: 4px 2px;
+  list-style: none;
+}
+.rk-lib-slides li {
+  display: grid;
+  gap: var(--gh-xs);
+  padding-bottom: var(--gh-m);
+  border-bottom: 1px solid var(--line);
+}
+.rk-lib-slides li:last-child {
+  border-bottom: 0;
+}
+.rk-lib-slides p {
+  margin: 0;
+}
+
+/* Reader: the page fills the view. Its title, commands and reply field float above it. */
+.rk-reader {
+  position: relative;
+}
+.rk-reader-bar {
+  position: absolute;
+  inset: 8px 10px auto;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+  gap: 8px;
+  pointer-events: none;
+}
+:is(.rk-reader-title, .rk-reader-actions, .rk-reader-hint, .rk-reply, .rk-reader-answer) {
+  background: var(--gh-surface);
+  border: 1px solid color-mix(in srgb, var(--gh-edge) 60%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--gh-ink) 5%, transparent);
+  pointer-events: auto;
+}
+.rk-reader-title,
+.rk-reader-actions {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  min-width: 0;
+}
+.rk-reader-title {
+  grid-column: 2;
+  gap: 8px;
+  padding-inline: 12px;
+}
+.rk-reader-title h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--size) - 1px);
+  font-weight: 560;
+}
+.rk-reader-title time {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-reader-actions {
+  grid-column: 3;
+  justify-self: end;
+  gap: 2px;
+  padding-inline: 3px;
+}
+.rk-reader-actions .gh-button {
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.rk-reader-actions .gh-button:not([data-icon]) {
+  --pad: 9px;
+  gap: 6px;
+}
+.rk-reader-actions .gh-button[aria-pressed='true'] {
+  background: var(--gh-soft);
+}
+.rk-reader-notes {
+  position: absolute;
+  inset: 54px 12px auto;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.rk-reader-notes .rk-lib-problem {
+  max-width: 640px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--gh-surface);
+  box-shadow: var(--gh-raise);
+  pointer-events: auto;
+}
+.rk-reader-hint {
+  margin: 0;
+  padding: 5px 12px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  animation: rk-enter var(--motion-base) var(--ease-out);
+}
+.rk-reader > .rk-lib-doc {
+  position: relative;
+  padding: 68px max(16px, calc((100% - 760px) / 2)) calc(74px + var(--foot, 42px));
+  scroll-padding-block: 68px calc(74px + var(--foot, 42px));
+  mask-image: linear-gradient(
+    transparent 44px,
+    #000 66px,
+    #000 calc(100% - 76px),
+    rgb(0 0 0 / 0.12) calc(100% - 20px),
+    transparent
+  );
+}
+.rk-reader > .rk-lib-doc:is([data-kind='table'], [data-kind='code'], [data-mode='compare']) {
+  padding-inline: max(16px, calc((100% - 1080px) / 2));
+}
+.rk-reader > .rk-lib-doc[data-kind='pdf'] {
+  padding: 56px 8px 72px;
+  mask-image: none;
+}
+.rk-reader > .rk-lib-doc[data-mode='edit'] {
+  padding: 54px max(0px, calc((100% - 760px) / 2)) 0;
+  mask-image: none;
+}
+
+/* A document that follows the workspace bar takes its place. The sidebar button stays. */
+.rk-inspector:has(> .rk-inspector-body > .rk-lib > .rk-reader) {
+  position: relative;
+}
+.rk-inspector:has(> .rk-inspector-body > .rk-lib > .rk-reader) > .rk-bar {
+  position: absolute;
+  inset: 5px auto auto 0;
+  z-index: 4;
+}
+.rk-inspector:has(> .rk-inspector-body > .rk-lib > .rk-reader)
+  > .rk-bar
+  > :is(strong, .rk-spacer, .rk-spacer ~ *) {
+  display: none;
+}
+.rk-inspector:has(> .rk-bar > .gh-button:first-child) .rk-reader-bar {
+  padding-inline-start: 40px;
+}
+.rk-app[data-desktop='darwin']
+  .rk-shell[data-single]:not([data-sidebar])
+  .rk-inspector:has(> .rk-bar)
+  .rk-reader-bar {
+  padding-inline-start: 120px;
+}
+.rk-app[data-desktop='darwin'] .rk-reader-title {
+  -webkit-app-region: drag;
+}
+
+/* Comments */
+.rk-lib-doc[data-commenting] .rk-lib-md {
+  cursor: crosshair;
+}
+.rk-lib-md :is(li, tr),
+.rk-lib-md > * {
+  border-radius: 4px;
+}
+.rk-lib-doc[data-commenting]
+  .rk-lib-md
+  :is(
+    > :not(:is(ul, ol), :has(tr)):hover,
+    li:hover:not(:has(li:hover)),
+    tr:hover,
+    [tabindex]:focus-visible
+  ) {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow: var(--gh-focus-field);
+  outline: none;
+}
+.rk-reader-comment {
+  position: absolute;
+  z-index: 2;
+  left: clamp(12px, var(--at), calc(100% - min(400px, 100% - 24px) - 12px));
+  width: min(400px, 100% - 24px);
+  animation: rk-enter var(--motion-base) var(--ease-out);
+}
+.rk-reader-comment .rk-reply {
+  box-shadow: var(--gh-raise);
+}
+
+/* The reply field and the latest answer */
+.rk-reader-foot {
+  position: absolute;
+  inset: auto 12px 12px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  width: min(560px, 100% - 24px);
+  margin-inline: auto;
+}
+.rk-reply {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 5px 5px 5px 14px;
+  border-radius: 14px;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+.rk-reply:focus-within {
+  border-color: color-mix(in srgb, var(--gh-focus-ink) 55%, var(--gh-edge));
+}
+.rk-reply textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  max-height: 160px;
+  padding: 5px 0;
+  border: 0;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  line-height: 20px;
+  outline: none;
+  field-sizing: content;
+}
+.rk-reader .rk-reply textarea:focus-visible {
+  box-shadow: none;
+}
+.rk-reply textarea::placeholder {
+  color: var(--muted);
+}
+.rk-reply .gh-button {
+  border-radius: 10px;
+}
+.rk-reader-answer {
+  overflow: clip;
+  border-radius: 14px;
+  animation: rk-enter var(--motion-view) var(--ease-out);
+}
+.rk-reader-answer > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 12px;
+}
+.rk-reader-answer > header > button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(var(--size) - 1px);
+  text-align: start;
+  cursor: pointer;
+}
+.rk-reader-answer > header span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-reader-answer > header svg {
+  flex-shrink: 0;
+  transition: rotate var(--motion-base) var(--ease-in-out);
+}
+.rk-reader-answer[data-open] > header button svg {
+  rotate: 180deg;
+}
+.rk-reader-answer-body {
+  max-height: min(300px, 40vh);
+  overflow: auto;
+  padding: 0 14px 10px;
+}
+.rk-reader-open {
+  margin: 6px 0 0 -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--gh-sm);
+  cursor: pointer;
+}
+.rk-reader-open:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+@container rk-lib (max-width: 720px) {
+  .rk-reader-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rk-reader-title {
+    grid-column: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .rk-reader-actions {
+    grid-column: 2;
+  }
+}
+.rk-reader-short {
+  display: none;
+}
+@container rk-lib (max-width: 560px) {
+  .rk-reader-short {
+    display: inline;
+  }
+  .rk-reader-title {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .rk-reader-word,
+  .rk-reader-title time:not([data-older]) {
+    display: none;
+  }
+  .rk-reader-title > svg {
+    display: none;
+  }
+}
+
+/* Sources and wide tables inside a page */
+.rk-lib-scroll {
+  overflow-x: auto;
+  margin: 0 0 1em;
+}
+.rk-lib-md .rk-lib-scroll table {
+  min-width: 100%;
+  margin: 0;
+}
+/* Columns stay as wide as their longest word. */
+.rk-lib-scroll :is(th, td) {
+  overflow-wrap: normal;
+}
+.rk-lib-scroll :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.rk-lib-md .rk-lib-sources {
+  display: grid;
+  gap: 2px;
+  margin-inline: -10px;
+  padding: 0;
+  list-style: none;
+}
+.rk-lib-md .rk-lib-sources li {
+  margin: 0;
+}
+.rk-lib-sources a {
+  position: relative;
+  display: grid;
+  padding: 7px 34px 7px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.rk-lib-sources a:hover {
+  background: var(--hover);
+}
+.rk-lib-sources a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-lib-sources small {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.rk-lib-sources a::after {
+  content: '↗';
+  position: absolute;
+  inset: 0 12px 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+/* A saved page shown in a conversation */
+.rk-att-page {
+  position: relative;
+  margin-block: 8px;
+  width: min(100%, 440px);
+  overflow: clip;
+  border-radius: var(--gh-radius-large);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  transition: scale var(--motion-press) var(--ease-out);
+}
+/* The card gives way as one. A scaled button would no longer cover it, and lose the press. */
+.rk-att-page:has(> .rk-att-page-open:active) {
+  scale: var(--motion-press-scale);
+}
+.rk-app .rk-att-page > .rk-att-page-open:active:enabled {
+  scale: none;
+}
+.rk-att-page-view {
+  height: 188px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.rk-att-page-view > div {
+  width: 166.667%;
+  padding: 22px 26px;
+  scale: 0.6;
+  transform-origin: 0 0;
+}
+.rk-att-page-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* The whole card opens the page. */
+.rk-att-page-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: background-color var(--motion);
+}
+.rk-att-page-open:hover::after {
+  background: var(--hover);
+}
+.rk-att-page-open > span {
+  display: grid;
+  min-width: 0;
+}
+.rk-att-page-open small {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+@media (forced-colors: active) {
+  .rk-reader > .rk-lib-doc,
+  .rk-att-page-view {
+    mask-image: none;
+  }
+  .rk-att-page {
+    border: 1px solid;
+  }
+}

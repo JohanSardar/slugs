@@ -1,0 +1,171 @@
+form:has(.writing) {
+  padding: 0;
+  background: var(--gh-surface);
+  container-type: inline-size;
+}
+form:has([data-composer="Power"]) {
+  background: var(--gh-soft);
+  padding: 0 3px 3px;
+}
+.writing {
+  position: relative;
+}
+.writing:not([data-composer="Power"]) .compose {
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  padding: 13px 10px 9px;
+}
+.writing[data-expanded="true"] .promptEditor {
+  min-height: 36dvh;
+  max-height: 45dvh;
+}
+.controlRail,
+.writing .ctl,
+.writingMenu button {
+  display: flex;
+  align-items: center;
+}
+.controlRail {
+  gap: 5px;
+  padding: 2px 3px;
+}
+.writing .ctl {
+  font-size: 12.5px;
+  gap: 6px;
+  min-height: 33px;
+  padding: 0 8px;
+  color: var(--gh-muted);
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.writing .ctl svg {
+  width: 16px;
+  height: 16px;
+}
+.writing .ctl .down {
+  width: 12px;
+}
+.writing .ctl[aria-label="Model"] {
+  color: var(--gh-ink);
+  font-weight: 500;
+}
+.writing:not([data-composer="Power"]) .ctl[aria-label="Model"] svg:first-child {
+  display: none;
+}
+.writing .ctl[aria-label="Composer options"] svg {
+  width: 18px;
+  height: 18px;
+}
+.writing .line .ctl[aria-label="Reference a chat item"]:has(span) {
+  color: var(--gh-accent);
+}
+.writing .ctl:hover,
+.writing .ctl[aria-expanded="true"],
+.writingMenu button:hover,
+.writingMenu button:focus-visible {
+  background: color-mix(in srgb, var(--gh-ink) 6%, transparent);
+  color: var(--gh-ink);
+}
+.writingMenu {
+  position: absolute;
+  z-index: 2;
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-line);
+  box-shadow:
+    0 5px 24px #1508211a,
+    0 2px 5px #15082109;
+  border-radius: 11px;
+  padding: 5px;
+  width: min(274px, 90vw);
+  overflow: auto;
+}
+.writingMenu button,
+.writingMenu .ctl {
+  font-size: 13px;
+  color: var(--gh-ink);
+  width: 100%;
+  min-height: 34px;
+  gap: 9px;
+  padding: 0 9px;
+  border-radius: 6px;
+}
+.writingMenu svg {
+  width: 15px;
+  height: 15px;
+}
+.writingMenu .end {
+  font-size: 12px;
+  color: var(--gh-muted);
+}
+.writingMenu button[aria-pressed="true"],
+.writingMenu button[aria-pressed="true"] svg {
+  color: var(--gh-accent);
+}
+.writingMenu hr {
+  border: none;
+  border-top: 1px solid var(--gh-line);
+  margin: 4px;
+}
+@container (max-width: 480px) {
+  .writing .line,
+  .controlRail {
+    gap: 0;
+  }
+  .writing .ctl {
+    padding-inline: 6px;
+    gap: 4px;
+    min-height: 38px;
+  }
+  .writing .line .ctl:has(span) svg:first-child,
+  .controlRail [aria-label="Library"] span {
+    display: none;
+  }
+  .writing .line .ctl[aria-label="Reference a chat item"] svg:first-child {
+    display: block;
+  }
+  .writing .line .ctl[aria-label="Reference a chat item"] span {
+    display: none;
+  }
+  .writingMenu button {
+    min-height: 40px;
+  }
+}
+@container (max-width: 330px) {
+  .controlRail .ctl {
+    font-size: 11.5px;
+    padding-inline: 5px;
+  }
+  .controlRail .ctl .down,
+  .controlRail .ctl[aria-label="Approval mode"] svg,
+  .writing .line .ctl .down {
+    display: none;
+  }
+  .writing .line .ctl {
+    padding-inline: 5px;
+  }
+}
+@container (min-width: 331px) {
+  .writing .line .ctl[aria-label="Reference a chat item"] span {
+    display: inline;
+  }
+}
+form:has(.controlRail) {
+  background: var(--gh-soft);
+  padding: 0 3px 3px;
+}
+.writing[data-composer="Contextual"]:has(.controlRail) .compose {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-line);
+  border-radius: 8px;
+}
+@container (max-width:420px) {
+  .line:has([aria-label="Reasoning"])
+    .ctl[aria-label="Reference a chat item"]
+    span {
+    display: none;
+  }
+  .writing .line:has([aria-label="Reasoning"]) {
+    flex-wrap: wrap;
+  }
+}

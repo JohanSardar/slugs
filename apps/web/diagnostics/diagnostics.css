@@ -1,0 +1,249 @@
+.dg-diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  color: var(--ink);
+  font: var(--size)/1.45 var(--font);
+
+  :where(p, h3, h4, dl, dd, ul) {
+    margin: 0;
+  }
+  :where(ul) {
+    list-style: none;
+    padding: 0;
+  }
+  :where(h3, h4) {
+    font-size: var(--gh-sm);
+    font-weight: 590;
+  }
+  h3 {
+    margin-bottom: 8px;
+  }
+  h4 {
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+  :where(small, time) {
+    color: var(--muted);
+    font-size: var(--gh-sm);
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+  }
+  code {
+    font:
+      var(--gh-sm)/1.45 ui-monospace,
+      monospace;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  [data-alert] {
+    color: var(--danger);
+    font-weight: 590;
+  }
+}
+.dg-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+}
+.dg-note {
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  margin-top: 6px;
+}
+.dg-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dg-intro > .gh-button {
+  margin-inline-start: calc(-1px - var(--pad));
+}
+.dg-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+  @container settings (min-width: 800px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  dt {
+    color: var(--muted);
+    font-size: var(--gh-sm);
+  }
+  dd {
+    font-weight: 590;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+  }
+}
+.dg-causes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .dg-cause > button {
+    align-items: baseline;
+    width: 100%;
+    padding: 6px 0;
+    color: var(--ink);
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .dg-cause > button > svg {
+    align-self: start;
+    margin-top: 3px;
+  }
+  .dg-cause > button > :nth-child(2) {
+    flex: 1;
+  }
+  .dg-cause > button > :nth-child(3) {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+.dg-cause-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  strong {
+    font-weight: 560;
+  }
+}
+.dg-cause-count {
+  color: var(--ink);
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+}
+.dg-runs {
+  padding: 2px 0 6px 20px;
+}
+.dg-run {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'mark title time chevron' '. meta meta .';
+  align-items: center;
+  gap: 1px 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: var(--gh-radius);
+  text-align: start;
+  transition: background-color var(--motion);
+  &:hover {
+    background: var(--hover);
+  }
+  > :first-child {
+    grid-area: mark;
+  }
+  > small {
+    grid-area: meta;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  > time {
+    grid-area: time;
+  }
+  > svg:last-child {
+    grid-area: chevron;
+    color: var(--muted);
+  }
+}
+.dg-run-title {
+  grid-area: title;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dg-scroll {
+  overflow-x: auto;
+}
+.dg-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--gh-sm);
+  font-variant-numeric: tabular-nums;
+
+  :is(th, td) {
+    padding: 6px 10px;
+    text-align: end;
+    white-space: nowrap;
+  }
+  thead th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  :is(thead th:first-child, tbody th) {
+    padding-inline-start: 0;
+    text-align: start;
+  }
+  tbody th {
+    font-weight: 560;
+    max-width: min(16em, 42vw);
+    span,
+    small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    small {
+      font-weight: 450;
+    }
+  }
+  tbody tr:hover :is(th, td) {
+    background: var(--hover);
+  }
+}
+
+.dg-usage {
+  font-size: var(--gh-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  container-type: inline-size;
+
+  li {
+    padding: 10px 0;
+  }
+  strong {
+    font-weight: 590;
+    font-size: var(--size);
+  }
+  small {
+    display: block;
+  }
+  .dg-cost {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 4px 0 6px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px 10px;
+  }
+  dt {
+    color: var(--muted);
+  }
+  @container (min-width: 42em) {
+    dl {
+      column-gap: 24px;
+    }
+    dl > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: 6px;
+    }
+  }
+}

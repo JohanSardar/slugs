@@ -1,0 +1,493 @@
+.oa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-m);
+  color: var(--ink);
+  font: 400 calc(var(--size) - 1px)/1.45 var(--font);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.oa :where(div, span, form, fieldset, label, input, textarea) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.oa :where(fieldset, p, pre) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.oa strong {
+  font-weight: 600;
+}
+.oa small,
+.oa p {
+  display: block;
+  color: var(--muted);
+  font-size: var(--gh-sm);
+  white-space: pre-wrap;
+}
+.oa [role='alert'] {
+  display: flex;
+  gap: var(--gh-s);
+  align-items: flex-start;
+  color: var(--ink);
+  font-size: calc(var(--size) - 1px);
+  line-height: 1.5;
+}
+.oa [role='alert'] svg {
+  flex: none;
+  margin-block-start: calc(0.75em - 7px);
+  color: var(--muted);
+}
+/* Give the message a full line in narrow panels and put its action below. */
+.oa .oa-line > [role='alert'] {
+  flex: 1 1 20em;
+}
+.oa a {
+  color: var(--link);
+  width: fit-content;
+}
+.oa a svg {
+  vertical-align: middle;
+}
+.oa .oa-stack,
+.oa label:not(.oa-line) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-s);
+}
+.oa label:not(.oa-line) {
+  font-size: var(--gh-sm);
+  gap: var(--gh-xs);
+  font-weight: 550;
+}
+.oa .oa-line,
+.oa .oa-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s);
+  flex-wrap: wrap;
+}
+.oa .oa-actions {
+  gap: var(--gh-xs);
+}
+.oa-actions > .gh-button {
+  gap: var(--gh-xs);
+}
+.oa-actions > .gh-button[data-variant='solid'] {
+  padding-inline: var(--gh-s);
+}
+.oa-actions > .gh-button[data-share-folder] {
+  font-weight: 400;
+  padding-inline: var(--gh-xs);
+  color: var(--muted);
+  text-align: start;
+}
+.oa-actions > .gh-button[data-icon] {
+  color: var(--muted);
+}
+/* Quiet commands in Connections read as body text and line up with the text and fields around them. */
+.oa-connections .gh-button[data-variant='quiet']:not([data-icon]) {
+  font-weight: 400;
+  &:first-child:not([aria-haspopup], [aria-pressed]) {
+    margin-inline-start: calc(-1px - var(--pad));
+  }
+}
+.oa-connections .oa-grow + .gh-button[data-variant='quiet']:last-child {
+  margin-inline-end: calc(-1px - var(--pad));
+}
+.oa .oa-grow {
+  flex: 1 1 7em;
+}
+.oa .oa-item {
+  border-top: 1px solid var(--line);
+  padding-top: var(--gh-m);
+}
+.oa .oa-heading {
+  flex-wrap: nowrap;
+  cursor: pointer;
+  border: 0;
+  padding: var(--gh-xs);
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border-radius: var(--gh-radius);
+}
+.oa .oa-heading svg {
+  color: var(--muted);
+  flex: none;
+}
+[data-ghoul='dark'] .oa .oa-bright {
+  filter: brightness(1.75);
+}
+[data-ghoul='dark'] .oa .oa-mono {
+  filter: brightness(0) invert(1);
+}
+.oa .oa-heading[aria-expanded='true'] svg:last-child {
+  transform: rotate(90deg);
+}
+.oa .oa-heading:hover {
+  background: var(--hover);
+}
+.oa .oa-detail {
+  padding: var(--gh-m) var(--gh-xs) 0;
+}
+/* Notes under an account line up with its details. */
+.oa .oa-indent {
+  padding-inline: var(--gh-xs);
+}
+.oa .oa-approval label.gh-switch {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  font-size: inherit;
+  font-weight: 600;
+  min-height: var(--row);
+}
+.oa .oa-approval .gh-switch input {
+  min-height: 0;
+}
+.oa textarea {
+  font: inherit;
+  font-size: var(--size);
+  font-weight: 400;
+  color: var(--ink);
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--gh-edge);
+  border-radius: var(--gh-radius);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  min-height: max(36px, var(--row));
+  padding: var(--gh-xs) var(--gh-s) var(--gh-xs) var(--gh-l);
+}
+/* An action's name and access share one full-width row that opens in place. */
+.oa-action > button {
+  width: 100%;
+  padding-inline-end: var(--gh-s);
+  color: var(--ink);
+}
+/* Room for the focus ring of the fields inside the clipped region. */
+.oa-action-body {
+  padding: 2px 2px var(--gh-s) 22px;
+}
+.oa-result {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.oa-result :is(ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.oa-result ol {
+  padding-inline-start: 1.6em;
+}
+.oa-result li::marker,
+.oa-result dt {
+  font-size: var(--gh-sm);
+  color: var(--muted);
+}
+.oa-result dd + dt {
+  margin-block-start: var(--gh-s);
+}
+.oa-result dd > dl {
+  margin-inline-start: var(--gh-m);
+}
+.oa-result > div + div,
+.oa-result li + li {
+  margin-block-start: var(--gh-m);
+}
+
+.oa .oa-model {
+  padding-block: var(--gh-s);
+  border-bottom: 1px solid var(--line);
+}
+.oa code,
+.oa pre,
+.oa textarea {
+  font:
+    var(--gh-sm)/1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.oa code {
+  user-select: all;
+}
+.oa pre {
+  padding: var(--gh-s);
+  background: var(--hover);
+  border-radius: var(--gh-radius);
+}
+.oa textarea {
+  resize: vertical;
+  min-height: 6em;
+}
+@container (min-width: 520px) {
+  .oa :is(.oa-detail, .oa-indent) {
+    padding-left: calc(17px + var(--gh-m));
+  }
+}
+@media (pointer: coarse) {
+  .oa .oa-approval label.gh-switch,
+  .oa :is(.gh-button, input) {
+    min-height: 44px;
+  }
+  .oa :is(.gh-field input, textarea) {
+    font-size: max(16px, var(--size));
+  }
+}
+
+.rk-inspector-body:has(.oa-connections),
+.oa-connections *,
+.oa-choice .gh-menu {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 38%, transparent) transparent;
+}
+.oa-connections {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-block: var(--gh-s) 40px;
+}
+/* The list fades at the end of the page, as Activity and Needs you do. */
+.rk-app .rk-inspector-body:has(> .oa-connections) {
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--rk-fade-top),
+    #000 calc(100% - 32px),
+    transparent
+  );
+}
+@media (forced-colors: active) {
+  .rk-app .rk-inspector-body:has(> .oa-connections) {
+    mask-image: none;
+  }
+}
+.oa-connections .oa-actions .gh-button:not([data-icon]) {
+  padding-inline: var(--gh-s);
+}
+.oa-spacer {
+  flex: 1;
+}
+.oa-choice {
+  width: max-content;
+  max-width: 100%;
+}
+.oa-choice .gh-button {
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-align: start;
+  font-weight: 400;
+}
+.oa-brand {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background-size: 384px 384px;
+}
+.oa-choice svg,
+.oa-actions svg,
+.oa-card > .lucide {
+  color: var(--muted);
+  flex: none;
+}
+.oa-connections .oa-filters {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 3px;
+  max-width: 100%;
+  > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  gap: var(--gh-xs);
+}
+@container (max-width: 560px) {
+  .oa-catalog .oa-filters {
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+    padding-inline-end: 20px;
+    scroll-padding-inline: 4px 20px;
+  }
+}
+.oa-connections .oa-filters .gh-button[data-variant='quiet']:not([data-icon]) {
+  margin: 0;
+  color: var(--muted);
+  border-radius: var(--gh-radius-large);
+}
+.oa-connections
+  .oa-filters
+  :is(.gh-button[aria-pressed='true'], [data-active='true'] .gh-button)[data-variant='quiet']:not(
+    [data-icon]
+  ) {
+  background: var(--hover);
+  color: var(--ink);
+  font-weight: 600;
+}
+.oa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr));
+  gap: var(--gh-s);
+  align-items: start;
+}
+.oa-panel,
+.oa-card {
+  min-width: 0;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--gh-radius-large);
+}
+.oa-panel {
+  padding: 18px;
+}
+.oa-panel[data-open='true'] {
+  grid-column: 1/-1;
+}
+.oa-panel .oa-heading {
+  padding: var(--gh-xs);
+}
+.oa-card {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--gh-xs) var(--gh-s);
+  padding: 18px;
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+}
+.oa-description {
+  grid-column: 2/-1;
+  align-self: start;
+}
+.oa-card > .gh-button {
+  width: max-content;
+  white-space: nowrap;
+  padding-inline: var(--gh-s);
+  margin-inline-end: calc(-1px - var(--gh-s));
+}
+.oa-card:hover,
+.oa-panel:hover {
+  background: var(--hover);
+}
+.oa-connections .oa-detail {
+  padding: var(--gh-m) var(--gh-xs) var(--gh-xs);
+}
+.oa-form .oa-stack {
+  gap: var(--gh-m);
+}
+.oa-form {
+  max-width: 46em;
+  width: 100%;
+  margin-inline: auto;
+}
+@container (min-width: 560px) {
+  .oa-connections .oa-detail {
+    padding-inline: var(--gh-m);
+  }
+}
+@media (pointer: coarse) {
+  .oa .rk-search-field input {
+    font-size: max(16px, var(--size));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oa-connections :is(.gh-button, .oa-card, .oa-panel, .oa-heading) {
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out),
+      scale var(--motion-press) var(--ease-out);
+  }
+  .oa-connections .oa-heading > svg:last-child {
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+  .oa-connections :is(.oa-detail, .oa-form, .oa-plugins, .oa-catalog) {
+    animation: oa-enter var(--motion-base) var(--ease-out);
+  }
+}
+@keyframes oa-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@media (forced-colors: active) {
+  .oa-filters :is([aria-pressed='true'], [data-active='true'] button) {
+    outline: 1px solid CanvasText;
+  }
+}
+
+.oa-connections .oa-app {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  flex-wrap: nowrap;
+  align-self: stretch;
+  min-width: 0;
+  min-height: calc(var(--row) + var(--gh-l));
+  padding: var(--gh-s) var(--gh-m);
+  gap: var(--gh-m);
+  color: inherit;
+  font: inherit;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--gh-radius-large);
+  cursor: pointer;
+}
+.oa-app > :is(img, svg),
+.oa-option > :is(img, svg) {
+  flex: none;
+}
+.oa-app > .lucide,
+.oa-form .gh-button[data-variant='quiet'] svg {
+  color: var(--muted);
+}
+.oa-app:hover,
+.oa-option:hover {
+  background: var(--hover);
+}
+.oa-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16em), 1fr));
+}
+.oa-gallery .oa-app {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--row);
+}
+.gh-dialog-body .oa-connections {
+  padding-block: 0;
+}
+.gh-dialog-body .oa-connections .oa-title {
+  display: none;
+}
+.oa-connections .oa-form {
+  gap: var(--gh-m);
+}
+.oa-form .oa-title {
+  font-size: var(--size);
+  gap: var(--gh-m);
+}
+.oa-form .oa-option {
+  cursor: pointer;
+  flex-wrap: nowrap;
+  padding: var(--gh-s);
+  gap: var(--gh-m);
+  border-radius: var(--gh-radius);
+}
+.oa-option input {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  accent-color: var(--ink);
+}
+.oa-account + .oa-account {
+  border-top: 1px solid var(--line);
+  padding-top: var(--gh-m);
+}
+.oa-account-actions > .oa-stack {
+  flex-basis: 100%;
+}
+.oa .oa-signin {
+  text-decoration: none;
+  max-width: 100%;
+}

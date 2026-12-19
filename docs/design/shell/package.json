@@ -1,0 +1,31 @@
+{
+  "name": "rinkie-shell-study",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "check:icons": "npm run build && node check-icons.mjs"
+  },
+  "dependencies": {
+    "@ghoul/ui": "file:vendor/ghoul-ui-0.1.0.tgz",
+    "lucide-react": "0.577.0",
+    "markdown-it": "15.0.3",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.44.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.2.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.27.4",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3"
+  }
+}

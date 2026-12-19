@@ -1,0 +1,670 @@
+.rk-computers {
+  --computer-code: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  box-sizing: border-box;
+  padding: var(--gh-s) var(--gh-m);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font-size: var(--size);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+.rk-computer-retry,
+.rk-computer-tools,
+.rk-computer-file,
+.rk-computer-file > span,
+.rk-computer-shell form,
+.rk-computer-result > div {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-xs);
+  min-width: 0;
+}
+
+.rk-computer-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gh-xs);
+}
+.rk-computer-list button {
+  justify-content: space-between;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--gh-xs) var(--gh-s);
+  min-height: var(--row);
+  align-items: center;
+  border-radius: var(--gh-radius);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rk-computer-list button > span:first-child {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.rk-computer-list button > span + span {
+  font-size: var(--gh-sm);
+}
+
+.rk-computer-list button[aria-pressed='false']:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.rk-computer-list [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  font-weight: 550;
+  border-radius: var(--gh-radius);
+}
+
+.rk-docker-start,
+.rk-computer-starting {
+  width: min(100%, 460px);
+  padding: 20px;
+  margin: auto;
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  gap: var(--gh-s);
+  color: var(--muted);
+}
+
+.rk-docker-start > strong {
+  font-size: calc(var(--size) + 3px);
+}
+.rk-docker-start .rk-docker-host {
+  justify-items: center;
+}
+.rk-docker-start .rk-docker-host .rk-computer-tools {
+  justify-content: center;
+}
+.rk-docker-start .gh-field {
+  text-align: start;
+  width: 100%;
+}
+.rk-docker-host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gh-xs);
+  width: 100%;
+}
+.rk-docker-host button[data-variant='quiet'] {
+  font-weight: 400;
+  color: var(--muted);
+}
+.rk-computer-form .rk-docker-host button[data-variant='quiet'] {
+  padding-inline: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rk-computer-starting svg {
+    animation: rk-desktop-spin calc(5 * var(--motion-view)) linear infinite;
+  }
+}
+@keyframes rk-desktop-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.rk-computer-list > button > span + span,
+.rk-computer-note,
+.rk-computer-status > span,
+.rk-computer-result span,
+.rk-computer-tools > button[data-variant='quiet'],
+.rk-computer-file svg {
+  color: var(--muted);
+}
+
+.rk-computers button[aria-pressed='true'][data-variant='quiet'] {
+  background: var(--selected);
+  color: var(--ink);
+}
+
+.rk-computer-status {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s);
+  min-height: var(--row);
+  min-width: 0;
+}
+
+.rk-computer-status > span {
+  min-width: 0;
+}
+
+.rk-computer-status > svg {
+  flex: none;
+}
+
+.rk-computer-status > span:only-of-type:first-child,
+.rk-computer-status > svg + span {
+  color: var(--ink);
+}
+
+.rk-computer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--gh-xs);
+  min-width: 0;
+}
+
+.rk-computer-details > .rk-computer-bar {
+  justify-content: center;
+}
+
+.rk-screen-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--gh-xs);
+  align-items: center;
+}
+
+.rk-screen-footer > .rk-computer-tools {
+  justify-self: end;
+  justify-content: flex-end;
+}
+
+.rk-screen-footer .rk-computer-status {
+  grid-column: 2;
+  max-width: 100%;
+  font-size: var(--gh-sm);
+  padding: var(--gh-xs) var(--gh-xs) var(--gh-xs) var(--gh-m);
+  border-radius: var(--gh-radius-large);
+  background: var(--selected);
+}
+
+.rk-computer-status:empty {
+  visibility: hidden;
+}
+
+.rk-screen-tools {
+  justify-content: center;
+}
+.rk-computer-bar > button[data-size='small']:not([data-icon]) {
+  --pad: var(--gh-s);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.rk-computer-bar > .rk-computer-tools,
+.rk-computer-wall form.rk-computer-tools {
+  justify-content: flex-end;
+}
+
+.rk-computer-status button[aria-disabled='true']:enabled {
+  cursor: wait;
+}
+
+.rk-computer-details {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--gh-s);
+  overflow: auto;
+}
+
+.rk-computer-tools {
+  flex-wrap: wrap;
+}
+
+.rk-computer-tools > button[data-size='small']:not([data-icon]) {
+  --pad: var(--gh-s);
+}
+
+.rk-computer-retry p {
+  flex: 1;
+}
+
+.rk-computer-empty {
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--gh-m);
+  text-align: center;
+  padding: var(--gh-xl) var(--gh-s);
+  color: var(--muted);
+}
+
+.rk-computer-empty strong,
+.rk-computer-details strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.rk-computer-form,
+.rk-computer-form > label {
+  display: grid;
+  gap: var(--gh-s);
+  min-width: 0;
+}
+
+.rk-computer-form {
+  gap: var(--gh-l);
+}
+
+/* Leave room for the dialog’s sticky actions when tabbing through grants. */
+.rk-computer-form :is(input, button) {
+  scroll-margin-block: var(--gh-m) calc(3 * var(--gh-xl));
+}
+
+.rk-computer-form + footer > .rk-computer-problem {
+  flex-basis: 100%;
+}
+
+.rk-computer-form .rk-computer-note {
+  text-wrap: pretty;
+}
+
+.rk-computer-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.rk-computer-form legend {
+  padding: 0;
+  margin-bottom: var(--gh-xs);
+  font-weight: 550;
+}
+
+.rk-computer-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--gh-s);
+  min-height: var(--row);
+  cursor: pointer;
+}
+
+/* Only the body collapses. Keep the trigger visible with provider settings loaded. */
+.rk-computer-form .rk-coding {
+  display: flex;
+  opacity: 1;
+}
+
+.rk-coding fieldset {
+  margin-top: var(--gh-m);
+}
+.rk-coding fieldset > div {
+  display: grid;
+  gap: 0 var(--gh-m);
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+}
+.gh-dialog-body:has(> .rk-computer-form) {
+  mask-image: linear-gradient(transparent, black var(--gh-m));
+}
+.rk-computer-form > div:not(.rk-computer-bar, .rk-coding),
+.rk-computer-form > label {
+  display: grid;
+  gap: 6px;
+}
+.rk-computer-form > div,
+.rk-computer-form > label,
+.rk-computer-form .gh-field,
+.rk-computer-form legend,
+.rk-computer-form .rk-gh-disclosure-trigger {
+  font-size: calc(var(--size) - 1px);
+  font-weight: 500;
+  color: var(--ink);
+}
+.rk-computer-form .rk-gh-disclosure-trigger {
+  padding-inline-start: 0;
+}
+.rk-computer-form button[role='switch'] {
+  display: flex;
+  padding: 0;
+  min-width: 0;
+  flex: none;
+}
+.rk-computer-form [role='switch'] > span {
+  width: 28px;
+  height: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+.rk-computer-form [role='switch'] > span::before {
+  content: '';
+  display: block;
+  margin: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.rk-computer-form [role='switch'][aria-checked='true'] > span {
+  background: var(--accent);
+}
+.rk-computer-form [role='switch'][aria-checked='true'] > span::before {
+  transform: translateX(12px);
+}
+
+.rk-computer-form input[type='number'],
+.rk-computer-coordinates input,
+.rk-computer-tools input:not([type='file']),
+.rk-computer-shell form {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--row);
+  flex: 1;
+  padding: var(--gh-xs) var(--gh-s);
+  border: 1px solid var(--gh-edge);
+  border-radius: var(--gh-radius);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font: inherit;
+}
+
+.rk-computer-form .rk-select > .gh-button,
+.rk-computer-form .gh-field input,
+.rk-computer-form input[type='number'] {
+  width: 100%;
+  padding-inline: 10px;
+  min-height: 36px;
+  font-weight: 400;
+}
+
+.rk-computer-form input[type='number']::placeholder {
+  color: var(--muted);
+}
+
+.rk-computer-shell form:has(textarea:focus-visible) {
+  box-shadow: var(--gh-focus-field);
+}
+.rk-computer-frame:has(:focus-visible) {
+  box-shadow: 0 0 0 1px var(--gh-focus-ink);
+}
+
+.rk-computer-note,
+.rk-computer-error {
+  margin: 0;
+  font-size: var(--gh-sm);
+  font-weight: 400;
+}
+
+.rk-computer-files,
+.rk-computer-shell {
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 40px;
+  mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+}
+
+.rk-computer-problem {
+  display: flex;
+  gap: var(--gh-s);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(var(--size) - 1px);
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Keep a failure apart from the confirmation text above it. */
+p + .rk-computer-problem {
+  margin-block-start: var(--gh-s);
+}
+
+.rk-computer-problem svg {
+  flex: none;
+  margin-block-start: calc(0.75em - 7px);
+  color: var(--muted);
+}
+
+.rk-computer-files[data-drag='true'] {
+  box-shadow: var(--gh-focus-fill);
+  border-radius: var(--gh-radius);
+}
+
+.rk-computer-files > form,
+.rk-computer-files > p {
+  margin-bottom: var(--gh-s);
+}
+
+.rk-computer-files form input:not([type='file']),
+.rk-computer-file > span,
+.rk-computer-file > button:not([data-icon]),
+.rk-computer-shell textarea,
+.rk-computer-result pre {
+  font: var(--gh-sm)/1.55 var(--computer-code);
+}
+
+.rk-computer-file > span,
+.rk-computer-file > button:not([data-icon]) {
+  flex: 1;
+  text-align: start;
+  justify-content: start;
+  gap: var(--gh-s);
+  padding: var(--gh-xs) var(--gh-s);
+  min-height: var(--row);
+  box-sizing: border-box;
+  white-space: pre-wrap;
+}
+
+.rk-computer-file svg,
+.rk-computer-result span {
+  flex: none;
+}
+
+.rk-computer-shell form {
+  align-items: end;
+  padding: var(--gh-xs);
+}
+
+.rk-computer-shell textarea {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  background: none;
+  padding: 6px var(--gh-s);
+  resize: vertical;
+  field-sizing: content;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.rk-computer-shell > p {
+  margin-top: var(--gh-s);
+}
+
+.rk-computer-result {
+  margin-top: var(--gh-l);
+}
+
+.rk-computer-result > div {
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gh-m);
+  margin-bottom: var(--gh-xs);
+}
+
+.rk-computer-result pre {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.rk-computer-result > div pre {
+  font-weight: 600;
+}
+
+.rk-computer-result span {
+  font-size: var(--gh-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-computer-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--gh-s);
+}
+
+.rk-computer-coordinates {
+  margin-top: var(--gh-m);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gh-m);
+}
+
+.rk-computer-coordinates label {
+  display: grid;
+  gap: var(--gh-xs);
+}
+
+.rk-computer-wall:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--gh-m);
+}
+
+.rk-computer-wall:has(> div:only-child) {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.rk-computer-wall > div {
+  min-width: 0;
+}
+.rk-computer-wall > div:only-child {
+  display: flex;
+  flex-direction: column;
+}
+.rk-computer-wall > div:only-child > .rk-frame-space {
+  container-type: size;
+  width: 100%;
+  min-height: 140px;
+  margin-block: auto;
+}
+.rk-computer-frame {
+  margin-inline: auto;
+  max-width: 100%;
+}
+@container (max-width: 620px) {
+  .rk-screen-footer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+.rk-computer-entry {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 22ch;
+  align-items: center;
+  gap: var(--gh-xs);
+}
+
+.rk-computer-wall .rk-computer-note,
+.rk-computer-wall form.rk-computer-tools {
+  margin-top: var(--gh-s);
+}
+
+.rk-computer-caption small {
+  margin-left: auto;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.rk-computer-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gh-s);
+  min-height: var(--row);
+  margin-bottom: var(--gh-xs);
+  font-weight: 550;
+}
+
+.rk-computer-frame {
+  position: relative;
+  user-select: none;
+}
+
+.rk-computer-frame canvas:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--gh-radius);
+}
+
+.rk-computer-frame canvas:not([hidden])[data-mode='input'] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rk-computer-frame canvas:not([hidden])[data-mode='mark'] {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.rk-computer-mark {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid white;
+  box-shadow:
+    inset 0 0 0 1px black,
+    0 0 0 3px black;
+}
+
+.rk-computer-mark[data-point='true'] {
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@media (pointer: coarse) {
+  .rk-computers button.gh-button[data-size='small'],
+  .rk-computer-tools input,
+  .rk-computer-form fieldset label {
+    min-height: 44px;
+  }
+
+  .rk-computers button.gh-button[data-icon] {
+    min-width: 44px;
+  }
+
+  .rk-computer-list button {
+    min-height: 44px;
+  }
+}
+
+/* Full screen keeps the control status, toolbar, input and captions with the screen. */
+.rk-computer-details:fullscreen {
+  box-sizing: border-box;
+  align-content: start;
+  padding: var(--gh-m);
+  overflow: auto;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.rk-computer-float {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

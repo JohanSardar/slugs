@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rinkie · Conversation studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui);color:var(--foreground,CanvasText)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+label{display:inline-block;cursor:pointer;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:550;margin-bottom:12px}
+input:checked+label{background:var(--foreground,CanvasText);color:var(--background,Canvas)}
+input:focus-visible+label,summary:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+article{--gh-surface:light-dark(#fff,#1e1e22);--gh-ink:light-dark(#222225,#f5f4f7);--gh-muted:light-dark(#68676e,#b0aeb9);--gh-line:light-dark(#e5e4e6,#333338);--gh-soft:light-dark(#f0eff1,#2b2b31);--gh-accent:light-dark(#6243b1,#c4acff);--gh-radius:8px;background:var(--gh-surface);color:var(--gh-ink);border:1px solid var(--gh-line);border-radius:var(--radius,14px);overflow:hidden}
+header,footer,.row,summary,.author{display:flex;align-items:center;gap:10px}
+header{padding:14px 18px;border-bottom:1px solid var(--gh-line)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mark{width:30px;height:30px;color:var(--gh-accent);stroke-width:2.5}
+small,footer,time{color:var(--gh-muted);font-size:12px}
+.end{margin-left:auto}
+main{padding:24px clamp(16px,5vw,44px) 20px;max-width:680px;margin:auto}
+p{margin:0}
+.me{background:var(--gh-soft);width:fit-content;max-width:86%;margin-left:auto;border-radius:15px 15px 4px 15px;padding:10px 14px}
+.answer,details,.me+.me{margin-top:16px}
+details{margin-bottom:24px;color:var(--gh-accent);font-size:13px}
+summary{cursor:pointer;list-style:none;width:fit-content;font-weight:550}
+summary::-webkit-details-marker{display:none}
+summary svg:last-child{width:14px}
+details[open] summary svg:last-child{transform:rotate(90deg)}
+.row{margin-top:10px;color:var(--gh-ink);font-size:13px}
+.row:before{content:'';background:var(--gh-accent);width:6px;height:6px;border-radius:100%;flex:none}
+.author{font-size:13px;font-weight:650;margin-bottom:5px}
+time{font-weight:400}
+footer{border:1px solid var(--gh-line);border-radius:15px;padding:12px;margin-top:30px;font-size:14px}
+footer svg:last-child{color:var(--gh-accent)}
+#paper:checked~article{--gh-surface:light-dark(#fbf8f0,#24221d);--gh-ink:light-dark(#342b24,#fff5e7);--gh-muted:light-dark(#756452,#c6b8a6);--gh-accent:light-dark(#a53e19,#ffa77b);--gh-line:light-dark(#ded6c8,#524b43)}
+#paper:checked~article .me{background:none;margin-left:0;padding:0 0 0 13px;border-radius:0;border-left:2px solid var(--gh-line);max-width:100%}
+#paper:checked~article .answer p{font:19px/1.4 Georgia,serif}
+#paper:checked~article footer{border-radius:5px}
+#studio:checked~article{--gh-accent:light-dark(#007367,#66dbc8);--gh-radius:5px;font-size:13px}
+#studio:checked~article main{padding:16px 18px}
+#studio:checked~article .me{margin:0;background:none;padding:0;max-width:none}
+#studio:checked~article .me:before{content:'You';display:block;font-weight:650;margin-bottom:3px}
+#studio:checked~article details{border-left:2px solid var(--gh-accent);padding-left:12px;margin:12px 0 18px}
+#studio:checked~article footer{margin-top:18px;border-radius:var(--gh-radius)}
+@media(max-width:450px){label{font-size:12px;padding:7px}main{padding:16px}.me{max-width:95%}.row{flex-wrap:wrap;gap:5px}footer{margin-top:20px}}
+</style>
+<fieldset><legend>Conversation design</legend>
+<input type="radio" name="style" id="quiet" checked><label for="quiet">A · Quiet</label>
+<input type="radio" name="style" id="paper"><label for="paper">B · Paper</label>
+<input type="radio" name="style" id="studio"><label for="studio">C · Studio</label>
+<article>
+<header><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(-40 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(40 16 16)"/></svg><strong>Atlas</strong><small class="end">Personal</small></header>
+<main>
+<p class="me">Compare the venues for Friday and clean up the guest list.</p>
+<div class="answer"><div class="author">Atlas <time>10:24</time></div><p>I’ll check availability and pricing while I sort out the duplicates.</p></div>
+<details><summary><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>2 in progress<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></summary>
+<div class="row">Comparing three venues <small class="end">Browser</small></div>
+<div class="row">Checking duplicate names <small class="end">Guest list.csv</small></div></details>
+<p class="me">When’s my last meeting that day?</p>
+<div class="answer"><div class="author">Atlas <time>10:25</time></div><p>Your design review ends at <strong>3:30&nbsp;pm</strong>. You’re free after that.</p></div>
+<footer aria-label="Composer preview"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Message Atlas<svg class="end" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></footer>
+</main></article></fieldset></html>

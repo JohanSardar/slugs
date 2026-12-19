@@ -1,0 +1,5 @@
+# Only the Rinkie service needs the operator's MCP app registrations.
+services:
+  rinkie:
+    env_file:
+      - ${RINKIE_MCP_ENV_FILE:?Set the absolute path to your private MCP client settings}
