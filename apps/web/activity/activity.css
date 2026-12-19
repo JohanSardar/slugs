@@ -718,6 +718,10 @@
     color: var(--muted);
     font-size: var(--gh-sm);
   }
+  .act-prompt {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .act-rink {
     h3 {
       font-size: calc(var(--size) + 2px);
@@ -727,6 +731,12 @@
       margin-block: var(--gh-m) var(--gh-xs);
     }
     .act-note {
+      margin-block-start: var(--gh-xs);
+    }
+    .act-prompt {
+      user-select: text;
+      padding-inline-start: var(--gh-s);
+      border-inline-start: 2px solid var(--line);
       margin-block-start: var(--gh-xs);
     }
   }
