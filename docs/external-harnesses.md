@@ -3,7 +3,7 @@
 **Rules this adds**
 
 - The [owner’s destination check](plan.md#models-context-and-delegation) requires a grant for this Rink, Computer and CLI in addition to Computer access. Revoking and granting again gives a new grant identity. An earlier approval cannot use it.
-- The [owner’s execution history decision](plan.md#rink-profile) and [credential boundary](architecture.md#security-to-design-and-verify) keep private reasoning and raw provider events out of receipts. Show assistant text, public step or tool boundaries and exit status. There is no new timeout, event count limit or automatic retry.
+- The [owner’s execution history decision](plan.md#rink-profile) keeps private reasoning and raw provider events out of receipts. Show assistant text, public step or tool boundaries and exit status. There is no new timeout, event count limit or automatic retry.
 - For the owner’s requested follow-up, use a saved receipt for the same audience, Computer and CLI. Use the same approval mode as for the original type of action. Keep the original grants and the CLI’s own permission checks.
 
 ## What runs

@@ -6,7 +6,6 @@ The repository includes the TypeScript API, worker, web client and Electron desk
 
 - [Product plan](docs/plan.md)
 - [Agent harness](docs/harness.md) and [source research](docs/harness-research.md)
-- [Architecture, Tailscale and security](docs/architecture.md)
 - [Design review and open questions](docs/review.md)
 - [Grok Bot comparison and file transfers](docs/grok-bot.md)
 - [Glossary](GLOSSARY.md)
