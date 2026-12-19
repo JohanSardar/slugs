@@ -4,8 +4,6 @@ import type { Ref } from '../../../packages/contracts/index.ts'
 import { describe, filePath } from '../client.ts'
 import { diffLines } from '../diff.ts'
 
-// A removed version shouldn't keep its contents alive for the entire session.
-const texts = new WeakMap<Ref, Promise<string>>()
 const key = (ref: Ref) => ref.file + ':' + ref.version
 
 export async function fetchBytes(ref: Ref) {
@@ -17,15 +15,7 @@ export async function fetchBytes(ref: Ref) {
   return response.arrayBuffer()
 }
 
-function loadText(ref: Ref) {
-  let pending = texts.get(ref)
-  if (!pending) {
-    pending = fetchBytes(ref).then((bytes) => new TextDecoder().decode(bytes))
-    pending.catch(() => texts.delete(ref))
-    texts.set(ref, pending)
-  }
-  return pending
-}
+const loadText = async (ref: Ref) => new TextDecoder().decode(await fetchBytes(ref))
 
 type Loaded<T> = { value?: T; error?: string; retry(): void }
 

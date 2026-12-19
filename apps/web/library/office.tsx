@@ -1,13 +1,9 @@
-import { useState } from 'react'
+import { createElement, useState } from 'react'
 import { Segmented } from '../ghoul/index.ts'
 import { strFromU8, unzipSync } from 'fflate'
 import type { LibraryFile } from '../../../packages/contracts/index.ts'
 import { fetchBytes, Grid } from './content.tsx'
-import { extension } from './kinds.ts'
-
-/** Word, Excel and PowerPoint files that the Library can read as text and tables. */
-export const officeKinds = { docx: 'document', xlsx: 'sheet', pptx: 'slides' } as const
-export const isOffice = (name: string) => Object.hasOwn(officeKinds, extension(name))
+import { extension, officeKinds } from './kinds.ts'
 
 type Block =
   | { type: 'heading'; level: number; text: string }
@@ -182,13 +178,7 @@ export function Office({ parsed }: { parsed: Parsed }) {
           b.type === 'table' ? (
             <Grid key={i} rows={b.rows} />
           ) : b.type === 'heading' ? (
-            b.level === 1 ? (
-              <h2 key={i}>{b.text}</h2>
-            ) : b.level === 2 ? (
-              <h3 key={i}>{b.text}</h3>
-            ) : (
-              <h4 key={i}>{b.text}</h4>
-            )
+            createElement('h' + (b.level + 1), { key: i }, b.text)
           ) : (
             <p key={i}>{b.text || ' '}</p>
           ),

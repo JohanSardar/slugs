@@ -28,13 +28,14 @@ import { KindIcon } from './KindIcon.tsx'
 import { ReplyBar, ReplyField, useFileChat } from './Reply.tsx'
 import { Diff, Markdown, Table, fetchBytes, useFile, useText } from './content.tsx'
 import { Page } from './Page.tsx'
-import { isOffice, loadOffice, Office } from './office.tsx'
+import { loadOffice, Office } from './office.tsx'
 import {
   displayName,
   exactTime,
   extension,
   isDocument,
   isHtml,
+  isOffice,
   isText,
   kindOf,
   size,
@@ -47,12 +48,13 @@ type Mode = 'preview' | 'page' | 'edit' | 'compare'
 type FrameProps = Pick<ComponentProps<typeof Page>, 'picking' | 'onPick' | 'onEscape'>
 type Picked = { text: string; top: number; left: number; width: number }
 
-export function download(row: LibraryFile) {
+function saveAs(href: string, name: string) {
   const link = document.createElement('a')
-  link.href = filePath(row)
-  link.download = row.name
+  link.href = href
+  link.download = name
   link.click()
 }
+export const download = (row: LibraryFile) => saveAs(filePath(row), row.name)
 
 /** Opens this exact version in a separate Slugs window. */
 const fileLink = (row: LibraryFile) =>
@@ -174,11 +176,9 @@ export function FileView({
 
   function downloadDraft() {
     if (draft === null) return
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([draft], { type: source.mime }))
-    link.download = entry.name
-    link.click()
-    URL.revokeObjectURL(link.href)
+    const href = URL.createObjectURL(new Blob([draft], { type: source.mime }))
+    saveAs(href, entry.name)
+    URL.revokeObjectURL(href)
   }
 
   async function save(base = start?.latest) {
@@ -688,7 +688,7 @@ export function sourceMessage(app: ReturnType<typeof useApp>, row: LibraryFile) 
   return (refs(true) ?? refs(false))?.id
 }
 
-function Notice({ title, children }: { title: string; children?: ReactNode }) {
+export function Notice({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="rk-lib-notice">
       <p className="rk-lib-notice-title">{title}</p>
