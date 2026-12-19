@@ -19,7 +19,6 @@ import { closeFolders, desktopFolders } from './folders.ts'
 import { acceptLinks, closeLinks, remoteFolders, revokeLinks } from './links.ts'
 import { workspaceRoutes } from './workspace.ts'
 import { inviteRedemption, memberGuard, workspaceAdmin } from './people.ts'
-import { extensionRoutes } from './extensions.ts'
 import { accountRoutes as rinkieAccountRoutes, accountSignIn } from './rinkie-account.ts'
 import { instanceAccount } from '../../packages/access/account.ts'
 import { feed } from './stream.ts'
@@ -124,7 +123,6 @@ app.get('/api/events', (c) => bus.open(c, c.get('token')))
 voiceRoutes(app)
 diagnosticRoutes(app, db)
 workspaceRoutes(app, db)
-extensionRoutes(app, db)
 rinkieAccountRoutes(app, db, addressOf)
 computerRoutes(app, db)
 capabilityRoutes(app, db)

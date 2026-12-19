@@ -267,9 +267,6 @@
 .oa-connections .oa-actions .gh-button:not([data-icon]) {
   padding-inline: var(--gh-s);
 }
-.oa-spacer {
-  flex: 1;
-}
 .oa-choice {
   width: max-content;
   max-width: 100%;
@@ -402,7 +399,7 @@
   .oa-connections .oa-heading > svg:last-child {
     transition: transform var(--motion-base) var(--ease-out);
   }
-  .oa-connections :is(.oa-detail, .oa-form, .oa-plugins, .oa-catalog) {
+  .oa-connections :is(.oa-detail, .oa-form, .oa-catalog) {
     animation: oa-enter var(--motion-base) var(--ease-out);
   }
 }
