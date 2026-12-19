@@ -8,7 +8,7 @@ This is the current visual and control language for Rinkie. Ghoul is the shared 
 
 ![Appearance study](design/appearance.webp)
 
-**Chat.** Journal is the default conversation layout. Completed replies show the Rink mark without a repeated speaker name, including in groups. Atlas moves from a face to three dots while work is in progress, and stays still when reduced motion is on. The Contextual composer is the default, with optional Computer, Library, approval, and reasoning pins. References appear on selection or from the message menu. Story, Compare, and Explore are available rich response formats.
+**Chat.** Journal is the default conversation layout. Completed replies show the Rink mark without a repeated speaker name, including in groups. Atlas moves from a face to three dots while work is in progress, and stays still when reduced motion is on. The Contextual composer is the default, with optional Computer, Library and reasoning pins. References appear on selection or from the message menu. Story, Compare, and Explore are available rich response formats.
 
 ![Chat study](design/chat.webp)
 
