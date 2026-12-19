@@ -99,11 +99,7 @@ try {
   const chat = made.body.chat
   const start = await state()
   const computer = start.computers.find((c) => c.owner === rink.id && c.location !== 'unconfigured')
-  if (!computer)
-    skip(
-      'uses its own computer',
-      'a throwaway Instance has no configured Computer, Docker is not running here, and E2B or Daytona need an account this Instance does not have',
-    )
+  if (!computer) skip('uses its own computer', 'This throwaway Instance has no configured Computer.')
 
   const token = 'library-token-' + randomUUID().slice(0, 8)
   const uploaded = await api.upload<Ref>(
