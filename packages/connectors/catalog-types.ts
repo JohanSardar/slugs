@@ -21,9 +21,10 @@ export const categories = {
   lifestyle: 'Travel and lifestyle',
 } as const
 
-// An OAuth client Slugs ships for a server without registration. An installed-app
-// client carries a secret the provider documents as not confidential and accepts
-// only loopback callbacks, so it signs in from an Instance opened on this computer.
+// An OAuth client Slugs ships for a server without registration. One without a
+// secret signs in with the device flow from any address. An installed-app client
+// carries a secret the provider documents as not confidential and accepts only
+// loopback callbacks, so it signs in from an Instance opened on this computer.
 // A relayed client's secret is confidential: Slugs' relay (relay.ts) receives its
 // callback and adds the secret to requests for its token endpoint.
 export type ShippedClient = {

@@ -488,3 +488,13 @@
   text-decoration: none;
   max-width: 100%;
 }
+.oa .oa-code {
+  font:
+    500 calc(var(--size) + 8px) / 1.2 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
