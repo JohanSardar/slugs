@@ -543,6 +543,16 @@ button.rk-lib-open {
   border-radius: inherit;
   transition: filter var(--motion);
 }
+.rk-att-frame > video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+}
+:not(.rk-att-run) > .rk-att-media > .rk-att-frame > img {
+  inset-block: 0;
+  margin-block: auto;
+}
 .rk-att-media:hover :is(img, video) {
   filter: brightness(0.94);
 }
