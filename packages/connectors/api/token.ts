@@ -1,5 +1,4 @@
 import { catalog } from '../catalog.ts'
-import { relayCallback } from '../relay.ts'
 
 const refuse = (error: string) =>
   Response.json({ error }, { status: 400, headers: { 'cache-control': 'no-store' } })
@@ -22,10 +21,10 @@ export async function POST(request: Request) {
         : undefined
   if (!grant || !fields) return refuse('unsupported_grant_type')
   if (fields.some((field) => !input.get(field))) return refuse('invalid_request')
-  // Only codes issued to the relay's callback, and only with PKCE (RFC 7636 section 4.1).
+  // Only codes issued to this relay's callback, and only with PKCE (RFC 7636 section 4.1).
   if (
     grant === 'authorization_code' &&
-    (input.get('redirect_uri') !== relayCallback ||
+    (input.get('redirect_uri') !== new URL('/api/callback', request.url).href ||
       !/^[\w.~-]{43,128}$/.test(input.get('code_verifier')!))
   )
     return refuse('invalid_grant')
