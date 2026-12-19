@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { send, ConnectorError, authenticationError } from './http.ts'
 
 // A remote MCP server over Streamable HTTP, with the access token from its sign-in.
-export type Connection = {
+type Connection = {
   url: string
   token?: string
   handoff?: (send: () => void, action?: boolean) => Promise<void>

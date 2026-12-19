@@ -41,7 +41,7 @@ export function connectedInput(key: string) {
   return connections.get(key)?.target?.input.connected() ?? false
 }
 
-export function closeRelay(key: string) {
+function closeRelay(key: string) {
   const entry = connections.get(key)
   if (!entry) return
   connections.delete(key)

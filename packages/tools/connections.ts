@@ -135,7 +135,7 @@ export async function prepareRenewal(
   return { target, next }
 }
 
-export type Renewal = Awaited<ReturnType<typeof prepareRenewal>>
+type Renewal = Awaited<ReturnType<typeof prepareRenewal>>
 
 // Serialize with rotating OAuth refresh tokens. Keep provider I/O outside this
 // transaction so grants and disconnect remain available while it is in flight.

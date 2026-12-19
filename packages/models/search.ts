@@ -1,7 +1,7 @@
 import type { Api, Model, SimpleStreamOptions } from '@earendil-works/pi-ai'
 
 /** A search the provider ran on its own servers during a request. */
-export type HostedSearch = { id: string; query: string }
+type HostedSearch = { id: string; query: string }
 
 // OpenAI searches the web itself and cites its sources. Newer models declare function tools in
 // `additional_tools` input items, which cannot hold hosted tools, so the search goes in `tools`.

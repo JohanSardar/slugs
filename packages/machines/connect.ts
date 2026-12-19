@@ -28,7 +28,7 @@ import type { Duplex } from 'node:stream'
 import { WebSocket } from 'ws'
 
 const label = 'slugs-connect-v1'
-export type Identity = { key: KeyObject; public: Buffer; id: string }
+type Identity = { key: KeyObject; public: Buffer; id: string }
 export type Pin = { id: string; key: string }
 
 export const connectId = (key: Buffer) => createHash('sha256').update(key).digest('base64url')
@@ -56,7 +56,7 @@ function ephemeral() {
 }
 
 /** Only HTTPS relays, or plain WebSocket to loopback for local checks. */
-export function relayUrl(base: string, path: string) {
+function relayUrl(base: string, path: string) {
   const url = new URL(base)
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
   if (

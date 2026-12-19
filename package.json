@@ -27,7 +27,6 @@
   "@jest/diff-sequences": "30.5.0",
   "@modelcontextprotocol/sdk": "1.32.2",
   "@types/pg": "8.23.1",
-  "@xmldom/xmldom": "0.9.12",
   "cron-parser": "5.10.7",
   "culori": "4.0.2",
   "embedded-postgres": "18.7.0-beta.19",
@@ -54,7 +53,6 @@
  "devDependencies": {
   "@ghoul/checks": "file:vendor/ghoul-checks-0.3.1.tgz",
   "@types/culori": "4.0.1",
-  "@types/markdown-it": "14.2.0",
   "@types/node": "24.19.5",
   "@types/react": "19.3.3",
   "@types/react-dom": "19.3.0",

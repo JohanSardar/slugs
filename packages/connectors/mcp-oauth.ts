@@ -32,7 +32,7 @@ export type McpClient = {
   client: OAuthClientInformationMixed
   resource?: string
 }
-export type McpSignIn =
+type McpSignIn =
   | { open: true }
   | {
       open?: false
@@ -122,7 +122,7 @@ async function discover(server: URL, service: string, signal?: AbortSignal) {
   }
 }
 
-export function clientMetadataUrl(origin: string) {
+function clientMetadataUrl(origin: string) {
   return new URL('/oauth/client.json', origin).href
 }
 export function clientMetadata(origin: string) {

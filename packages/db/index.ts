@@ -49,7 +49,7 @@ export function requireValue<T>(v: T | null | undefined, message = 'Not found', 
   if (v === undefined || v === null) throw new Problem(message, status)
   return v
 }
-export type Change = { kind: string; chat?: string | null; run?: string | null; data?: unknown }
+type Change = { kind: string; chat?: string | null; run?: string | null; data?: unknown }
 export class Query {
   client: pg.Pool | PoolClient
   constructor(client: pg.Pool | PoolClient) {

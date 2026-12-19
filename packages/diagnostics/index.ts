@@ -41,7 +41,7 @@ const runFields: Fields = {
   source: 'string',
 }
 /** Event data fields that may leave the Instance, by event kind. Every `run.*` kind uses `runEvent`. */
-export const eventFields: Readonly<Record<string, Fields>> = {
+const eventFields: Readonly<Record<string, Fields>> = {
   'model.started': model,
   'model.firstText': { ...attempt, ms: 'number' },
   'model.finished': {
@@ -93,7 +93,7 @@ const usageFields = [
   'totalTokens',
 ] as const
 const costFields = ['input', 'output', 'cacheRead', 'cacheWrite', 'total'] as const
-export const traceFields = {
+const traceFields = {
   runs: [
     'id',
     'kind',
@@ -134,7 +134,7 @@ function publicUsage(value: unknown) {
   return out
 }
 /** Copies only the listed fields of the listed types. Unlisted kinds keep no data. */
-export function publicData(kind: string, data: unknown): Record<string, unknown> {
+function publicData(kind: string, data: unknown): Record<string, unknown> {
   const fields = eventFields[kind] ?? (kind.startsWith('run.') ? runFields : undefined)
   if (!fields || !data || typeof data !== 'object') return {}
   const source = data as Record<string, unknown>
@@ -160,7 +160,7 @@ export function publicData(kind: string, data: unknown): Record<string, unknown>
   return out
 }
 
-export type TraceEvent = {
+type TraceEvent = {
   seq: string
   v: number
   created: string
@@ -177,7 +177,7 @@ export async function publicEvents(db: Query): Promise<TraceEvent[]> {
   return rows.map((e) => ({ ...e, data: publicData(e.kind, e.data) }))
 }
 
-export const traceFormat = 'slugs.diagnostics.trace'
+const traceFormat = 'slugs.diagnostics.trace'
 export async function trace(db: Query) {
   return {
     format: traceFormat,
@@ -190,7 +190,6 @@ export async function trace(db: Query) {
     events: await publicEvents(db),
   }
 }
-export type Trace = Awaited<ReturnType<typeof trace>>
 
 export type ModelStats = Spend & {
   provider: string | null

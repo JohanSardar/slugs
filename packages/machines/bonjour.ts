@@ -9,7 +9,7 @@ import { hostname } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
-export const service = '_slugs._tcp.local'
+const service = '_slugs._tcp.local'
 const group = '224.0.0.251'
 const PTR = 12
 const TXT = 16
@@ -70,7 +70,7 @@ function rdata(record: Record) {
   return Buffer.concat([head, encodeName(srv.target)])
 }
 
-export function encode(message: {
+function encode(message: {
   response: boolean
   questions?: { name: string; type: number }[]
   answers?: Record[]
@@ -99,7 +99,7 @@ export function encode(message: {
   return Buffer.concat(parts)
 }
 
-export function decode(msg: Buffer) {
+function decode(msg: Buffer) {
   const flags = msg.readUInt16BE(2)
   const qd = msg.readUInt16BE(4)
   const counts = msg.readUInt16BE(6) + msg.readUInt16BE(8) + msg.readUInt16BE(10)
@@ -156,7 +156,7 @@ function open(onMessage: (msg: Buffer) => void) {
 }
 
 /** The service name carries a short hash of the address and nothing else. */
-export function instanceName(origin: string) {
+function instanceName(origin: string) {
   return 'Slugs ' + createHash('sha256').update(origin).digest('hex').slice(0, 6) + '.' + service
 }
 
@@ -348,7 +348,7 @@ function browseMac(onChange: (found: Found[]) => void) {
 export const advertise = (options: { origin: string; port: number; host?: string }) =>
   darwin ? advertiseMac(options) : advertiseRaw(options)
 /** Follow Instances on this network. Calls `onChange` with the current list. */
-export const browse = (onChange: (found: Found[]) => void) =>
+const browse = (onChange: (found: Found[]) => void) =>
   darwin ? browseMac(onChange) : browseRaw(onChange)
 
 // The desktop app runs this as a child while its start window is open.
