@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Button, IconButton, Popover } from '@ghoul/ui'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { modelProvider, type ModelOption, type Slug } from '../../../packages/contracts/index.ts'
+import { type ModelOption, type Slug } from '../../../packages/contracts/index.ts'
 import { useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { marks } from '../templates/template.ts'
@@ -9,7 +9,7 @@ import { Mark } from '../Mark.tsx'
 import { Disclosure, Select } from '../ghoul/index.ts'
 import { ModelMark, modelName } from '../settings/ModelMark.tsx'
 import { SettingGroup, SettingRow } from '../settings/Rows.tsx'
-import { PickerButton } from '../settings/SearchPicker.tsx'
+import { missingModel, ModelPicker } from '../settings/Providers.tsx'
 import { latestProfile, profileEditor, saveFailure, saveProfile } from './editor.ts'
 import { ProfileNotice } from './Feedback.tsx'
 import { CapabilitiesView } from './CapabilitiesView.tsx'
@@ -216,6 +216,7 @@ function Home({ slug, draft, edit }: Editing & { slug: Slug }) {
               edit({ model: next, ...(keep ? {} : { effort: null }) })
             }}
           />
+          <Missing value={draft.model} />
         </SettingRow>
         {efforts.length > 0 && (
           <SettingRow title="Reasoning">
@@ -310,58 +311,15 @@ function Home({ slug, draft, edit }: Editing & { slug: Slug }) {
   )
 }
 
-function ModelPicker({
-  label,
-  value,
-  empty,
-  onChange,
-}: {
-  label: string
-  value: string | null
-  /** Offered first, for a role that can follow the main model. */
-  empty?: string
-  onChange: (next: string | null) => void
-}) {
+function Missing({ value }: { value: string | null }) {
   const { models, providers } = useApp()
-  const text = value ? modelName(value, models) : (empty ?? 'Choose a model')
-  const provider = value ? providers.find((p) => p.id === modelProvider(value)) : undefined
-  const missing = value && !models.some((m) => m.id === value)
+  const missing = providers.length > 0 && missingModel(value, models, providers)
   return (
-    <>
-      <Popover
-        label={label}
-        align="end"
-        trigger={(props) => (
-          <PickerButton
-            popover={props}
-            icon={value && <ModelMark id={value} />}
-            label={label + ', ' + text}
-            title={value ?? undefined}
-          >
-            {text}
-          </PickerButton>
-        )}
-      >
-        {(close) => (
-          <ModelList
-            label={label}
-            models={models}
-            providers={providers}
-            selected={value}
-            empty={empty}
-            onSelect={(next) => {
-              onChange(next || null)
-              close()
-            }}
-          />
-        )}
-      </Popover>
-      {missing && providers.length > 0 && (
-        <small className="rk-setting-missing">
-          {provider?.connected === false ? provider.name + ' is not connected' : 'Unavailable now'}
-        </small>
-      )}
-    </>
+    missing && (
+      <small className="rk-setting-missing">
+        {missing.disconnected ? missing.disconnected + ' is not connected' : 'Unavailable now'}
+      </small>
+    )
   )
 }
 
@@ -439,6 +397,7 @@ function MoreModels({ draft, edit }: Editing) {
             empty="Same as main"
             onChange={(id) => edit({ helper_model: id })}
           />
+          <Missing value={draft.helper_model} />
         </SettingRow>
       </div>
       <SettingGroup

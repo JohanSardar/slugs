@@ -510,8 +510,7 @@
   color: var(--model-ink);
   border-radius: 1em;
 }
-.rk-app[data-material] .rk-message.user .rk-turn > .rk-plain,
-.rk-app[data-material] .rk-group .user .rk-bubble {
+.rk-app[data-material] .rk-message.user .rk-turn > .rk-plain {
   width: fit-content;
   max-width: 100%;
   padding: 0.42em 0.8em;

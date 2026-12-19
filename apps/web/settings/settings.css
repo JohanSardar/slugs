@@ -440,6 +440,7 @@ button.rk-setting-link > svg:last-child {
   margin: 0;
   padding: 0 0 10px 28px;
   list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .rk-model-list li {
@@ -535,7 +536,4 @@ button.rk-setting-link > svg:last-child {
 }
 .rk-model-search {
   padding: 4px 4px 6px 28px;
-}
-.rk-model-list {
-  overflow-wrap: anywhere;
 }
