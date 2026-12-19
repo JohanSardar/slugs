@@ -13,7 +13,7 @@
   overflow-wrap: anywhere;
   color: var(--ink);
   font-family: var(--font);
-  font-size: var(--size);
+  font-size: calc(var(--size) - 1px);
   line-height: 1.45;
   background: transparent;
 }
@@ -334,10 +334,6 @@
   gap: 3px;
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.rk-pr-item .gh-switch {
-  flex: none;
 }
 
 .rk-pr-item-title {
@@ -937,55 +933,6 @@
   align-self: flex-start;
 }
 
-.rk-rink-row.rk-hub-computer {
-  padding: 11px;
-  gap: 12px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 2%, transparent);
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-
-.rk-hub-computer + .rk-hub-computer {
-  margin-top: 8px;
-}
-
-.rk-hub-screen {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 64px;
-  height: 42px;
-  border-radius: 8px;
-  color: var(--muted);
-  background: linear-gradient(145deg, var(--hover), var(--selected));
-  border: 1px solid var(--line);
-}
-
-.rk-hub-computer > span small {
-  display: block;
-  margin: 2px 0 0;
-  max-width: none;
-  text-align: start;
-}
-
-.rk-rink :is(.rk-skills, .rk-rink-settings) .rk-setting-text {
-  font-size: calc(var(--size) + 0.5px);
-}
-.rk-rink :is(.rk-skills, .rk-rink-settings) .rk-setting-text small {
-  font-size: calc(var(--size) - 1px);
-}
-.rk-hub-settings {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  color: var(--muted);
-  margin: 16px 4px 0;
-  border-top: 1px solid var(--line);
-  padding-block: 12px;
-}
-
 /* Keep floating feedback clear of the persistent save controls. */
 .rk-detail .rk-rink:has(.rk-page-save) > .rk-toast {
   bottom: calc(4em + 12px);
@@ -997,22 +944,24 @@
   font-size: var(--gh-sm);
 }
 .rk-pr :is(.rk-rink-settings, .rk-skills) .rk-setting-list {
-  padding: 3px 12px;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  padding: 0;
+  background: transparent;
   border: none;
-  border-radius: 10px;
 }
 .rk-rink-settings .rk-setting-group-head h3,
 .rk-skills > header span {
-  color: var(--muted);
-  font-size: var(--gh-sm);
-  font-weight: 500;
-  padding-inline-start: 4px;
+  color: var(--ink);
+  font-size: var(--size);
+  font-weight: 600;
 }
 .rk-rink-settings .rk-setting {
-  min-height: 44px;
+  min-height: max(36px, var(--row));
   gap: 6px 9px;
-  padding-block: 8px;
+  padding-block: 6px;
+}
+.rk-rink-settings .rk-gh-disclosure-body {
+  padding-inline: 8px;
+  margin-inline: -8px;
 }
 .rk-pr :is(.rk-rink-settings, .rk-skills) .rk-setting-list > .rk-setting-link {
   box-shadow: none;

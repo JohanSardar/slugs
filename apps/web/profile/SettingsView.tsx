@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Button, IconButton, Popover } from '@ghoul/ui'
-import { ArrowDown, ArrowUp, ChevronRight, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import {
   modelProvider,
   type Mode,
@@ -11,7 +11,7 @@ import { useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { marks } from '../templates/template.ts'
 import { Mark } from '../Mark.tsx'
-import { Select, type SelectOption } from '../ghoul/index.ts'
+import { Disclosure, Select, type SelectOption } from '../ghoul/index.ts'
 import { ModelMark, modelName } from '../settings/ModelMark.tsx'
 import { SettingGroup, SettingRow } from '../settings/Rows.tsx'
 import { PickerButton } from '../settings/SearchPicker.tsx'
@@ -167,7 +167,6 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
   const id = useId()
   const mind = useMind(app, rink)
   const list = useReturn(rink.id)
-  const [more, setMore] = useState(advanced.has(rink.id))
   const [adding, add] = useState(false)
   const model = app.models.find((m) => m.id === draft.model)
   const efforts = model
@@ -290,62 +289,54 @@ function Home({ rink, draft, edit }: Editing & { rink: Rink }) {
         />
       </SettingGroup>
 
-      <section className="rk-setting-group">
-        <button
-          type="button"
-          className="rk-routine-disclosure"
-          aria-expanded={more}
-          aria-controls={id + '-more'}
-          onClick={() => {
-            if (more) advanced.delete(rink.id)
-            else advanced.add(rink.id)
-            setMore(!more)
-          }}
-        >
-          <ChevronRight size={14} aria-hidden /> Advanced
-        </button>
-        {more && (
-          <div className="rk-setting-list" id={id + '-more'}>
-            <LinkRow
-              id="models"
-              title={pages.models}
-              description="Helpers, automatic choice and fallbacks"
-              onOpen={open('models', 'settings/models')}
-            />
-            <LinkRow
-              id="capabilities"
-              title={pages.capabilities}
-              description="Its accounts, tools and Computers"
-              onOpen={open('capabilities', 'settings/capabilities')}
-            />
-            <LinkRow
-              id="context"
-              title={pages.context}
-              description="What the model reads before it answers"
-              onOpen={open('context', 'settings/context')}
-            />
-            <LinkRow
-              id="usage"
-              title={pages.usage}
-              description="Model calls, tokens and cost"
-              onOpen={open('usage', 'settings/usage')}
-            />
-            <LinkRow
-              id="history"
-              title="Change history"
-              description="Compare and restore earlier versions"
-              onOpen={open('history', 'history')}
-            />
-            <button type="button" className="rk-setting rk-setting-link" onClick={() => add(true)}>
-              <span className="rk-setting-text">
-                <strong>New file</strong>
-                <small>Add an instruction file</small>
-              </span>
-              <Plus size={14} aria-hidden />
-            </button>
-          </div>
-        )}
-      </section>
+      <Disclosure
+        summary="Advanced"
+        defaultOpen={advanced.has(rink.id)}
+        onOpenChange={(open) => {
+          if (open) advanced.add(rink.id)
+          else advanced.delete(rink.id)
+        }}
+      >
+        <div className="rk-setting-list">
+          <LinkRow
+            id="models"
+            title={pages.models}
+            description="Helpers, automatic choice and fallbacks"
+            onOpen={open('models', 'settings/models')}
+          />
+          <LinkRow
+            id="capabilities"
+            title={pages.capabilities}
+            description="Its accounts, tools and Computers"
+            onOpen={open('capabilities', 'settings/capabilities')}
+          />
+          <LinkRow
+            id="context"
+            title={pages.context}
+            description="What the model reads before it answers"
+            onOpen={open('context', 'settings/context')}
+          />
+          <LinkRow
+            id="usage"
+            title={pages.usage}
+            description="Model calls, tokens and cost"
+            onOpen={open('usage', 'settings/usage')}
+          />
+          <LinkRow
+            id="history"
+            title="Change history"
+            description="Compare and restore earlier versions"
+            onOpen={open('history', 'history')}
+          />
+          <button type="button" className="rk-setting rk-setting-link" onClick={() => add(true)}>
+            <span className="rk-setting-text">
+              <strong>New file</strong>
+              <small>Add an instruction file</small>
+            </span>
+            <Plus size={14} aria-hidden />
+          </button>
+        </div>
+      </Disclosure>
       {adding && <NewFile rink={rink} close={() => add(false)} />}
     </div>
   )

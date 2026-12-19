@@ -1,13 +1,21 @@
 import { computerName } from '../computers/name.ts'
 import { useId, useMemo, useState } from 'react'
 import { Button, Dialog, Popover, Switch, TextField } from '@ghoul/ui'
-import { Check, ChevronRight, Link2 } from 'lucide-react'
+import { Check, Link2 } from 'lucide-react'
 import type { Rink, Rule } from '../../../packages/contracts/index.ts'
 import { describe, post, useApp } from '../client.ts'
 import { effortLabel, ModelList } from '../Setup.tsx'
 import { locations } from '../computers/Settings.tsx'
 import { canUseComputer } from '../composer/ComputerPicker.tsx'
-import { DateTimeField, DayPicker, Field, Segmented, Select, TimeField } from '../ghoul/index.ts'
+import {
+  DateTimeField,
+  DayPicker,
+  Disclosure,
+  Field,
+  Segmented,
+  Select,
+  TimeField,
+} from '../ghoul/index.ts'
 import { ModelMark, modelName } from '../settings/ModelMark.tsx'
 import { PickerButton, SearchPicker } from '../settings/SearchPicker.tsx'
 import { ProfileNotice } from './Feedback.tsx'
@@ -153,9 +161,6 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
   const [base, setBase] = useState(rule)
   const [initial, setInitial] = useState(() => open(rule, main?.id ?? ''))
   const [draft, setDraft] = useState(initial)
-  const [advanced, setAdvanced] = useState(
-    () => !!(initial.cron !== null || initial.start || initial.end || initial.computer),
-  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [leaving, setLeaving] = useState(false)
@@ -413,93 +418,86 @@ export function RoutineForm({ rink, rule, close }: { rink: Rink; rule?: Rule; cl
           </div>
         </Field>
 
-        <div className="rk-routine-advanced">
-          <button
-            type="button"
-            className="rk-routine-disclosure"
-            aria-expanded={advanced}
-            aria-controls={id + '-advanced'}
-            onClick={() => setAdvanced(!advanced)}
-          >
-            <ChevronRight size={14} aria-hidden /> Advanced
-          </button>
-          {advanced && (
-            <div id={id + '-advanced'}>
-              {recurring && (
-                <Field
-                  label="Dates"
-                  aside="optional"
-                  hint={!draft.start && !draft.end && 'Runs until you turn it off.'}
-                >
-                  <div className="rk-routine-dates">
-                    <RoutineDate
-                      side="Start"
-                      value={draft.start}
-                      zone={draft.zone}
-                      change={(start) => edit({ start })}
-                    />
-                    <RoutineDate
-                      side="End"
-                      value={draft.end}
-                      zone={draft.zone}
-                      change={(end) => edit({ end })}
-                    />
-                  </div>
-                </Field>
-              )}
-              {(computers.length > 0 || draft.computer) && (
-                <Field label="Computer">
-                  <Select
-                    label="Computer"
-                    block
-                    value={draft.computer ?? ''}
-                    onChange={(computer) => edit({ computer: computer || null })}
-                    options={[
-                      { value: '', label: 'Any Computer ' + rink.name + ' can use' },
-                      ...(draft.computer && !computers.some((c) => c.id === draft.computer)
-                        ? [{ value: draft.computer, label: 'Computer unavailable' }]
-                        : []),
-                      ...computers.map((c) => ({
-                        value: c.id,
-                        label: computerName(c, app.state),
-                        detail: locations[c.location],
-                      })),
-                    ]}
-                  />
-                </Field>
-              )}
-              <div className="rk-routine-switch">
-                <div>
-                  <strong>Use a cron expression</strong>
-                  <small>For schedules the choices above can’t describe.</small>
-                </div>
-                <Switch
-                  label=""
-                  aria-label="Use a cron expression"
-                  checked={draft.cron !== null}
-                  onChange={(e) =>
-                    edit({
-                      cron: e.target.checked
-                        ? draft.kind === 'time' || draft.kind === 'every'
-                          ? writeSchedule(scheduleOf(draft))
-                          : '0 9 * * *'
-                        : null,
-                    })
-                  }
+        <Disclosure
+          summary="Advanced"
+          bodyClassName="rk-routine-advanced"
+          defaultOpen={
+            !!(initial.cron !== null || initial.start || initial.end || initial.computer)
+          }
+        >
+          {recurring && (
+            <Field
+              label="Dates"
+              aside="optional"
+              hint={!draft.start && !draft.end && 'Runs until you turn it off.'}
+            >
+              <div className="rk-routine-dates">
+                <RoutineDate
+                  side="Start"
+                  value={draft.start}
+                  zone={draft.zone}
+                  change={(start) => edit({ start })}
+                />
+                <RoutineDate
+                  side="End"
+                  value={draft.end}
+                  zone={draft.zone}
+                  change={(end) => edit({ end })}
                 />
               </div>
-              {draft.cron !== null && (
-                <TextField
-                  label="Cron expression"
-                  placeholder="0 9 * * 1-5"
-                  value={draft.cron}
-                  spellCheck={false}
-                  onChange={(e) => edit({ cron: e.target.value })}
-                />
-              )}
-            </div>
+            </Field>
           )}
-        </div>
+          {(computers.length > 0 || draft.computer) && (
+            <Field label="Computer">
+              <Select
+                label="Computer"
+                block
+                value={draft.computer ?? ''}
+                onChange={(computer) => edit({ computer: computer || null })}
+                options={[
+                  { value: '', label: 'Any Computer ' + rink.name + ' can use' },
+                  ...(draft.computer && !computers.some((c) => c.id === draft.computer)
+                    ? [{ value: draft.computer, label: 'Computer unavailable' }]
+                    : []),
+                  ...computers.map((c) => ({
+                    value: c.id,
+                    label: computerName(c, app.state),
+                    detail: locations[c.location],
+                  })),
+                ]}
+              />
+            </Field>
+          )}
+          <div className="rk-routine-switch">
+            <div>
+              <strong>Use a cron expression</strong>
+              <small>For schedules the choices above can’t describe.</small>
+            </div>
+            <Switch
+              label=""
+              aria-label="Use a cron expression"
+              checked={draft.cron !== null}
+              onChange={(e) =>
+                edit({
+                  cron: e.target.checked
+                    ? draft.kind === 'time' || draft.kind === 'every'
+                      ? writeSchedule(scheduleOf(draft))
+                      : '0 9 * * *'
+                    : null,
+                })
+              }
+            />
+          </div>
+          {draft.cron !== null && (
+            <TextField
+              label="Cron expression"
+              placeholder="0 9 * * 1-5"
+              value={draft.cron}
+              spellCheck={false}
+              onChange={(e) => edit({ cron: e.target.value })}
+            />
+          )}
+        </Disclosure>
 
         <div className="rk-routine-switch">
           <div>

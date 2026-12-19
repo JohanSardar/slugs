@@ -49,44 +49,72 @@ export function MemoryView({ rink }: MemoryViewProps) {
     if (closed && !dialogId && !visible.some((m) => m.id === closed)) filter.current?.focus()
   }, [dialogId, visible])
 
-  async function handleAdd() {
-    const body = newBody.trim()
+  async function save(memory?: Memory) {
+    const body = (memory ? editBody : newBody).trim()
     if (!body) return
+    if (memory && body === memory.body) return setEditingId(null)
     setBusy(true)
     setError(null)
     try {
-      await post<{ id: string }>('memories', { rink: rink.id, body })
+      await post('memories', { rink: rink.id, body, replaces: memory?.id })
       await app.refresh()
-      setNewBody('')
-      setAdding(false)
-      app.toast('Saved to memory.')
+      if (memory) setEditingId(null)
+      else {
+        setNewBody('')
+        setAdding(false)
+      }
+      app.toast(memory ? 'Updated memory.' : 'Saved to memory.')
     } catch (cause) {
-      setError(describe(cause))
+      if (memory && cause instanceof RequestError && cause.status === 409) await app.refresh()
+      else setError(describe(cause))
     } finally {
       setBusy(false)
     }
   }
 
-  async function handleSaveEdit(mem: Memory) {
-    const body = editBody.trim()
-    if (!body) return
-    if (body === mem.body) {
-      setEditingId(null)
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      await post('memories', { rink: rink.id, body, replaces: mem.id })
-      await app.refresh()
-      setEditingId(null)
-      app.toast('Updated memory.')
-    } catch (cause) {
-      if (cause instanceof RequestError && cause.status === 409) await app.refresh()
-      else setError(describe(cause))
-    } finally {
-      setBusy(false)
-    }
+  function editor(memory?: Memory) {
+    const body = memory ? editBody : newBody
+    const change = memory ? setEditBody : setNewBody
+    return (
+      <form
+        className="rk-pr-form"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void save(memory)
+        }}
+      >
+        <label className="rk-pr-field">
+          {!memory && <>New memory for {rink.name}</>}
+          <textarea
+            aria-label={memory ? 'Memory text' : undefined}
+            className="rk-pr-textarea"
+            placeholder={memory ? undefined : 'Preference, fact, or ongoing context to remember…'}
+            value={body}
+            onChange={(e) => change(e.target.value)}
+            autoFocus
+          />
+        </label>
+        <div className="rk-pr-inline">
+          <Button size="small" type="submit" disabled={busy || !body.trim()}>
+            {busy ? 'Saving…' : memory ? 'Save' : 'Save memory'}
+          </Button>
+          <Button
+            variant="quiet"
+            size="small"
+            disabled={busy}
+            onClick={() => {
+              if (memory) setEditingId(null)
+              else {
+                setAdding(false)
+                setNewBody('')
+              }
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      </form>
+    )
   }
 
   async function handleForget() {
@@ -150,45 +178,7 @@ export function MemoryView({ rink }: MemoryViewProps) {
           </div>
         )}
 
-        {adding && (
-          <form
-            className="rk-pr-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void handleAdd()
-            }}
-          >
-            <div className="rk-pr-field">
-              <label htmlFor="rk-pr-memory-new" className="rk-pr-label-text">
-                New memory for {rink.name}
-              </label>
-              <textarea
-                id="rk-pr-memory-new"
-                className="rk-pr-textarea"
-                placeholder="Preference, fact, or ongoing context to remember…"
-                value={newBody}
-                onChange={(e) => setNewBody(e.target.value)}
-                autoFocus
-              />
-            </div>
-            <div className="rk-pr-inline">
-              <Button variant="solid" size="small" type="submit" disabled={busy || !newBody.trim()}>
-                {busy ? 'Saving…' : 'Save memory'}
-              </Button>
-              <Button
-                variant="quiet"
-                size="small"
-                disabled={busy}
-                onClick={() => {
-                  setAdding(false)
-                  setNewBody('')
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
-          </form>
-        )}
+        {adding && editor()}
 
         {visible.length === 0 ? (
           <div className="rk-pr-empty">
@@ -207,33 +197,7 @@ export function MemoryView({ rink }: MemoryViewProps) {
                 <div key={mem.id} className="rk-pr-item rk-pr-memory" role="listitem">
                   <div className="rk-pr-item-main">
                     {isEditing ? (
-                      <div className="rk-pr-form">
-                        <textarea
-                          aria-label="Memory text"
-                          className="rk-pr-textarea"
-                          value={editBody}
-                          onChange={(e) => setEditBody(e.target.value)}
-                          autoFocus
-                        />
-                        <div className="rk-pr-inline">
-                          <Button
-                            variant="solid"
-                            size="small"
-                            disabled={busy || !editBody.trim()}
-                            onClick={() => void handleSaveEdit(mem)}
-                          >
-                            {busy ? 'Saving…' : 'Save'}
-                          </Button>
-                          <Button
-                            variant="quiet"
-                            size="small"
-                            disabled={busy}
-                            onClick={() => setEditingId(null)}
-                          >
-                            Cancel
-                          </Button>
-                        </div>
-                      </div>
+                      editor(mem)
                     ) : (
                       <>
                         <div className="rk-pr-item-body">{mem.body}</div>
