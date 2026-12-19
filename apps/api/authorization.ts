@@ -102,7 +102,7 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
       url,
       client: signIn.client,
       target,
-      state,
+      state: signIn.state,
       verifier: signIn.verifier,
       redirect: signIn.redirect,
       controller,

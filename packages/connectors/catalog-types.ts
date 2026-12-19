@@ -21,15 +21,19 @@ export const categories = {
   lifestyle: 'Travel and lifestyle',
 } as const
 
-// An installed-app OAuth client Rinkie ships for a server without registration.
-// Its secret is one the provider documents as not confidential. It accepts only
-// loopback callbacks, so it signs in from an Instance opened on this computer.
+// An OAuth client Rinkie ships for a server without registration. An installed-app
+// client carries a secret the provider documents as not confidential and accepts
+// only loopback callbacks, so it signs in from an Instance opened on this computer.
+// A relayed client's secret is confidential: Rinkie's relay (relay.ts) receives its
+// callback and adds the secret to requests for its token endpoint.
 export type ShippedClient = {
   id: string
-  secret?: string
   // Extra authorization request parameters the provider needs, such as for a refresh token.
   authorize?: Record<string, string>
-}
+} & (
+  | { secret?: string; relay?: never }
+  | { relay: { token: string; auth: 'client_secret_basic' | 'client_secret_post' } }
+)
 
 // A listed app is the vendor's remote MCP server. `auth` records what the server
 // offered when the list was checked: oauth signs in with dynamic or

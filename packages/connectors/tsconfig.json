@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "rewriteRelativeImportExtensions": true, "types": ["node"] }
+}
