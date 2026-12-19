@@ -103,10 +103,9 @@ function Live({ slug, chat }: { slug: Slug; chat: ReturnType<typeof useApp>['act
         <h3 className="rk-pr-section-title">Model & policy</h3>
         <Fact label="Model" mono>
           {slug.model}
-          {model
-            ? ` (${Math.round(model.contextWindow / 1000).toLocaleString()}k window)`
-            : ' · Not in the model catalog. Add its provider in Models.'}
+          {model ? ` (${Math.round(model.contextWindow / 1000).toLocaleString()}k window)` : ''}
         </Fact>
+        {!model && <Fact label="Availability">Not in the model catalog</Fact>}
         <Fact label="Effort">{slug.effort ?? 'Default'}</Fact>
         {slug.auto_models.length > 0 && (
           <Fact label="Automatic choice" mono>
