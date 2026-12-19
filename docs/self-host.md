@@ -10,7 +10,7 @@ docker compose up -d --build
 docker compose exec rinkie cat /home/node/.rinkie/pairing.txt
 ```
 
-This builds one image and starts one container with PostgreSQL inside it. Data lives on the `rinkie` Docker volume. The container restarts after a crash or reboot. It listens on the server's loopback only (`127.0.0.1:7465`), so nothing is open to the Internet and Docker bypasses the host firewall for nothing.
+This builds one image and starts one container with PostgreSQL inside it. Data lives on the `rinkie` Docker volume. The container restarts after a crash or reboot. It listens on the server's loopback only (`127.0.0.1:7465`), so nothing is open to the Internet. (A published Docker port would skip the host firewall, so don't change that binding.)
 
 The last command prints a single-use pairing code. Anyone holding an unused code can pair, so keep it private. For another device, use Settings → Devices or `docker compose exec rinkie node scripts/pair.ts Phone`. Each device gets its own session. Revoke lost ones in Settings.
 
