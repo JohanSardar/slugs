@@ -102,27 +102,6 @@ async function page(input: string, signal: AbortSignal, maxBytes: number) {
   }
 }
 
-function results(body: string, truncated: boolean) {
-  const rows = []
-  for (const row of body.split(/(?=<a\b[^>]*class=["']result-link["'])/i).slice(1)) {
-    const link = row.match(/^[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i)
-    if (!link) continue
-    const href = URL.parse(unescapeAll(link[1]), 'https://duckduckgo.com')
-    if (!href) continue
-    const url = href.hostname === 'duckduckgo.com' ? href.searchParams.get('uddg') : href.href
-    if (!url || !/^https?:\/\//i.test(url)) continue
-    const snippet = row.match(/class=["']result-snippet["'][^>]*>([\s\S]*?)<\/td>/i)
-    rows.push({ title: plain(link[2]), url, snippet: plain(snippet?.[1] ?? '') })
-  }
-  if (!rows.length && truncated)
-    throw new Problem('Raw HTML download reached maxBytes before the first search result.')
-  if (!rows.length && !body.includes('no-results'))
-    throw new Problem(
-      'Search returned no readable results. The provider may be busy or requesting verification.',
-    )
-  return rows
-}
-
 export function registerWeb(add: AddTool) {
   const limits = {
     timeoutMs: z.int().positive(),
@@ -141,21 +120,6 @@ export function registerWeb(add: AddTool) {
     const timeout = AbortSignal.timeout(args.timeoutMs)
     return page(url, signal ? AbortSignal.any([signal, timeout]) : timeout, args.maxBytes)
   }
-  add(
-    'web_search',
-    'Search the public web with DuckDuckGo.',
-    z.object({ query: z.string().trim().min(1), ...limits }),
-    async (_, v) => ({
-      local: async (signal) => {
-        const p = await fetchPage(
-          'https://lite.duckduckgo.com/lite/?' + new URLSearchParams({ q: v.query }),
-          v,
-          signal,
-        )
-        return { results: results(p.body, p.truncated), truncated: p.truncated }
-      },
-    }),
-  )
   add(
     'web_fetch',
     'Read a public HTTP or HTTPS page as text.',
