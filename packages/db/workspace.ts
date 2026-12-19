@@ -270,7 +270,7 @@ export function snapshot(db: DB, device: string) {
            case when d.kind='approval' and d.answer='approve' and e.receipt->>'isError'='true'
            then e.receipt#>>'{details,value,error}' end "outcomeError"
          from decisions d left join effects e using(run,revision,call) join runs r on r.id=d.run
-         where d.kind!='internal' order by d.created`,
+         order by d.created`,
       ),
       memories: await rows<'memories'>('select * from memories order by created desc'),
       routines: await rows<'routines'>('select * from routines order by created'),

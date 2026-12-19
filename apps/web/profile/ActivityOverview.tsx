@@ -21,7 +21,7 @@ import type { Computer, Rink, Rule } from '../../../packages/contracts/index.ts'
 import { Activity } from '../activity/index.tsx'
 import { focusNext, useRefocus } from '../activity/shared.tsx'
 import { describe, useApp, WorkspaceContext } from '../client.ts'
-import { readLocal, relatedQuestions, running, verbs, writeLocal } from '../instance.ts'
+import { readLocal, running, verbs, writeLocal } from '../instance.ts'
 import { when } from '../Message.tsx'
 import { liveLine, LiveText, WorkIcon } from '../Runs.tsx'
 import { RoutineForm } from './RoutineForm.tsx'
@@ -331,7 +331,6 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
                     text={[
                       run.kind === 'chat' && run.parent && 'Follow-up',
                       line && line !== title ? line : verbs[status],
-                      ...relatedQuestions(run, app.state).map((d) => d.question),
                     ]
                       .filter(Boolean)
                       .join(' · ')}
