@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Button, Dialog, IconButton, TextField } from '@ghoul/ui'
-import { Eye, History, Pencil } from 'lucide-react'
+import { Eye, Pencil } from 'lucide-react'
 import MarkdownIt from 'markdown-it'
 import type { Slug } from '../../../packages/contracts/index.ts'
 import { describe, useApp } from '../client.ts'
@@ -170,18 +170,6 @@ export function SkillDialog({
               >
                 {preview ? <Pencil size={15} /> : <Eye size={16} />}
               </IconButton>
-              {file && (
-                <IconButton
-                  variant="quiet"
-                  size="small"
-                  label="Change history"
-                  title="Change history"
-                  disabled={saving}
-                  onClick={() => app.open('slug', slug.id + '/history/' + encodeURIComponent(file))}
-                >
-                  <History size={15} />
-                </IconButton>
-              )}
             </div>
           </Field>
         </form>

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
 import MarkdownIt from 'markdown-it'
 import { Button, Dialog, IconButton } from '@ghoul/ui'
-import { Eye, History, Pencil, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import type { Slug } from '../../../packages/contracts/index.ts'
 import { describe, useApp } from '../client.ts'
 import { latestProfile, saveFailure, saveProfile } from './editor.ts'
@@ -108,15 +108,6 @@ export function FileView({ slug, file }: { slug: Slug; file: string }) {
             onClick={() => setPreview(!preview)}
           >
             {preview ? <Pencil size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
-          </IconButton>
-          <IconButton
-            size="small"
-            variant="quiet"
-            label="Change history"
-            title="Change history"
-            onClick={() => app.open('slug', slug.id + '/history/' + encodeURIComponent(file))}
-          >
-            <History size={15} aria-hidden />
           </IconButton>
           {stored && (
             <IconButton

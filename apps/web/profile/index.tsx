@@ -45,8 +45,7 @@ const fileOf = (detail?: string) => {
 export const homeTab = (view: ProfileView, detail?: string) =>
   view === 'routines'
     ? 'activity'
-    : view === 'skills' ||
-        ((view === 'file' || view === 'history') && isSkill(fileOf(detail) ?? ''))
+    : view === 'skills' || (view === 'file' && isSkill(fileOf(detail) ?? ''))
       ? 'skills'
       : 'settings'
 
@@ -56,8 +55,7 @@ export function Profile({ view, id, detail }: { view: ProfileView; id: string; d
   if (!slug) return null
   const file = fileOf(detail)
   const skill = view === 'file' && file && isSkill(file) ? file : undefined
-  const afterHistory = () =>
-    app.open('slug', slug.id + (file ? '/file/' + encodeURIComponent(file) : '/settings'))
+  const afterHistory = () => app.open('slug', slug.id + '/settings')
   return (
     <div className="rk-pr" data-slug-profile={view}>
       {view === 'routines' && <RoutinesView slug={slug} selected={detail} />}
@@ -67,12 +65,7 @@ export function Profile({ view, id, detail }: { view: ProfileView; id: string; d
       {view === 'settings' && <SettingsView slug={slug} page={detail} />}
       {view === 'file' && !skill && <FileView slug={slug} file={file ?? 'SOUL.md'} />}
       {view === 'history' && (
-        <HistoryPanel
-          slug={slug}
-          focusFile={file}
-          onClose={afterHistory}
-          onRestored={afterHistory}
-        />
+        <HistoryPanel slug={slug} onClose={afterHistory} onRestored={afterHistory} />
       )}
     </div>
   )
