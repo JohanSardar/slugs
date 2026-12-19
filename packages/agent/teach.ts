@@ -1,13 +1,17 @@
 import { z } from 'zod'
 import type { Chat, Rink } from '../contracts/index.ts'
-import type { RinkProposal } from '../contracts/teach.ts'
 import { Problem, type Tx } from '../db/index.ts'
 import { saveProfile } from '../db/workspace.ts'
-import type { ask } from './decisions.ts'
 import type { registry } from './effects.ts'
 import type { Job } from './work.ts'
 
 type Profile = Pick<Rink, 'id' | 'name' | 'mark' | 'revision' | 'mind'>
+type Proposal = {
+  subject:
+    { kind: 'new'; name: string; mark: number; model: string } | { kind: 'edit'; name: string }
+  rename?: string
+  files: { file: string; after: string }[]
+}
 
 const text = z.string().trim().min(1)
 const change = z.strictObject({
@@ -44,7 +48,7 @@ async function profiles(tx: Tx, j: Job) {
 
 const stale = 'The profile or its access changed. Nothing was saved.'
 
-async function save(tx: Tx, j: Job, proposal: RinkProposal, current: Profile) {
+async function save(tx: Tx, j: Job, proposal: Proposal, current: Profile) {
   const { subject, files, rename } = proposal
   const create = subject.kind === 'new'
   const mind = create ? {} : { ...current.mind }
@@ -67,23 +71,11 @@ async function save(tx: Tx, j: Job, proposal: RinkProposal, current: Profile) {
   }
 }
 
-export async function approveRink(tx: Tx, j: Job, proposal: RinkProposal) {
-  const { subject } = proposal
-  const live = await profiles(tx, j)
-  if (
-    !live ||
-    (subject.kind === 'edit' && (live.id !== subject.id || live.revision !== subject.revision))
-  )
-    return { error: stale }
-  return save(tx, j, proposal, live)
-}
-
 export function registerTeach(
   add: ReturnType<typeof registry>['add'],
   j: Job,
   rink: Rink,
   chat: Chat,
-  request: typeof ask,
 ) {
   if (
     j.kind !== 'chat' ||
@@ -95,13 +87,13 @@ export function registerTeach(
     return
   add(
     'configure_rink',
-    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. The owner reviews creation and edits to other Rinks. Permissions are outside this tool.',
+    'Create a named Rink with SOUL.md (voice) and AGENTS.md (instructions) from a description or template. Rename, edit or teach skills/name.md. Append preserves existing text. Replace overwrites the whole file; empty text removes it. When the owner corrects a skill, read it with find and replace it with the whole corrected procedure instead of appending a contradiction. Permissions are outside this tool.',
     change,
-    async (tx, v, call) => {
+    async (tx, v) => {
       if (v.target === 'new' && !v.name) throw new Problem('Provide a name for the new Rink.')
       const target = await profiles(tx, j)
       if (!target || target.revision !== rink.revision) throw new Problem(stale, 409)
-      const subject: RinkProposal['subject'] =
+      const subject: Proposal['subject'] =
         v.target === 'new'
           ? {
               kind: 'new',
@@ -110,14 +102,8 @@ export function registerTeach(
                 'select model, (count(*) over ())::int % 5 mark from rinks order by created limit 1',
               )),
             }
-          : {
-              kind: 'edit',
-              id: target.id,
-              name: target.name,
-              mark: target.mark,
-              revision: target.revision,
-            }
-      const files: RinkProposal['files'] = []
+          : { kind: 'edit', name: target.name }
+      const files: Proposal['files'] = []
       for (const { file, text, mode } of v.files ?? []) {
         if (
           !['SOUL.md', 'AGENTS.md'].includes(file) &&
@@ -130,21 +116,15 @@ export function registerTeach(
           mode === 'append' && before
             ? before + (before.endsWith('\n') || text.startsWith('\n') ? '' : '\n') + text
             : text
-        files.push({ file, before, after, mode })
+        files.push({ file, after })
       }
-      const proposal: RinkProposal = {
-        target: 'rink',
+      const proposal: Proposal = {
         subject,
         rename: subject.kind === 'edit' && v.name !== subject.name ? v.name : undefined,
         files,
       }
       if (subject.kind === 'edit' && !proposal.rename && !files.length)
         throw new Problem('Supply a new name or changed files. This tool cannot grant access.')
-      if (v.target !== 'self') {
-        const question =
-          subject.kind === 'new' ? 'Create ' + subject.name + '?' : 'Apply these changes?'
-        return request(tx, j, call, question, proposal)
-      }
       return { value: await save(tx, j, proposal, target) }
     },
   )

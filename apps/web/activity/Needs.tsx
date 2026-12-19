@@ -10,7 +10,6 @@ import { Markdown } from '../rich/markdown.tsx'
 import { SearchField } from '../SearchField.tsx'
 import { FilterMenu } from './Filters.tsx'
 import { DesktopAlerts } from './DesktopAlerts.tsx'
-import { RinkReview } from './RinkReview.tsx'
 import {
   chatLabel,
   describeAction,
@@ -186,31 +185,25 @@ function Request({ decision: d, compact, heading, inChat }: RequestProps) {
             <p>{p.outcomeError}</p>
           </div>
         ))}
-      {approval && d.action?.target === 'rink' ? (
-        <RinkReview decision={d} label={label} />
-      ) : (
-        <>
-          {!heading && (
-            <p className="act-question" id={label} dir="auto">
-              {d.question}
-            </p>
-          )}
-          {approval &&
-            (d.action ? (
-              <Action
-                action={d.action}
-                edits={edits}
-                edit={
-                  editable
-                    ? (name, value) => setEdits((prior) => ({ ...prior, [name]: value }))
-                    : undefined
-                }
-              />
-            ) : (
-              <p role="alert">Action details unavailable.</p>
-            ))}
-        </>
+      {!heading && (
+        <p className="act-question" id={label} dir="auto">
+          {d.question}
+        </p>
       )}
+      {approval &&
+        (d.action ? (
+          <Action
+            action={d.action}
+            edits={edits}
+            edit={
+              editable
+                ? (name, value) => setEdits((prior) => ({ ...prior, [name]: value }))
+                : undefined
+            }
+          />
+        ) : (
+          <p role="alert">Action details unavailable.</p>
+        ))}
       {d.resolved ? (
         <>
           <p className="act-answer">{answer}</p>

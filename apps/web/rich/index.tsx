@@ -3,7 +3,6 @@ import type { Card } from '../../../packages/contracts/index.ts'
 import { AudioCard } from './audio.tsx'
 import { Booking } from './booking.tsx'
 import { Chart, Choice, Compare } from './cards.tsx'
-import { Draft } from './draft.tsx'
 import { Estimate } from './estimate.tsx'
 import { Html } from './html.tsx'
 import { Explore, Story } from './story.tsx'
@@ -41,8 +40,6 @@ export function Rich({ card, selected, onChoose, onReference }: RichProps) {
       return <Html card={card} />
     case 'audio':
       return <AudioCard card={card} />
-    case 'draft':
-      return <Draft card={card} />
     case 'booking':
       return <Booking card={card} />
     default: {
