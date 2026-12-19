@@ -3,11 +3,11 @@ import { useLayoutEffect, useRef } from 'react'
 // Reading position belongs to this window, including horizontally scrolled
 // report tables. An updated trace must never pull the reader back to the top.
 const positions = new Map<string, { top: number; tables: number[] }>()
-export function useReadingPlace(key: string, ready = true) {
+export function useReadingPlace(key: string) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const panel = ref.current
-    if (!panel || !ready) return
+    if (!panel) return
     const tables = () => Array.from(panel.querySelectorAll('.rk-md-table'))
     const saved = positions.get(key)
     panel.scrollTop = saved?.top ?? 0
@@ -18,7 +18,7 @@ export function useReadingPlace(key: string, ready = true) {
         tables: tables().map((table) => table.scrollLeft),
       })
     }
-  }, [key, ready])
+  }, [key])
   return ref
 }
 

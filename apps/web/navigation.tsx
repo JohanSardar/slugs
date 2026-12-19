@@ -43,7 +43,7 @@ import { chatLink, isDeleted } from './Message.tsx'
 import { summaryText } from './rich/index.tsx'
 import { Mark } from './Mark.tsx'
 import { liveLine, WorkIcon, WorkLine } from './Runs.tsx'
-import { currentWork, relatedQuestions, workState } from './instance.ts'
+import { relatedQuestions, running } from './instance.ts'
 import { CreateRink } from './Setup.tsx'
 import type { ComposerPort } from './editor.ts'
 import { TopicIcon, type Placement } from './Parallel.tsx'
@@ -202,7 +202,7 @@ export function Sidebar({ current, view, tab, rename, side, pick, returnToTabs }
   const { state, goChat, open } = useApp()
   const place = usePlace()
   const pending = state.decisions.filter((d) => !d.resolved).length
-  const live = currentWork(state.runs)
+  const live = state.runs.filter(running)
   const scroll = useRef<HTMLDivElement>(null)
   // A message arriving never moves a topic under the pointer.
   const groups: Chat[] = []
@@ -227,7 +227,7 @@ export function Sidebar({ current, view, tab, rename, side, pick, returnToTabs }
     const label = owner ? rinkName(owner, state.rinks) : chat.title
     const ongoing = live.filter((t) => t.chat === chat.id)
     const jobs = ongoing.filter((t) => t.kind !== 'chat' || t.parent)
-    const states = ongoing.map((t) => workState(t, state))
+    const states = ongoing.map((t) => t.state)
     const status = states.every((s) => s === states[0]) ? states[0] : 'active'
     const actions = owner
       ? [

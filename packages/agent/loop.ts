@@ -114,9 +114,8 @@ function modelError(status?: number) {
           : 'Check provider access or try another model.'
   return 'Model request failed' + (status ? ' (' + status + ')' : '') + '. ' + hint
 }
-async function finish(db: DB, j: Job, profile: Rink, text: string) {
+async function finish(db: DB, j: Job, text: string) {
   await db.tx(async (tx) => {
-    if (j.kind === 'check') await tx.one('select id from runs where id=$1 for update', [j.parent])
     await guard(tx, j)
     const items = await tx.all<{ part: Part; lead?: string }>(
       `select receipt->'details'->'part' part, case when tool='present' then args->>'lead' end lead from effects
@@ -140,7 +139,7 @@ async function finish(db: DB, j: Job, profile: Rink, text: string) {
     const parts = items.map((i) => i.part)
     for (const child of j.joined ?? []) if (child.attachedFiles) parts.push(...child.attachedFiles)
     const answer = [text, ...items.map((i) => i.lead)].filter(Boolean).join('\n\n')
-    await complete(tx, j, answer, parts, profile)
+    await complete(tx, j, answer, parts)
   })
 }
 async function stopStaleRoutine(tx: Tx, j: Job) {
@@ -176,12 +175,12 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
     const active = restored
     if (!assign && j.generation > 1 && (await yieldToOwner(db, j))) return
     const last = active.at(-1)
-    if (last?.role === 'assistant') return await finish(db, j, r, body(last))
+    if (last?.role === 'assistant') return await finish(db, j, body(last))
     if (last?.role === 'toolResult') {
       const at = active.findLastIndex((m) => m.role === 'assistant')
       const turn = active[at]
       if (turn?.role === 'assistant' && finalReply(turn, active.slice(at + 1)))
-        return await finish(db, j, r, body(turn))
+        return await finish(db, j, body(turn))
     }
     // Only the model selected in the Group composer may see the routing request.
     const primary = j.model || r.model
@@ -666,11 +665,6 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
                 return { action: 'end' as const }
               if (!toolResults.length) return
               if (finalReply(message, toolResults)) return { action: 'end' as const }
-              if (
-                j.kind === 'check' &&
-                toolResults.some((t) => t.toolName === 'review' && !t.isError)
-              )
-                return { action: 'end' as const }
               const park = toolResults.some((t) => (t.details as { waiting?: string })?.waiting)
               const join = toolResults.some((t) => (t.details as { waitFor?: string[] })?.waitFor)
               if (
@@ -737,7 +731,7 @@ export async function execute(db: DB, access: ProviderAccess, j: Job, signal: Ab
         if (!failed(result)) {
           if (assign)
             throw new Problem('Could not choose a Rink. Retry or mention who should reply.')
-          return await finish(db, j, r, body(result))
+          return await finish(db, j, body(result))
         }
         error =
           model.provider === 'local' && status === undefined

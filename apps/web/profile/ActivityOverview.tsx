@@ -21,15 +21,7 @@ import type { Computer, Rink, Rule } from '../../../packages/contracts/index.ts'
 import { Activity } from '../activity/index.tsx'
 import { focusNext, useRefocus } from '../activity/shared.tsx'
 import { describe, useApp, WorkspaceContext } from '../client.ts'
-import {
-  currentWork,
-  readLocal,
-  relatedQuestions,
-  running,
-  verbs,
-  workState,
-  writeLocal,
-} from '../instance.ts'
+import { readLocal, relatedQuestions, running, verbs, writeLocal } from '../instance.ts'
 import { when } from '../Message.tsx'
 import { liveLine, LiveText, WorkIcon } from '../Runs.tsx'
 import { RoutineForm } from './RoutineForm.tsx'
@@ -257,7 +249,7 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
     select(value)
   }
   const runs = app.state.runs.filter((r) => r.rink === rink.id)
-  const current = currentWork(runs)
+  const current = runs.filter(running)
   const [editing, edit] = useState<Rule | 'new'>()
   const routines = app.state.routines.filter((r) => r.rink === rink.id)
   const computers = app.state.computers.filter(
@@ -316,7 +308,7 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
       </h3>
       {current.length === 0 && <p className="rk-rink-empty">Ready when you are.</p>}
       {current.map((run) => {
-        const status = workState(run, app.state)
+        const status = run.state
         const title =
           run.kind === 'chat' && !run.parent
             ? (app.state.chats.find((c) => c.id === run.chat)?.title ?? run.title)
@@ -335,7 +327,7 @@ export function ActivityOverview({ rink, selected }: { rink: Rink; selected?: st
                 <strong dir="auto">{title}</strong>
                 <small>
                   <LiveText
-                    live={['running', 'checking'].includes(status)}
+                    live={status === 'running'}
                     text={[
                       run.kind === 'chat' && run.parent && 'Follow-up',
                       line && line !== title ? line : verbs[status],

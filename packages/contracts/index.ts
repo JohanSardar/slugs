@@ -18,7 +18,6 @@ export type Rink = {
   effort: string | null
   mode: Mode
   helper_model: string | null
-  check_model: string | null
   fallbacks: string[]
   auto_models: string[]
   mind: Mind
@@ -80,8 +79,7 @@ export type Message = {
   pinned: boolean
   bookmarked: boolean
 }
-export type RunState =
-  'queued' | 'running' | 'waiting' | 'checking' | 'done' | 'failed' | 'stopped' | 'paused'
+export type RunState = 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped' | 'paused'
 export type Lookup = {
   tool: 'find' | 'read_file' | 'use' | 'computer' | 'harness'
   where?: string
@@ -97,7 +95,7 @@ export type Run = {
   parent: string | null
   root: string
   origin: string | null
-  kind: 'chat' | 'helper' | 'check' | 'routine' | 'peer'
+  kind: 'chat' | 'helper' | 'routine' | 'peer'
   routine?: string | null
   occurrence?: string | null
   quiet?: boolean
@@ -115,7 +113,6 @@ export type Run = {
   pendingParts?: Part[]
   lookups?: Lookup[] | null
   operations?: { tool: string; op?: string; account?: string }[]
-  verdict?: string
   error: string | null
   result: string | null
   created: string

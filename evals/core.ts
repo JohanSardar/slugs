@@ -30,7 +30,7 @@ const { client: api } = await disposable({
   files: { '.pi/agent/auth.json': JSON.stringify({ [provider]: { ...signIn, refresh: '' } }) },
 })
 const state = () => api.get<InstanceState>('/api/state')
-const active = new Set<Run['state']>(['queued', 'running', 'checking'])
+const active = new Set<Run['state']>(['queued', 'running'])
 const helpers = (s: InstanceState) => s.runs.filter((r) => r.kind === 'helper')
 
 type Turn = { prompt: string; firstReplyMs: number | null; chars: number; bullets: number; reply: string }

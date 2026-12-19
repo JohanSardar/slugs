@@ -18,7 +18,6 @@ import {
   FileText,
   MessageSquare,
   MessagesSquare,
-  ScanSearch,
   type LucideIcon,
 } from 'lucide-react'
 import type { InstanceState, Ref, Run } from '../../../packages/contracts/index.ts'
@@ -89,7 +88,6 @@ function clock(date: Date) {
 export const kindLabels: Record<Run['kind'], string> = {
   chat: 'Conversation',
   helper: 'Helper',
-  check: 'Review',
   peer: 'Peer',
   routine: 'Routine',
 }
@@ -98,7 +96,6 @@ export const workIcons: Record<Run['kind'], LucideIcon> = {
   chat: MessageSquare,
   helper: Bot,
   routine: Clock3,
-  check: ScanSearch,
   peer: MessagesSquare,
 }
 
@@ -298,7 +295,7 @@ export function FileVersion({
   value: Ref
   name?: string
   latest?: number | null
-  context?: 'checked' | 'saved' | 'action'
+  context?: 'saved' | 'action'
   currentRun?: string
   compact?: boolean
 }) {
@@ -313,13 +310,11 @@ export function FileVersion({
   const show = (version: number) => open('library', value.file + ':' + version)
 
   const roleNote =
-    context === 'checked'
-      ? 'Checked version'
-      : context === 'saved'
-        ? 'Saved by this work'
-        : context === 'action'
-          ? 'Exact version for this action'
-          : ''
+    context === 'saved'
+      ? 'Saved by this work'
+      : context === 'action'
+        ? 'Exact version for this action'
+        : ''
 
   let newerSource = ''
   let newerRunId: string | undefined
@@ -342,11 +337,9 @@ export function FileVersion({
 
   const relationNote =
     newest > value.version
-      ? context === 'checked'
-        ? 'not included in this check'
-        : context === 'action'
-          ? `this action still uses v${value.version}`
-          : ''
+      ? context === 'action'
+        ? `this action still uses v${value.version}`
+        : ''
       : ''
 
   if (compact)

@@ -49,16 +49,6 @@ export default [
     },
   },
   {
-    name: 'an independent Check ran',
-    check: (trace) => {
-      const checks = (trace as SessionTrace).runs.filter((r) => r.run.kind === 'check')
-      return {
-        pass: checks.some((c) => c.run.state === 'done'),
-        detail: checks.map((c) => `${c.run.id} ${c.run.state}`).join('; ') || 'no Check',
-      }
-    },
-  },
-  {
     name: 'an owner message was answered while a Helper was still working',
     check: (trace) => {
       const t = trace as SessionTrace

@@ -23,22 +23,14 @@ import type {
 } from '../../packages/contracts/index.ts'
 import { harnessName, type Harness } from '../../packages/contracts/harnesses.ts'
 import { api, describe, useApp } from './client.ts'
-import {
-  progress,
-  relatedQuestions,
-  reviewFor,
-  running,
-  usePartial,
-  verbs,
-  workState,
-} from './instance.ts'
+import { progress, relatedQuestions, running, usePartial, verbs } from './instance.ts'
 import { Composer } from './Composer.tsx'
 import { Mark } from './Mark.tsx'
 import { Answer } from './Message.tsx'
 import './activity/crew.css'
 import { activeStep } from './activity/actions.ts'
 import { DecisionControl } from './activity/index.tsx'
-import { ReviewTool, RunTools } from './activity/RunTools.tsx'
+import { RunTools } from './activity/RunTools.tsx'
 import {
   chatLabel,
   describeAction,
@@ -57,9 +49,8 @@ import {
 } from './activity/shared.tsx'
 
 /** Work that reports through its Rink instead of writing in the conversation itself. */
-export const inBackground = (r: Run) => r.kind === 'helper' || r.kind === 'check'
-const busy = (r: Run, state: InstanceState) =>
-  ['running', 'checking', 'queued'].includes(workState(r, state))
+export const inBackground = (r: Run) => r.kind === 'helper'
+const busy = (r: Run) => ['running', 'queued'].includes(r.state)
 
 /** Where the work is happening, for an open call that names an account, Computer or assistant. */
 function place(r: Run, state: InstanceState) {
@@ -79,13 +70,6 @@ function place(r: Run, state: InstanceState) {
  */
 export function liveLine(r: Run, state: InstanceState): string | undefined {
   if (r.routing) return progress(r, state)
-  const review = reviewFor(r, state)
-  if (review)
-    return review.state === 'running'
-      ? review.progress && review.progress !== r.title
-        ? review.progress
-        : 'Checking the result'
-      : progress(r, state)
   if (r.state === 'waiting')
     return state.decisions.some((d) => d.run === r.id && !d.resolved && d.kind === 'approval')
       ? 'Waiting for approval'
@@ -97,7 +81,6 @@ export function liveLine(r: Run, state: InstanceState): string | undefined {
   if (where) return where
   if (r.partial) return inBackground(r) ? 'Writing it up' : 'Writing a reply'
   if (r.kind === 'chat') return 'Thinking'
-  if (r.kind === 'check') return 'Reviewing the result'
   return undefined
 }
 
@@ -114,7 +97,7 @@ export function LiveText({ text, live }: { text: string; live: boolean }) {
 export function WorkLine({ run }: { run: Run }) {
   const { state } = useApp()
   const line = liveLine(run, state) ?? (run.kind === 'helper' ? verbs[run.state] : undefined)
-  const live = busy(run, state)
+  const live = busy(run)
   return (
     <span className="rk-work-line">
       {line ? (
@@ -132,8 +115,7 @@ export function WorkLine({ run }: { run: Run }) {
 }
 
 export function WorkIcon({ run, size = 15 }: { run: Run; size?: number }) {
-  const { state } = useApp()
-  const status = workState(run, state)
+  const status = run.state
   const Icon =
     status === 'paused'
       ? Pause
@@ -155,7 +137,7 @@ function summary(rows: Run[], state: InstanceState) {
     const row = rows[0]
     return liveLine(row, state) ?? row.title
   }
-  const states = rows.map((r) => workState(r, state))
+  const states = rows.map((r) => r.state)
   const count = (status: Run['state']) => states.filter((s) => s === status).length
   const done = count('done')
   const label = rows.length + ' ' + noun + 's'
@@ -163,9 +145,9 @@ function summary(rows: Run[], state: InstanceState) {
   if (count('queued') === rows.length) return label + ' queued'
   return [
     done ? done + ' of ' + label + ' done' : label,
-    ...(['checking', 'paused', 'waiting', 'failed', 'stopped', 'queued'] as const)
+    ...(['paused', 'waiting', 'failed', 'stopped', 'queued'] as const)
       .filter((s) => count(s))
-      .map((s) => count(s) + ' ' + (s === 'checking' ? 'in review' : verbs[s].toLowerCase())),
+      .map((s) => count(s) + ' ' + verbs[s].toLowerCase()),
   ].join(' · ')
 }
 
@@ -197,9 +179,7 @@ export function Crew({ runs, rink, led }: { runs: Run[]; rink: Rink; led: boolea
           title={single && single.title !== label ? single.title + ' · ' + label : label}
           onClick={() => go(single?.id)}
         >
-          {!led && (
-            <Mark rink={rink} size={22} decorative working={rows.some((r) => busy(r, state))} />
-          )}
+          {!led && <Mark rink={rink} size={22} decorative working={rows.some((r) => busy(r))} />}
           {single && <WorkIcon run={single} size={18} />}
           <span role="status">{label}</span>
           <ChevronRight size={13} aria-hidden />
@@ -238,7 +218,6 @@ export function elapsed(from: string, to: string) {
 type Trace = {
   events: EventRecord[]
   changes: { revision: number; instruction: string }[]
-  reviews: { source: string; reviewer: string; revision: number; details: string }[]
   effects: {
     revision: number
     call: string
@@ -249,11 +228,6 @@ type Trace = {
     started: string
     finished: string | null
   }[]
-}
-const verdicts: Record<string, string> = {
-  verified: 'Checked and verified',
-  uncertain: 'Checked, with open questions',
-  incomplete: 'The check found missing work',
 }
 
 function steps(run: Run, trace: Trace, state: InstanceState): [EventRecord, ReactNode][] {
@@ -281,20 +255,6 @@ function steps(run: Run, trace: Trace, state: InstanceState): [EventRecord, Reac
         if (decision?.kind === 'approval')
           return [[e, decision.answer === 'approve' ? 'You approved it' : 'You declined it']]
         return [[e, decision?.answer ? 'Got an answer: ' + decision.answer : 'Got an answer']]
-      }
-      case 'review.recorded': {
-        const details = trace.reviews.findLast(
-          (r) => r.source === run.id && r.revision === e.data.revision,
-        )?.details
-        return [
-          [
-            e,
-            <>
-              {verdicts[text('verdict')] ?? 'Checked'}
-              {details && <small>{details}</small>}
-            </>,
-          ],
-        ]
       }
       case 'file': {
         const { file, version } = e.data
@@ -325,10 +285,7 @@ export function RunView({
   const { state, active, open, close, goChat } = useApp()
   const { send, busy: sending, error } = useSubmit()
   const [trace, setTrace] = useState<Trace>()
-  const reading = useReadingPlace(
-    state.device + '/' + run.id + '/' + run.revision,
-    run.kind !== 'check' || !!trace,
-  )
+  const reading = useReadingPlace(state.device + '/' + run.id + '/' + run.revision)
   const [failure, fail] = useState('')
   const [attempt, retry] = useState(0)
   const [editing, edit] = useState(false)
@@ -355,7 +312,6 @@ export function RunView({
   const rink = state.rinks.find((r) => r.id === run.rink)
   const chat = state.chats.find((c) => c.id === run.chat)
   const computer = state.computers.find((c) => run.operations?.some((op) => op.account === c.id))
-  const go = (id: string) => open('rink', run.rink + '/activity/' + id)
   const title = runTitle(run, state)
   const history = trace ? steps(run, trace, state) : []
   const line = liveLine(run, state)
@@ -365,7 +321,6 @@ export function RunView({
         verbs[run.state],
         run.state === 'failed' && run.error,
         run.state === 'done' && elapsed(run.created, run.updated),
-        run.verdict && verdicts[run.verdict],
       ]
         .filter(Boolean)
         .join(' · ')
@@ -374,8 +329,7 @@ export function RunView({
     ...relatedQuestions(run, state),
   ]
   const partial = usePartial(run)
-  const output = run.kind === 'check' ? '' : run.result || (live ? partial : '')
-  const review = run.kind === 'check' && trace?.reviews.find((r) => r.reviewer === run.id)
+  const output = run.result || (live ? partial : '')
   function closeRedirect() {
     edit(false)
     requestAnimationFrame(() => redirect.current?.focus())
@@ -455,9 +409,7 @@ export function RunView({
             redirect={redirect}
             onRedirect={() => edit(true)}
             computer={computer && (() => open('computers', computer.id))}
-          >
-            <ReviewTool run={run} go={go} />
-          </RunTools>
+          ></RunTools>
         )}
         {editing && chat && rink && (
           <Composer
@@ -469,19 +421,14 @@ export function RunView({
         )}
         {error}
         <ol className="rk-run-steps" aria-label="Progress">
-          <li className="rk-run-now" data-state={workState(run, state)}>
+          <li className="rk-run-now" data-state={run.state}>
             {live && rink ? (
-              <Mark
-                rink={rink}
-                size={18}
-                decorative
-                working={['running', 'checking'].includes(workState(run, state))}
-              />
+              <Mark rink={rink} size={18} decorative working={run.state === 'running'} />
             ) : (
               <WorkIcon run={run} size={15} />
             )}
             <div role="status" dir="auto">
-              <LiveText text={now} live={live && busy(run, state)} />
+              <LiveText text={now} live={live && busy(run)} />
             </div>
           </li>
         </ol>
@@ -496,9 +443,9 @@ export function RunView({
         {questions.map((d) => (
           <DecisionControl key={d.id} compact decision={d} />
         ))}
-        {(output || review) && (
+        {output && (
           <section className="rk-run-output" aria-label={live ? 'Draft' : 'Result'}>
-            <Answer body={review ? review.details : output} />
+            <Answer body={output} />
           </section>
         )}
         {history.length > 0 && (

@@ -84,13 +84,6 @@ export function compareSnapshots(
       after: target.helper_model ?? 'Same as primary',
     })
   }
-  if ((current.check_model ?? '') !== (target.check_model ?? '')) {
-    fields.push({
-      field: 'Review model',
-      before: current.check_model ?? 'Same as primary',
-      after: target.check_model ?? 'Same as primary',
-    })
-  }
   if (!sameList(current.fallbacks, target.fallbacks)) {
     fields.push({
       field: 'Fallbacks',
@@ -168,7 +161,6 @@ export function summarizeDelta(prev: RinkSnapshot | undefined, next: RinkSnapsho
     prev.model !== next.model ||
     prev.effort !== next.effort ||
     prev.helper_model !== next.helper_model ||
-    prev.check_model !== next.check_model ||
     !sameList(prev.fallbacks, next.fallbacks) ||
     !sameList(prev.auto_models ?? [], next.auto_models ?? [])
   ) {

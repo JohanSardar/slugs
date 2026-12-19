@@ -8,7 +8,6 @@ export type RinkSnapshot = {
   model: string
   effort: string | null
   helper_model: string | null
-  check_model: string | null
   fallbacks: string[]
   auto_models?: string[]
   mode: Mode
@@ -80,7 +79,6 @@ export function rinkToSnapshot(rink: Rink): RinkSnapshot {
     model: rink.model,
     effort: rink.effort,
     helper_model: rink.helper_model,
-    check_model: rink.check_model,
     fallbacks: [...rink.fallbacks],
     auto_models: [...rink.auto_models],
     mode: rink.mode,

@@ -409,7 +409,7 @@ function Connect({
   )
 }
 
-type Role = 'model' | 'helper_model' | 'check_model'
+type Role = 'model' | 'helper_model'
 
 /** Each Rink's models, saved as soon as a choice is made. */
 function ModelRoles() {
@@ -494,15 +494,6 @@ function Roles({ rink }: { rink: Rink }) {
           empty="Same as default"
           busy={saving === 'helper_model'}
           onChange={(id) => save('helper_model', { helper_model: id })}
-        />
-      </SettingRow>
-      <SettingRow title="Review model" description="Runs independent verification checks.">
-        <ModelField
-          label="Review model"
-          value={rink.check_model}
-          empty="Same as default"
-          busy={saving === 'check_model'}
-          onChange={(id) => save('check_model', { check_model: id })}
         />
       </SettingRow>
       <SettingRow

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@ghoul/ui'
 import { ArrowUpRight } from 'lucide-react'
-import type { EventRecord, Part, Ref, Run } from '../../../packages/contracts/index.ts'
+import type { EventRecord, Ref, Run } from '../../../packages/contracts/index.ts'
 import { api, describe, useApp } from '../client.ts'
-import { Markdown } from '../rich/markdown.tsx'
 import { DecisionControl } from './Needs.tsx'
 import { describeAction, describeState, FileVersion, Fold, Stamp, useNames } from './shared.tsx'
 import { calls, priced, type Priced } from '../spend.ts'
@@ -18,27 +17,11 @@ type Receipt = Call & {
   outcome?: string
 }
 
-type Review = {
-  source: string
-  reviewer: string
-  revision: number
-  verdict: 'verified' | 'uncertain' | 'incomplete'
-  details: string
-  created: string
-  evidence: (Call & { artifact?: Part; hash?: string; latest?: number })[]
-}
 type Trace = {
-  reviews: Review[]
   events: EventRecord[]
   changes: { revision: number; instruction: string; message?: string | null }[]
   effects: Receipt[]
 }
-const verdicts: Record<Review['verdict'], string> = {
-  verified: 'Verified',
-  uncertain: 'Uncertain',
-  incomplete: 'Incomplete',
-}
-
 function parseRef(value: unknown): Ref | undefined {
   if (!value || typeof value !== 'object') return undefined
   const { file, version } = value as { file?: unknown; version?: unknown }
@@ -81,71 +64,6 @@ function durationText(started: string, finished: string | null) {
 // Keep only observable tool output. Never put prompts or assistant turns in the inspector.
 async function readTrace(id: string, signal: AbortSignal): Promise<Trace> {
   return api<Trace>('runs/' + encodeURIComponent(id), 'GET', undefined, signal)
-}
-
-function Assessment({ value: v, run }: { value: Review; run: Run }) {
-  const { state, open } = useApp()
-  const names = useNames()
-  const source = state.runs.find((r) => r.id === v.source)
-  const reviewing = run.id === v.reviewer
-  return (
-    <section className="act-review">
-      <h3>
-        Review · {verdicts[v.verdict] ?? v.verdict}
-        <span>Revision {v.revision}</span>
-      </h3>
-      {source && source.revision > v.revision && (
-        <p className="act-unread">
-          This review checked revision {v.revision} (current is revision {source.revision}).
-        </p>
-      )}
-      <Markdown body={names.text(v.details)} />
-      {v.evidence.map(
-        (e) =>
-          e.artifact?.type === 'file' && (
-            <FileVersion
-              key={e.call}
-              value={e.artifact}
-              latest={e.latest}
-              context="checked"
-              currentRun={v.source}
-            />
-          ),
-      )}
-      <div className="act-bar">
-        <button
-          type="button"
-          className="act-link"
-          onClick={() => open('activity', reviewing ? v.source : v.reviewer)}
-        >
-          {reviewing ? 'Work reviewed' : 'Inspect review'}
-          <ArrowUpRight size={13} aria-hidden />
-        </button>
-        <Stamp value={v.created} />
-      </div>
-      <Fold
-        name={
-          <>
-            Evidence <span>{v.evidence.length}</span>
-          </>
-        }
-      >
-        {v.evidence.map((e) => (
-          <div className="act-record" key={e.call}>
-            <strong>
-              {describeAction(e.tool, undefined, state)} · {describeState(e.state)}
-            </strong>
-            {e.artifact?.type === 'file' ? (
-              <FileVersion value={e.artifact} currentRun={v.source} compact />
-            ) : (
-              e.artifact && <pre>{names.json(e.artifact)}</pre>
-            )}
-          </div>
-        ))}
-        {!v.evidence.length && <p className="act-empty">No recorded actions for this revision.</p>}
-      </Fold>
-    </section>
-  )
 }
 
 function Actions({ effects, runId }: { effects: Receipt[]; runId: string }) {
@@ -234,7 +152,6 @@ const eventLabels: Record<string, string> = {
   'run.waiting': 'Waiting for input',
   'run.steered': 'Work redirected',
   'run.updated': 'Correction loaded',
-  'run.checking': 'Review started',
   'run.done': 'Work finished',
   'run.stopped': 'Work stopped',
   'run.failed': 'Work failed',
@@ -252,7 +169,6 @@ const eventLabels: Record<string, string> = {
   'decision.requested': 'Input requested',
   'decision.resolved': 'Input answered',
   'decision.superseded': 'Request superseded',
-  'review.recorded': 'Review recorded',
   'message.created': 'Message recorded',
   'memory.saved': 'Saved to memory',
   'memory.removed': 'Removed from memory',
@@ -456,12 +372,10 @@ const steps: Record<string, string> = {
   'run.paused': 'Paused',
   'run.waiting': 'Waiting for input',
   'run.steered': 'Redirected',
-  'run.checking': 'Reviewing result',
   'run.done': 'Finished',
   'run.stopped': 'Stopped',
   'run.failed': 'Failed',
   'decision.requested': 'Input requested',
-  'review.recorded': 'Review recorded',
   'memory.saved': 'Saved to memory',
   'routine.fired': 'Routine triggered',
 }
@@ -492,8 +406,6 @@ function History({ trace, run }: { trace: Trace; run: Run }) {
         : steps[e.kind]
     if (e.kind === 'decision.requested')
       step = e.data.kind === 'approval' ? 'Approval requested' : 'Question asked'
-    if (e.kind === 'review.recorded' && typeof e.data.verdict === 'string')
-      step = `Review recorded · ${verdicts[e.data.verdict as Review['verdict']] ?? e.data.verdict}`
     if (e.kind === 'model.unavailable')
       step =
         typeof e.data.model === 'string'
@@ -559,20 +471,8 @@ export function Journal({ run, children }: { run: Run; children: React.ReactNode
     return () => request.abort()
   }, [run.id, state.cursor, attempt])
   const files = state.files.filter((f) => f.run === run.id)
-  const reviews = trace?.reviews ?? []
   const current = trace?.changes.find((c) => c.revision === run.revision)
   const correction = current?.message && state.messages.find((m) => m.id === current.message)
-  const unreviewedFiles = files.filter(
-    (f) =>
-      !reviews.some((v) =>
-        v.evidence.some(
-          (e) =>
-            e.artifact?.type === 'file' &&
-            e.artifact.file === f.file &&
-            e.artifact.version === f.version,
-        ),
-      ),
-  )
   return (
     <>
       {error && (
@@ -614,15 +514,9 @@ export function Journal({ run, children }: { run: Run; children: React.ReactNode
             )}
         </div>
       )}
-      {reviews
-        .slice()
-        .reverse()
-        .map((v) => (
-          <Assessment key={v.reviewer} value={v} run={run} />
-        ))}
-      {unreviewedFiles.length > 0 && (
+      {files.length > 0 && (
         <div className="act-files">
-          {unreviewedFiles.map((f) => (
+          {files.map((f) => (
             <div key={f.file + ':' + f.version}>
               {f.revision !== run.revision && <small>Revision {f.revision}</small>}
               <FileVersion value={f} context="saved" currentRun={run.id} />

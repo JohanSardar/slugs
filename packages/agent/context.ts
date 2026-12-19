@@ -1,5 +1,4 @@
 import { CronDate } from 'cron-parser'
-import { evidence } from './evidence.ts'
 import { contacts, peerInput } from './peers.ts'
 import { joinedWork } from './joins.ts'
 import { relaySource } from './decisions.ts'
@@ -78,53 +77,6 @@ async function updated(
     if (change.parts) body += await references(db, j, change.parts, media)
   }
   return body
-}
-
-// A brief is the Rink's paraphrase. Give the Check the owner's own words in
-// this conversation: the message that started the work, and the owner
-// messages that steered it directly or through the Rink. Stop at another
-// conversation, so a peer still receives only the title and brief.
-async function ownerWords(db: DB, j: Job, media: Media) {
-  const chain = await db.all<{ id: string; origin: string | null }>(
-    `with recursive chain as (
-       select id,parent,origin,0 depth from runs where id=$1 and chat=$2
-       union all
-       select r.id,r.parent,r.origin,c.depth+1 from chain c join runs r on r.id=c.parent and r.chat=$2
-       where c.origin is null
-     ) select id,origin from chain order by depth`,
-    [j.parent, j.chat],
-  )
-  const origin = chain.at(-1)?.origin
-  const words = await db.all<Message & { revision: number | null; reviewed: boolean }>(
-    `select m.*,v.revision,v.run=$4 reviewed from messages m
-       left join revisions v on v.message=m.id and v.run=any($3)
-     where m.chat=$2 and m.role='user' and (m.id=$1 or v.run=any($3) or m.id in (
-       select s.origin from effects e join runs s on s.id=e.run
-        where e.tool='manage' and e.state='done' and e.args->>'action'='steer' and e.args->>'run'=any($3)))
-     order by m.seq`,
-    [origin, j.chat, chain.map((c) => c.id), j.parent],
-  )
-  let text = ''
-  for (const m of words) {
-    // The reviewed run's own owner revisions already appear below as revisions.
-    if (m.reviewed) continue
-    const reply =
-      m.reply &&
-      (await db.first<Pick<Message, 'id' | 'body'>>(
-        'select id,body from messages where id=$1 and chat=$2',
-        [m.reply, j.chat],
-      ))
-    text +=
-      '\n' +
-      (m.id === origin ? 'Owner request ' : 'Owner correction ') +
-      JSON.stringify({
-        id: m.id,
-        text: m.body,
-        replyingTo: reply ? { id: reply.id, text: reply.body } : undefined,
-      })
-    text += await references(db, j, m.parts, media)
-  }
-  return text
 }
 
 // Prepared outside the lock. Resume saves this turn and advances consumed
@@ -255,7 +207,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
     j.kind === 'chat'
       ? db.all<{ id: string; revision: number; kind: Job['kind'] }>(
           `select id,case when kind='chat' then input else title end title,kind,state,progress,revision
-          from runs where chat=$1 and rink=$2 and state in ('running','waiting','checking','queued','paused')
+          from runs where chat=$1 and rink=$2 and state in ('running','waiting','queued','paused')
           and (kind in ('helper','routine') or (kind='chat' and origin is not null and parent is null
             and not (payload ? 'routing') and seq < (select seq from runs where id=$3)))
           order by seq`,
@@ -301,7 +253,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
             and ($2::text is null or c.id=$2)`,
       [r.id, j.payload.computer, j.id],
     ),
-    revisions(db, j, j.kind === 'check' || j.payload.followup ? j.parent! : j.id),
+    revisions(db, j, j.payload.followup ? j.parent! : j.id),
     db.all(
       `select id,name,grants->>$1 access,
          desktop_folder is not null and link_secret is null and not coalesce(desktop_run=$2,false) as stopped,
@@ -365,7 +317,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       ...(a.error ? { problem: a.error } : {}),
     })),
     screens,
-    ...(j.kind === 'check' ? {} : await capabilitySlot(db, r.id)),
+    ...(await capabilitySlot(db, r.id)),
     ...(j.payload.computer
       ? { selectedComputer: screens[0]?.id ?? 'Unavailable to this Rink' }
       : {}),
@@ -376,15 +328,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
       ? { memories: await readable(db, r.id) }
       : {}),
     changes,
-    ...(j.kind === 'check'
-      ? {
-          revision: j.payload.revision,
-          receipts: (await evidence(db, j)).map(({ facts, answer }) => ({
-            ...facts,
-            answer: answer ?? undefined,
-          })),
-        }
-      : {}),
     ...(j.kind === 'routine' ? await routineContext(db, j) : {}),
     ...(j.joined?.length
       ? { joined: j.joined.map(({ chat: _chat, pending: _pending, ...report }) => report) }
@@ -398,8 +341,7 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
             [j.parent, j.chat, j.rink],
           ),
           handovers: await db.all(
-            `select r.id,r.title,r.kind,r.state,case when r.state='done' then r.result end result,v.verdict,v.details from runs r
-          left join reviews v on v.source=r.id and v.revision=r.revision
+            `select r.id,r.title,r.kind,r.state,case when r.state='done' then r.result end result from runs r
           where r.parent=(select parent from runs where id=$1) and r.id<>$1 and r.kind in ('helper','peer')
             and not r.payload ? 'joinRevision'
             and (r.chat=$2 or r.rink=any($3)) order by r.seq`,
@@ -447,12 +389,6 @@ export async function assemble(db: DB, j: Job, r: Rink, chat: Chat) {
         })
     }
     body += await references(db, j, m.parts, attachments)
-  }
-  if (j.kind === 'check') {
-    const owner = await ownerWords(db, j, attachments)
-    if (owner) body = owner.slice(1) + '\nBrief\n' + body
-    body += await updated(db, j, changes, attachments)
-    body += '\n' + JSON.stringify({ report: j.payload.report })
   }
   const current = user([{ type: 'text', text: body }, ...attachments])
   return {

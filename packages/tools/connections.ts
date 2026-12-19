@@ -290,9 +290,7 @@ export async function allowed(db: Query, j: Job) {
           : a.kind === 'mcp' && entry.url === a.url,
       )
       .map((entry) => entry.name),
-    capabilities: a.capabilities.filter(
-      (c) => c.readOnly || (a.grants[j.rink] === 'write' && j.kind !== 'check'),
-    ),
+    capabilities: a.capabilities.filter((c) => c.readOnly || a.grants[j.rink] === 'write'),
   }))
 }
 type GoogleReview = { version: number; google: GoogleTarget } | NotSent
@@ -326,7 +324,7 @@ export async function inspect(
       'Unknown Microsoft action. Use find with {"where":"accounts"} for its tool names, then describe the one you need. Start with graph_drives and {} for OneDrive or graph_sites and {"query":"site name"} for SharePoint.',
       403,
     )
-  if (!cap || (!cap.readOnly && (j.kind === 'check' || a.permission !== 'write')))
+  if (!cap || (!cap.readOnly && a.permission !== 'write'))
     throw new NotSent('That tool is outside this Rink’s access.', 403)
   if (
     args &&

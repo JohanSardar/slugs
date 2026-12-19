@@ -146,7 +146,7 @@ export function ContextView({ rink }: ContextViewProps) {
           r.rink === rink.id &&
           (!selectedChat || r.chat === selectedChat.id) &&
           (r.kind === 'helper' || r.kind === 'routine') &&
-          ['running', 'waiting', 'checking', 'queued', 'paused'].includes(r.state),
+          ['running', 'waiting', 'queued', 'paused'].includes(r.state),
       ),
     [app.state.runs, rink.id, selectedChat],
   )

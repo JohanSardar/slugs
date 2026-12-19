@@ -425,10 +425,6 @@ export function workspaceRoutes(app: App, db: DB) {
         "select id,kind,chat,rink,state,revision,progress,created,updated,error,result,payload ? 'routing' routing,payload->>'computer' computer from runs where id=$1",
         key,
       ),
-      reviews: await db.all(
-        'select * from reviews where source=$1 or reviewer=$1 order by created',
-        key,
-      ),
       events: await db.all('select * from events where run=$1 order by seq', key),
       context: await db.all('select * from contexts where run=$1 order by created', key),
       transcript: await db.all('select * from transcript where run=$1 order by seq', key),

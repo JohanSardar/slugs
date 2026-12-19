@@ -1,4 +1,3 @@
-import { compareImport, compareRead } from './evidence.ts'
 import { registerWeb } from '../tools/web.ts'
 import { registerWorkspace } from '../tools/workspace.ts'
 import { setupRequest } from './setup.ts'
@@ -20,7 +19,6 @@ import { saveRule } from '../routines/index.ts'
 import { inspect, prepareGoogle } from '../tools/connections.ts'
 import { cardRefs } from '../contracts/cards.ts'
 import { card, ref } from '../tools/cards.ts'
-import { assessment } from './review.ts'
 import { registry, reserveWrite } from './effects.ts'
 import { enqueue, redirect, returnedResult, type Job } from './work.ts'
 import { answerDecision, ask, requestApproval } from './decisions.ts'
@@ -80,40 +78,6 @@ export function makeTools(
       }
     },
   )
-  if (j.kind === 'check') {
-    if (available.receipts?.some((r) => r.importReceipt !== undefined))
-      add(
-        'compare_import',
-        'Verify the source of a listed Library import. Supply its importReceipt number, account ID and the exact WebDAV path, Microsoft source (drive, item and eTag) or Google source. For Google Drive give the file ID and Drive version string, plus exportMimeType only for an export. For Gmail give the message ID and exact MIME part ID. Read access is sufficient. An unavailable result cannot distinguish a mismatched claim from a change in access.',
-        z.strictObject({
-          receipt: z.int(),
-          account: text,
-          path: text.optional(),
-          microsoft: z.strictObject({ drive: text, item: text, eTag: text }).optional(),
-          google: z
-            .union([
-              z.strictObject({ id: text, version: text, exportMimeType: text.optional() }),
-              z.strictObject({ messageId: text, partId: z.string() }),
-            ])
-            .optional(),
-        }),
-        async (tx, v) => ({ value: await compareImport(tx, j, v) }),
-      )
-    if (available.receipts?.some((r) => r.receipt !== undefined))
-      add(
-        'compare_read',
-        'Compare a numbered read receipt with the exact path and complete text. Reports a final LF or CRLF separately. This checks the recorded read, never the live file.',
-        z.object({ receipt: z.number().int(), path: text, text: z.string() }),
-        async (tx, v) => ({ value: await compareRead(tx, j, v) }),
-      )
-    add(
-      'review',
-      'Judge the requested outcome. Chat attachments are published after the Check. An unfulfilled request is incomplete even when the report accurately describes a denial or failure. Cite evidence and gaps.',
-      assessment,
-      async () => ({}),
-    )
-    return tools
-  }
   registerWeb(add)
   registerWorkspace(add, j.rink, local ? j.chat : undefined)
   add(
@@ -141,10 +105,7 @@ export function makeTools(
   )
   add(
     'delegate',
-    'Start independent work while we chat. Keep the owner’s scope and requested deliverables. Include needed evidence and file references. Helpers can ask for missing details. Peers receive only the title and brief. Their private files stay in their chat. ' +
-      (delegated
-        ? 'Your reply gets an independent Check automatically. No need to delegate that Check.'
-        : 'Each result gets an independent Check automatically.'),
+    'Start independent work while we chat. Keep the owner’s scope and requested deliverables. Include needed evidence and file references. Helpers can ask for missing details. Peers receive only the title and brief. Their private files stay in their chat.',
     z.object({
       title: text
         .trim()
@@ -165,7 +126,7 @@ export function makeTools(
               .boolean()
               .optional()
               .describe(
-                'Resume here after all jobs marked wait in this turn finish their independent Checks. Other jobs follow up in chat.',
+                'Resume here after all jobs marked wait in this turn finish. Other jobs follow up in chat.',
               ),
           }
         : {}),
@@ -204,14 +165,14 @@ export function makeTools(
         j,
       )
       return v.wait
-        ? { waitFor: [child.id], value: { run: child.id, returns: 'here in joined after Checks' } }
+        ? { waitFor: [child.id], value: { run: child.id, returns: 'here in joined' } }
         : { value: { run: child.id, submitted: true, returns: 'automatically' } }
     },
   )
   if (canWait(j) && j.revision > 1 && j.joined?.length)
     add(
       'wait_for',
-      'Select earlier jobs from joined for their checked reports, including paused or finished jobs.',
+      'Select earlier jobs from joined for their reports, including paused or finished jobs.',
       z.object({ runs: z.array(text).min(1) }),
       async (tx, { runs }) => {
         for (const id of runs) {
@@ -224,7 +185,7 @@ export function makeTools(
            where parent=$1 and id=any($3) and payload ? 'joinRevision'`,
           [j.id, j.revision, runs],
         )
-        return { waitFor: runs, value: { runs, returns: 'here in joined after Checks' } }
+        return { waitFor: runs, value: { runs, returns: 'here in joined' } }
       },
     )
   const canSetup = !local && j.kind === 'chat' && !j.parent
