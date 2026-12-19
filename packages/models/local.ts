@@ -23,13 +23,13 @@ function address(raw: string) {
 }
 
 export function operatorModel() {
-  const raw = process.env.RINKIE_LOCAL_BASE_URL?.trim()
-  const id = process.env.RINKIE_LOCAL_MODEL?.trim()
+  const raw = process.env.SLUGS_LOCAL_BASE_URL?.trim()
+  const id = process.env.SLUGS_LOCAL_MODEL?.trim()
   if (!raw && !id) return
-  if (!raw || !id) throw Error('Set both RINKIE_LOCAL_BASE_URL and RINKIE_LOCAL_MODEL')
-  const contextWindow = Number(process.env.RINKIE_LOCAL_CONTEXT_WINDOW ?? 0)
+  if (!raw || !id) throw Error('Set both SLUGS_LOCAL_BASE_URL and SLUGS_LOCAL_MODEL')
+  const contextWindow = Number(process.env.SLUGS_LOCAL_CONTEXT_WINDOW ?? 0)
   if (!Number.isSafeInteger(contextWindow) || contextWindow < 0)
-    throw Error('Invalid RINKIE_LOCAL_CONTEXT_WINDOW')
+    throw Error('Invalid SLUGS_LOCAL_CONTEXT_WINDOW')
   return { baseUrl: address(raw), id, contextWindow, local: true, allowed: true }
 }
 
@@ -48,8 +48,8 @@ export const localInput = z.strictObject({
 type Store = Awaited<ReturnType<typeof openCredentials>>
 export function localModels(store: Store, operator: ReturnType<typeof operatorModel>) {
   const loopback =
-    !process.env.RINKIE_ORIGIN &&
-    ['127.0.0.1', '::1', 'localhost'].includes(process.env.RINKIE_HOST || '127.0.0.1')
+    !process.env.SLUGS_ORIGIN &&
+    ['127.0.0.1', '::1', 'localhost'].includes(process.env.SLUGS_HOST || '127.0.0.1')
   function endpoint(raw: string) {
     const baseUrl = address(raw)
     const url = new URL(baseUrl)
@@ -171,7 +171,7 @@ export function localModels(store: Store, operator: ReturnType<typeof operatorMo
     const { baseUrl, allowed } = endpoint(input.address)
     if (!allowed)
       throw new Problem(
-        'Use public HTTPS or set RINKIE_LOCAL_BASE_URL and RINKIE_LOCAL_MODEL on the Instance for this private server.',
+        'Use public HTTPS or set SLUGS_LOCAL_BASE_URL and SLUGS_LOCAL_MODEL on the Instance for this private server.',
       )
     const active = await current()
     await store.saveLocal(revision, {

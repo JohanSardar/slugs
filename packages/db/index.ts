@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -7,10 +7,17 @@ import pg from 'pg'
 import { z } from 'zod'
 import type { PoolClient, QueryResultRow } from 'pg'
 
-export const home = resolve(process.env.RINKIE_HOME || join(homedir(), '.rinkie'))
+// Slugs was named Rinkie. On first start, move its former folders once so the owner's data stays.
+for (const [former, next] of [
+  ['.rinkie', '.slugs'],
+  ['.config/rinkie', '.config/slugs'],
+])
+  if (!existsSync(join(homedir(), next)) && existsSync(join(homedir(), former)))
+    renameSync(join(homedir(), former), join(homedir(), next))
+export const home = resolve(process.env.SLUGS_HOME || join(homedir(), '.slugs'))
 // A standalone service can inherit a stale launch ID without owning the desktop IPC channel.
 export const desktopRun = process.connected
-  ? z.uuid().safeParse(process.env.RINKIE_DESKTOP_RUN).data
+  ? z.uuid().safeParse(process.env.SLUGS_DESKTOP_RUN).data
   : undefined
 export const id = () => randomUUID()
 export const digest = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex')

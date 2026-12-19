@@ -1,6 +1,6 @@
 # Library
 
-Server-side versioned files. Rows live in `files` and `versions`. Contents live once per SHA-256 under `<RINKIE_HOME>/library/<first two hex>/<hash>`, written to a temp file, fsynced and renamed, with directories `0700` and files `0600`.
+Server-side versioned files. Rows live in `files` and `versions`. Contents live once per SHA-256 under `<SLUGS_HOME>/library/<first two hex>/<hash>`, written to a temp file, fsynced and renamed, with directories `0700` and files `0600`.
 
 ## Access
 

@@ -11,7 +11,8 @@ services:
     ports:
       - "127.0.0.1:7465:7465"
     volumes:
-      - rinkie:/home/node/.rinkie
+      # Former names: a renamed service leaves the old container on this data, a renamed volume starts empty.
+      - rinkie:/home/node/.slugs
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7465/health').then(r => process.exit(r.ok ? 0 : 1))"]
       start_period: 60s

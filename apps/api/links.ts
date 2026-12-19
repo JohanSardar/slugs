@@ -215,9 +215,9 @@ async function stop(db: DB, key: string, credential: string) {
 // address that devices on this network can reach. Neither one grants access:
 // every client still pairs with this Instance.
 function reachability() {
-  const origin = process.env.RINKIE_ORIGIN ? new URL(process.env.RINKIE_ORIGIN) : undefined
+  const origin = process.env.SLUGS_ORIGIN ? new URL(process.env.SLUGS_ORIGIN) : undefined
   const https = origin?.protocol === 'https:' ? origin : undefined
-  const relay = process.env.RINKIE_CONNECT_RELAY
+  const relay = process.env.SLUGS_CONNECT_RELAY
   const allow = https && https.hostname + ':' + (https.port || '443')
   return { https, relay, allow }
 }
@@ -332,10 +332,10 @@ export function acceptLinks(
 ) {
   const { https, relay } = reachability()
   if (relay) {
-    if (!https) throw new Error('Slugs Connect needs an HTTPS RINKIE_ORIGIN.')
+    if (!https) throw new Error('Slugs Connect needs an HTTPS SLUGS_ORIGIN.')
     // The relay carries the browser's own TLS to this Instance's HTTPS front.
     const [host, port] = (
-      process.env.RINKIE_CONNECT_TARGET || '127.0.0.1:' + (https.port || '443')
+      process.env.SLUGS_CONNECT_TARGET || '127.0.0.1:' + (https.port || '443')
     ).split(/:(?=\d+$)/)
     const agent = listen({
       relay,
@@ -344,10 +344,10 @@ export function acceptLinks(
     })
     stopReach.push(agent.close)
   }
-  if (process.env.RINKIE_BONJOUR === '1') {
+  if (process.env.SLUGS_BONJOUR === '1') {
     if (!https)
       throw new Error(
-        'Bonjour needs an HTTPS RINKIE_ORIGIN that devices on this network can reach.',
+        'Bonjour needs an HTTPS SLUGS_ORIGIN that devices on this network can reach.',
       )
     const ad = advertise({ origin: https.origin, port: Number(https.port || 443) })
     stopReach.push(ad.close)

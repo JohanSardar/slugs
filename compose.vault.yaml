@@ -2,4 +2,4 @@
 services:
   rinkie:
     environment:
-      RINKIE_VAULT_KEY: ${RINKIE_VAULT_KEY:?Supply the external vault key or omit compose.vault.yaml}
+      SLUGS_VAULT_KEY: ${SLUGS_VAULT_KEY:?Supply the external vault key or omit compose.vault.yaml}

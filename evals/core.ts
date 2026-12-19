@@ -21,12 +21,12 @@ await mkdir(opt.out, { recursive: true })
 const provider = opt.model.split('/')[0]
 const signIn = JSON.parse(await readFile(join(homedir(), '.pi/agent/auth.json'), 'utf8'))[provider]
 if (!signIn) throw Error(`No Pi sign-in for ${provider} on this Mac.`)
-for (const name of ['RINKIE_LOCAL_BASE_URL', 'RINKIE_LOCAL_MODEL', 'RINKIE_LOCAL_API_KEY']) delete process.env[name]
+for (const name of ['SLUGS_LOCAL_BASE_URL', 'SLUGS_LOCAL_MODEL', 'SLUGS_LOCAL_API_KEY']) delete process.env[name]
 const { client: api } = await disposable({
   log: join(opt.out, 'instance.log'),
   keep: false,
   startupMs: 240000,
-  env: { RINKIE_USE_PI: '1' },
+  env: { SLUGS_USE_PI: '1' },
   files: { '.pi/agent/auth.json': JSON.stringify({ [provider]: { ...signIn, refresh: '' } }) },
 })
 const state = () => api.get<InstanceState>('/api/state')

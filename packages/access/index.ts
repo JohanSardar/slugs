@@ -35,7 +35,7 @@ export async function revoke(db: DB, device: string): Promise<void> {
 }
 
 function vaultKey() {
-  const key = process.env.RINKIE_VAULT_KEY ?? localKey('vault.key')
+  const key = process.env.SLUGS_VAULT_KEY ?? localKey('vault.key')
   if (!/^[0-9a-f]{64}$/i.test(key)) throw new Error('Expected a 32-byte hexadecimal vault key')
   return Buffer.from(key, 'hex')
 }

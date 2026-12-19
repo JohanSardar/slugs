@@ -6,7 +6,7 @@ export async function localDatabase() {
   if (process.env.DATABASE_URL) return async () => {}
   const { default: EmbeddedPostgres } = await import('embedded-postgres')
   const password = localKey('postgres.key'),
-    port = Number(process.env.RINKIE_PG_PORT || 54329)
+    port = Number(process.env.SLUGS_PG_PORT || 54329)
   const databaseDir = join(home, 'postgres')
   const server = new EmbeddedPostgres({
     databaseDir,

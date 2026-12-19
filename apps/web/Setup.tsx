@@ -226,7 +226,7 @@ export function Pair({ pair }: { pair: (code: string) => Promise<void> }) {
       </form>
       <Disclosure className="rk-pair-help" summary="Connecting your first device?">
         Open the pairing file on the computer running Slugs. The local installer saves it at{' '}
-        <code>~/.rinkie/pairing.txt</code>.
+        <code>~/.slugs/pairing.txt</code>.
       </Disclosure>
     </Welcome>
   )

@@ -16,7 +16,7 @@ export function abortError(signal: AbortSignal): Error {
 }
 
 /** Every process a command starts inherits this variable, so an abort can find the whole tree. */
-export const EXEC_MARKER = 'RINKIE_EXEC'
+export const EXEC_MARKER = 'SLUGS_EXEC'
 
 /** A shell script that kills every process carrying marker `$1`. Run it inside the Computer. */
 export const KILL_MARKED = `for p in /proc/[0-9]*; do grep -qzx "${EXEC_MARKER}=$1" "$p/environ" 2>/dev/null && kill -9 "\${p#/proc/}"; done`

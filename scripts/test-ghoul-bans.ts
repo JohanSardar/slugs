@@ -86,9 +86,9 @@ const bad: Bad[] = [
     1,
   ],
   [
-    'settings/index.tsx: RINKIE_HOME',
+    'settings/index.tsx: SLUGS_HOME',
     tsx,
-    view('sets <code>RINKIE_HOME</code> to that file'),
+    view('sets <code>SLUGS_HOME</code> to that file'),
     syntax,
     /environment variables/,
     1,
@@ -102,17 +102,17 @@ const bad: Bad[] = [
     1,
   ],
   [
-    'voice/index.tsx: RINKIE_WHISPER_CLI',
+    'voice/index.tsx: SLUGS_WHISPER_CLI',
     tsx,
-    view('On this Instance, set RINKIE_WHISPER_CLI and RINKIE_WHISPER_MODEL.'),
+    view('On this Instance, set SLUGS_WHISPER_CLI and SLUGS_WHISPER_MODEL.'),
     syntax,
     /environment variables/,
     1,
   ],
   [
-    'accounts/models.tsx: RINKIE_LOCAL_BASE_URL',
+    'accounts/models.tsx: SLUGS_LOCAL_BASE_URL',
     tsx,
-    view('Set RINKIE_LOCAL_BASE_URL and\n RINKIE_LOCAL_MODEL on the Instance.'),
+    view('Set SLUGS_LOCAL_BASE_URL and\n SLUGS_LOCAL_MODEL on the Instance.'),
     syntax,
     /environment variables/,
     1,
@@ -416,7 +416,7 @@ const good: Good[] = [
   [
     'setup code outside the web app',
     'scripts/example.ts',
-    "console.log('RINKIE_HOME=/path npm start')",
+    "console.log('SLUGS_HOME=/path npm start')",
   ],
 
   [

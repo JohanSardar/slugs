@@ -38,9 +38,9 @@ import {
 Run directly with Node (requires Node >= 24.12):
 
 ```bash
-export RINKIE_MACHINE_FOLDER="/path/to/owner-selected-folder"
-export RINKIE_MACHINE_TOKEN="$(node -e "console.log(crypto.randomBytes(32).toString('base64url'))")"
-export RINKIE_MACHINE_PORT=9471
+export SLUGS_MACHINE_FOLDER="/path/to/owner-selected-folder"
+export SLUGS_MACHINE_TOKEN="$(node -e "console.log(crypto.randomBytes(32).toString('base64url'))")"
+export SLUGS_MACHINE_PORT=9471
 node packages/machines/cli.ts
 ```
 
@@ -48,12 +48,12 @@ Environment variables:
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `RINKIE_MACHINE_FOLDER` | Yes | Existing non-symlink directory to expose |
-| `RINKIE_MACHINE_TOKEN` | One of token/file | Printable ASCII pairing token with no whitespace |
-| `RINKIE_MACHINE_TOKEN_FILE` | One of token/file | File containing the pairing token (trimmed); avoids exposing the token in environment listings |
-| `RINKIE_MACHINE_PORT` | No | Loopback port (`0`–`65535`, default `9471`) |
+| `SLUGS_MACHINE_FOLDER` | Yes | Existing non-symlink directory to expose |
+| `SLUGS_MACHINE_TOKEN` | One of token/file | Printable ASCII pairing token with no whitespace |
+| `SLUGS_MACHINE_TOKEN_FILE` | One of token/file | File containing the pairing token (trimmed); avoids exposing the token in environment listings |
+| `SLUGS_MACHINE_PORT` | No | Loopback port (`0`–`65535`, default `9471`) |
 
-To avoid storing the token in shell history or process environment, write it to a `0600` file and use `RINKIE_MACHINE_TOKEN_FILE`.
+To avoid storing the token in shell history or process environment, write it to a `0600` file and use `SLUGS_MACHINE_TOKEN_FILE`.
 
 ## Optional private deployment with Tailscale Serve
 
@@ -62,13 +62,13 @@ The bridge always binds to `127.0.0.1` only. To reach it privately from a Slugs 
 1. Generate a random pairing token and keep it secret:
    ```bash
    umask 077
-   node -e "console.log(crypto.randomBytes(32).toString('base64url'))" > ~/.rinkie-machine-token
+   node -e "console.log(crypto.randomBytes(32).toString('base64url'))" > ~/.slugs-machine-token
    ```
 2. Start the loopback bridge on the Machine:
    ```bash
-   RINKIE_MACHINE_FOLDER="$HOME/Documents/RinkieShared" \
-   RINKIE_MACHINE_TOKEN_FILE="$HOME/.rinkie-machine-token" \
-   RINKIE_MACHINE_PORT=9471 \
+   SLUGS_MACHINE_FOLDER="$HOME/Documents/RinkieShared" \
+   SLUGS_MACHINE_TOKEN_FILE="$HOME/.slugs-machine-token" \
+   SLUGS_MACHINE_PORT=9471 \
    node packages/machines/cli.ts
    ```
 3. Publish it privately to your tailnet over Tailscale HTTPS (root or subpath):

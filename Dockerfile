@@ -13,8 +13,8 @@ FROM docker:29-cli AS docker
 FROM node:24-bookworm-slim
 COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
 WORKDIR /app
-ENV NODE_ENV=production RINKIE_HOME=/home/node/.rinkie RINKIE_HOST=0.0.0.0
-RUN install -d -m 700 -o node -g node /home/node/.rinkie
+ENV NODE_ENV=production SLUGS_HOME=/home/node/.slugs SLUGS_HOST=0.0.0.0
+RUN install -d -m 700 -o node -g node /home/node/.slugs
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/apps/web/dist apps/web/dist
 COPY --from=build /app/packages packages

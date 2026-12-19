@@ -43,7 +43,7 @@ async function withMcp<T>(
   run: (client: Client) => Promise<T>,
 ) {
   const url = new URL(connection.url)
-  const local = process.env.RINKIE_LOCAL_MCP_URLS?.split(',').some(
+  const local = process.env.SLUGS_LOCAL_MCP_URLS?.split(',').some(
     (entry) => entry.trim() === url.href,
   )
   const transport = new StreamableHTTPClientTransport(url, {

@@ -18,7 +18,7 @@ import { desktopProcesses, dockerRelay } from './docker-relay.ts'
 import { ComputerSleepingError } from './idle.ts'
 import { connectedInput, relayDesktop } from './relay.ts'
 
-const config = join(homedir(), '.config', 'rinkie', 'sandboxes.env')
+const config = join(homedir(), '.config', 'slugs', 'sandboxes.env')
 
 function readConfig() {
   try {
