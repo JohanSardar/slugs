@@ -67,46 +67,45 @@ function videoPlayer(show: (frame: VideoFrame) => void, unsupported: () => void)
   }
 }
 
-export function usePreviews(
-  ids: string[],
-  show: (id: string, frame: Image) => void,
-  fail: (id: string | undefined, error: string) => void,
+/** Streams one Computer's screen while id is set. Returns whether a frame has painted. */
+export function usePreview(
+  id: string | undefined,
+  show: (frame: Image) => void,
+  fail: (error: string) => void,
   record?: (id: string, image: Image) => void,
 ) {
-  const [painted, setPainted] = useState<Set<string>>(() => new Set())
+  const [painted, setPainted] = useState(false)
   const display = useEffectEvent(show)
   const report = useEffectEvent(fail)
-  const query = new URLSearchParams(ids.map((id) => ['id', id])).toString()
 
   useEffect(() => {
-    if (!query) {
-      setPainted(new Set())
-      return
-    }
+    setPainted(false)
+    if (!id) return
     let feed: EventSource | undefined
+    let player: ReturnType<typeof videoPlayer> | undefined
     let video = typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function'
-    const players = new Map<string, ReturnType<typeof videoPlayer>>()
     const stop = () => {
       feed?.close()
       feed = undefined
-      for (const player of players.values()) player.close()
-      players.clear()
+      player?.close()
+      player = undefined
     }
     const follow = () => {
       stop()
-      const ready = new Set<string>()
-      setPainted(new Set())
+      let ready = false
+      setPainted(false)
       if (document.hidden) return
-      function paintFirst(id: string, image: Image) {
-        display(id, image)
-        record?.(id, image)
-        if (ready.has(id)) return
-        ready.add(id)
-        setPainted(new Set(ready))
+      function paintFirst(image: Image) {
+        display(image)
+        record?.(id!, image)
+        if (ready) return
+        ready = true
+        setPainted(true)
       }
       // The browser only connects to its paired Instance. Browsers without
       // an H.264 decoder use PNGs from the same Vercel engine.
-      const source = new EventSource('/api/screens?' + query + (video ? '&video=h264' : ''))
+      const query = new URLSearchParams({ id, ...(video ? { video: 'h264' } : {}) })
+      const source = new EventSource('/api/screens?' + query)
       feed = source
       const snapshots = () => {
         if (feed !== source || !video) return
@@ -114,26 +113,22 @@ export function usePreviews(
         follow()
       }
       let next = 0
-      const displayed = new Map<string, number>()
+      let displayed = 0
       source.onmessage = async (event) => {
         if (feed !== source) return
-        const { id, base64, frame, error } = JSON.parse(event.data)
+        const { base64, frame, error } = JSON.parse(event.data)
         const sequence = ++next
         if (error) {
-          displayed.set(id, sequence)
-          players.get(id)?.close()
-          players.delete(id)
-          return report(id, error)
+          displayed = sequence
+          player?.close()
+          player = undefined
+          return report(error)
         }
         if (frame) {
           try {
-            let player = players.get(id)
-            if (!player) {
-              player = videoPlayer((image) => {
-                if (feed === source) paintFirst(id, image)
-              }, snapshots)
-              players.set(id, player)
-            }
+            player ??= videoPlayer((image) => {
+              if (feed === source) paintFirst(image)
+            }, snapshots)
             player.push(frame)
           } catch {
             snapshots()
@@ -142,17 +137,17 @@ export function usePreviews(
         }
         try {
           const image = await decodeFrame(base64)
-          if (feed !== source || (displayed.get(id) ?? 0) >= sequence) return
-          displayed.set(id, sequence)
-          paintFirst(id, image)
+          if (feed !== source || displayed >= sequence) return
+          displayed = sequence
+          paintFirst(image)
         } catch {
-          if (feed === source) report(id, 'Could not display this screen.')
+          if (feed === source) report('Could not display this screen.')
         }
       }
       source.onerror = () => {
         if (feed !== source) return
         stop()
-        report(undefined, 'Live preview disconnected. Start it again to reconnect.')
+        report('Live preview disconnected. Start it again to reconnect.')
       }
     }
     follow()
@@ -161,6 +156,6 @@ export function usePreviews(
       document.removeEventListener('visibilitychange', follow)
       stop()
     }
-  }, [query, record])
+  }, [id, record])
   return painted
 }

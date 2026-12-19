@@ -338,7 +338,6 @@
 }
 
 .rk-computer-form input[type='number'],
-.rk-computer-coordinates input,
 .rk-computer-tools input:not([type='file']) {
   box-sizing: border-box;
   min-width: 0;
@@ -405,37 +404,18 @@ p + .rk-computer-problem {
   gap: var(--gh-s);
 }
 
-.rk-computer-coordinates {
-  margin-top: var(--gh-m);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gh-m);
-}
-
-.rk-computer-coordinates label {
-  display: grid;
-  gap: var(--gh-xs);
-}
-
 .rk-computer-wall:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: var(--gh-m);
-}
-
-.rk-computer-wall:has(> div:only-child) {
   flex: 1;
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
 }
 .rk-computer-wall > div {
-  min-width: 0;
-}
-.rk-computer-wall > div:only-child {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
-.rk-computer-wall > div:only-child > .rk-frame-space {
+.rk-frame-space {
   container-type: size;
   width: 100%;
   min-height: 140px;
@@ -468,22 +448,6 @@ p + .rk-computer-problem {
   margin-top: var(--gh-s);
 }
 
-.rk-computer-caption small {
-  margin-left: auto;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.rk-computer-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gh-s);
-  min-height: var(--row);
-  margin-bottom: var(--gh-xs);
-  font-weight: 550;
-}
-
 .rk-computer-frame {
   position: relative;
   user-select: none;
@@ -499,27 +463,6 @@ p + .rk-computer-problem {
 .rk-computer-frame canvas:not([hidden])[data-mode='input'] {
   cursor: pointer;
   touch-action: manipulation;
-}
-
-.rk-computer-frame canvas:not([hidden])[data-mode='mark'] {
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.rk-computer-mark {
-  position: absolute;
-  pointer-events: none;
-  outline: 2px solid white;
-  box-shadow:
-    inset 0 0 0 1px black,
-    0 0 0 3px black;
-}
-
-.rk-computer-mark[data-point='true'] {
-  min-width: 12px;
-  min-height: 12px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
 }
 
 @media (pointer: coarse) {
