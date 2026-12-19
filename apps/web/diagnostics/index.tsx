@@ -47,7 +47,7 @@ const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 
 const failed = (stops: Record<string, number>) =>
   (stops.error ?? 0) + (stops.aborted ?? 0) + (stops.length ?? 0)
 
-function Count({ value }: { value: number }) {
+function errorCount(value: number) {
   return <span data-alert={value > 0 || undefined}>{n(value)}</span>
 }
 
@@ -70,15 +70,15 @@ function Metrics({ items, className }: { items: Metric[]; className?: string }) 
 }
 
 function Overview({ totals }: { totals: Summary['totals'] }) {
-  const stops = Object.entries(totals.stops)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => `${n(v)} ${stopLabels[k] ?? k}`)
-  const runs = Object.entries(totals.runs)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => `${n(v)} ${k}`)
+  const counts = (values: Record<string, number>, labels: Record<string, string> = {}) =>
+    Object.entries(values)
+      .sort((a, b) => b[1] - a[1])
+      .map(([key, value]) => `${n(value)} ${labels[key] ?? key}`)
+      .join(' · ')
+  const runs = counts(totals.runs)
   const items: Metric[] = [
-    ['Model calls', n(totals.calls), stops.join(' · ')],
-    ['Failed calls', <Count value={failed(totals.stops)} />],
+    ['Model calls', n(totals.calls), counts(totals.stops, stopLabels)],
+    ['Failed calls', errorCount(failed(totals.stops))],
     ['Model time', duration(totals.modelMs)],
     ...([
       totals.billed > 0 && ['Billed cost', money(totals.billedCost), calls(totals.billed)],
@@ -99,13 +99,13 @@ function Overview({ totals }: { totals: Summary['totals'] }) {
     ['Cache read', n(totals.cacheRead)],
     ['Cache written', n(totals.cacheWrite)],
     ['Tool calls', n(totals.toolCalls)],
-    ['Tool errors', <Count value={totals.toolErrors} />],
+    ['Tool errors', errorCount(totals.toolErrors)],
   ]
   return (
     <section aria-labelledby="dg-overview">
       <h3 id="dg-overview">Overview</h3>
       <Metrics className="dg-totals" items={items} />
-      {runs.length > 0 && <p className="dg-note">Runs: {runs.join(' · ')}</p>}
+      {runs && <p className="dg-note">Runs: {runs}</p>}
       {costNote(totals) && <p className="dg-note">{costNote(totals)}</p>}
     </section>
   )
@@ -231,7 +231,7 @@ function Models({ models }: { models: ModelStats[] }) {
             key={[m.provider, m.model, m.actual].join('\n')}
             of={m}
             metrics={[
-              ['Failed', <Count value={failed(m.stops)} />],
+              ['Failed', errorCount(failed(m.stops))],
               ['Median', duration(m.medianMs)],
               ['90th pct', duration(m.p90Ms)],
               ['First text', duration(m.medianFirstMs)],
@@ -287,18 +287,12 @@ function Tools({ tools }: { tools: ToolStats[] }) {
                   )}
                 </th>
                 <td>{n(t.calls)}</td>
-                <td>
-                  <Count value={t.errors} />
-                </td>
+                <td>{errorCount(t.errors)}</td>
                 <td>{duration(t.medianMs)}</td>
                 <td>{duration(t.p90Ms)}</td>
                 <td>{duration(t.maxMs)}</td>
-                <td>
-                  <Count value={t.late} />
-                </td>
-                <td>
-                  <Count value={t.unfinished} />
-                </td>
+                <td>{errorCount(t.late)}</td>
+                <td>{errorCount(t.unfinished)}</td>
               </tr>
             ))}
           </tbody>
@@ -348,11 +342,11 @@ export function Diagnostics() {
   const [data, setData] = useState<Summary>()
   const [error, setError] = useState<string>()
   const [attempt, setAttempt] = useState(0)
+  const [saving, setSaving] = useState(false)
   function retry() {
     setError(undefined)
     setAttempt((a) => a + 1)
   }
-  const [saving, setSaving] = useState(false)
   // Read again whenever work starts, changes state or finishes.
   const changed = state.runs.map((r) => r.id + r.state + r.updated).join()
   useEffect(() => {
