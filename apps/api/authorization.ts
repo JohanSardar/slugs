@@ -129,7 +129,12 @@ export function authorizationRoutes(app: App, db: DB, addressOf: (host?: string)
     }
     if (p.code === undefined && !p.denied) {
       const code = c.req.query('code')
-      if (code && !c.req.query('error')) p.code = code
+      // A code from another authorization server is a mix-up attack (RFC 9207): that
+      // server's code and this sign-in's verifier must not go to this one's token endpoint.
+      const iss = c.req.query('iss')
+      const issuer = (url: string) => url.replace(/\/$/, '')
+      if (code && !c.req.query('error') && (!iss || issuer(iss) === issuer(p.client.issuer)))
+        p.code = code
       else p.denied = true
     }
     return c.html(
